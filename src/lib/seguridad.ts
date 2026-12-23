@@ -1,0 +1,47 @@
+import type { AstroUserConfig } from 'astro';
+
+type PoliticaCsp = Extract<NonNullable<NonNullable<AstroUserConfig['security']>['csp']>, object>;
+
+export const ORIGENES = {
+  turnstile: 'https://challenges.cloudflare.com',
+  youtube: 'https://www.youtube-nocookie.com',
+  vimeo: 'https://player.vimeo.com',
+  mapa: 'https://www.google.com',
+};
+
+/**
+ * Parte de la política que Astro pone en una etiqueta meta, con los hashes de sus scripts y
+ * estilos. Se entrega a `security.csp`.
+ */
+export function politicaCsp(): PoliticaCsp {
+  const marcos = [ORIGENES.turnstile, ORIGENES.youtube, ORIGENES.vimeo, ORIGENES.mapa];
+  return {
+    directives: [
+      "default-src 'self'",
+      "img-src 'self' data:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      `frame-src ${marcos.join(' ')}`,
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      'upgrade-insecure-requests',
+    ],
+    scriptDirective: { resources: ["'self'", ORIGENES.turnstile] },
+    styleDirective: { resources: ["'self'"] },
+  };
+}
+
+/**
+ * Encabezados HTTP. La CSP de aquí solo lleva `frame-ancestors`, que no funciona en meta.
+ * El navegador aplica ambas políticas, así que no se repiten directivas.
+ */
+export function encabezadosSeguridad(): Record<string, string> {
+  return {
+    'Content-Security-Policy': "frame-ancestors 'none'",
+    'Strict-Transport-Security': 'max-age=31536000',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  };
+}
