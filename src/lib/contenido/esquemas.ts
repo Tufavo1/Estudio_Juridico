@@ -1,63 +1,69 @@
 import { z } from 'zod';
-import { ORIGENES } from '../seguridad';
 import { analizarVideo } from '../video';
 import { normalizarTelefono } from '../whatsapp';
+import { ESTADOS, ICONOS, LARGO_RESUMEN, MODALIDADES, PATRONES, PENDIENTE } from './limites';
 
 // El identificador sale del nombre del archivo y el texto largo es el cuerpo de la entrada.
 // Ambos los entrega Astro, por eso no hay campos `slug`, `contenido` ni `curriculum`.
 
-const PENDIENTE = z.literal('[Por definir]');
 const texto = z.string().trim().min(1);
 const orden = z.number().int().min(0);
+const valores = <T extends string>(opciones: readonly { value: T }[]) =>
+  opciones.map((opcion) => opcion.value) as [T, ...T[]];
 
 /** El panel guarda como vacío o nulo lo que no se completa. */
 const estaVacio = (valor: unknown): boolean =>
   valor === undefined ||
   valor === null ||
-  valor === '' ||
+  (typeof valor === 'string' && valor.trim() === '') ||
   (typeof valor === 'object' && !(valor instanceof Date) && Object.values(valor).every(estaVacio));
 
 const opcional = <T extends z.ZodType>(esquema: T) =>
   z.preprocess((valor) => (estaVacio(valor) ? undefined : valor), esquema.optional());
 
-const esHttps = (valor: string) => URL.parse(valor)?.protocol === 'https:';
 const video = opcional(
-  texto.refine((v) => analizarVideo(v) !== null, 'Usa un enlace de YouTube o Vimeo.'),
+  texto.regex(PATRONES.video).refine((v) => analizarVideo(v) !== null, 'Usa YouTube o Vimeo.'),
 );
 // El YAML entrega las fechas como Date o como texto, según si van entre comillas.
 const fecha = z.union([z.date(), z.iso.date().transform((v) => new Date(v))]);
+const enlaceHttps = texto.regex(PATRONES.https, 'Usa un enlace https.');
 
-export const esquemaArea = z.object({
-  titulo: texto,
-  icono: texto,
-  resumen: texto.max(160),
-  imagen: texto,
-  video,
-  orden,
-  publicada: z.boolean(),
-});
+// Las imágenes se reciben como parámetro: Astro entrega su propio esquema, `image()`.
 
-export const esquemaAbogado = z.object({
-  nombre: texto,
-  tituloProfesional: texto,
-  cargo: texto,
-  foto: opcional(texto),
-  bioBreve: texto,
-  areas: z.array(texto),
-  orden,
-  visible: z.boolean(),
-});
+export const crearEsquemaArea = <I extends z.ZodType>(imagen: I) =>
+  z.object({
+    titulo: texto,
+    icono: z.enum(valores(ICONOS)),
+    resumen: texto.max(LARGO_RESUMEN),
+    imagen,
+    video,
+    orden,
+    publicada: z.boolean(),
+  });
 
-export const esquemaArticulo = z.object({
-  titulo: texto,
-  fecha,
-  autor: texto,
-  area: texto,
-  resumen: texto,
-  imagen: texto,
-  video,
-  estado: z.enum(['borrador', 'publicado']),
-});
+export const crearEsquemaAbogado = <I extends z.ZodType>(imagen: I) =>
+  z.object({
+    nombre: texto,
+    tituloProfesional: texto,
+    cargo: texto,
+    foto: opcional(imagen),
+    bioBreve: texto,
+    areas: z.array(texto),
+    orden,
+    visible: z.boolean(),
+  });
+
+export const crearEsquemaArticulo = <I extends z.ZodType>(imagen: I) =>
+  z.object({
+    titulo: texto,
+    fecha,
+    autor: texto,
+    area: texto,
+    resumen: texto,
+    imagen,
+    video,
+    estado: z.enum(valores(ESTADOS)),
+  });
 
 export const esquemaTestimonio = z.object({
   autor: texto,
@@ -68,42 +74,51 @@ export const esquemaTestimonio = z.object({
   visible: z.boolean(),
 });
 
-const enlace = texto.refine(
-  (v) => /^\/(?![/\\])/.test(v) || esHttps(v),
-  'Usa una ruta del sitio o un enlace https.',
-);
-
-export const esquemaPortada = z.object({
-  titulo: texto,
-  bajada: texto,
-  nosotros: texto,
-  valores: z.array(texto).min(1),
-  entrevista: opcional(z.object({ titulo: texto, texto, imagen: texto, enlace })),
-  preguntas: z.array(z.object({ pregunta: texto, respuesta: texto })),
-});
-
-const mapa = texto.refine((v) => {
-  const url = URL.parse(v);
-  return url?.origin === ORIGENES.mapa && url.pathname.startsWith('/maps');
-}, 'Usa el enlace para insertar de Google Maps.');
+export const crearEsquemaPortada = <I extends z.ZodType>(imagen: I) =>
+  z.object({
+    titulo: texto,
+    bajada: texto,
+    nosotros: texto,
+    valores: z.array(texto).min(1),
+    entrevista: opcional(
+      z.object({
+        titulo: texto,
+        texto,
+        imagen,
+        enlace: texto.regex(PATRONES.enlace, 'Usa una ruta del sitio o un enlace https.'),
+      }),
+    ),
+    preguntas: z.array(z.object({ pregunta: texto, respuesta: texto })),
+  });
 
 export const esquemaAjustes = z.object({
   nombre: texto,
   razonSocial: texto,
   rut: texto,
   domicilio: texto,
-  correo: z.union([PENDIENTE, z.email()]),
-  whatsapp: z.union([PENDIENTE, texto.refine((v) => normalizarTelefono(v) !== null)]),
+  correo: texto.regex(PATRONES.correo, 'Escribe un correo válido.'),
+  whatsapp: texto
+    .regex(PATRONES.whatsapp)
+    .refine((v) => v === PENDIENTE || normalizarTelefono(v) !== null),
   mensajeInicial: texto,
   horario: texto,
-  mapa: z.union([PENDIENTE, mapa]),
-  primeraConsulta: opcional(
+  mapa: texto.regex(PATRONES.mapa, 'Usa el enlace para insertar de Google Maps.'),
+  primeraConsulta: z.preprocess(
+    (valor) =>
+      estaVacio(valor) || (valor as { modalidad?: unknown }).modalidad === 'no' ? undefined : valor,
     z
-      .object({ modalidad: z.enum(['gratis', 'pagada']), valor: opcional(texto) })
-      .refine((c) => c.modalidad === 'gratis' || c.valor !== undefined, {
+      .object({ modalidad: z.enum(valores(MODALIDADES)), valor: opcional(texto) })
+      .refine((c) => c.modalidad !== 'pagada' || c.valor !== undefined, {
         path: ['valor'],
         message: 'Indica el valor de la consulta.',
-      }),
+      })
+      .optional(),
   ),
-  redes: z.array(z.object({ nombre: texto, url: texto.refine(esHttps, 'Usa un enlace https.') })),
+  redes: z.array(z.object({ nombre: texto, url: enlaceHttps })),
 });
+
+// Versiones con la ruta de la imagen como texto, para las pruebas y para quien no usa Astro.
+export const esquemaArea = crearEsquemaArea(texto);
+export const esquemaAbogado = crearEsquemaAbogado(texto);
+export const esquemaArticulo = crearEsquemaArticulo(texto);
+export const esquemaPortada = crearEsquemaPortada(texto);

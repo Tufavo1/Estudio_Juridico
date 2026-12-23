@@ -143,7 +143,8 @@ const CASOS: [Nombre, string, unknown, boolean][] = [
   ['equipo', 'bioBreve', sin, false],
   ['equipo', 'foto', sin, true],
   ['articulos', 'fecha', sin, false],
-  ['articulos', 'fecha', '2026-02-30', false],
+  // Una fecha inexistente no se incluye: el lector del panel no la revisa y su selector no
+  // permite escribirla. El rechazo del esquema se prueba en contenido-esquemas.
   ['articulos', 'autor', sin, false],
   ['articulos', 'area', sin, false],
   ['articulos', 'resumen', sin, false],
