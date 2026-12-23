@@ -1,0 +1,68 @@
+---
+import Aviso from '../components/Aviso.astro';
+import Base from '../components/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { obtenerAjustes } from '../datos';
+
+const ajustes = await obtenerAjustes();
+---
+
+<Base
+  titulo="Política de privacidad"
+  descripcion="Qué datos trata el sitio del Estudio, para qué y cómo ejercer los derechos sobre ellos."
+  ruta="/privacidad"
+>
+  <EncabezadoPagina titulo="Política de privacidad" />
+  <div class="pagina pt-8 pb-seccion">
+    <div class="max-w-texto">
+      <Aviso titulo="Texto de ejemplo, por revisar por el Estudio">
+        Este texto no está aprobado y no reemplaza la revisión legal.
+      </Aviso>
+    </div>
+    <div class="prosa mt-8">
+      <p>
+        Se refiere a la Ley 19.628 sobre protección de la vida privada, modificada por la Ley
+        21.719. Fecha de la última actualización: [Por definir].
+      </p>
+
+      <h2>Responsable de los datos</h2>
+      <ul>
+        <li>Razón social: {ajustes.razonSocial}</li>
+        <li>RUT: {ajustes.rut}</li>
+        <li>Domicilio: {ajustes.domicilio}</li>
+        <li>Correo: {ajustes.correo}</li>
+      </ul>
+
+      <h2>Qué hace el sitio con los datos</h2>
+      <p>
+        El sitio no guarda consultas, no usa cookies y no tiene herramientas que sigan a quien lo
+        visita. Hoy no tiene formulario de contacto.
+      </p>
+      <p>
+        Quien escribe por WhatsApp entrega su número y su mensaje a través de ese servicio, que
+        aplica sus propias condiciones. El Estudio los usa para responder la consulta. Base legal y
+        plazo de conservación: [Por definir].
+      </p>
+
+      <h2>Contenido de terceros</h2>
+      <p>
+        El mapa de Google y los videos de YouTube o Vimeo se cargan solo cuando la persona hace clic
+        en ellos. En ese momento el proveedor recibe datos de la conexión, como la dirección IP, y
+        puede guardar información en el navegador según sus propias condiciones.
+      </p>
+
+      <h2>Proveedores y transferencia a otros países</h2>
+      <p>
+        El alojamiento del sitio puede tratar datos técnicos de la conexión, incluso fuera de Chile.
+        Proveedores y condiciones aplicables: [Por definir].
+      </p>
+
+      <h2>Derechos de las personas</h2>
+      <p>
+        La ley reconoce los derechos de acceso, rectificación, supresión, oposición, portabilidad y
+        bloqueo. Se pueden ejercer escribiendo a: {ajustes.correo}. Plazos de respuesta y vías de
+        reclamo: [Por definir].
+      </p>
+    </div>
+  </div>
+</Base>

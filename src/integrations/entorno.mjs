@@ -1,3 +1,4 @@
+import sitemap from '@astrojs/sitemap';
 // @ts-check
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
@@ -24,7 +25,9 @@ export default function segunEntorno() {
           injectRoute({ pattern: '/muestra', entrypoint: './src/dev/muestra.astro' });
         }
         const integrations =
-          command === 'dev' ? [react(), keystatic()] : [cloudflare({ imageService: 'compile' })];
+          command === 'dev'
+            ? [react(), keystatic()]
+            : [cloudflare({ imageService: 'compile' }), sitemap()];
         updateConfig({ integrations });
       },
     },

@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import { iniciales } from '../lib/texto';
 
 interface Props {
+  nivel?: 'h2' | 'h3';
   id: string;
   nombre: string;
   cargo: string;
@@ -11,7 +12,7 @@ interface Props {
   foto?: ImageMetadata | undefined;
 }
 
-const { id, nombre, cargo, tituloProfesional, foto } = Astro.props;
+const { id, nombre, cargo, tituloProfesional, foto, nivel: Titulo = 'h3' } = Astro.props;
 ---
 
 <article class="border-borde relative flex items-center gap-4 border-t pt-4">
@@ -32,14 +33,14 @@ const { id, nombre, cargo, tituloProfesional, foto } = Astro.props;
     </span>
   )}
   <div class="min-w-0">
-    <h3>
+    <Titulo class="text-titulo-3">
       <a
         href={`/equipo/${id}`}
         class="hover:text-accion after:absolute after:inset-0 hover:underline"
       >
         {nombre}
       </a>
-    </h3>
+    </Titulo>
     <p>{cargo}</p>
     <p class="text-menor text-texto-suave">Título profesional: {tituloProfesional}</p>
   </div>

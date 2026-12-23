@@ -1,0 +1,29 @@
+---
+import { obtenerWhatsapp } from '../datos';
+import Boton from './Boton.astro';
+
+interface Props {
+  titulo: string;
+}
+
+const whatsapp = await obtenerWhatsapp();
+---
+
+<section id="accion" class="pagina py-seccion">
+  <div class="sobre-inverso bg-superficie-inversa text-texto-inverso rounded-panel p-6 md:p-10">
+    <h2 class="max-w-texto">{Astro.props.titulo}</h2>
+    <p class="text-texto-inverso-suave mt-3">
+      Enviar un mensaje no crea una relación abogado-cliente.
+    </p>
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+      {whatsapp && (
+        <Boton href={whatsapp.enlace} variante="inversa">
+          Escríbenos por WhatsApp
+        </Boton>
+      )}
+      <Boton href="/contacto" variante="inversaSecundaria">
+        Contáctanos
+      </Boton>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+import { obtenerAjustes } from '../datos';
+import { textoPrimeraConsulta } from '../lib/presentacion';
+import BloqueWhatsapp from './BloqueWhatsapp.astro';
+
+const ajustes = await obtenerAjustes();
+const primeraConsulta = textoPrimeraConsulta(ajustes.primeraConsulta);
+const datos = [
+  ['Horario', ajustes.horario],
+  ['Dirección', ajustes.domicilio],
+  ['Correo', ajustes.correo],
+];
+---
+
+<div>
+  {primeraConsulta && <p class="mb-6 font-medium">{primeraConsulta}</p>}
+  <dl class="grid gap-3">
+    {datos.map(([rotulo, valor]) => (
+      <div class="border-borde border-t pt-3">
+        <dt class="text-menor text-texto-suave">{rotulo}</dt>
+        <dd>{valor}</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="mt-8">
+    <BloqueWhatsapp />
+  </div>
+</div>

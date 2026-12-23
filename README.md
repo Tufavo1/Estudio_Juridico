@@ -48,3 +48,9 @@ El panel guarda archivos en `src/content` y no pide inicio de sesión. Solo exis
 - `tests` y `postman`: pruebas. `node tests/capturas.mjs` guarda capturas en `reports/`, después
   de `npm run build`.
 - `docs`: ciclos, decisiones y sistema de diseño.
+
+## Maqueta y producción
+
+`src/lib/sitio.ts` reúne la dirección del sitio y la marca `maqueta`. Con `maqueta: true` todas
+las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Para publicar el sitio
+definitivo se cambia a `false`.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  abogadosDeArea,
+  areasDe,
   areasPublicadas,
   articulosPublicados,
   soloVisibles,
@@ -77,4 +79,21 @@ describe('filtros de contenido', () => {
       expect(JSON.stringify(resultado)).not.toMatch(new RegExp(`${autor}|cerrada`));
     },
   );
+});
+
+describe('relaciones entre contenidos', () => {
+  const personas = [
+    { id: 'a', data: { areas: ['familia', 'cerrada'] } },
+    { id: 'b', data: { areas: ['penal'] } },
+  ];
+
+  it('RF-04 entrega los abogados de un área', () => {
+    expect(ids(abogadosDeArea(personas, 'familia'))).toEqual(['a']);
+    expect(abogadosDeArea(personas, 'otra')).toEqual([]);
+  });
+
+  it('RF-06 un perfil solo enlaza las áreas publicadas, en el orden del sitio', () => {
+    const publicadas = areasPublicadas([area('penal', 2), area('familia', 1)]);
+    expect(ids(areasDe(publicadas, ['penal', 'cerrada', 'familia']))).toEqual(['familia', 'penal']);
+  });
 });

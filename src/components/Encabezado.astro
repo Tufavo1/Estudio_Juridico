@@ -1,4 +1,5 @@
 ---
+import { estadoEnlace } from '../lib/presentacion';
 import cerrar from 'lucide-static/icons/x.svg?raw';
 import menu from 'lucide-static/icons/menu.svg?raw';
 
@@ -36,7 +37,7 @@ const enlaces = [
             <a
               href={href}
               class="hover:text-accion min-h-toque flex items-center hover:underline"
-              aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}
+              aria-current={estadoEnlace(Astro.url.pathname, href)}
             >
               {texto}
             </a>

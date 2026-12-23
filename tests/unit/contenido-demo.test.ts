@@ -79,6 +79,11 @@ describe('datos de demostración', () => {
     }
   });
 
+  it('RF-11 las imágenes de artículos no repiten las de otras secciones', () => {
+    const contenidos = imagenes().map((ruta) => readFileSync(ruta).toString('base64'));
+    expect(new Set(contenidos).size).toBe(contenidos.length);
+  });
+
   it('PU-25 las imágenes de demostración son válidas', () => {
     expect(imagenes().length).toBeGreaterThan(0);
     for (const ruta of imagenes()) {

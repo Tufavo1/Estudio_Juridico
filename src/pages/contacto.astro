@@ -1,0 +1,19 @@
+---
+import Base from '../components/Base.astro';
+import DatosContacto from '../components/DatosContacto.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Mapa from '../components/Mapa.astro';
+import { obtenerAjustes } from '../datos';
+
+const ajustes = await obtenerAjustes();
+const bajada = 'Escríbenos por WhatsApp o revisa dónde y cuándo atiende el Estudio.';
+---
+
+<Base titulo="Contacto" descripcion={bajada} ruta="/contacto" qrEnPie={false}>
+  <EncabezadoPagina titulo="Contacto" bajada={bajada} />
+  <div class="pagina pt-10 pb-seccion grid gap-10 lg:grid-cols-2">
+    <DatosContacto />
+    <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />
+  </div>
+  {/* El formulario de contacto se suma aquí, como una sección más. */}
+</Base>

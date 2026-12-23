@@ -1,0 +1,100 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../components/Base.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import LlamadoAccion from '../../components/LlamadoAccion.astro';
+import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
+import TarjetaPersona from '../../components/TarjetaPersona.astro';
+import Video from '../../components/Video.astro';
+import { obtenerContenido } from '../../datos';
+import { abogadosDeArea } from '../../lib/contenido/filtros';
+
+export async function getStaticPaths() {
+  const { areas, equipo, articulos } = await obtenerContenido();
+  return areas.map((area) => ({
+    params: { slug: area.id },
+    props: {
+      area,
+      abogados: abogadosDeArea(equipo, area.id),
+      relacionados: articulos.filter((a) => a.area?.id === area.id),
+    },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { area, abogados, relacionados } = Astro.props;
+const { titulo, resumen, imagen, video } = area.data;
+const { Content } = await render(area);
+const compartida = await getImage({ src: imagen, width: 1200 });
+---
+
+<Base
+  titulo={titulo}
+  descripcion={`${titulo}. ${resumen}`}
+  ruta={`/areas/${area.id}`}
+  imagen={compartida.src}
+>
+  <EncabezadoPagina
+    titulo={titulo}
+    bajada={resumen}
+    padres={[{ texto: 'Áreas', href: '/areas' }]}
+  />
+  <div class="pagina pt-10 pb-seccion grid gap-10 lg:grid-cols-2">
+    <div class="prosa">
+      <Content />
+    </div>
+    <div class="grid content-start gap-6">
+      <Image
+        src={imagen}
+        alt=""
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 64rem) 34rem, 100vw"
+        loading="eager"
+        class="rounded-panel aspect-3/2 w-full object-cover"
+      />
+      {video && <Video enlace={video} titulo={`Video sobre ${titulo}`} />}
+    </div>
+  </div>
+
+  {abogados.length > 0 && (
+    <section id="abogados" class="bg-superficie-suave py-seccion">
+      <div class="pagina">
+        <h2>Quiénes trabajan en esta área</h2>
+        <div class="mt-8 grid gap-6 md:grid-cols-2">
+          {abogados.map(({ id, data }) => (
+            <TarjetaPersona
+              id={id}
+              nombre={data.nombre}
+              cargo={data.cargo}
+              tituloProfesional={data.tituloProfesional}
+              foto={data.foto}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {relacionados.length > 0 && (
+    <section id="relacionados" class="pagina pt-seccion">
+      <h2>Artículos relacionados</h2>
+      <div class="mt-8 grid gap-8 md:grid-cols-3">
+        {relacionados.map(({ id, data, autor }) => (
+          <TarjetaArticulo
+            id={id}
+            titulo={data.titulo}
+            resumen={data.resumen}
+            fecha={data.fecha}
+            imagen={data.imagen}
+            autor={autor?.nombre}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <LlamadoAccion titulo="¿Tienes una consulta sobre esta área?" />
+</Base>

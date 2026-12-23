@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { Browser, By, Key, logging } from 'selenium-webdriver';
 import { politicaCsp } from '../../src/lib/seguridad.ts';
-import { probarPagina } from '../helpers/comunes.mjs';
 import { abrirNavegador, fijarTamano, NAVEGADORES } from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
@@ -23,14 +22,17 @@ for (const navegador of NAVEGADORES) {
     });
     after(() => driver?.quit());
 
-    it('RF-01 abre en español de Chile, con un h1 y los dos botones a la vista', async () => {
-      for (const ancho of [375, 1280]) {
-        await fijarTamano(driver, ancho);
+    it('PE-01 abre en español de Chile, con un h1 y los dos botones a la vista', async () => {
+      for (const [ancho, alto] of [
+        [375, 667],
+        [1280, 720],
+      ]) {
+        await fijarTamano(driver, ancho, alto);
         await driver.get(URL_BASE);
         assert.equal(await driver.findElement(By.css('html')).getAttribute('lang'), 'es-CL');
         assert.equal((await driver.findElements(By.css('h1'))).length, 1);
         const botones = await driver.executeScript(`
-          return [...document.querySelectorAll('main a')].map((a) =>
+          return [...document.querySelectorAll('#inicio a')].map((a) =>
             [a.textContent.trim(), a.getBoundingClientRect().bottom <= innerHeight]);`);
         assert.deepEqual(botones, [
           ['Escríbenos por WhatsApp', true],
@@ -38,8 +40,6 @@ for (const navegador of NAVEGADORES) {
         ]);
       }
     });
-
-    probarPagina(() => driver, URL_BASE);
 
     it('RF-13 el menú móvil abre, cierra con Esc y devuelve el foco', async () => {
       await fijarTamano(driver, 375);

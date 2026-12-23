@@ -3,6 +3,7 @@ titulo: 'Familia'
 icono: 'users'
 resumen: 'Ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.'
 imagen: '../../assets/contenido/areas/familia/imagen.webp'
+video: "https://youtu.be/w5wtpKbwqE8"
 orden: 1
 publicada: true
 ---

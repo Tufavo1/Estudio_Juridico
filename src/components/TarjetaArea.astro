@@ -3,13 +3,14 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
 interface Props {
+  nivel?: 'h2' | 'h3';
   id: string;
   titulo: string;
   resumen: string;
   imagen: ImageMetadata;
 }
 
-const { id, titulo, resumen, imagen } = Astro.props;
+const { id, titulo, resumen, imagen, nivel: Titulo = 'h3' } = Astro.props;
 ---
 
 <article class="border-borde relative border-t pt-4">
@@ -20,10 +21,10 @@ const { id, titulo, resumen, imagen } = Astro.props;
     sizes="(min-width: 48rem) 22rem, 100vw"
     class="rounded-panel aspect-3/2 w-full object-cover"
   />
-  <h3 class="mt-4">
+  <Titulo class="text-titulo-3 mt-4">
     <a href={`/areas/${id}`} class="hover:text-accion after:absolute after:inset-0 hover:underline">
       {titulo}
     </a>
-  </h3>
+  </Titulo>
   <p class="text-texto-suave mt-2">{resumen}</p>
 </article>

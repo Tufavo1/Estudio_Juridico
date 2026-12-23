@@ -27,7 +27,7 @@ describe('entornos', () => {
     for (const comando of ['build', 'preview'] as const) {
       const publicado = await configurar(comando);
       expect(publicado.rutas).toEqual([]);
-      expect(publicado.integraciones).toEqual(['@astrojs/cloudflare']);
+      expect(publicado.integraciones).toEqual(['@astrojs/cloudflare', '@astrojs/sitemap']);
     }
   });
 });
@@ -43,5 +43,12 @@ describe('configuración de seguridad', () => {
   it('PU-21 Astro usa la política definida y no resalta código', () => {
     expect(config.security?.csp).toEqual(politicaCsp());
     expect(config.markdown?.syntaxHighlight).toBe(false);
+  });
+});
+
+describe('direcciones', () => {
+  it('las páginas se sirven sin barra final, igual que su dirección canónica', () => {
+    expect(config.trailingSlash).toBe('never');
+    expect(config.build?.format).toBe('file');
   });
 });

@@ -3,7 +3,9 @@ import {
   enlaceCorto,
   enlaceMapa,
   esNumeroDeEjemplo,
+  estadoEnlace,
   formatearFecha,
+  textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
 
 describe('presentación de datos', () => {
@@ -30,5 +32,24 @@ describe('presentación de datos', () => {
     expect(enlaceCorto('https://wa.me/56900000000?text=Hola%20a%20todos')).toBe(
       'wa.me/56900000000',
     );
+  });
+
+  it('RF-23 no dice nada de la primera consulta mientras no esté confirmada', () => {
+    expect(textoPrimeraConsulta(undefined)).toBeNull();
+  });
+
+  it('RF-23 indica si es gratis o pagada y su valor', () => {
+    expect(textoPrimeraConsulta({ modalidad: 'gratis' })).toBe('La primera consulta es gratis.');
+    expect(textoPrimeraConsulta({ modalidad: 'pagada', valor: '[Por definir]' })).toBe(
+      'La primera consulta es pagada. Valor: [Por definir].',
+    );
+  });
+
+  it('RF-13 marca la página actual y la sección que la contiene', () => {
+    expect(estadoEnlace('/areas', '/areas')).toBe('page');
+    expect(estadoEnlace('/areas.html', '/areas')).toBe('page');
+    expect(estadoEnlace('/areas/familia', '/areas')).toBe('true');
+    expect(estadoEnlace('/areas-de-otro', '/areas')).toBeUndefined();
+    expect(estadoEnlace('/', '/areas')).toBeUndefined();
   });
 });

@@ -25,3 +25,20 @@ export function enlaceCorto(enlace: string): string {
   const { host, pathname } = new URL(enlace);
   return `${host}${pathname}`;
 }
+
+export function textoPrimeraConsulta(
+  consulta: { modalidad: string; valor?: string | undefined } | undefined,
+): string | null {
+  if (!consulta) return null;
+  return consulta.modalidad === 'gratis'
+    ? 'La primera consulta es gratis.'
+    : `La primera consulta es pagada. Valor: ${consulta.valor}.`;
+}
+
+/** Valor de `aria-current` de un enlace del menú según la dirección que se está viendo. */
+export function estadoEnlace(direccion: string, enlace: string): 'page' | 'true' | undefined {
+  // Al compilar, la dirección puede venir con la extensión del archivo.
+  const actual = direccion.replace(/\.html$/, '');
+  if (actual === enlace) return 'page';
+  return actual.startsWith(`${enlace}/`) ? 'true' : undefined;
+}

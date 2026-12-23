@@ -7,16 +7,17 @@ const porId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
 const porOrden = (a: Entrada<Ordenable>, b: Entrada<Ordenable>) =>
   a.data.orden - b.data.orden || porId(a, b);
 
-export function areasPublicadas<T extends Ordenable & { publicada: boolean }>(
-  areas: Entrada<T>[],
-): Entrada<T>[] {
+// Devuelven las mismas entradas que reciben, para no perder lo que la colección sabe de ellas.
+export function areasPublicadas<E extends Entrada<Ordenable & { publicada: boolean }>>(
+  areas: E[],
+): E[] {
   return areas.filter((area) => area.data.publicada).sort(porOrden);
 }
 
 /** Sirve para el equipo y los testimonios. */
-export function soloVisibles<T extends Ordenable & { visible: boolean }>(
-  entradas: Entrada<T>[],
-): Entrada<T>[] {
+export function soloVisibles<E extends Entrada<Ordenable & { visible: boolean }>>(
+  entradas: E[],
+): E[] {
   return entradas.filter((entrada) => entrada.data.visible).sort(porOrden);
 }
 
@@ -45,4 +46,16 @@ export function articulosPublicados<
         area: area ? { id: area.id, titulo: area.data.titulo } : null,
       };
     });
+}
+
+export function abogadosDeArea<E extends Entrada<{ areas: string[] }>>(
+  equipo: E[],
+  area: string,
+): E[] {
+  return equipo.filter((persona) => persona.data.areas.includes(area));
+}
+
+/** Parte de las áreas ya filtradas, así una oculta nunca se enlaza. */
+export function areasDe<E extends { id: string }>(areas: E[], ids: string[]): E[] {
+  return areas.filter((area) => ids.includes(area.id));
 }
