@@ -65,7 +65,10 @@ for (const navegador of NAVEGADORES) {
     };
     const resultado = async (patron) => {
       const caja = await el('#resultado-formulario');
-      await driver.wait(async () => patron.test(await caja.getText()), 8000, `sin ${patron}`);
+      let visto = '';
+      await driver
+        .wait(async () => patron.test((visto = await caja.getText())), 8000)
+        .catch(() => assert.fail(`sin ${patron}. Se ve: "${visto}"`));
       return caja.getText();
     };
     const enfocado = () => js('return document.activeElement.id');
@@ -115,7 +118,9 @@ for (const navegador of NAVEGADORES) {
         await js('return Boolean(arguments[0].closest("[aria-hidden=true]"))', trampa),
         true,
       );
-      assert.ok((await el('input[name="sitio_web"]').getRect()).width <= 1);
+      const ancho =
+        'return arguments[0].closest("[aria-hidden=true]").getBoundingClientRect().width';
+      assert.ok((await js(ancho, trampa)) <= 1);
     });
 
     it('PE-11 cada error aparece junto a su campo, con resumen y foco en el primero', async () => {

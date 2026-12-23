@@ -25,7 +25,8 @@ export async function enviarConsulta(
     cuerpo = ((await respuesta.json()) ?? {}) as Cuerpo;
   } catch (error) {
     if (senal.aborted) return { estado: 'tiempo' };
-    return { estado: error instanceof TypeError ? 'sin_conexion' : 'inesperado' };
+    // Por nombre: el error puede venir de otro contexto de ejecución.
+    return { estado: (error as Error).name === 'TypeError' ? 'sin_conexion' : 'inesperado' };
   }
 
   if (respuesta.status === 200 && cuerpo.ok === true) return { estado: 'exito' };
