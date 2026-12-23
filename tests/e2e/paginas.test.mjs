@@ -84,7 +84,9 @@ for (const navegador of NAVEGADORES) {
         '/Familia',
       ]);
       assert.deepEqual(await textos(driver, '#abogados h3'), ['Socio A']);
-      assert.deepEqual(await textos(driver, '#relacionados h3'), ['Artículo de ejemplo 1: lorem ipsum dolor sit amet']);
+      assert.deepEqual(await textos(driver, '#relacionados h3'), [
+        'Artículo de ejemplo 1: lorem ipsum dolor sit amet',
+      ]);
       assert.deepEqual(await textos(driver, '#accion a'), [
         'Escríbenos por WhatsApp',
         'Contáctanos',
