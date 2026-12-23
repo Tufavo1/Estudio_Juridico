@@ -1,11 +1,19 @@
 // Evidencia visual. Uso: npm run build && node tests/capturas.mjs (la carpeta se cambia con DESTINO)
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { Browser, By } from 'selenium-webdriver';
+import { capturar } from './helpers/captura.mjs';
 import { abrirNavegador, fijarTamano } from './helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from './helpers/servidor.mjs';
 
-const DESTINO = process.env.DESTINO ?? 'reports/ciclo-06';
+const DESTINO = process.env.DESTINO ?? 'reports/capturas';
+const PAGINAS = {
+  portada: '/',
+  area: '/areas/familia',
+  perfil: '/equipo/socio-a',
+  articulo: '/articulos/articulo-de-ejemplo-1',
+  contacto: '/contacto',
+};
 mkdirSync(DESTINO, { recursive: true });
 
 const detener = await iniciarVistaPrevia();
@@ -45,21 +53,17 @@ const ESTADOS = {
   },
 };
 
-async function guardar(nombre, ancho) {
-  // La ventana toma el alto del documento para que la captura sea de página completa.
-  const alto = await js('return document.documentElement.scrollHeight');
-  await fijarTamano(driver, ancho, alto);
-  await driver.executeAsyncScript(`
-    const listo = arguments[arguments.length - 1];
-    for (const imagen of document.images) imagen.loading = 'eager';
-    document.fonts.ready
-      .then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
-      .then(listo);`);
-  await esperar(300);
-  writeFileSync(`${DESTINO}/${nombre}-${ancho}.png`, await driver.takeScreenshot(), 'base64');
-}
+const guardar = (nombre, ancho) =>
+  capturar(driver, null, ancho, `${DESTINO}/${nombre}-${ancho}.png`);
 
 try {
+  for (const ancho of [375, 768, 1440]) {
+    for (const [nombre, ruta] of Object.entries(PAGINAS)) {
+      await fijarTamano(driver, ancho, 900);
+      await driver.get(URL_BASE + ruta);
+      await guardar(nombre, ancho);
+    }
+  }
   for (const ancho of [375, 1440]) {
     for (const [estado, preparar] of Object.entries(ESTADOS)) {
       await fijarTamano(driver, ancho, 900);
@@ -69,9 +73,6 @@ try {
       await guardar(`contacto-${estado}`, ancho);
     }
   }
-  await fijarTamano(driver, 1440, 900);
-  await driver.get(URL_BASE);
-  await guardar('portada', 1440);
 } finally {
   await driver.quit();
   detener();
