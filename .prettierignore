@@ -1,0 +1,7 @@
+dist/
+.astro/
+.cloudflare/
+.wrangler/
+coverage/
+reports/
+package-lock.json
