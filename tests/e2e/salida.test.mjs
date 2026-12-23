@@ -88,6 +88,29 @@ describe('Salida compilada', () => {
     }
   });
 
+  it('los llamados a la acción llegan al formulario, que no se repite en la portada', () => {
+    assert.match(leer('contacto.html'), /<section id="formulario"/);
+    assert.equal([...leer('contacto.html').matchAll(/<form\b/g)].length, 1);
+    assert.doesNotMatch(leer('index.html'), /<form\b/);
+    for (const archivo of ['index.html', 'areas/familia.html']) {
+      assert.match(leer(archivo), /href="\/contacto#formulario"/, archivo);
+    }
+  });
+
+  it('el panel no existe y las rutas de la API responden como corresponde', async () => {
+    for (const [ruta, estado] of [
+      ['/keystatic', 404],
+      ['/api/keystatic/tree', 404],
+      ['/api/no-existe', 404],
+      ['/api', 404],
+      ['/api/contacto', 405],
+    ]) {
+      const respuesta = await fetch(URL_BASE + ruta);
+      assert.equal(respuesta.status, estado, ruta);
+      assert.equal(respuesta.headers.get('x-content-type-options'), 'nosniff', ruta);
+    }
+  });
+
   it('PE-05 lo inexistente y lo oculto responde 404 con enlaces de ayuda', async () => {
     for (const ruta of NO_EXISTEN) {
       const respuesta = await fetch(URL_BASE + ruta);
@@ -193,6 +216,20 @@ describe('Salida compilada', () => {
       const contenido = readFileSync(ruta, 'utf8');
       for (const oculto of OCULTOS) assert.ok(!contenido.includes(oculto), `${ruta}: ${oculto}`);
       assert.ok(!OCULTOS.some((oculto) => ruta.includes(oculto)), ruta);
+    }
+  });
+
+  it('RF-07 el código del servidor tampoco lleva contenido oculto', () => {
+    const raiz = '.cloudflare/output/v1/workers';
+    const publicados = readdirSync(raiz, { recursive: true, withFileTypes: true }).filter((e) =>
+      e.isFile(),
+    );
+    assert.ok(publicados.some((e) => e.name.endsWith('.mjs') || e.name.endsWith('.js')));
+    for (const archivo of publicados) {
+      const contenido = readFileSync(`${archivo.parentPath}/${archivo.name}`, 'utf8');
+      for (const oculto of OCULTOS) {
+        assert.ok(!contenido.includes(oculto), `${archivo.name}: ${oculto}`);
+      }
     }
   });
 
