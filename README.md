@@ -54,3 +54,6 @@ El panel guarda archivos en `src/content` y no pide inicio de sesión. Solo exis
 `src/lib/sitio.ts` reúne la dirección del sitio y la marca `maqueta`. Con `maqueta: true` todas
 las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Para publicar el sitio
 definitivo se cambia a `false`.
+
+Con `maqueta: false` el formulario responde que no pudo enviar (502) hasta que existan los
+adaptadores reales. Ver `docs/decisiones/0002-adaptadores-simulados.md`.
