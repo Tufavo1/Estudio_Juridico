@@ -5,3 +5,5 @@ dist/
 coverage/
 reports/
 package-lock.json
+# Lo escribe el panel, con su propio formato.
+src/content/

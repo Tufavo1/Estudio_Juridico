@@ -1,11 +1,5 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
-import {
-  ESTADOS,
-  ICONOS,
-  LARGO_RESUMEN,
-  MODALIDADES,
-  PATRONES,
-} from './src/lib/contenido/limites';
+import { ESTADOS, ICONOS, LARGO_RESUMEN, MODALIDADES, PATRONES } from './src/lib/contenido/limites';
 import { slugDesdeTitulo } from './src/lib/slug';
 
 const conTexto = { regex: PATRONES.conTexto, message: 'Este campo es obligatorio.' };

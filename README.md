@@ -16,6 +16,9 @@ npm run dev
 
 El sitio queda en `http://127.0.0.1:4321` y el panel en `http://127.0.0.1:4321/keystatic`.
 
+La muestra de componentes queda en `http://127.0.0.1:4321/muestra` y, como el panel, solo existe
+con `npm run dev`.
+
 El panel guarda archivos en `src/content` y no pide inicio de sesión. Solo existe con
 `npm run dev`. No se debe usar `--host`, porque dejaría el panel abierto a la red.
 
@@ -37,9 +40,11 @@ El panel guarda archivos en `src/content` y no pide inicio de sesión. Solo exis
 ## Carpetas
 
 - `src/pages`: páginas.
+- `src/components`: componentes. `src/dev`: la muestra.
 - `src/lib`: lógica sin interfaz, con pruebas.
 - `src/styles/global.css`: colores y tipografías.
 - `src/content`: contenido que edita el panel.
 - `src/integrations`: separación entre desarrollo y compilación.
-- `tests` y `postman`: pruebas.
-- `docs`: ciclos y decisiones.
+- `tests` y `postman`: pruebas. `node tests/capturas.mjs` guarda capturas en `reports/`, después
+  de `npm run build`.
+- `docs`: ciclos, decisiones y sistema de diseño.
