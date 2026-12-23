@@ -39,7 +39,10 @@ describe('Contenido que no se puede publicar', () => {
   it('explica la entrevista incompleta', () => {
     const informe = fallo((copia) => {
       const ruta = copia.ruta('src/content/portada/index.yaml');
-      writeFileSync(ruta, readFileSync(ruta, 'utf8').replace(/^ +enlace:.*$/m, "  enlace: ''"));
+      const original = readFileSync(ruta, 'utf8');
+      const sinEnlace = original.replace(/('?enlace'?:).*$/m, "$1 '',");
+      assert.notEqual(sinEnlace, original);
+      writeFileSync(ruta, sinEnlace);
     });
     assert.match(informe, /La entrevista está incompleta: falta enlace/);
   });
