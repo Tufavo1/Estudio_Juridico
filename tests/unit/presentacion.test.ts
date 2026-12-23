@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { enlaceMapa, esNumeroDeEjemplo, formatearFecha } from '../../src/lib/presentacion';
+import {
+  enlaceCorto,
+  enlaceMapa,
+  esNumeroDeEjemplo,
+  formatearFecha,
+} from '../../src/lib/presentacion';
 
 describe('presentación de datos', () => {
   it('RF-11 escribe la fecha en español sin correrla por la zona horaria', () => {
@@ -19,5 +24,11 @@ describe('presentación de datos', () => {
     expect(esNumeroDeEjemplo('+56 9 0000 0000')).toBe(true);
     expect(esNumeroDeEjemplo('912345678')).toBe(false);
     expect(esNumeroDeEjemplo('[Por definir]')).toBe(false);
+  });
+
+  it('RF-16 escribe el enlace sin protocolo ni mensaje, para poder copiarlo a mano', () => {
+    expect(enlaceCorto('https://wa.me/56900000000?text=Hola%20a%20todos')).toBe(
+      'wa.me/56900000000',
+    );
   });
 });

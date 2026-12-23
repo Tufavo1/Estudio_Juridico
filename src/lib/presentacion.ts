@@ -19,3 +19,7 @@ export function enlaceMapa(mapa: string): string | null {
 export function esNumeroDeEjemplo(telefono: string): boolean {
   return normalizarTelefono(telefono) === '+56900000000';
 }
+
+export function enlaceCorto(_enlace: string): string {
+  throw new Error('sin implementar');
+}
