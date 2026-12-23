@@ -227,3 +227,19 @@ body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
     animation-duration: 0.01ms !important;
   }
 }
+
+/*
+ * El formulario se dibuja desde el principio para que la página no salte. Sin JavaScript se cambia
+ * por el aviso.
+ */
+@media (scripting: enabled) {
+  #sin-formulario {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  #formulario-contacto {
+    display: none;
+  }
+}

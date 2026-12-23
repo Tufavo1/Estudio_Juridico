@@ -4,9 +4,10 @@ interface Props {
   href?: string;
   tipo?: 'button' | 'submit';
   id?: string;
+  desactivado?: boolean;
 }
 
-const { variante = 'primaria', href, tipo = 'button', id } = Astro.props;
+const { variante = 'primaria', href, tipo = 'button', id, desactivado } = Astro.props;
 const Elemento = href ? 'a' : 'button';
 const estilos = {
   primaria:
@@ -27,6 +28,7 @@ const estilos = {
   id={id}
   href={href}
   type={href ? undefined : tipo}
+  disabled={desactivado}
   class:list={[
     'min-h-toque inline-flex cursor-pointer items-center justify-center py-2 text-center font-medium transition-colors',
     estilos[variante],

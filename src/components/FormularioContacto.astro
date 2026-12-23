@@ -37,7 +37,6 @@ const exito = SITIO.maqueta
     class="mt-6 grid gap-6"
     method="post"
     novalidate
-    hidden
     data-limite="15000"
     data-exito={exito}
     data-pase={SITIO.maqueta ? PASE_SIMULADO : ''}
@@ -137,7 +136,7 @@ const exito = SITIO.maqueta
     </div>
 
     <div>
-      <Boton tipo="submit" id="enviar">
+      <Boton tipo="submit" id="enviar" desactivado>
         Enviar consulta
       </Boton>
     </div>
@@ -279,6 +278,6 @@ const exito = SITIO.maqueta
     informar(envio);
   });
 
-  formulario.hidden = false;
-  document.querySelector('#sin-formulario')!.remove();
+  // Hasta aquí el botón está desactivado, para que no se envíe sin revisar.
+  boton.disabled = false;
 </script>
