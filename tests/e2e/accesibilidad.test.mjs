@@ -146,6 +146,39 @@ describe('Accesibilidad más allá de axe-core', () => {
     });
   });
 
+  it('las migas dejan el mismo espacio a cada lado de la barra, con 44 px de área táctil', async () => {
+    for (const ancho of [375, 1280]) {
+      await fijarTamano(driver, ancho);
+      for (const ruta of ['/contacto', '/areas/familia', '/equipo/socio-a', '/areas']) {
+        await driver.get(URL_BASE + ruta);
+        const migas = await driver.executeScript(`
+          const texto = (e) => {
+            const rango = document.createRange();
+            rango.selectNodeContents(e);
+            return rango.getBoundingClientRect();
+          };
+          const pasos = [...document.querySelectorAll('nav[aria-label="Migas de pan"] li')];
+          return {
+            espacios: pasos.slice(1).map((li, i) => {
+              const barra = li.firstElementChild.getBoundingClientRect();
+              const antes = texto(pasos[i].lastElementChild);
+              const despues = texto(li.lastElementChild);
+              return Math.abs(barra.left - antes.right - (despues.left - barra.right));
+            }),
+            areas: pasos.flatMap((li) => [...li.querySelectorAll('a')]).map((a) => {
+              const r = a.getBoundingClientRect();
+              return [r.width, r.height];
+            }),
+          };`);
+        assert.ok(migas.espacios.length > 0, ruta);
+        for (const diferencia of migas.espacios) {
+          assert.ok(diferencia < 1, `${ruta} ${ancho}: difieren ${diferencia}`);
+        }
+        for (const [w, h] of migas.areas) assert.ok(w >= 44 && h >= 44, `${ruta}: ${w}x${h}`);
+      }
+    }
+  });
+
   it('2.3.3 con movimiento reducido no hay transiciones ni desplazamiento suave', async () => {
     await emular(driver, [{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await enCadaPagina(1280, async (ruta) => {
@@ -177,7 +210,7 @@ describe('Accesibilidad más allá de axe-core', () => {
           .map((e) => e.outerHTML.slice(0, 90));`);
       assert.deepEqual(sinBorde, [], ruta);
     });
-    mkdirSync('reports/ciclo-06', { recursive: true });
+    mkdirSync('reports/pruebas', { recursive: true });
     for (const [nombre, ruta] of [
       ['portada', '/'],
       ['contacto', '/contacto'],
@@ -186,7 +219,7 @@ describe('Accesibilidad más allá de axe-core', () => {
         driver,
         URL_BASE + ruta,
         375,
-        `reports/ciclo-06/colores-forzados-${nombre}.png`,
+        `reports/pruebas/colores-forzados-${nombre}.png`,
       );
     }
     await emular(driver, []);

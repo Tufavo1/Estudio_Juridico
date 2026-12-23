@@ -1,70 +1,97 @@
 # Sitio web del Estudio
 
-Maqueta funcional. El nombre del cliente, el dominio ([dominio]) y los datos legales están [Por definir].
+Maqueta funcional, versión 0.1.0. El nombre del cliente, el dominio ([dominio]) y los datos
+legales están [Por definir]. Todo el contenido es de ejemplo.
 
-## Requisitos
+## Instalar
 
-- Node 22.23.4 (ver `.nvmrc`).
-- Chrome y Firefox para las pruebas en navegador.
-
-## Uso
+Requiere Node 22.23.4 (ver `.nvmrc`), y Chrome y Firefox para las pruebas en navegador.
 
 ```sh
 npm ci
+```
+
+## Ver el sitio
+
+```sh
 npm run dev
 ```
 
-El sitio queda en `http://127.0.0.1:4321` y el panel en `http://127.0.0.1:4321/keystatic`.
+El sitio queda en `http://127.0.0.1:4321`.
 
-La muestra de componentes queda en `http://127.0.0.1:4321/muestra` y, como el panel, solo existe
-con `npm run dev`.
+Para verlo como se publicará, con el formulario funcionando:
 
-El panel guarda archivos en `src/content` y no pide inicio de sesión. Solo existe con
-`npm run dev`. No se debe usar `--host`, porque dejaría el panel abierto a la red.
+```sh
+npm run build
+npm run preview
+```
 
-## Comandos
+## Abrir el panel
+
+Con `npm run dev`, el panel está en `http://127.0.0.1:4321/keystatic`. Guarda archivos en
+`src/content` y no pide inicio de sesión, por eso solo existe en desarrollo. No se debe usar
+`--host`, porque dejaría el panel abierto a la red. Ver [la guía del panel](docs/guia-panel.md).
+
+La muestra de componentes está en `/muestra`, también solo en desarrollo.
+
+## Verificar
+
+```sh
+npm run verificar
+```
+
+Corre formato, estilo, tipos, pruebas unitarias con cobertura, búsqueda de claves y auditoría,
+compila, y luego corre las pruebas en navegador y del servicio. Las partes independientes corren a
+la vez. En un equipo de 16 hilos tarda cerca de un minuto. Termina con error si algo falla.
 
 | Comando                 | Qué hace                                              |
 | ----------------------- | ----------------------------------------------------- |
 | `npm run build`         | Compila el sitio en `.cloudflare/output`              |
-| `npm run preview`       | Sirve la compilación en el runtime de Workers         |
 | `npm run check`         | Revisa tipos                                          |
 | `npm run lint`          | Revisa el código                                      |
 | `npm run format`        | Aplica el formato                                     |
 | `npm run format:check`  | Comprueba el formato                                  |
 | `npm test`              | Pruebas unitarias                                     |
 | `npm run test:coverage` | Pruebas unitarias con cobertura                       |
-| `npm run test:e2e`      | Pruebas en Chrome y Firefox. Requiere `npm run build` |
+| `npm run test:e2e`      | Pruebas en navegador. Requiere `npm run build`        |
 | `npm run test:api`      | Pruebas de rutas con Newman. Requiere `npm run build` |
 | `npm run secretos`      | Busca claves en los archivos y en el historial        |
 | `npm run auditoria`     | Informa las vulnerabilidades altas y críticas         |
-| `npm run verificar`     | Corre todo lo que corre la integración continua       |
 
 Mediciones que se corren a mano, después de `npm run build`:
 
-- `node tests/lighthouse.mjs`: Lighthouse móvil. Descarga la versión fija con `npx`.
+- `node tests/lighthouse.mjs`: Lighthouse móvil. Descarga la versión fija con `npx` y tarda varios
+  minutos, porque mide una página a la vez.
 - `node tests/carga.mjs`: carga breve y local del servicio de contacto.
+- `node tests/capturas.mjs`: capturas en `reports/capturas`.
 
-El panel no permite limitar las imágenes al subirlas. Si una pesa más de 5 MB o no es JPG, PNG o
-WebP, la compilación falla y la versión anterior sigue en línea.
+## Estructura
 
-## Carpetas
+| Carpeta            | Contenido                                       |
+| ------------------ | ----------------------------------------------- |
+| `src/pages`        | Páginas y rutas del servidor                    |
+| `src/components`   | Componentes. La muestra está en `src/dev`       |
+| `src/lib`          | Lógica sin interfaz, con pruebas unitarias      |
+| `src/content`      | Contenido que edita el panel                    |
+| `src/assets`       | Imágenes                                        |
+| `src/styles`       | `global.css`, con los colores y las tipografías |
+| `src/integrations` | Diferencias entre desarrollo y compilación      |
+| `scripts`          | Verificación y búsqueda de claves               |
+| `tests`, `postman` | Pruebas                                         |
+| `docs`             | Documentación                                   |
 
-- `src/pages`: páginas.
-- `src/components`: componentes. `src/dev`: la muestra.
-- `src/lib`: lógica sin interfaz, con pruebas.
-- `src/styles/global.css`: colores y tipografías.
-- `src/content`: contenido que edita el panel.
-- `src/integrations`: separación entre desarrollo y compilación.
-- `tests` y `postman`: pruebas. `node tests/capturas.mjs` guarda capturas en `reports/`, después
-  de `npm run build`.
-- `docs`: ciclos, decisiones y sistema de diseño.
+## Documentación
+
+- [Arquitectura](docs/arquitectura.md) y [decisiones](docs/decisiones)
+- [Guía del panel](docs/guia-panel.md)
+- [Publicación](docs/publicacion.md)
+- [Pendientes](docs/pendientes.md)
+- [Pruebas](docs/pruebas.md), [seguridad](docs/seguridad.md) y
+  [sistema de diseño](docs/sistema-de-diseno.md)
+- [Informe final](docs/informe-final.md) y [ciclos de trabajo](docs/ciclos)
 
 ## Maqueta y producción
 
 `src/lib/sitio.ts` reúne la dirección del sitio y la marca `maqueta`. Con `maqueta: true` todas
-las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Para publicar el sitio
-definitivo se cambia a `false`.
-
-Con `maqueta: false` el formulario responde que no pudo enviar (502) hasta que existan los
-adaptadores reales. Ver `docs/decisiones/0002-adaptadores-simulados.md`.
+las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Con `maqueta: false`
+el formulario responde que no pudo enviar (502) hasta que existan los adaptadores reales.

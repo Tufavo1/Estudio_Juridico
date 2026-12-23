@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { setTimeout as esperar } from 'node:timers/promises';
 
-export const URL_BASE = 'http://127.0.0.1:4329';
-export const URL_DESARROLLO = 'http://127.0.0.1:4330';
+// `npm run verificar` da puertos distintos a cada grupo de pruebas que corre a la vez.
+const PUERTO = Number(process.env.PUERTO_PRUEBAS ?? 4329);
+export const URL_BASE = `http://127.0.0.1:${PUERTO}`;
+export const URL_DESARROLLO = `http://127.0.0.1:${PUERTO + 1}`;
 
 const responde = (url) =>
   fetch(url).then(
@@ -19,7 +21,16 @@ async function iniciar(comando, base, { salida, raiz = process.cwd() } = {}) {
   const { port } = new URL(base);
   const proceso = spawn(
     process.execPath,
-    ['node_modules/astro/bin/astro.mjs', comando, '--host', '127.0.0.1', '--port', port],
+    // Sin --ignore-lock Astro admite un solo servidor por proyecto, y los grupos corren a la vez.
+    [
+      'node_modules/astro/bin/astro.mjs',
+      comando,
+      '--host',
+      '127.0.0.1',
+      '--port',
+      port,
+      '--ignore-lock',
+    ],
     {
       cwd: raiz,
       stdio: ['ignore', salida ? 'pipe' : 'ignore', salida ? 'pipe' : 'inherit'],

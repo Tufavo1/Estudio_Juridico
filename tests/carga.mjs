@@ -76,7 +76,7 @@ const informe = {
   errores: errores.length,
   tiposDeError: [...new Set(errores.map((r) => r.estado))],
 };
-mkdirSync('reports/ciclo-06', { recursive: true });
-writeFileSync('reports/ciclo-06/carga-local.json', JSON.stringify(informe, null, 2));
+mkdirSync('reports/mediciones', { recursive: true });
+writeFileSync('reports/mediciones/carga-local.json', JSON.stringify(informe, null, 2));
 console.log(informe);
 if (errores.length > 0) process.exitCode = 1;

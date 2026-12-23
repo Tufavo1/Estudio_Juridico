@@ -14,7 +14,7 @@ import {
 } from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
-const CAPTURAS = 'reports/ciclo-06';
+const CAPTURAS = 'reports/pruebas';
 const LARGA = 'Supercalifragilisticoespialidoso'.repeat(3);
 const TITULO = `Título muy largo de prueba ${'con muchas palabras seguidas '.repeat(5)}y ${LARGA}`;
 const RESUMEN = `${LARGA} `.padEnd(LARGO_RESUMEN, 'resumen al máximo ').slice(0, LARGO_RESUMEN);

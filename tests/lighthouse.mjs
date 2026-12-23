@@ -84,9 +84,9 @@ try {
   rmSync(carpeta, { recursive: true, force: true });
 }
 
-mkdirSync('reports/ciclo-06', { recursive: true });
+mkdirSync('reports/mediciones', { recursive: true });
 const nombre = sinMaqueta ? 'lighthouse-temporal-sin-maqueta' : 'lighthouse';
-writeFileSync(`reports/ciclo-06/${nombre}.json`, JSON.stringify(resumen, null, 2));
+writeFileSync(`reports/mediciones/${nombre}.json`, JSON.stringify(resumen, null, 2));
 console.log(
   `Lighthouse ${VERSION}, móvil, mediana de ${CORRIDAS}. Chrome ${execFileSync('google-chrome', ['--version'], { encoding: 'utf8' }).trim()}.`,
 );
