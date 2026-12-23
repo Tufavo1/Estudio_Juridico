@@ -1,3 +1,7 @@
+import type { AstroUserConfig } from 'astro';
+
+type PoliticaCsp = Extract<NonNullable<NonNullable<AstroUserConfig['security']>['csp']>, object>;
+
 export const ORIGENES = {
   turnstile: 'https://challenges.cloudflare.com',
   youtube: 'https://www.youtube-nocookie.com',
@@ -9,7 +13,7 @@ export const ORIGENES = {
  * Parte de la política que Astro pone en una etiqueta meta, con los hashes de sus scripts y
  * estilos. Se entrega a `security.csp`.
  */
-export function politicaCsp() {
+export function politicaCsp(): PoliticaCsp {
   const marcos = [ORIGENES.turnstile, ORIGENES.youtube, ORIGENES.vimeo, ORIGENES.mapa];
   return {
     directives: [
