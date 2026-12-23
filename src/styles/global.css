@@ -138,24 +138,30 @@
     margin-inline: auto;
     padding-inline: var(--spacing-margen);
   }
+}
 
-  /*
-   * El menú se pliega solo en pantallas angostas y si hay JavaScript. Sin él, los enlaces
-   * quedan a la vista.
-   */
+/*
+ * Fuera de las capas para que ganen a las clases de utilidad.
+ * El menú se pliega solo en pantallas angostas y si hay JavaScript. Sin él, los enlaces quedan
+ * a la vista.
+ */
+.menu-boton {
+  display: none;
+}
+
+@media (width < 48rem) and (scripting: enabled) {
   .menu-boton {
+    display: inline-flex;
+  }
+
+  .menu-lista:not([data-abierto]) {
     display: none;
   }
+}
 
-  @media (width < 48rem) and (scripting: enabled) {
-    .menu-boton {
-      display: inline-flex;
-    }
-
-    .menu-lista:not([data-abierto]) {
-      display: none;
-    }
-  }
+/* Al escribir, el botón flotante se aparta para no tapar el campo. */
+body:has(:is(input, select, textarea):focus) #whatsapp-flotante {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,34 +1,48 @@
 import { spawn } from 'node:child_process';
 import { setTimeout as esperar } from 'node:timers/promises';
 
-const PUERTO = 4329;
-export const URL_BASE = `http://127.0.0.1:${PUERTO}`;
+export const URL_BASE = 'http://127.0.0.1:4329';
+export const URL_DESARROLLO = 'http://127.0.0.1:4330';
 
-const responde = () =>
-  fetch(URL_BASE).then(
+const responde = (url) =>
+  fetch(url).then(
     (respuesta) => respuesta.ok,
     () => false,
   );
 
-/** Levanta `astro preview` sobre la última compilación y devuelve cómo detenerlo. */
-export async function iniciarVistaPrevia() {
-  if (await responde()) {
-    throw new Error(`El puerto ${PUERTO} ya está ocupado. No se probará un servidor ajeno.`);
+async function iniciar(comando, base) {
+  if (await responde(base)) {
+    throw new Error(`${base} ya está ocupado. No se probará un servidor ajeno.`);
   }
 
+  const { port } = new URL(base);
   const proceso = spawn(
     process.execPath,
-    ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', `${PUERTO}`],
-    // La variable impide que Astro se pase a segundo plano y quede sin dueño.
-    { stdio: 'inherit', env: { ...process.env, ASTRO_PREVIEW_BACKGROUND: '1' } },
+    ['node_modules/astro/bin/astro.mjs', comando, '--host', '127.0.0.1', '--port', port],
+    {
+      stdio: ['ignore', 'ignore', 'inherit'],
+      // Las variables impiden que Astro se pase a segundo plano y quede sin dueño.
+      env: { ...process.env, ASTRO_PREVIEW_BACKGROUND: '1', ASTRO_DEV_BACKGROUND: '1' },
+    },
   );
   const detener = () => proceso.kill();
 
-  for (let intento = 0; intento < 100; intento += 1) {
+  for (let intento = 0; intento < 150; intento += 1) {
     if (proceso.exitCode !== null) break;
-    if (await responde()) return detener;
+    if (await responde(base)) return detener;
     await esperar(200);
   }
   detener();
-  throw new Error('La vista previa no respondió. Ejecutar antes `npm run build`.');
+  throw new Error(`\`astro ${comando}\` no respondió en ${base}.`);
+}
+
+/** Sirve la última compilación en el runtime de Workers. Requiere `npm run build`. */
+export const iniciarVistaPrevia = () => iniciar('preview', URL_BASE);
+
+export async function iniciarDesarrollo() {
+  const detener = await iniciar('dev', URL_DESARROLLO);
+  // La primera visita hace que Vite prepare dependencias y recargue.
+  for (const ruta of ['/muestra', '/keystatic']) await fetch(URL_DESARROLLO + ruta);
+  await esperar(1500);
+  return detener;
 }
