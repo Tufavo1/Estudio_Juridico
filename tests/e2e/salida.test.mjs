@@ -264,13 +264,16 @@ describe('Salida compilada', () => {
     const privacidad = texto(leer('privacidad.html'));
     for (const dicho of [
       /nombre, un correo o un teléfono, el tipo de consulta y el mensaje/,
-      /no se envían ni se guardan/,
+      /no llega al Estudio ni se guarda/,
       /llegará[n]? al correo del Estudio sin guardarse en el sitio/,
       /Turnstile/,
     ]) {
       assert.match(privacidad, dicho);
     }
     assert.doesNotMatch(privacidad, /no tiene formulario/);
-    assert.match(texto(leer('aviso-legal.html')), /formulario/);
+    assert.match(texto(leer('aviso-legal.html')), /no llega al Estudio/);
+    for (const archivo of ['privacidad.html', 'aviso-legal.html', 'contacto.html']) {
+      assert.doesNotMatch(leer(archivo), /no se envía/, archivo);
+    }
   });
 });

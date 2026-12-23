@@ -80,6 +80,27 @@ for (const navegador of NAVEGADORES) {
       }
     };
 
+    it('en el teléfono, WhatsApp y el formulario son lo primero', async () => {
+      await fijarTamano(driver, 375, 667);
+      await driver.get(PAGINA);
+      const [whatsapp, nombre, datos] = await js(`
+        const caja = (s) => document.querySelector(s).getBoundingClientRect();
+        return [caja('main a[href^="https://wa.me/"]'), caja('#campo-nombre'), caja('#datos')]
+          .map((c) => ({ arriba: c.top, abajo: c.bottom }));`);
+      assert.ok(whatsapp.abajo <= 667, `WhatsApp termina en ${whatsapp.abajo}`);
+      assert.ok(nombre.abajo <= 667, `el primer campo termina en ${nombre.abajo}`);
+      assert.ok(datos.arriba > nombre.abajo);
+      assert.match(await el('main h1 + p').getText(), /formulario/);
+    });
+
+    it('en escritorio usa dos columnas', async () => {
+      const [formulario, datos] = await js(`
+        return ['#formulario', '#datos'].map((s) => document.querySelector(s).getBoundingClientRect())
+          .map((c) => ({ izquierda: c.left, derecha: c.right, arriba: c.top }));`);
+      assert.ok(datos.izquierda >= formulario.derecha);
+      assert.ok(Math.abs(datos.arriba - formulario.arriba) < 2);
+    });
+
     it('PE-10 la casilla viene desmarcada y sin marcarla no se envía', async () => {
       assert.equal(await el('#campo-consentimiento').isSelected(), false);
       await completar({ consentir: false });
@@ -97,7 +118,7 @@ for (const navegador of NAVEGADORES) {
           .map((p) => p.textContent).join(' ');`);
       assert.match(texto, /no crea una relación abogado-cliente/);
       assert.match(texto, /No incluyas detalles privados/);
-      assert.match(texto, /no se envía ni se guarda/);
+      assert.match(texto, /tu consulta se revisa, pero no llega al Estudio ni se guarda/);
     });
 
     it('ayuda a escribir y esconde el campo trampa', async () => {
@@ -157,7 +178,7 @@ for (const navegador of NAVEGADORES) {
     it('PE-12 un envío válido confirma la simulación y limpia el formulario', async () => {
       await completar();
       await pulsar('#enviar');
-      await resultado(/simulación/);
+      assert.match(await resultado(/simulación/), /no llegó al Estudio ni se guardó/);
       assert.equal(await enfocado(), 'resultado-formulario');
       for (const campo of CAMPOS.slice(0, 5)) {
         assert.equal(await el(`#campo-${campo}`).getAttribute('value'), '', campo);
