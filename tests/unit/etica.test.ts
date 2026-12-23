@@ -22,6 +22,8 @@ describe('detectarFrasesProhibidas', () => {
     'Aseguramos el triunfo',
     'No lo dude, resultado garantizado',
     'Sin duda garantizamos el resultado',
+    'No dude que garantizamos su libertad',
+    'No lo dudes y confía en un éxito asegurado',
     'No espere más porque con nosotros su éxito está garantizado',
   ])('PU-23 detecta "%s"', (texto) => {
     expect(detectarFrasesProhibidas(texto)).not.toEqual([]);
