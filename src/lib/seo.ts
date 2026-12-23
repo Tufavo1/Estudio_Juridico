@@ -1,3 +1,4 @@
+import { esNumeroDeEjemplo } from './presentacion';
 import { normalizarTelefono } from './whatsapp';
 
 export type Pagina = { titulo?: string; descripcion: string; ruta: string; imagen?: string };
@@ -81,7 +82,10 @@ export function datosEstructurados(estudio: DatosEstudio, url: string): Record<s
       addressCountry: 'CL',
     },
     email: definido(estudio.correo),
-    telephone: normalizarTelefono(estudio.whatsapp) ?? undefined,
+    // El número de ejemplo no se entrega a los buscadores como si fuera del estudio.
+    telephone: esNumeroDeEjemplo(estudio.whatsapp)
+      ? undefined
+      : (normalizarTelefono(estudio.whatsapp) ?? undefined),
     sameAs: estudio.redes.length > 0 ? estudio.redes.map((red) => red.url) : undefined,
   };
   return Object.fromEntries(Object.entries(datos).filter(([, valor]) => valor !== undefined));

@@ -74,6 +74,11 @@ describe('datos estructurados', () => {
     });
   });
 
+  it('PU-20 no publica el teléfono mientras sea de ejemplo', () => {
+    const datos = datosEstructurados({ ...sinDatos, whatsapp: '+56 9 0000 0000' }, sitio.url);
+    expect(datos).not.toHaveProperty('telephone');
+  });
+
   it('PU-20 incluye los datos definidos', () => {
     const datos = datosEstructurados(
       {

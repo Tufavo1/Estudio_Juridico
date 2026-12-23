@@ -10,7 +10,8 @@ const responde = (url) =>
     () => false,
   );
 
-async function iniciar(comando, base) {
+// Con `salida` se junta lo que el servidor escribe, para revisar sus registros.
+async function iniciar(comando, base, salida) {
   if (await responde(base)) {
     throw new Error(`${base} ya está ocupado. No se probará un servidor ajeno.`);
   }
@@ -20,11 +21,14 @@ async function iniciar(comando, base) {
     process.execPath,
     ['node_modules/astro/bin/astro.mjs', comando, '--host', '127.0.0.1', '--port', port],
     {
-      stdio: ['ignore', 'ignore', 'inherit'],
+      stdio: ['ignore', salida ? 'pipe' : 'ignore', salida ? 'pipe' : 'inherit'],
       // Las variables impiden que Astro se pase a segundo plano y quede sin dueño.
       env: { ...process.env, ASTRO_PREVIEW_BACKGROUND: '1', ASTRO_DEV_BACKGROUND: '1' },
     },
   );
+  for (const canal of [proceso.stdout, proceso.stderr]) {
+    canal?.on('data', (parte) => salida.push(String(parte)));
+  }
   const detener = () => proceso.kill();
 
   for (let intento = 0; intento < 150; intento += 1) {
@@ -37,7 +41,7 @@ async function iniciar(comando, base) {
 }
 
 /** Sirve la última compilación en el runtime de Workers. Requiere `npm run build`. */
-export const iniciarVistaPrevia = () => iniciar('preview', URL_BASE);
+export const iniciarVistaPrevia = (salida) => iniciar('preview', URL_BASE, salida);
 
 export async function iniciarDesarrollo() {
   const detener = await iniciar('dev', URL_DESARROLLO);

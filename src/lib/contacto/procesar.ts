@@ -4,6 +4,8 @@ import { validarContacto, type Consulta, type Errores } from './esquema';
 export const LIMITE_CUERPO = 10 * 1024;
 
 export type Evento = {
+  id: string;
+  duracionMs: number;
   estado: number;
   resultado:
     'enviado' | 'descartado' | 'invalido' | 'rechazado' | 'sin_verificar' | 'envio_fallido';
@@ -12,15 +14,20 @@ export type Evento = {
 export type Dependencias = {
   tipos: string[];
   enlaceWhatsapp: string | null;
-  verificarTurnstile: (pase: string, senal: AbortSignal) => Promise<boolean>;
-  enviarCorreo: (consulta: Consulta, senal: AbortSignal) => Promise<void>;
+  // En null cuando no hay adaptador configurado.
+  verificarTurnstile: ((pase: string, senal: AbortSignal) => Promise<boolean>) | null;
+  enviarCorreo: ((consulta: Consulta, senal: AbortSignal) => Promise<void>) | null;
   registrar: (evento: Evento) => void;
   limiteMs?: number;
 };
 
 const LIMITE_MS = 5000;
 
-function responder(estado: number, cuerpo: object, extra: Record<string, string> = {}): Response {
+export function responder(
+  estado: number,
+  cuerpo: object,
+  extra: Record<string, string> = {},
+): Response {
   return Response.json(cuerpo, {
     status: estado,
     headers: {
@@ -87,6 +94,14 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
     salida('rechazado', estado, error(mensaje), extra);
 
   if (solicitud.method !== 'POST') return rechazo(405, 'Método no permitido.', { Allow: 'POST' });
+  const envioFallido = () =>
+    salida('envio_fallido', 502, {
+      ...error('No pudimos enviar tu consulta. Escríbenos por WhatsApp.'),
+      ...(deps.enlaceWhatsapp && { whatsapp: deps.enlaceWhatsapp }),
+    });
+  const { verificarTurnstile, enviarCorreo } = deps;
+  // Falla cerrado: sin adaptadores no hay ninguna respuesta que diga que se envió.
+  if (!verificarTurnstile || !enviarCorreo) return envioFallido();
   if (solicitud.headers.get('origin') !== new URL(solicitud.url).origin) {
     return rechazo(403, 'Envía tu consulta desde el formulario del sitio.');
   }
@@ -117,7 +132,7 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   try {
     verificado =
       validacion.pase !== '' &&
-      (await conLimite((s) => deps.verificarTurnstile(validacion.pase, s), limite)) === true;
+      (await conLimite((s) => verificarTurnstile(validacion.pase, s), limite)) === true;
   } catch {
     // Falla cerrado: sin una respuesta afirmativa no se envía.
   }
@@ -126,21 +141,25 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   }
 
   try {
-    await conLimite((s) => deps.enviarCorreo(validacion.consulta, s), limite);
+    await conLimite((s) => enviarCorreo(validacion.consulta, s), limite);
   } catch {
-    return salida('envio_fallido', 502, {
-      ...error('No pudimos enviar tu consulta. Escríbenos por WhatsApp.'),
-      ...(deps.enlaceWhatsapp && { whatsapp: deps.enlaceWhatsapp }),
-    });
+    return envioFallido();
   }
   return salida('enviado', 200, { ok: true });
 }
 
 /** Atiende `POST /api/contacto`. No guarda la consulta ni la escribe en registros. */
 export async function procesarContacto(solicitud: Request, deps: Dependencias): Promise<Response> {
+  const inicio = Date.now();
   const { resultado, respuesta } = await resolver(solicitud, deps);
   try {
-    deps.registrar({ estado: respuesta.status, resultado });
+    // Solo estos cuatro datos: nada de la consulta ni de quién la envía.
+    deps.registrar({
+      id: crypto.randomUUID(),
+      estado: respuesta.status,
+      resultado,
+      duracionMs: Date.now() - inicio,
+    });
   } catch {
     // Un registro caído no puede hacer fallar un envío ya realizado.
   }

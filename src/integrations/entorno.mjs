@@ -1,5 +1,5 @@
-import sitemap from '@astrojs/sitemap';
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
@@ -23,12 +23,13 @@ export default function segunEntorno() {
         if (command === 'dev') {
           // Está fuera de src/pages para que no pueda entrar en una compilación.
           injectRoute({ pattern: '/muestra', entrypoint: './src/dev/muestra.astro' });
+          updateConfig({ integrations: [react(), keystatic()] });
+          return;
         }
-        const integrations =
-          command === 'dev'
-            ? [react(), keystatic()]
-            : [cloudflare({ imageService: 'compile' }), sitemap()];
-        updateConfig({ integrations });
+        const adapter = cloudflare({ imageService: 'compile' });
+        // El servicio de contacto se ejecuta en el servidor. Astro pide el adaptador en `adapter`,
+        // y como se agrega desde una integración debe ir además en la lista para que actúe.
+        updateConfig({ adapter, integrations: [adapter, sitemap()] });
       },
     },
   };

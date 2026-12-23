@@ -1,0 +1,286 @@
+---
+import { obtenerContenido, obtenerWhatsapp } from '../datos';
+import { PASE_SIMULADO } from '../lib/contacto/adaptadores-simulados';
+import { SITIO } from '../lib/sitio';
+import Aviso from './Aviso.astro';
+import Boton from './Boton.astro';
+import Campo from './Campo.astro';
+
+const { areas } = await obtenerContenido();
+const whatsapp = await obtenerWhatsapp();
+const tipos = [
+  { valor: '', texto: 'Elige una opción' },
+  ...areas.map((area) => ({ valor: area.id, texto: area.data.titulo })),
+  { valor: 'otra', texto: 'Otra consulta' },
+];
+const exito = SITIO.maqueta
+  ? 'Esto es una simulación: tu consulta pasó la revisión, pero no se envió ni se guardó.'
+  : 'Recibimos tu consulta. Te responderemos con los datos que dejaste.';
+---
+
+<section id="formulario" class="bg-superficie-suave py-seccion">
+  <div class="pagina">
+    <div class="max-w-texto">
+      <h2>Escríbenos una consulta</h2>
+
+      <div id="sin-formulario" class="mt-6">
+        <Aviso titulo="El formulario necesita JavaScript">
+          <p>Si no aparece, puedes escribirnos directamente.</p>
+          {whatsapp && (
+            <a href={whatsapp.enlace} class="text-accion min-h-toque flex items-center underline">
+              Escríbenos por WhatsApp
+            </a>
+          )}
+        </Aviso>
+      </div>
+
+      <form
+        id="formulario-contacto"
+        class="mt-6 grid gap-6"
+        method="post"
+        novalidate
+        hidden
+        data-limite="15000"
+        data-exito={exito}
+        data-pase={SITIO.maqueta ? PASE_SIMULADO : ''}
+      >
+        <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
+
+        <fieldset class="grid gap-4">
+          <legend class="font-medium">Cómo responderte</legend>
+          <p class="text-menor text-texto-suave">Basta con un correo o un teléfono.</p>
+          <Campo
+            nombre="correo"
+            etiqueta="Correo"
+            tipo="email"
+            modoEntrada="email"
+            autocompletar="email"
+          />
+          <Campo
+            nombre="telefono"
+            etiqueta="Teléfono"
+            tipo="tel"
+            modoEntrada="tel"
+            autocompletar="tel"
+            ayuda="Celular chileno, por ejemplo 9 1234 5678."
+          />
+          <p id="campo-contacto-error" class="text-menor text-error" hidden></p>
+        </fieldset>
+
+        <Campo nombre="tipo" etiqueta="Tipo de consulta" tipo="select" opciones={tipos} requerido />
+
+        <div>
+          <Campo
+            nombre="mensaje"
+            etiqueta="Mensaje"
+            tipo="textarea"
+            maximo={1000}
+            ayuda="Entre 10 y 1.000 caracteres."
+            requerido
+          />
+          <p id="contador" class="text-menor text-texto-suave mt-1 text-right">
+            0 de 1.000 caracteres
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              id="campo-consentimiento"
+              name="consentimiento"
+              class="accent-accion size-6 shrink-0"
+              required
+            />
+            <label for="campo-consentimiento">Acepto la política de privacidad.</label>
+          </div>
+          <a
+            href="/privacidad"
+            target="_blank"
+            class="text-accion min-h-toque inline-flex items-center underline"
+          >
+            Leer la política (se abre en otra pestaña)
+          </a>
+          <p id="campo-consentimiento-error" class="text-menor text-error" hidden></p>
+        </div>
+
+        <div class="sr-only" aria-hidden="true">
+          <label for="campo-sitio-web">No completar</label>
+          <input id="campo-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="border-borde-control border-l-4 pl-4">
+          <p>
+            Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles
+            privados de tu caso.
+          </p>
+          {SITIO.maqueta && (
+            <p class="mt-2 font-medium">Maqueta: lo que escribas aquí no se envía ni se guarda.</p>
+          )}
+        </div>
+
+        <div id="resultado-formulario" role="alert" tabindex="-1">
+          <div data-caja class="rounded-control border-l-4 p-4" hidden>
+            <p data-titulo class="font-medium"></p>
+            <ul data-lista class="mt-1"></ul>
+            {whatsapp && (
+              <p data-whatsapp hidden>
+                <a
+                  href={whatsapp.enlace}
+                  class="text-accion min-h-toque inline-flex items-center underline"
+                >
+                  Escríbenos por WhatsApp
+                </a>
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <Boton tipo="submit" id="enviar">
+            Enviar consulta
+          </Boton>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enviarConsulta, type Envio } from '../lib/contacto/cliente';
+
+  const formulario = document.querySelector<HTMLFormElement>('#formulario-contacto')!;
+  const resultado = document.querySelector<HTMLElement>('#resultado-formulario')!;
+  const caja = resultado.querySelector<HTMLElement>('[data-caja]')!;
+  const boton = document.querySelector<HTMLButtonElement>('#enviar')!;
+  const contador = document.querySelector('#contador')!;
+  const campo = (nombre: string) => formulario.elements.namedItem(nombre) as HTMLInputElement;
+  const mensaje = campo('mensaje');
+  let enviando = false;
+
+  const contar = () => (contador.textContent = `${mensaje.value.length} de 1.000 caracteres`);
+  mensaje.addEventListener('input', contar);
+
+  // El error general del par correo y teléfono marca ambos campos.
+  const controlesDe = (nombre: string) =>
+    (nombre === 'contacto' ? ['correo', 'telefono'] : [nombre]).map(campo);
+
+  function marcar(nombre: string, texto: string) {
+    const error = document.querySelector<HTMLElement>(`#campo-${nombre}-error`);
+    if (!error) return false;
+    error.textContent = texto;
+    error.hidden = false;
+    for (const control of controlesDe(nombre)) {
+      control.setAttribute('aria-invalid', 'true');
+      const ids = new Set(control.getAttribute('aria-describedby')?.split(' '));
+      control.setAttribute('aria-describedby', [...ids.add(error.id)].join(' '));
+    }
+    return true;
+  }
+
+  function limpiar() {
+    caja.hidden = true;
+    for (const error of formulario.querySelectorAll<HTMLElement>('[id$="-error"]')) {
+      error.hidden = true;
+      for (const control of formulario.querySelectorAll(`[aria-describedby~="${error.id}"]`)) {
+        const ids = control.getAttribute('aria-describedby')!.split(' ');
+        control.setAttribute('aria-describedby', ids.filter((id) => id !== error.id).join(' '));
+        control.removeAttribute('aria-invalid');
+      }
+    }
+  }
+
+  function mostrar(titulo: string, exito: boolean, conWhatsapp: boolean, errores: Node[] = []) {
+    caja.classList.toggle('border-exito', exito);
+    caja.classList.toggle('bg-exito-superficie', exito);
+    caja.classList.toggle('border-error', !exito);
+    caja.classList.toggle('bg-error-superficie', !exito);
+    caja.querySelector('[data-titulo]')!.textContent = titulo;
+    caja.querySelector('[data-lista]')!.replaceChildren(...errores);
+    const alternativa = caja.querySelector<HTMLElement>('[data-whatsapp]');
+    if (alternativa) alternativa.hidden = !conWhatsapp;
+    caja.hidden = false;
+  }
+
+  const AVISOS = {
+    sin_conexion: 'No hay conexión. Revisa tu internet e intenta de nuevo.',
+    tiempo: 'El envío tardó demasiado y no sabemos si llegó. Intenta de nuevo.',
+    inesperado: 'No pudimos procesar la respuesta. Intenta de nuevo.',
+    rechazado: 'No pudimos verificar tu envío. Intenta de nuevo.',
+    fallo: 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.',
+  };
+
+  function informar(envio: Envio) {
+    if (envio.estado === 'exito') {
+      formulario.reset();
+      contar();
+      mostrar(formulario.dataset['exito']!, true, false);
+      resultado.focus();
+      return;
+    }
+    if (envio.estado === 'validacion') {
+      const lineas: Node[] = [];
+      let general = '';
+      // El resumen sigue el orden en que están los campos.
+      const orden = [
+        'nombre',
+        'contacto',
+        'correo',
+        'telefono',
+        'tipo',
+        'mensaje',
+        'consentimiento',
+      ];
+      const errores = Object.entries(envio.errores).sort(
+        ([a], [b]) => orden.indexOf(a) - orden.indexOf(b),
+      );
+      for (const [nombre, texto] of errores) {
+        if (!marcar(nombre, texto)) {
+          general = texto;
+          continue;
+        }
+        const enlace = document.createElement('a');
+        enlace.href = `#campo-${nombre === 'contacto' ? 'correo' : nombre}`;
+        enlace.className = 'min-h-toque flex items-center underline';
+        enlace.textContent = texto;
+        const linea = document.createElement('li');
+        linea.append(enlace);
+        lineas.push(linea);
+      }
+      mostrar(general || 'Revisa estos datos:', false, false, lineas);
+      (formulario.querySelector<HTMLElement>('[aria-invalid="true"]') ?? resultado).focus();
+      return;
+    }
+    const delServidor = 'mensaje' in envio ? envio.mensaje : undefined;
+    mostrar(delServidor ?? AVISOS[envio.estado], false, true);
+    resultado.focus();
+  }
+
+  formulario.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    if (enviando) return;
+    enviando = true;
+    limpiar();
+    // aria-disabled no quita el foco, a diferencia de disabled.
+    boton.setAttribute('aria-disabled', 'true');
+    boton.textContent = 'Enviando…';
+
+    const datos = {
+      ...Object.fromEntries(new FormData(formulario)),
+      consentimiento: campo('consentimiento').checked,
+      turnstileToken: formulario.dataset['pase'],
+    };
+    const envio = await enviarConsulta(datos, {
+      pedir: (...args) => fetch(...args),
+      limiteMs: Number(formulario.dataset['limite']),
+    });
+
+    enviando = false;
+    boton.removeAttribute('aria-disabled');
+    boton.textContent = 'Enviar consulta';
+    informar(envio);
+  });
+
+  formulario.hidden = false;
+  document.querySelector('#sin-formulario')!.remove();
+</script>

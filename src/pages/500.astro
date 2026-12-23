@@ -1,0 +1,24 @@
+---
+import Base from '../components/Base.astro';
+import Boton from '../components/Boton.astro';
+---
+
+<Base
+  titulo="Error del servidor"
+  descripcion="El sitio del Estudio tuvo un problema y no pudo completar la solicitud."
+  ruta="/500"
+>
+  <div class="pagina py-seccion">
+    <p class="text-titulo-3 text-acento font-serif">Error 500</p>
+    <h1 class="mt-2">Algo falló de nuestro lado</h1>
+    <p class="text-bajada text-texto-suave max-w-texto mt-4">
+      Intenta de nuevo en unos minutos. Si sigue pasando, escríbenos por WhatsApp.
+    </p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <Boton href="/">Ir al inicio</Boton>
+      <Boton href="/contacto" variante="secundaria">
+        Ir a contacto
+      </Boton>
+    </div>
+  </div>
+</Base>

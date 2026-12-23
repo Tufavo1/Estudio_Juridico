@@ -2,6 +2,7 @@
 import Base from '../components/Base.astro';
 import DatosContacto from '../components/DatosContacto.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import FormularioContacto from '../components/FormularioContacto.astro';
 import Mapa from '../components/Mapa.astro';
 import { obtenerAjustes } from '../datos';
 
@@ -15,5 +16,5 @@ const bajada = 'Escríbenos por WhatsApp o revisa dónde y cuándo atiende el Es
     <DatosContacto />
     <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />
   </div>
-  {/* El formulario de contacto se suma aquí, como una sección más. */}
+  <FormularioContacto />
 </Base>

@@ -3,6 +3,7 @@ import Aviso from '../components/Aviso.astro';
 import Base from '../components/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import { obtenerAjustes } from '../datos';
+import { SITIO } from '../lib/sitio';
 
 const ajustes = await obtenerAjustes();
 ---
@@ -34,10 +35,18 @@ const ajustes = await obtenerAjustes();
         revisarse por separado.
       </p>
 
+      <h2>Formulario de contacto</h2>
+      <p>
+        El sitio tiene un formulario para hacer consultas. Los datos que pide y su uso se explican
+        en la <a href="/privacidad">política de privacidad</a>.
+        {SITIO.maqueta && ' En esta maqueta nada de lo escrito se envía.'}
+      </p>
+
       <h2>Relación abogado-cliente</h2>
       <p>
-        Visitar el sitio o enviar un mensaje no crea una relación abogado-cliente. Esa relación nace
-        solo cuando el Estudio acepta el encargo. Condiciones: [Por definir].
+        Visitar el sitio, enviar el formulario o escribir un mensaje no crea una relación
+        abogado-cliente. Esa relación nace solo cuando el Estudio acepta el encargo. Condiciones:
+        [Por definir].
       </p>
 
       <h2>Propiedad intelectual</h2>

@@ -23,8 +23,10 @@ function dependencias(cambios: Partial<Dependencias> = {}) {
   return {
     tipos: ['familia'],
     enlaceWhatsapp: ENLACE,
-    verificarTurnstile: vi.fn<Dependencias['verificarTurnstile']>().mockResolvedValue(true),
-    enviarCorreo: vi.fn<Dependencias['enviarCorreo']>().mockResolvedValue(undefined),
+    verificarTurnstile: vi
+      .fn<NonNullable<Dependencias['verificarTurnstile']>>()
+      .mockResolvedValue(true),
+    enviarCorreo: vi.fn<NonNullable<Dependencias['enviarCorreo']>>().mockResolvedValue(undefined),
     registrar: vi.fn<Dependencias['registrar']>(),
     ...cambios,
   };
@@ -60,7 +62,12 @@ describe('servicio de contacto', () => {
     expect(await respuesta.json()).toEqual({ ok: true });
     expect(deps.verificarTurnstile).toHaveBeenCalledWith('pase', expect.any(AbortSignal));
     expect(deps.enviarCorreo).toHaveBeenCalledOnce();
-    expect(deps.registrar).toHaveBeenCalledWith({ estado: 200, resultado: 'enviado' });
+    expect(deps.registrar).toHaveBeenCalledWith({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      estado: 200,
+      resultado: 'enviado',
+      duracionMs: expect.any(Number),
+    });
   });
 
   it('PU-01 acepta el tipo de contenido con juego de caracteres', async () => {
@@ -265,6 +272,22 @@ describe('servicio de contacto', () => {
     expect(registrar).toHaveBeenCalledTimes(5);
     expect(JSON.stringify(registrar.mock.calls)).not.toContain(SECRETO);
     for (const espia of consola) expect(espia).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['correo', { enviarCorreo: null }],
+    ['verificador', { verificarTurnstile: null }],
+  ])('sin adaptador de %s responde 502 y nunca dice que envió', async (_caso, cambios) => {
+    for (const cuerpo of [json({}), json({ sitio_web: 'robot' }), json({ nombre: '' })]) {
+      const respuesta = await procesarContacto(solicitud(cuerpo), dependencias(cambios));
+      expect(respuesta.status).toBe(502);
+      expect(await respuesta.json()).toMatchObject({ ok: false, whatsapp: ENLACE });
+    }
+  });
+
+  it('sin adaptadores sigue respondiendo 405 a otros métodos', async () => {
+    const deps = dependencias({ enviarCorreo: null, verificarTurnstile: null });
+    expect((await procesarContacto(solicitud(null, {}, 'GET'), deps)).status).toBe(405);
   });
 
   it('PU-13 un registro que falla no cambia la respuesta', async () => {
