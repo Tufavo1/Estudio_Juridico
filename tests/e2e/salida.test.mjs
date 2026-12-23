@@ -42,7 +42,7 @@ const OCULTOS = [
   'Cliente de ejemplo 4',
 ];
 
-const HTML_404 = '404.html';
+const PAGINAS_DE_ERROR = ['404.html', '500.html'];
 const uno = (html, patron) => {
   const hallados = [...html.matchAll(patron)];
   assert.equal(hallados.length, 1, `${patron} aparece ${hallados.length} veces`);
@@ -138,7 +138,7 @@ describe('Salida compilada', () => {
     for (const { archivo, html } of paginas) {
       const canonica = uno(html, /<link rel="canonical" href="([^"]*)"/g);
       assert.equal(uno(html, /<meta property="og:url" content="([^"]*)"/g), canonica, archivo);
-      if (archivo !== HTML_404) {
+      if (!PAGINAS_DE_ERROR.includes(archivo)) {
         const ruta = new URL(canonica).pathname;
         assert.ok(RUTAS_ESPERADAS.includes(ruta), `${archivo}: ${ruta}`);
       }
