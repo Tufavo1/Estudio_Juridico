@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
+import sharp from 'sharp';
 import { detectarFrasesProhibidas } from '../../src/lib/etica.ts';
 import { archivos, leer, paginasHtml, rutasDelSitio } from '../helpers/compilado.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
@@ -230,6 +231,29 @@ describe('Salida compilada', () => {
       for (const oculto of OCULTOS) {
         assert.ok(!contenido.includes(oculto), `${archivo.name}: ${oculto}`);
       }
+    }
+  });
+
+  it('lo compilado no lleva mapas de código, rutas locales ni comentarios propios', () => {
+    const todos = readdirSync('.cloudflare/output/v1/workers', {
+      recursive: true,
+      withFileTypes: true,
+    }).filter((e) => e.isFile());
+    for (const e of todos) {
+      const ruta = `${e.parentPath}/${e.name}`;
+      assert.ok(!ruta.endsWith('.map'), ruta);
+      const contenido = readFileSync(ruta, 'utf8');
+      assert.doesNotMatch(contenido, /\/home\/|\/Users\/|sourceMappingURL/, ruta);
+      // Comentarios de este proyecto, tanto en el código del servidor como en la página.
+      assert.doesNotMatch(contenido, /Único punto de control|\/\/ src\/|<!-- (?!@license)/, ruta);
+    }
+  });
+
+  it('las imágenes publicadas no llevan metadatos', async () => {
+    const emitidas = archivos().filter((ruta) => /\.(webp|png|jpe?g|avif)$/.test(ruta));
+    for (const ruta of emitidas) {
+      const { exif, xmp, iptc } = await sharp(ruta).metadata();
+      assert.deepEqual([exif, xmp, iptc], [undefined, undefined, undefined], ruta);
     }
   });
 

@@ -23,5 +23,10 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [segunEntorno()],
   // Las fuentes pequeñas no se incrustan como data:, que la política bloquearía.
-  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { assetsInlineLimit: 0 },
+    // El código del servidor va compacto y sin comentarios.
+    environments: { ssr: { build: { rolldownOptions: { output: { comments: false } } } } },
+  },
 });
