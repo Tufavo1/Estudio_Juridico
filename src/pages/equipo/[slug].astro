@@ -36,7 +36,7 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
   {...(compartida && { imagen: compartida.src })}
 >
   <EncabezadoPagina titulo={nombre} padres={[{ texto: 'Equipo', href: '/equipo' }]} />
-  <div class="pagina py-seccion grid gap-10 md:grid-cols-3">
+  <div class="pagina grid gap-10 pt-10 md:grid-cols-3">
     <div>
       {foto ? (
         <Image
