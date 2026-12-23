@@ -3,7 +3,8 @@
 - Identificador: CICLO-04
 - Fecha: 2026-12-23
 - Rama: `feat/ciclo-04-paginas`, creada desde `develop`
-- Estado: En auditoría
+- Estado: Aprobado
+- Aprobación: líder técnico, 2026-12-23
 
 ## Objetivo
 
