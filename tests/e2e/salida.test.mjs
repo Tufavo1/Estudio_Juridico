@@ -249,6 +249,14 @@ describe('Salida compilada', () => {
     }
   });
 
+  it('el formulario ocupa su lugar desde el primer dibujo y no envía sin su código', () => {
+    const html = leer('contacto.html');
+    const [formulario] = /<form[^>]*id="formulario-contacto"[^>]*>/.exec(html);
+    assert.doesNotMatch(formulario, /\shidden/);
+    const [boton] = /<button[^>]*id="enviar"[^>]*>/.exec(html);
+    assert.match(boton, /\sdisabled/);
+  });
+
   it('las imágenes publicadas no llevan metadatos', async () => {
     const emitidas = archivos().filter((ruta) => /\.(webp|png|jpe?g|avif)$/.test(ruta));
     for (const ruta of emitidas) {
