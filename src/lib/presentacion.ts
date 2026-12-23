@@ -1,11 +1,21 @@
-export function formatearFecha(_fecha: Date): string {
-  throw new Error('sin implementar');
+import { normalizarTelefono } from './whatsapp';
+
+// Las fechas del contenido no tienen hora, así que se leen en UTC.
+const FECHA = new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeZone: 'UTC' });
+
+export function formatearFecha(fecha: Date): string {
+  return FECHA.format(fecha);
 }
 
-export function enlaceMapa(_mapa: string): string | null {
-  throw new Error('sin implementar');
+export function enlaceMapa(mapa: string): string | null {
+  const url = URL.parse(mapa);
+  if (!url) return null;
+  const lugar = url.searchParams.get('q');
+  return lugar
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar)}`
+    : mapa;
 }
 
-export function esNumeroDeEjemplo(_telefono: string): boolean {
-  throw new Error('sin implementar');
+export function esNumeroDeEjemplo(telefono: string): boolean {
+  return normalizarTelefono(telefono) === '+56900000000';
 }
