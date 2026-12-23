@@ -1,6 +1,8 @@
 # 0002. Contacto con adaptadores simulados
 
-Fecha: 2026-12-23. Estado: Propuesta.
+Fecha: 2026-12-23. Estado: Aceptada (líder técnico, 2026-12-23).
+
+Condición: toda ruta de servidor nueva debe revisar el origen, porque el control de Astro está apagado.
 
 ## Contexto
 
