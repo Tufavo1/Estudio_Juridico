@@ -25,3 +25,9 @@ export function enlaceCorto(enlace: string): string {
   const { host, pathname } = new URL(enlace);
   return `${host}${pathname}`;
 }
+
+export function textoPrimeraConsulta(
+  _consulta: { modalidad: string; valor?: string | undefined } | undefined,
+): string | null {
+  throw new Error('sin implementar');
+}

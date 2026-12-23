@@ -46,3 +46,14 @@ export function articulosPublicados<
       };
     });
 }
+
+export function abogadosDeArea<T extends { areas: string[] }>(
+  _equipo: Entrada<T>[],
+  _area: string,
+): Entrada<T>[] {
+  throw new Error('sin implementar');
+}
+
+export function areasDe<T>(_areas: Entrada<T>[], _ids: string[]): Entrada<T>[] {
+  throw new Error('sin implementar');
+}

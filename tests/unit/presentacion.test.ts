@@ -4,6 +4,7 @@ import {
   enlaceMapa,
   esNumeroDeEjemplo,
   formatearFecha,
+  textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
 
 describe('presentación de datos', () => {
@@ -29,6 +30,17 @@ describe('presentación de datos', () => {
   it('RF-16 escribe el enlace sin protocolo ni mensaje, para poder copiarlo a mano', () => {
     expect(enlaceCorto('https://wa.me/56900000000?text=Hola%20a%20todos')).toBe(
       'wa.me/56900000000',
+    );
+  });
+
+  it('RF-23 no dice nada de la primera consulta mientras no esté confirmada', () => {
+    expect(textoPrimeraConsulta(undefined)).toBeNull();
+  });
+
+  it('RF-23 indica si es gratis o pagada y su valor', () => {
+    expect(textoPrimeraConsulta({ modalidad: 'gratis' })).toBe('La primera consulta es gratis.');
+    expect(textoPrimeraConsulta({ modalidad: 'pagada', valor: '[Por definir]' })).toBe(
+      'La primera consulta es pagada. Valor: [Por definir].',
     );
   });
 });
