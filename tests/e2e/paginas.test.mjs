@@ -12,6 +12,11 @@ before(async () => {
 });
 after(() => detener?.());
 
+const TITULOS = [
+  'Artículo de ejemplo 1: lorem ipsum dolor sit amet',
+  'Artículo de ejemplo 2: consectetur adipiscing elit',
+  'Artículo de ejemplo 3: integer posuere erat',
+];
 const rutas = [...rutasDelSitio(), '/no-existe'];
 const textos = (driver, selector) =>
   driver.executeScript(
@@ -79,7 +84,7 @@ for (const navegador of NAVEGADORES) {
         '/Familia',
       ]);
       assert.deepEqual(await textos(driver, '#abogados h3'), ['Socio A']);
-      assert.deepEqual(await textos(driver, '#relacionados h3'), ['Artículo de ejemplo 1']);
+      assert.deepEqual(await textos(driver, '#relacionados h3'), ['Artículo de ejemplo 1: lorem ipsum dolor sit amet']);
       assert.deepEqual(await textos(driver, '#accion a'), [
         'Escríbenos por WhatsApp',
         'Contáctanos',
@@ -101,11 +106,7 @@ for (const navegador of NAVEGADORES) {
 
     it('PE-07 los artículos se listan por fecha y el detalle avisa que no es asesoría', async () => {
       await driver.get(`${URL_BASE}/articulos`);
-      assert.deepEqual(await textos(driver, 'main h2'), [
-        'Artículo de ejemplo 1',
-        'Artículo de ejemplo 2',
-        'Artículo de ejemplo 3',
-      ]);
+      assert.deepEqual(await textos(driver, 'main h2'), TITULOS);
       await pulsar(driver, 'main a[href="/articulos/articulo-de-ejemplo-2"]');
       await driver.wait(until.urlIs(`${URL_BASE}/articulos/articulo-de-ejemplo-2`), 5000);
       const [principal] = await textos(driver, 'main');

@@ -38,8 +38,15 @@ export function probarPagina(obtenerDriver, url) {
     const total = await driver.executeScript(
       "return document.querySelectorAll('a[href], button, summary, input, select, textarea').length",
     );
+    let recorridos = 0;
     for (let i = 0; i < total; i += 1) {
       await driver.actions().sendKeys(Key.TAB).perform();
+      // Después del último elemento el foco sale de la página, a la barra del navegador.
+      const dentro = await driver.executeScript(
+        "return document.activeElement !== document.body && document.activeElement.matches(':focus')",
+      );
+      if (!dentro) break;
+      recorridos += 1;
       assert.equal(await driver.executeScript(tapado), null);
       const sinMarca = await driver.executeScript(`
         const a = document.activeElement;
@@ -47,6 +54,8 @@ export function probarPagina(obtenerDriver, url) {
         return getComputedStyle(a).outlineStyle === 'none' ? a.outerHTML.slice(0, 80) : null;`);
       assert.equal(sinMarca, null);
     }
+
+    assert.ok(recorridos >= 8, `solo recibieron foco ${recorridos} elementos`);
 
     await driver.executeScript('scrollTo(0, document.documentElement.scrollHeight)');
     const libre = await driver.executeScript(`
