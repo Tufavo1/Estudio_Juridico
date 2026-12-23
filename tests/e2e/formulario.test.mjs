@@ -136,6 +136,16 @@ for (const navegador of NAVEGADORES) {
         assert.ok((await error.isDisplayed()) && (await error.getText()), campo);
       }
       assert.match(await el('#campo-contacto-error').getText(), /un correo o un teléfono/);
+      const orden = await js(
+        "return [...document.querySelectorAll('#resultado-formulario li a')].map((a) => a.hash)",
+      );
+      assert.deepEqual(orden, [
+        '#campo-nombre',
+        '#campo-correo',
+        '#campo-tipo',
+        '#campo-mensaje',
+        '#campo-consentimiento',
+      ]);
       for (const campo of ['correo', 'telefono']) {
         const control = await el(`#campo-${campo}`);
         assert.equal(await control.getAttribute('aria-invalid'), 'true', campo);
