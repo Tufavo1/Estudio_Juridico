@@ -96,7 +96,8 @@
     font-family: var(--font-sans);
     font-size: var(--text-cuerpo);
     line-height: var(--text-cuerpo--line-height);
-    overflow-wrap: break-word;
+    /* Con `anywhere`, una palabra muy larga tampoco ensancha las columnas de una grilla. */
+    overflow-wrap: anywhere;
   }
 
   h1,
