@@ -9,7 +9,7 @@ probar en computador y teléfono.
 
 ## Estado
 
-Terminada en local y en auditoría. No está publicada. El envío del formulario es simulado y el
+Terminada en local y aprobada. No está publicada. El envío del formulario es simulado y el
 panel funciona solo en desarrollo.
 
 ## Resultados

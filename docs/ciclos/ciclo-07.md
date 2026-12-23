@@ -3,7 +3,8 @@
 - Identificador: CICLO-07
 - Fecha: 2026-12-23
 - Rama: `feat/ciclo-07-cierre`, creada desde `develop`
-- Estado: En auditoría
+- Estado: Aprobado
+- Aprobación: líder técnico, 2026-12-23. La auditoría repitió `npm run verificar` (54,5 s, correcto) y un fallo provocado, que terminó con error.
 
 ## Objetivo
 
