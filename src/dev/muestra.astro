@@ -1,0 +1,155 @@
+---
+import Aviso from '../components/Aviso.astro';
+import Base from '../components/Base.astro';
+import BloqueWhatsapp from '../components/BloqueWhatsapp.astro';
+import Boton from '../components/Boton.astro';
+import Campo from '../components/Campo.astro';
+import Mapa from '../components/Mapa.astro';
+import Migas from '../components/Migas.astro';
+import Notificacion from '../components/Notificacion.astro';
+import Preguntas from '../components/Preguntas.astro';
+import TarjetaArea from '../components/TarjetaArea.astro';
+import TarjetaArticulo from '../components/TarjetaArticulo.astro';
+import TarjetaPersona from '../components/TarjetaPersona.astro';
+import Testimonio from '../components/Testimonio.astro';
+import Video from '../components/Video.astro';
+import { obtenerAjustes, obtenerContenido, obtenerPortada } from '../datos';
+
+// Muestra de componentes. Solo existe con `astro dev`.
+
+const ajustes = await obtenerAjustes();
+const portada = await obtenerPortada();
+const { areas, equipo, articulos, testimonios } = await obtenerContenido();
+const conVideo = articulos.find((a) => a.data.video);
+const opciones = [
+  { valor: '', texto: 'Elige una opción' },
+  ...areas.map((a) => ({ valor: a.id, texto: a.data.titulo })),
+  { valor: 'otra', texto: 'Otra' },
+];
+---
+
+<Base titulo="Muestra de componentes" descripcion="Página interna de desarrollo." ruta="/muestra">
+  <div class="pagina py-seccion grid gap-16">
+    <div>
+      <Migas pasos={[{ texto: 'Inicio', href: '/' }, { texto: 'Muestra' }]} />
+      <h1 class="mt-4">Muestra de componentes</h1>
+    </div>
+
+    <section aria-labelledby="botones">
+      <h2 id="botones">Botones</h2>
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <Boton>Acción principal</Boton>
+        <Boton variante="secundaria">Secundaria</Boton>
+        <Boton variante="enlace">Como enlace</Boton>
+      </div>
+    </section>
+
+    <section aria-labelledby="areas">
+      <h2 id="areas">Áreas</h2>
+      <div class="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {areas.map((a) => (
+          <TarjetaArea id={a.id} {...a.data} />
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="equipo">
+      <h2 id="equipo">Equipo</h2>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {equipo.map((p) => (
+          <TarjetaPersona id={p.id} {...p.data} />
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="articulos">
+      <h2 id="articulos">Artículos</h2>
+      <div class="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {articulos.map((a) => (
+          <TarjetaArticulo id={a.id} {...a.data} autor={a.autor?.nombre} area={a.area?.titulo} />
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="testimonios">
+      <h2 id="testimonios">Testimonios</h2>
+      <div class="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {testimonios.map((t) => (
+          <Testimonio {...t.data} />
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="preguntas" class="max-w-texto">
+      <h2 id="preguntas" class="mb-6">
+        Preguntas frecuentes
+      </h2>
+      <Preguntas preguntas={portada.preguntas} />
+    </section>
+
+    <section aria-labelledby="multimedia">
+      <h2 id="multimedia">Video y mapa</h2>
+      <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+        {conVideo?.data.video && <Video enlace={conVideo.data.video} titulo="Video de ejemplo" />}
+        <Mapa mapa={ajustes.mapa} titulo="Ubicación de ejemplo" />
+      </div>
+    </section>
+
+    <section aria-labelledby="campos" class="max-w-texto">
+      <h2 id="campos">Campos de formulario</h2>
+      <form class="mt-6 grid gap-5" novalidate>
+        <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
+        <Campo
+          nombre="correo"
+          etiqueta="Correo"
+          tipo="email"
+          autocompletar="email"
+          error="Escribe un correo válido."
+        />
+        <Campo nombre="tipo" etiqueta="Tipo de consulta" tipo="select" opciones={opciones} />
+        <Campo
+          nombre="mensaje"
+          etiqueta="Mensaje"
+          tipo="textarea"
+          ayuda="Hasta 1.000 caracteres. No incluyas detalles privados."
+          maximo={1000}
+        />
+      </form>
+    </section>
+
+    <section aria-labelledby="avisos" class="max-w-texto">
+      <h2 id="avisos">Avisos</h2>
+      <div class="mt-6 grid gap-4">
+        <Aviso titulo="Información">Enviar no crea una relación entre abogado y cliente.</Aviso>
+        <Aviso tipo="exito" titulo="Consulta enviada">
+          Te responderemos pronto.
+        </Aviso>
+        <Aviso tipo="error" titulo="No se pudo enviar">
+          Escríbenos por WhatsApp.
+        </Aviso>
+        <div>
+          <Boton id="probar-notificacion" variante="secundaria">
+            Mostrar notificación
+          </Boton>
+        </div>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="qr"
+      class="sobre-inverso bg-superficie-inversa text-texto-inverso rounded-panel p-6"
+    >
+      <h2 id="qr" class="mb-6">
+        Bloque de WhatsApp
+      </h2>
+      <BloqueWhatsapp />
+    </section>
+  </div>
+  <Notificacion />
+</Base>
+
+<script>
+  document.querySelector('#probar-notificacion')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('notificar', { detail: 'Notificación de ejemplo.' }));
+  });
+</script>

@@ -1,0 +1,74 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import Aviso from '../../components/Aviso.astro';
+import Base from '../../components/Base.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import LlamadoAccion from '../../components/LlamadoAccion.astro';
+import Video from '../../components/Video.astro';
+import { obtenerContenido } from '../../datos';
+import { formatearFecha } from '../../lib/presentacion';
+
+export async function getStaticPaths() {
+  const { articulos } = await obtenerContenido();
+  return articulos.map((articulo) => ({ params: { slug: articulo.id }, props: { articulo } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+// El autor y el área vienen solo si son públicos. El cuerpo se lee de la entrada original.
+const { id, data, autor, area } = Astro.props.articulo;
+const { titulo, resumen, fecha, imagen, video } = data;
+const { Content } = await render((await getEntry('articulos', id))!);
+const compartida = await getImage({ src: imagen, width: 1200 });
+---
+
+<Base
+  titulo={titulo}
+  descripcion={`${titulo}. ${resumen}`}
+  ruta={`/articulos/${id}`}
+  imagen={compartida.src}
+>
+  <article>
+    <EncabezadoPagina titulo={titulo} padres={[{ texto: 'Artículos', href: '/articulos' }]}>
+      <p class="text-menor text-texto-suave mt-4 flex flex-wrap items-center gap-x-4">
+        <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
+        {autor && (
+          <a
+            href={`/equipo/${autor.id}`}
+            class="text-accion min-h-toque flex items-center underline"
+          >
+            {autor.nombre}
+          </a>
+        )}
+        {area && (
+          <a href={`/areas/${area.id}`} class="text-accion min-h-toque flex items-center underline">
+            {area.titulo}
+          </a>
+        )}
+      </p>
+    </EncabezadoPagina>
+    <div class="pagina pt-8">
+      <Image
+        src={imagen}
+        alt=""
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 56rem) 52rem, 100vw"
+        loading="eager"
+        class="rounded-panel max-w-titulo aspect-3/2 w-full object-cover"
+      />
+      <div class="prosa mt-10">
+        <Content />
+      </div>
+      <div class="max-w-texto mt-10 grid gap-6">
+        {video && <Video enlace={video} titulo={`Video: ${titulo}`} />}
+        <Aviso titulo="Información general">
+          Este artículo entrega información general y no constituye asesoría legal. Cada caso debe
+          revisarse por separado.
+        </Aviso>
+      </div>
+    </div>
+  </article>
+  <LlamadoAccion titulo="¿Tienes una consulta sobre este tema?" />
+</Base>

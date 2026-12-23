@@ -1,0 +1,48 @@
+---
+import { obtenerAjustes } from '../datos';
+import BloqueWhatsapp from './BloqueWhatsapp.astro';
+
+interface Props {
+  conQr: boolean;
+}
+
+const ajustes = await obtenerAjustes();
+const legales = [
+  ['Razón social', ajustes.razonSocial],
+  ['RUT', ajustes.rut],
+  ['Domicilio', ajustes.domicilio],
+  ['Correo', ajustes.correo],
+];
+---
+
+<footer class="sobre-inverso bg-superficie-inversa text-texto-inverso pt-seccion pb-flotante">
+  <div class="pagina grid grid-cols-1 gap-12 lg:grid-cols-2">
+    <div>
+      <p class="text-titulo-3 font-serif">{ajustes.nombre}</p>
+      <dl class="text-menor mt-4 grid gap-2">
+        {legales.map(([rotulo, valor]) => (
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="text-texto-inverso-suave">{rotulo}:</dt>
+            <dd>{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul class="text-menor mt-4 flex flex-wrap gap-x-6">
+        <li>
+          <a href="/privacidad" class="min-h-toque flex items-center underline underline-offset-4">
+            Política de privacidad
+          </a>
+        </li>
+        <li>
+          <a href="/aviso-legal" class="min-h-toque flex items-center underline underline-offset-4">
+            Aviso legal
+          </a>
+        </li>
+      </ul>
+    </div>
+    {Astro.props.conQr && <BloqueWhatsapp />}
+  </div>
+  <p class="pagina text-menor text-texto-inverso-suave mt-12">
+    © 2026 {ajustes.nombre}. Todos los derechos reservados. Sitio desarrollado por Dinovance
+  </p>
+</footer>

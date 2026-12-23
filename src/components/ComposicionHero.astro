@@ -1,0 +1,19 @@
+---
+// Dibujo propio con los colores de la paleta. No descarga imágenes ni retrasa el texto.
+const columnas = [40, 176, 312];
+---
+
+<svg viewBox="0 0 440 480" class="h-auto w-full" aria-hidden="true" focusable="false">
+  <rect x="0" y="0" width="440" height="480" rx="6" class="fill-superficie-inversa" />
+  {columnas.map((x) => (
+    <path d={`M${x} 420 V212 a44 44 0 0 1 88 0 V420 Z`} class="fill-accion" />
+  ))}
+  {columnas.map((x) => (
+    <rect x={x + 43} y="190" width="2" height="230" class="fill-texto-inverso-suave" />
+  ))}
+  <rect x="24" y="420" width="392" height="12" class="fill-superficie-suave" />
+  <rect x="12" y="440" width="416" height="12" class="fill-texto-inverso-suave" />
+  <path d="M24 136 L220 48 L416 136 Z" class="fill-superficie-suave" />
+  <rect x="24" y="142" width="392" height="10" class="fill-acento" />
+  <circle cx="220" cy="104" r="14" class="fill-acento" />
+</svg>

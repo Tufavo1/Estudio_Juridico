@@ -1,0 +1,9 @@
+dist/
+.astro/
+.cloudflare/
+.wrangler/
+coverage/
+reports/
+package-lock.json
+# Lo escribe el panel, con su propio formato.
+src/content/

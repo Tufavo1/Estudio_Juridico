@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.cloudflare/
+.env*
+.dev.vars*
+coverage/
+reports/
+*.log

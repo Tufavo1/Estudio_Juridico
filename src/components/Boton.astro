@@ -1,0 +1,38 @@
+---
+interface Props {
+  variante?: 'primaria' | 'secundaria' | 'enlace' | 'inversa' | 'inversaSecundaria';
+  href?: string;
+  tipo?: 'button' | 'submit';
+  id?: string;
+  desactivado?: boolean;
+}
+
+const { variante = 'primaria', href, tipo = 'button', id, desactivado } = Astro.props;
+const Elemento = href ? 'a' : 'button';
+const estilos = {
+  primaria:
+    'bg-accion text-accion-texto hover:bg-accion-activa border-accion rounded-control border px-6',
+  secundaria:
+    'border-borde-control text-accion hover:bg-superficie-suave rounded-control border px-6',
+  enlace: 'text-accion underline underline-offset-4',
+  // Para fondos oscuros.
+  // El borde se ve cuando el sistema fuerza los colores y quita los fondos.
+  inversa:
+    'bg-superficie text-accion hover:bg-superficie-suave border-superficie rounded-control border px-6',
+  inversaSecundaria:
+    'border-texto-inverso text-texto-inverso hover:bg-accion rounded-control border px-6',
+};
+---
+
+<Elemento
+  id={id}
+  href={href}
+  type={href ? undefined : tipo}
+  disabled={desactivado}
+  class:list={[
+    'min-h-toque inline-flex cursor-pointer items-center justify-center py-2 text-center font-medium transition-colors',
+    estilos[variante],
+  ]}
+>
+  <slot />
+</Elemento>

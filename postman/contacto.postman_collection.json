@@ -1,0 +1,519 @@
+{
+  "info": {
+    "name": "Contacto",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PA-01 datos válidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok verdadero\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-02 sin nombre",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en nombre\", () => pm.expect(pm.response.json().errores).to.have.property(\"nombre\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-03 sin correo ni teléfono",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en contacto\", () => pm.expect(pm.response.json().errores).to.have.property(\"contacto\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-04 consentimiento falso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en consentimiento\", () => pm.expect(pm.response.json().errores).to.have.property(\"consentimiento\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": false, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-05 mensaje de 1.001 caracteres",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.variables.set(\"largo\", \"a\".repeat(1001));"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en mensaje\", () => pm.expect(pm.response.json().errores).to.have.property(\"mensaje\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"{{largo}}\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-06 campo trampa con texto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ok verdadero\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"http://robot.example\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-07 pase inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"responde 403\", () => pm.response.to.have.status(403));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"invalido\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-08 origen de otro sitio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"responde 403\", () => pm.response.to.have.status(403));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "https://otro.example"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-09 tipo text/plain",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"responde 415\", () => pm.response.to.have.status(415));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-10 cuerpo mayor a 10 KB",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.variables.set(\"enorme\", \"a\".repeat(11000));"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"responde 413\", () => pm.response.to.have.status(413));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"{{enorme}}\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-11 GET",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"indica POST\", () => pm.response.to.have.header(\"Allow\", \"POST\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": []
+      }
+    },
+    {
+      "name": "PA-12 encabezados de seguridad",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"política cerrada\", () => pm.response.to.have.header(\"Content-Security-Policy\", \"default-src 'none'; frame-ancestors 'none'\"));",
+              "pm.test(\"nosniff\", () => pm.response.to.have.header(\"X-Content-Type-Options\", \"nosniff\"));",
+              "pm.test(\"sin caché\", () => pm.response.to.have.header(\"Cache-Control\", \"no-store\"));",
+              "for (const n of [\"Strict-Transport-Security\", \"Referrer-Policy\", \"Permissions-Policy\"]) pm.test(n, () => pm.response.to.have.header(n));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-13 tiempo de respuesta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"menor a 1.500 ms\", () => pm.expect(pm.response.responseTime).to.be.below(1500));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Persona de prueba\", \"correo\": \"persona@example.com\", \"telefono\": \"\", \"tipo\": \"familia\", \"mensaje\": \"Consulta de prueba para el servicio.\", \"consentimiento\": true, \"turnstileToken\": \"pase-simulado\", \"sitio_web\": \"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-14 error sin detalles internos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"solo el mensaje para la persona\", () => pm.expect(pm.response.json()).to.eql({ ok: false, errores: { general: \"No pudimos leer tu consulta.\" } }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      }
+    },
+    {
+      "name": "PA-15 mapa del sitio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"índice válido\", () => pm.expect(pm.response.text()).to.include(\"<sitemapindex\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sitemap-index.xml",
+        "header": []
+      }
+    },
+    {
+      "name": "PA-15 robots",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"contenido válido\", () => pm.expect(pm.response.text()).to.include(\"Sitemap: \"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/robots.txt",
+        "header": []
+      }
+    },
+    {
+      "name": "Ruta desconocida de la API",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"responde 404\", () => pm.response.to.have.status(404));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/no-existe",
+        "header": []
+      }
+    }
+  ]
+}

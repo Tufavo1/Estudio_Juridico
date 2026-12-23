@@ -1,0 +1,31 @@
+---
+import cerrar from 'lucide-static/icons/x.svg?raw';
+---
+
+<!-- La región existe desde el inicio para que los lectores de pantalla anuncien los cambios. -->
+<div role="status" class="bottom-flotante fixed inset-x-4 z-30 mx-auto max-w-texto">
+  <div
+    id="notificacion"
+    class="sobre-inverso bg-superficie-inversa text-texto-inverso rounded-panel shadow-flotante flex items-center justify-between gap-4 py-2 pr-2 pl-4"
+    hidden
+  >
+    <p></p>
+    <button type="button" class="min-h-toque min-w-toque flex shrink-0 items-center justify-center">
+      <span aria-hidden="true" set:html={cerrar} />
+      <span class="sr-only">Cerrar aviso</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const caja = document.querySelector<HTMLElement>('#notificacion');
+
+  if (caja) {
+    // Se cierra solo a pedido, para que haya tiempo de leerlo.
+    caja.querySelector('button')?.addEventListener('click', () => (caja.hidden = true));
+    document.addEventListener('notificar', (evento) => {
+      caja.querySelector('p')!.textContent = (evento as CustomEvent<string>).detail;
+      caja.hidden = false;
+    });
+  }
+</script>

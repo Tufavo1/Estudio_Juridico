@@ -1,0 +1,88 @@
+---
+import Aviso from '../components/Aviso.astro';
+import Base from '../components/Base.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import { obtenerAjustes } from '../datos';
+import { SITIO } from '../lib/sitio';
+
+const ajustes = await obtenerAjustes();
+---
+
+<Base
+  titulo="Política de privacidad"
+  descripcion="Qué datos trata el sitio del Estudio, para qué y cómo ejercer los derechos sobre ellos."
+  ruta="/privacidad"
+>
+  <EncabezadoPagina titulo="Política de privacidad" />
+  <div class="pagina pt-8 pb-seccion">
+    <div class="max-w-texto">
+      <Aviso titulo="Texto de ejemplo, por revisar por el Estudio">
+        Este texto no está aprobado y no reemplaza la revisión legal.
+      </Aviso>
+    </div>
+    <div class="prosa mt-8">
+      <p>
+        Se refiere a la Ley 19.628 sobre protección de la vida privada, modificada por la Ley
+        21.719. Fecha de la última actualización: [Por definir].
+      </p>
+
+      <h2>Responsable de los datos</h2>
+      <ul>
+        <li>Razón social: {ajustes.razonSocial}</li>
+        <li>RUT: {ajustes.rut}</li>
+        <li>Domicilio: {ajustes.domicilio}</li>
+        <li>Correo: {ajustes.correo}</li>
+      </ul>
+
+      <h2>Formulario de contacto</h2>
+      <p>
+        El formulario pide nombre, un correo o un teléfono, el tipo de consulta y el mensaje. Esos
+        datos se usan solo para responder la consulta. No es necesario entregar detalles privados
+        del caso.
+      </p>
+      {SITIO.maqueta && (
+        <p>
+          En esta maqueta la consulta viaja al servidor del sitio para revisar sus datos, pero no
+          llega al Estudio ni se guarda.
+        </p>
+      )}
+      <p>
+        En el sitio definitivo, cada consulta llegará al correo del Estudio sin guardarse en el
+        sitio. Para distinguir a las personas de los programas automáticos se usará Cloudflare
+        Turnstile, que trata datos técnicos de la conexión. En la maqueta esa verificación es
+        simulada y no carga nada de terceros.
+      </p>
+      <p>
+        Los registros técnicos del formulario anotan solo un identificador, el resultado y la
+        duración. Base legal y plazo de conservación de las consultas: [Por definir].
+      </p>
+
+      <h2>WhatsApp, cookies y seguimiento</h2>
+      <p>
+        El sitio no usa cookies ni tiene herramientas que sigan a quien lo visita. Quien escribe por
+        WhatsApp entrega su número y su mensaje a través de ese servicio, que aplica sus propias
+        condiciones.
+      </p>
+
+      <h2>Contenido de terceros</h2>
+      <p>
+        El mapa de Google y los videos de YouTube o Vimeo se cargan solo cuando la persona hace clic
+        en ellos. En ese momento el proveedor recibe datos de la conexión, como la dirección IP, y
+        puede guardar información en el navegador según sus propias condiciones.
+      </p>
+
+      <h2>Proveedores y transferencia a otros países</h2>
+      <p>
+        El alojamiento del sitio puede tratar datos técnicos de la conexión, incluso fuera de Chile.
+        Proveedores y condiciones aplicables: [Por definir].
+      </p>
+
+      <h2>Derechos de las personas</h2>
+      <p>
+        La ley reconoce los derechos de acceso, rectificación, supresión, oposición, portabilidad y
+        bloqueo. Se pueden ejercer escribiendo a: {ajustes.correo}. Plazos de respuesta y vías de
+        reclamo: [Por definir].
+      </p>
+    </div>
+  </div>
+</Base>
