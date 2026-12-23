@@ -43,7 +43,7 @@ describe('validarImagen', () => {
   ])('PU-25 rechaza %s cuando la extensión o la firma no corresponden', (nombre, firma) => {
     expect(validarImagen(nombre, archivo(firma))).toEqual({
       ok: false,
-      error: 'Use una imagen JPG, PNG o WebP.',
+      error: 'Usa una imagen JPG, PNG o WebP.',
     });
   });
 

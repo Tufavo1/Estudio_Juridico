@@ -62,7 +62,7 @@ describe('validación del formulario de contacto', () => {
 
   it('PU-03 exige correo o teléfono', () => {
     expect(errores({ correo: '' })).toEqual({
-      contacto: 'Escriba un correo o un teléfono para responderle.',
+      contacto: 'Escribe un correo o un teléfono para responderte.',
     });
     expect(validar({ correo: undefined, telefono: '912345678' }).ok).toBe(true);
   });
@@ -111,6 +111,21 @@ describe('validación del formulario de contacto', () => {
       expect(Object.keys(errores({ consentimiento }))).toEqual(['consentimiento']);
     },
   );
+
+  it('PU-01 trata de tú en todos los errores del formulario', () => {
+    const vacio = validarContacto({ telefono: '1', correo: 'x' }, []);
+    expect(vacio).toEqual({
+      ok: false,
+      errores: {
+        nombre: 'Escribe tu nombre, entre 2 y 80 caracteres.',
+        correo: 'Escribe un correo válido.',
+        telefono: 'Escribe un celular chileno, como +56 9 1234 5678.',
+        tipo: 'Elige el tipo de consulta.',
+        mensaje: 'Escribe tu mensaje.',
+        consentimiento: 'Acepta la política de privacidad.',
+      },
+    });
+  });
 
   it.each([undefined, '', 'laboral'])('PU-01 rechaza el tipo de consulta %j', (tipo) => {
     expect(Object.keys(errores({ tipo }))).toEqual(['tipo']);
