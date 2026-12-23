@@ -20,6 +20,8 @@ export function esNumeroDeEjemplo(telefono: string): boolean {
   return normalizarTelefono(telefono) === '+56900000000';
 }
 
-export function enlaceCorto(_enlace: string): string {
-  throw new Error('sin implementar');
+/** Dirección legible, sin protocolo ni parámetros. */
+export function enlaceCorto(enlace: string): string {
+  const { host, pathname } = new URL(enlace);
+  return `${host}${pathname}`;
 }
