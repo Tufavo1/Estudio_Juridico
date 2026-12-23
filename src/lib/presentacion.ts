@@ -27,7 +27,10 @@ export function enlaceCorto(enlace: string): string {
 }
 
 export function textoPrimeraConsulta(
-  _consulta: { modalidad: string; valor?: string | undefined } | undefined,
+  consulta: { modalidad: string; valor?: string | undefined } | undefined,
 ): string | null {
-  throw new Error('sin implementar');
+  if (!consulta) return null;
+  return consulta.modalidad === 'gratis'
+    ? 'La primera consulta es gratis.'
+    : `La primera consulta es pagada. Valor: ${consulta.valor}.`;
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  abogadosDeArea,
+  areasDe,
   areasPublicadas,
   articulosPublicados,
   soloVisibles,

@@ -48,12 +48,13 @@ export function articulosPublicados<
 }
 
 export function abogadosDeArea<T extends { areas: string[] }>(
-  _equipo: Entrada<T>[],
-  _area: string,
+  equipo: Entrada<T>[],
+  area: string,
 ): Entrada<T>[] {
-  throw new Error('sin implementar');
+  return equipo.filter((persona) => persona.data.areas.includes(area));
 }
 
-export function areasDe<T>(_areas: Entrada<T>[], _ids: string[]): Entrada<T>[] {
-  throw new Error('sin implementar');
+/** Parte de las áreas ya filtradas, así una oculta nunca se enlaza. */
+export function areasDe<T>(areas: Entrada<T>[], ids: string[]): Entrada<T>[] {
+  return areas.filter((area) => ids.includes(area.id));
 }
