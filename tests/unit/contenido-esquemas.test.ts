@@ -134,6 +134,14 @@ describe('esquemas de contenido', () => {
     expect(esquemaAjustes.parse(sinConsulta).primeraConsulta).toBeUndefined();
   });
 
+  it('explica qué falta en una entrevista a medias', () => {
+    const aMedias = { titulo: 'Entrevista', texto: '', imagen: null, enlace: '' };
+    const { error } = esquemaPortada.safeParse({ ...portada, entrevista: aMedias });
+    expect(error?.issues.map((i) => i.message)).toEqual([
+      'La entrevista está incompleta: falta texto, imagen, enlace. Completa los cuatro campos o deja todos vacíos.',
+    ]);
+  });
+
   it('PU-24 acepta datos reales en lugar de los pendientes', () => {
     const completos = {
       ...ajustes,
