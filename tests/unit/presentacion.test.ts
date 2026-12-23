@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { enlaceMapa, esNumeroDeEjemplo, formatearFecha } from '../../src/lib/presentacion';
+
+describe('presentación de datos', () => {
+  it('RF-11 escribe la fecha en español sin correrla por la zona horaria', () => {
+    expect(formatearFecha(new Date('2026-12-01'))).toBe('1 de diciembre de 2026');
+  });
+
+  it('RF-22 entrega un enlace a Google Maps que se puede abrir sin insertar', () => {
+    expect(enlaceMapa('https://www.google.com/maps?q=Plaza+de+Armas,+Santiago&output=embed')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Plaza%20de%20Armas%2C%20Santiago',
+    );
+    const insertado = 'https://www.google.com/maps/embed?pb=1';
+    expect(enlaceMapa(insertado)).toBe(insertado);
+    expect(enlaceMapa('[Por definir]')).toBeNull();
+  });
+
+  it('RF-15 reconoce el número de ejemplo', () => {
+    expect(esNumeroDeEjemplo('+56 9 0000 0000')).toBe(true);
+    expect(esNumeroDeEjemplo('912345678')).toBe(false);
+    expect(esNumeroDeEjemplo('[Por definir]')).toBe(false);
+  });
+});
