@@ -1,0 +1,219 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { after, before, describe, it } from 'node:test';
+import { detectarFrasesProhibidas } from '../../src/lib/etica.ts';
+import { archivos, leer, paginasHtml, rutasDelSitio } from '../helpers/compilado.mjs';
+import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
+
+const RUTAS_ESPERADAS = [
+  '/',
+  '/areas',
+  '/areas/area-por-definir',
+  '/areas/familia',
+  '/areas/penal',
+  '/articulos',
+  '/articulos/articulo-de-ejemplo-1',
+  '/articulos/articulo-de-ejemplo-2',
+  '/articulos/articulo-de-ejemplo-3',
+  '/aviso-legal',
+  '/contacto',
+  '/equipo',
+  '/equipo/socia-b',
+  '/equipo/socio-a',
+  '/privacidad',
+];
+
+const NO_EXISTEN = [
+  '/no-existe',
+  '/areas/no-existe',
+  '/areas/area-no-publicada',
+  '/equipo/socio-c',
+  '/articulos/articulo-de-ejemplo-borrador',
+  '/muestra',
+];
+
+const OCULTOS = [
+  'Socio C',
+  'socio-c',
+  'Área no publicada',
+  'area-no-publicada',
+  'en borrador',
+  'articulo-de-ejemplo-borrador',
+  'Cliente de ejemplo 4',
+];
+
+const HTML_404 = '404.html';
+const uno = (html, patron) => {
+  const hallados = [...html.matchAll(patron)];
+  assert.equal(hallados.length, 1, `${patron} aparece ${hallados.length} veces`);
+  return hallados[0][1];
+};
+const texto = (html) =>
+  html
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+
+let detener;
+let paginas;
+before(async () => {
+  paginas = paginasHtml();
+  detener = await iniciarVistaPrevia();
+});
+after(() => detener?.());
+
+describe('Salida compilada', () => {
+  it('PA-15 entrega el mapa del sitio con todas las rutas públicas y ninguna otra', async () => {
+    const indice = await fetch(`${URL_BASE}/sitemap-index.xml`);
+    assert.equal(indice.status, 200);
+    assert.match(await indice.text(), /sitemap-0\.xml/);
+    assert.deepEqual(rutasDelSitio().sort(), RUTAS_ESPERADAS);
+  });
+
+  it('PA-15 robots.txt permite rastrear y apunta al mapa del sitio', async () => {
+    const respuesta = await fetch(`${URL_BASE}/robots.txt`);
+    assert.equal(respuesta.status, 200);
+    const robots = await respuesta.text();
+    assert.match(robots, /^User-agent: \*$/m);
+    assert.match(robots, /^Allow: \/$/m);
+    assert.doesNotMatch(robots, /^Disallow: \S/m);
+    assert.match(robots, /^Sitemap: https:\/\/dominio\.invalid\/sitemap-index\.xml$/m);
+  });
+
+  it('cada ruta responde 200 sin redirección y con encabezados de seguridad', async () => {
+    for (const ruta of RUTAS_ESPERADAS) {
+      const respuesta = await fetch(URL_BASE + ruta, { redirect: 'manual' });
+      assert.equal(respuesta.status, 200, ruta);
+      assert.equal(respuesta.headers.get('x-content-type-options'), 'nosniff', ruta);
+    }
+  });
+
+  it('PE-05 lo inexistente y lo oculto responde 404 con enlaces de ayuda', async () => {
+    for (const ruta of NO_EXISTEN) {
+      const respuesta = await fetch(URL_BASE + ruta);
+      assert.equal(respuesta.status, 404, ruta);
+      const html = await respuesta.text();
+      assert.match(html, /<h1[^>]*>No encontramos esta página<\/h1>/, ruta);
+      const principal = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+      assert.match(principal, /href="\/"/, ruta);
+      assert.match(principal, /href="\/contacto"/, ruta);
+    }
+  });
+
+  it('cada página tiene título y descripción propios', () => {
+    for (const patron of [
+      /<title>([^<]*)<\/title>/g,
+      /<meta name="description" content="([^"]*)"/g,
+    ]) {
+      const valores = paginas.map(({ html }) => uno(html, patron));
+      assert.ok(valores.every((v) => v.length > 0));
+      assert.equal(new Set(valores).size, valores.length, valores.join('\n'));
+    }
+  });
+
+  it('cada página declara canónica, Open Graph y los datos del estudio', () => {
+    for (const { archivo, html } of paginas) {
+      const canonica = uno(html, /<link rel="canonical" href="([^"]*)"/g);
+      assert.equal(uno(html, /<meta property="og:url" content="([^"]*)"/g), canonica, archivo);
+      if (archivo !== HTML_404) {
+        const ruta = new URL(canonica).pathname;
+        assert.ok(RUTAS_ESPERADAS.includes(ruta), `${archivo}: ${ruta}`);
+      }
+      const datos = JSON.parse(
+        uno(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      );
+      assert.equal(datos['@type'], 'LegalService', archivo);
+    }
+  });
+
+  it('cada página tiene un solo h1 y no salta niveles de encabezado', () => {
+    for (const { archivo, html } of paginas) {
+      const niveles = [...html.matchAll(/<h([1-6])\b/g)].map(([, n]) => Number(n));
+      assert.equal(niveles.filter((n) => n === 1).length, 1, archivo);
+      assert.equal(niveles[0], 1, `${archivo} empieza en h${niveles[0]}`);
+      niveles.forEach((n, i) => {
+        if (i > 0) assert.ok(n - niveles[i - 1] <= 1, `${archivo}: ${niveles.join(' ')}`);
+      });
+    }
+  });
+
+  it('la maqueta pide no indexar y avisa que el contenido es de ejemplo', () => {
+    for (const { archivo, html } of paginas) {
+      assert.equal(uno(html, /<meta name="robots" content="([^"]*)"/g), 'noindex', archivo);
+      assert.equal([...html.matchAll(/Maqueta con contenido de ejemplo/g)].length, 1, archivo);
+    }
+  });
+
+  it('PE-14 el pie lleva los datos legales, el crédito y los enlaces legales', () => {
+    for (const { archivo, html } of paginas) {
+      const pie = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+      for (const dato of [
+        'Razón social',
+        'RUT',
+        'Domicilio',
+        'Correo',
+        'Sitio desarrollado por Dinovance',
+      ]) {
+        assert.ok(pie.includes(dato), `${archivo}: falta ${dato}`);
+      }
+      assert.match(pie, /href="\/privacidad"/, archivo);
+      assert.match(pie, /href="\/aviso-legal"/, archivo);
+    }
+  });
+
+  it('PE-15 cada página tiene el botón flotante y un solo código QR', () => {
+    for (const { archivo, html } of paginas) {
+      uno(html, /id="(whatsapp-flotante)"/g);
+      uno(html, /aria-label="(Código QR que abre el chat de WhatsApp)"/g);
+    }
+  });
+
+  it('los enlaces y recursos internos existen', async () => {
+    const enlaces = new Set();
+    for (const { html } of paginas) {
+      for (const [, ruta] of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) enlaces.add(ruta);
+    }
+    for (const ruta of enlaces) {
+      const respuesta = await fetch(URL_BASE + ruta);
+      assert.equal(respuesta.status, 200, ruta);
+    }
+  });
+
+  it('RF-07 el contenido oculto no aparece en ningún archivo compilado', () => {
+    for (const ruta of archivos()) {
+      const contenido = readFileSync(ruta, 'utf8');
+      for (const oculto of OCULTOS) assert.ok(!contenido.includes(oculto), `${ruta}: ${oculto}`);
+      assert.ok(!OCULTOS.some((oculto) => ruta.includes(oculto)), ruta);
+    }
+  });
+
+  it('RF-07 las imágenes de contenido oculto no se publican', () => {
+    const raiz = 'src/assets/contenido';
+    const ocultas = [
+      'areas/area-no-publicada/imagen',
+      'articulos/articulo-de-ejemplo-borrador/imagen',
+    ];
+    const emitidas = archivos().filter((ruta) => /\.(webp|png|jpe?g|avif)$/.test(ruta));
+    assert.ok(emitidas.length > 0);
+    for (const carpeta of ocultas) {
+      const bytes = readFileSync(`${raiz}/${carpeta}.webp`);
+      assert.ok(readdirSync(`${raiz}/${carpeta.replace('/imagen', '')}`).length > 0);
+      for (const ruta of emitidas) assert.ok(!readFileSync(ruta).equals(bytes), ruta);
+    }
+  });
+
+  it('RNF-18 ninguna página publica frases prohibidas', () => {
+    for (const { archivo, html } of paginas) {
+      assert.deepEqual(detectarFrasesProhibidas(texto(html)), [], archivo);
+    }
+  });
+
+  it('las páginas legales se presentan como texto por revisar', () => {
+    for (const archivo of ['privacidad.html', 'aviso-legal.html']) {
+      const html = leer(archivo);
+      assert.match(html, /Texto de ejemplo, por revisar por el Estudio/, archivo);
+      assert.match(html, /\[Por definir\]/, archivo);
+    }
+    assert.match(leer('privacidad.html'), /21\.719/);
+  });
+});

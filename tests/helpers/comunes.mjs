@@ -7,9 +7,9 @@ import { ANCHOS, fijarTamano, medirDesborde, revisarAccesibilidad } from './nave
 export function probarPagina(obtenerDriver, url) {
   it('RNF-01 no tiene desplazamiento horizontal en ningún ancho', async () => {
     const driver = obtenerDriver();
+    await driver.get(url);
     for (const ancho of ANCHOS) {
       await fijarTamano(driver, ancho);
-      await driver.get(url);
       assert.deepEqual(await medirDesborde(driver), { ancho, sobra: 0 }, `ancho ${ancho}`);
     }
   });
@@ -23,7 +23,7 @@ export function probarPagina(obtenerDriver, url) {
     }
   });
 
-  it('RNF-02 el botón flotante no tapa el elemento con foco ni el final de la página', async () => {
+  it('PE-18 recorre con teclado, con foco visible y sin que el botón flotante tape nada', async () => {
     const driver = obtenerDriver();
     await fijarTamano(driver, 375, 667);
     await driver.get(url);
@@ -41,6 +41,11 @@ export function probarPagina(obtenerDriver, url) {
     for (let i = 0; i < total; i += 1) {
       await driver.actions().sendKeys(Key.TAB).perform();
       assert.equal(await driver.executeScript(tapado), null);
+      const sinMarca = await driver.executeScript(`
+        const a = document.activeElement;
+        if (a === document.body) return null;
+        return getComputedStyle(a).outlineStyle === 'none' ? a.outerHTML.slice(0, 80) : null;`);
+      assert.equal(sinMarca, null);
     }
 
     await driver.executeScript('scrollTo(0, document.documentElement.scrollHeight)');

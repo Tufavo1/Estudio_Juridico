@@ -3,6 +3,7 @@ import {
   enlaceCorto,
   enlaceMapa,
   esNumeroDeEjemplo,
+  estadoEnlace,
   formatearFecha,
   textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
@@ -42,5 +43,13 @@ describe('presentación de datos', () => {
     expect(textoPrimeraConsulta({ modalidad: 'pagada', valor: '[Por definir]' })).toBe(
       'La primera consulta es pagada. Valor: [Por definir].',
     );
+  });
+
+  it('RF-13 marca la página actual y la sección que la contiene', () => {
+    expect(estadoEnlace('/areas', '/areas')).toBe('page');
+    expect(estadoEnlace('/areas.html', '/areas')).toBe('page');
+    expect(estadoEnlace('/areas/familia', '/areas')).toBe('true');
+    expect(estadoEnlace('/areas-de-otro', '/areas')).toBeUndefined();
+    expect(estadoEnlace('/', '/areas')).toBeUndefined();
   });
 });
