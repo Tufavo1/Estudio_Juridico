@@ -90,5 +90,6 @@ writeFileSync(`reports/ciclo-06/${nombre}.json`, JSON.stringify(resumen, null, 2
 console.log(
   `Lighthouse ${VERSION}, móvil, mediana de ${CORRIDAS}. Chrome ${execFileSync('google-chrome', ['--version'], { encoding: 'utf8' }).trim()}.`,
 );
-console.table(resumen.map(({ corridas, fallas, ...fila }) => fila));
+const columnas = ['ruta', ...CATEGORIAS, 'lcp', 'cls', 'tbt'];
+console.table(resumen, columnas);
 for (const { ruta, fallas } of resumen) if (fallas.length) console.log(ruta, fallas.join(', '));
