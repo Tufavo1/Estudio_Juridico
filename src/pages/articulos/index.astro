@@ -11,7 +11,7 @@ const bajada = 'Textos de información general escritos por el Estudio.';
 
 <Base titulo="Artículos" descripcion={bajada} ruta="/articulos">
   <EncabezadoPagina titulo="Artículos" bajada={bajada} />
-  <div class="pagina pt-10 pb-seccion grid gap-x-8 gap-y-12 md:grid-cols-2">
+  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
     {articulos.length === 0 && (
       <Aviso titulo="Aún no hay artículos">Todavía no hay artículos publicados.</Aviso>
     )}

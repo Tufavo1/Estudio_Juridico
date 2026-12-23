@@ -21,7 +21,10 @@ const { entrevista } = portada;
 ---
 
 <Base descripcion={portada.bajada} ruta="/" qrEnPie={false}>
-  <section id="inicio" class="pagina py-seccion grid items-center gap-12 md:grid-cols-5">
+  <section
+    id="inicio"
+    class="pagina py-seccion grid grid-cols-1 items-center gap-12 md:grid-cols-5"
+  >
     <div class="md:col-span-3">
       <h1>{portada.titulo}</h1>
       <p class="text-bajada text-texto-suave max-w-texto mt-6">{portada.bajada}</p>
@@ -39,11 +42,11 @@ const { entrevista } = portada;
 
   {(portada.nosotros || portada.valores.length > 0) && (
     <section id="nosotros" class="bg-superficie-suave py-seccion">
-      <div class="pagina grid gap-8 lg:grid-cols-3">
+      <div class="pagina grid grid-cols-1 gap-8 lg:grid-cols-3">
         <h2>Nosotros y valores</h2>
         <div class="lg:col-span-2">
           <p class="text-bajada max-w-texto">{portada.nosotros}</p>
-          <ul class="mt-10 grid gap-6 sm:grid-cols-3">
+          <ul class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
             {portada.valores.map((valor) => (
               <li class="border-acento text-titulo-3 border-t-2 pt-3 font-serif">{valor}</li>
             ))}
@@ -61,7 +64,7 @@ const { entrevista } = portada;
           Ver todas las áreas
         </Boton>
       </div>
-      <div class="mt-8 grid gap-8 md:grid-cols-3">
+      <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
         {areas.map(({ id, data }) => (
           <TarjetaArea id={id} titulo={data.titulo} resumen={data.resumen} imagen={data.imagen} />
         ))}
@@ -71,14 +74,14 @@ const { entrevista } = portada;
 
   {equipo.length > 0 && (
     <section id="equipo" class="bg-superficie-suave py-seccion">
-      <div class="pagina grid gap-8 lg:grid-cols-3">
+      <div class="pagina grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div>
           <h2>Equipo</h2>
           <Boton href="/equipo" variante="enlace">
             Conocer al equipo
           </Boton>
         </div>
-        <div class="grid gap-6 sm:grid-cols-2 lg:col-span-2">
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-2">
           {equipo.map(({ id, data }) => (
             <TarjetaPersona
               id={id}
@@ -98,7 +101,7 @@ const { entrevista } = portada;
       id="entrevista"
       class="sobre-inverso bg-superficie-inversa text-texto-inverso py-seccion"
     >
-      <div class="pagina grid items-center gap-10 md:grid-cols-2">
+      <div class="pagina grid grid-cols-1 items-center gap-10 md:grid-cols-2">
         <Image
           src={entrevista.imagen}
           alt=""
@@ -139,7 +142,7 @@ const { entrevista } = portada;
             Ver todos los artículos
           </Boton>
         </div>
-        <div class="mt-8 grid gap-8 md:grid-cols-2">
+        <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
           <TarjetaArticulo
             id={destacado.id}
             titulo={destacado.data.titulo}
@@ -167,7 +170,7 @@ const { entrevista } = portada;
   )}
 
   {portada.preguntas.length > 0 && (
-    <section id="preguntas" class="pagina py-seccion grid gap-8 lg:grid-cols-3">
+    <section id="preguntas" class="pagina py-seccion grid grid-cols-1 gap-8 lg:grid-cols-3">
       <h2>Preguntas frecuentes</h2>
       <div class="lg:col-span-2">
         <Preguntas preguntas={portada.preguntas} />
@@ -178,7 +181,7 @@ const { entrevista } = portada;
   <section id="contacto" class="bg-superficie-suave py-seccion">
     <div class="pagina">
       <h2>Contacto</h2>
-      <div class="mt-8 grid gap-10 lg:grid-cols-2">
+      <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-2">
         <DatosContacto />
         <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />
       </div>

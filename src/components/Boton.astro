@@ -15,7 +15,9 @@ const estilos = {
     'border-borde-control text-accion hover:bg-superficie-suave rounded-control border px-6',
   enlace: 'text-accion underline underline-offset-4',
   // Para fondos oscuros.
-  inversa: 'bg-superficie text-accion hover:bg-superficie-suave rounded-control px-6',
+  // El borde se ve cuando el sistema fuerza los colores y quita los fondos.
+  inversa:
+    'bg-superficie text-accion hover:bg-superficie-suave border-superficie rounded-control border px-6',
   inversaSecundaria:
     'border-texto-inverso text-texto-inverso hover:bg-accion rounded-control border px-6',
 };
