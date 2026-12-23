@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createReader } from '@keystatic/core/reader';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import panel from '../../keystatic.config';
 import { validarImagen } from '../../src/lib/imagenes';
@@ -82,6 +83,26 @@ describe('datos de demostración', () => {
   it('RF-11 las imágenes de artículos no repiten las de otras secciones', () => {
     const contenidos = imagenes().map((ruta) => readFileSync(ruta).toString('base64'));
     expect(new Set(contenidos).size).toBe(contenidos.length);
+  });
+
+  it('las imágenes de artículos se distinguen del fondo de las secciones', async () => {
+    // Los dos fondos claros de la paleta.
+    const fondos = ['#ffffff', '#f6f7f9'];
+    for (const ruta of imagenes().filter((r) => r.includes('/articulos/'))) {
+      const [r, g, b] = await sharp(ruta)
+        .extract({ left: 4, top: 4, width: 1, height: 1 })
+        .raw()
+        .toBuffer();
+      const esquina = [r, g, b].map((v) => v!.toString(16).padStart(2, '0')).join('');
+      const distancia = fondos.map((f) =>
+        Math.max(
+          ...[0, 2, 4].map((i) =>
+            Math.abs(parseInt(esquina.slice(i, i + 2), 16) - parseInt(f.slice(i + 1, i + 3), 16)),
+          ),
+        ),
+      );
+      expect(Math.min(...distancia), `${ruta}: #${esquina}`).toBeGreaterThan(16);
+    }
   });
 
   it('PU-25 las imágenes de demostración son válidas', () => {
