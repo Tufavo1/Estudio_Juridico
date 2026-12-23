@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+/* Único lugar con colores y tipografías. La paleta es provisoria. */
+@theme {
+  --color-*: initial;
+
+  --color-blanco: #ffffff;
+  --color-marino-700: #1e3a66;
+  --color-marino-900: #0f1f3a;
+  --color-gris-100: #f4f5f7;
+  --color-gris-300: #cfd3da;
+  --color-gris-700: #475063;
+  --color-acento-600: #8a6a2f;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
+}
