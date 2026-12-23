@@ -88,7 +88,7 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
 
   if (solicitud.method !== 'POST') return rechazo(405, 'Método no permitido.', { Allow: 'POST' });
   if (solicitud.headers.get('origin') !== new URL(solicitud.url).origin) {
-    return rechazo(403, 'Envíe su consulta desde el formulario del sitio.');
+    return rechazo(403, 'Envía tu consulta desde el formulario del sitio.');
   }
   const tipo = solicitud.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
   if (tipo !== 'application/json') return rechazo(415, 'El formato no es válido.');
@@ -99,7 +99,7 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
     if (cuerpo === null) return rechazo(413, 'La consulta es demasiado grande.');
     datos = JSON.parse(cuerpo);
   } catch {
-    return salida('invalido', 400, error('No pudimos leer su consulta.'));
+    return salida('invalido', 400, error('No pudimos leer tu consulta.'));
   }
 
   // Campo trampa: se responde como éxito para no avisar al robot.
@@ -122,14 +122,14 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
     // Falla cerrado: sin una respuesta afirmativa no se envía.
   }
   if (!verificado) {
-    return salida('sin_verificar', 403, error('No pudimos verificar su envío. Intente de nuevo.'));
+    return salida('sin_verificar', 403, error('No pudimos verificar tu envío. Intenta de nuevo.'));
   }
 
   try {
     await conLimite((s) => deps.enviarCorreo(validacion.consulta, s), limite);
   } catch {
     return salida('envio_fallido', 502, {
-      ...error('No pudimos enviar su consulta. Escríbanos por WhatsApp.'),
+      ...error('No pudimos enviar tu consulta. Escríbenos por WhatsApp.'),
       ...(deps.enlaceWhatsapp && { whatsapp: deps.enlaceWhatsapp }),
     });
   }

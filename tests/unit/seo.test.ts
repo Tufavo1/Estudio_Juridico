@@ -4,7 +4,7 @@ import { datosEstructurados, metadatos, repetidos, serializarJsonLd } from '../.
 const sitio = { url: 'https://sitio.test', nombre: 'Estudio' };
 const inicio = metadatos({ descripcion: 'Portada.', ruta: '/' }, sitio);
 const contacto = metadatos(
-  { titulo: 'Contacto', descripcion: 'Escríbanos.', ruta: '/contacto' },
+  { titulo: 'Contacto', descripcion: 'Escríbenos.', ruta: '/contacto' },
   sitio,
 );
 
@@ -23,11 +23,11 @@ describe('metadatos', () => {
   it('PU-19 arma título, descripción, canónica y Open Graph', () => {
     expect(contacto).toEqual({
       titulo: 'Contacto | Estudio',
-      descripcion: 'Escríbanos.',
+      descripcion: 'Escríbenos.',
       canonica: 'https://sitio.test/contacto',
       openGraph: {
         'og:title': 'Contacto | Estudio',
-        'og:description': 'Escríbanos.',
+        'og:description': 'Escríbenos.',
         'og:url': 'https://sitio.test/contacto',
         'og:type': 'website',
         'og:locale': 'es_CL',
@@ -60,7 +60,7 @@ describe('metadatos', () => {
 
   it('PU-19 informa los títulos y descripciones repetidos entre páginas', () => {
     expect(repetidos([inicio, contacto])).toEqual([]);
-    expect(repetidos([inicio, contacto, contacto])).toEqual(['Contacto | Estudio', 'Escríbanos.']);
+    expect(repetidos([inicio, contacto, contacto])).toEqual(['Contacto | Estudio', 'Escríbenos.']);
   });
 });
 

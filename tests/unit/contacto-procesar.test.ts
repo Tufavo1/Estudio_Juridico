@@ -122,6 +122,23 @@ describe('servicio de contacto', () => {
     expect(deps.enviarCorreo).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      403,
+      'Envía tu consulta desde el formulario del sitio.',
+      solicitud(undefined, { origin: 'x' }),
+    ],
+    [400, 'No pudimos leer tu consulta.', solicitud('{')],
+    [
+      403,
+      'No pudimos verificar tu envío. Intenta de nuevo.',
+      solicitud(json({ turnstileToken: '' })),
+    ],
+  ])('PU-10 el error %i trata de tú: %s', async (_estado, general, pedido) => {
+    const respuesta = await procesarContacto(pedido, dependencias());
+    expect(await respuesta.json()).toMatchObject({ errores: { general } });
+  });
+
   it('PU-09 avisa al verificador que se canceló al pasar el tiempo', async () => {
     let senal: AbortSignal | undefined;
     const verificarTurnstile: Dependencias['verificarTurnstile'] = (_pase, s) => {
@@ -217,7 +234,7 @@ describe('servicio de contacto', () => {
     expect(respuesta.status).toBe(502);
     expect(JSON.parse(cuerpo)).toEqual({
       ok: false,
-      errores: { general: expect.stringContaining('WhatsApp') },
+      errores: { general: 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.' },
       whatsapp: ENLACE,
     });
     expect(cuerpo).not.toContain('smtp');

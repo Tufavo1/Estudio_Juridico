@@ -2,10 +2,18 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import segunEntorno from './src/integrations/entorno.mjs';
+import { politicaCsp } from './src/lib/seguridad';
 
 export default defineConfig({
+  // Dirección provisoria hasta que exista el [dominio]. Se usa en las URL canónicas.
+  site: 'https://dominio.invalid',
   // Sin sesiones: evita que el adaptador pida un espacio KV que no se usa.
   session: false,
+  security: { csp: politicaCsp() },
+  // El resaltado de código usa estilos en línea, que la política no permite, y no se necesita.
+  markdown: { syntaxHighlight: false },
+  devToolbar: { enabled: false },
   integrations: [segunEntorno()],
-  vite: { plugins: [tailwindcss()] },
+  // Las fuentes pequeñas no se incrustan como data:, que la política bloquearía.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

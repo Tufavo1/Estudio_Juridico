@@ -1,0 +1,22 @@
+---
+interface Props {
+  pasos: { texto: string; href?: string }[];
+}
+---
+
+<nav aria-label="Migas de pan">
+  <ol class="text-menor text-texto-suave flex flex-wrap items-center gap-x-2">
+    {Astro.props.pasos.map(({ texto, href }, i) => (
+      <li class="flex items-center gap-2">
+        {i > 0 && <span aria-hidden="true">/</span>}
+        {href ? (
+          <a href={href} class="text-accion min-h-toque flex items-center underline">
+            {texto}
+          </a>
+        ) : (
+          <span aria-current="page">{texto}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

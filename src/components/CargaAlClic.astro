@@ -1,0 +1,45 @@
+---
+interface Props {
+  incrustacion: string;
+  enlace: string;
+  titulo: string;
+  accion: string;
+  aviso: string;
+}
+
+const { incrustacion, enlace, titulo, accion, aviso } = Astro.props;
+---
+
+<div class="carga-al-clic">
+  <div class="bg-superficie-suave border-borde rounded-panel flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden border p-4 text-center">
+    <p class="font-serif">{titulo}</p>
+    <a
+      href={enlace}
+      data-incrustar={incrustacion}
+      data-titulo={titulo}
+      class="border-borde-control text-accion bg-superficie rounded-control min-h-toque inline-flex items-center border px-6 font-medium"
+    >
+      {accion}
+    </a>
+  </div>
+  <p class="text-menor text-texto-suave mt-2">{aviso}</p>
+</div>
+
+<script>
+  // Sin JavaScript el enlace abre el sitio de origen. Con él, el marco se crea al hacer clic.
+  for (const enlace of document.querySelectorAll<HTMLAnchorElement>('[data-incrustar]')) {
+    enlace.addEventListener('click', (evento) => {
+      evento.preventDefault();
+      const marco = document.createElement('iframe');
+      marco.src = enlace.dataset['incrustar']!;
+      marco.title = enlace.dataset['titulo']!;
+      marco.allow = 'encrypted-media; fullscreen; picture-in-picture';
+      marco.referrerPolicy = 'strict-origin-when-cross-origin';
+      marco.className = 'h-full w-full';
+      const caja = enlace.parentElement!;
+      caja.classList.remove('p-4');
+      caja.replaceChildren(marco);
+      marco.focus();
+    });
+  }
+</script>

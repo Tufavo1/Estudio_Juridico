@@ -1,0 +1,69 @@
+---
+import cerrar from 'lucide-static/icons/x.svg?raw';
+import menu from 'lucide-static/icons/menu.svg?raw';
+
+interface Props {
+  nombre: string;
+}
+
+const enlaces = [
+  { href: '/areas', texto: 'Áreas' },
+  { href: '/equipo', texto: 'Equipo' },
+  { href: '/articulos', texto: 'Artículos' },
+  { href: '/contacto', texto: 'Contacto' },
+];
+---
+
+<header class="border-borde border-b">
+  <div class="pagina flex flex-wrap items-center justify-between gap-x-8">
+    <a href="/" class="text-titulo-3 min-h-toque flex items-center py-4 font-serif">
+      {Astro.props.nombre}
+    </a>
+    <button
+      type="button"
+      class="menu-boton min-h-toque border-borde-control rounded-control items-center gap-2 border px-3"
+      aria-expanded="false"
+      aria-controls="menu-principal"
+    >
+      <span class="menu-abrir" aria-hidden="true" set:html={menu} />
+      <span class="menu-cerrar" aria-hidden="true" hidden set:html={cerrar} />
+      Menú
+    </button>
+    <nav aria-label="Principal" class="w-full md:w-auto">
+      <ul id="menu-principal" class="menu-lista flex flex-col pb-3 md:flex-row md:gap-8 md:pb-0">
+        {enlaces.map(({ href, texto }) => (
+          <li class="border-borde border-t md:border-0">
+            <a
+              href={href}
+              class="hover:text-accion min-h-toque flex items-center hover:underline"
+              aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}
+            >
+              {texto}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('.menu-boton');
+  const lista = document.querySelector('#menu-principal');
+
+  if (boton && lista) {
+    const abrir = (abierto: boolean) => {
+      boton.setAttribute('aria-expanded', String(abierto));
+      lista.toggleAttribute('data-abierto', abierto);
+      boton.querySelector('.menu-abrir')?.toggleAttribute('hidden', abierto);
+      boton.querySelector('.menu-cerrar')?.toggleAttribute('hidden', !abierto);
+    };
+
+    boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Escape' || boton.getAttribute('aria-expanded') !== 'true') return;
+      abrir(false);
+      boton.focus();
+    });
+  }
+</script>

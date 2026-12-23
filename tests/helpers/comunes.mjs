@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { it } from 'node:test';
+import { By, Key } from 'selenium-webdriver';
+import { ANCHOS, fijarTamano, medirDesborde, revisarAccesibilidad } from './navegador.mjs';
+
+/** Comprobaciones que valen para cualquier página. */
+export function probarPagina(obtenerDriver, url) {
+  it('RNF-01 no tiene desplazamiento horizontal en ningún ancho', async () => {
+    const driver = obtenerDriver();
+    for (const ancho of ANCHOS) {
+      await fijarTamano(driver, ancho);
+      await driver.get(url);
+      assert.deepEqual(await medirDesborde(driver), { ancho, sobra: 0 }, `ancho ${ancho}`);
+    }
+  });
+
+  it('RNF-02 axe-core no encuentra errores graves ni críticos', async () => {
+    const driver = obtenerDriver();
+    for (const ancho of [375, 1280]) {
+      await fijarTamano(driver, ancho);
+      await driver.get(url);
+      assert.deepEqual(await revisarAccesibilidad(driver), [], `ancho ${ancho}`);
+    }
+  });
+
+  it('RNF-02 el botón flotante no tapa el elemento con foco ni el final de la página', async () => {
+    const driver = obtenerDriver();
+    await fijarTamano(driver, 375, 667);
+    await driver.get(url);
+    const tapado = `
+      const a = document.activeElement.getBoundingClientRect();
+      const flotante = document.querySelector('#whatsapp-flotante');
+      if (getComputedStyle(flotante).visibility === 'hidden') return null;
+      const b = flotante.getBoundingClientRect();
+      if (document.activeElement.id === 'whatsapp-flotante' || document.activeElement === document.body) return null;
+      const cruza = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return cruza ? document.activeElement.outerHTML.slice(0, 80) : null;`;
+    const total = await driver.executeScript(
+      "return document.querySelectorAll('a[href], button, summary, input, select, textarea').length",
+    );
+    for (let i = 0; i < total; i += 1) {
+      await driver.actions().sendKeys(Key.TAB).perform();
+      assert.equal(await driver.executeScript(tapado), null);
+    }
+
+    await driver.executeScript('scrollTo(0, document.documentElement.scrollHeight)');
+    const libre = await driver.executeScript(`
+      const fin = document.querySelector('footer > p').getBoundingClientRect().bottom;
+      return fin <= document.querySelector('#whatsapp-flotante').getBoundingClientRect().top;`);
+    assert.equal(libre, true);
+  });
+
+  it('RNF-02 el primer Tab ofrece saltar al contenido', async () => {
+    const driver = obtenerDriver();
+    await fijarTamano(driver, 1280);
+    await driver.get(url);
+    await driver.actions().sendKeys(Key.TAB).perform();
+    const enlace = await driver.switchTo().activeElement();
+    assert.equal(await enlace.getText(), 'Saltar al contenido');
+    await enlace.sendKeys(Key.ENTER);
+    const foco = await driver.executeScript('return document.activeElement.id');
+    assert.equal(foco, 'contenido');
+    assert.equal((await driver.findElements(By.css('h1'))).length, 1);
+  });
+}

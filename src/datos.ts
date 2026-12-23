@@ -1,0 +1,39 @@
+import { getCollection, getEntry } from 'astro:content';
+import { areasPublicadas, articulosPublicados, soloVisibles } from './lib/contenido/filtros';
+import { esNumeroDeEjemplo } from './lib/presentacion';
+import { enlaceWhatsapp } from './lib/whatsapp';
+
+// Las páginas leen el contenido solo desde aquí, así los filtros se aplican siempre.
+
+export async function obtenerAjustes() {
+  const entrada = await getEntry('ajustes', 'index');
+  if (!entrada) throw new Error('Faltan los ajustes del sitio.');
+  return entrada.data;
+}
+
+export async function obtenerPortada() {
+  const entrada = await getEntry('portada', 'index');
+  if (!entrada) throw new Error('Falta el contenido de la portada.');
+  return entrada.data;
+}
+
+export async function obtenerWhatsapp() {
+  const ajustes = await obtenerAjustes();
+  const enlace = enlaceWhatsapp(ajustes.whatsapp, ajustes.mensajeInicial);
+  return enlace ? { enlace, esEjemplo: esNumeroDeEjemplo(ajustes.whatsapp) } : null;
+}
+
+export async function obtenerContenido() {
+  const [areas, equipo, articulos, testimonios] = await Promise.all([
+    getCollection('areas'),
+    getCollection('equipo'),
+    getCollection('articulos'),
+    getCollection('testimonios'),
+  ]);
+  return {
+    areas: areasPublicadas(areas),
+    equipo: soloVisibles(equipo),
+    articulos: articulosPublicados(articulos, equipo, areas),
+    testimonios: soloVisibles(testimonios),
+  };
+}

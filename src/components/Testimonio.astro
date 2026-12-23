@@ -1,0 +1,18 @@
+---
+interface Props {
+  autor: string;
+  detalle: string;
+  texto: string;
+}
+
+const { autor, detalle, texto } = Astro.props;
+---
+
+<figure class="border-acento border-l-2 pl-5">
+  <blockquote class="text-bajada font-serif">
+    <p>{texto}</p>
+  </blockquote>
+  <figcaption class="text-menor text-texto-suave mt-3">
+    {autor}. {detalle}
+  </figcaption>
+</figure>

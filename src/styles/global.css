@@ -2,18 +2,176 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/fraunces';
 
-/* Único lugar con colores y tipografías. La paleta es provisoria. */
+/*
+ * Único lugar con valores visuales. Para cambiar la marca se edita la paleta base; los
+ * componentes usan solo los nombres por función.
+ */
+:root {
+  --paleta-blanco: #ffffff;
+  --paleta-marino-900: #0f1f3a;
+  --paleta-marino-700: #1e3a66;
+  --paleta-marino-200: #c5cfe0;
+  --paleta-gris-50: #f6f7f9;
+  --paleta-gris-200: #dbdee5;
+  --paleta-gris-500: #6b7385;
+  --paleta-gris-700: #475063;
+  --paleta-oro-700: #7d5f27;
+  --paleta-azul-500: #1d5fd1;
+  --paleta-rojo-700: #9f2229;
+  --paleta-rojo-50: #fbeeee;
+  --paleta-verde-700: #1d6537;
+  --paleta-verde-50: #ebf5ee;
+}
+
 @theme {
   --color-*: initial;
-
-  --color-blanco: #ffffff;
-  --color-marino-700: #1e3a66;
-  --color-marino-900: #0f1f3a;
-  --color-gris-100: #f4f5f7;
-  --color-gris-300: #cfd3da;
-  --color-gris-700: #475063;
-  --color-acento-600: #8a6a2f;
+  --color-superficie: var(--paleta-blanco);
+  --color-superficie-suave: var(--paleta-gris-50);
+  --color-superficie-inversa: var(--paleta-marino-900);
+  --color-texto: var(--paleta-marino-900);
+  --color-texto-suave: var(--paleta-gris-700);
+  --color-texto-inverso: var(--paleta-blanco);
+  --color-texto-inverso-suave: var(--paleta-marino-200);
+  --color-borde: var(--paleta-gris-200);
+  --color-borde-control: var(--paleta-gris-500);
+  --color-accion: var(--paleta-marino-700);
+  --color-accion-activa: var(--paleta-marino-900);
+  --color-accion-texto: var(--paleta-blanco);
+  --color-acento: var(--paleta-oro-700);
+  --color-foco: var(--paleta-azul-500);
+  --color-foco-inverso: var(--paleta-blanco);
+  --color-error: var(--paleta-rojo-700);
+  --color-error-superficie: var(--paleta-rojo-50);
+  --color-exito: var(--paleta-verde-700);
+  --color-exito-superficie: var(--paleta-verde-50);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --text-*: initial;
+  --text-menor: 0.875rem;
+  --text-menor--line-height: 1.5;
+  --text-cuerpo: 1rem;
+  --text-cuerpo--line-height: 1.65;
+  --text-bajada: 1.125rem;
+  --text-bajada--line-height: 1.65;
+  --text-titulo-3: 1.25rem;
+  --text-titulo-3--line-height: 1.35;
+  --text-titulo-2: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  --text-titulo-2--line-height: 1.2;
+  --text-titulo-1: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  --text-titulo-1--line-height: 1.12;
+
+  --spacing: 0.25rem;
+  --spacing-margen: 1.25rem;
+  --spacing-seccion: clamp(3rem, 2rem + 5vw, 6rem);
+  --spacing-toque: 2.75rem;
+  --spacing-flotante: 6rem;
+
+  --container-*: initial;
+  --container-texto: 40rem;
+  --container-titulo: 52rem;
+  --container-pagina: 72rem;
+
+  --radius-*: initial;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.375rem;
+  --radius-redondo: 999px;
+
+  --shadow-*: initial;
+  --shadow-flotante: 0 0.25rem 1rem rgb(15 31 58 / 0.28);
+
+  --default-transition-duration: 150ms;
+}
+
+@layer base {
+  html {
+    /* Evita que el botón flotante tape el elemento que recibe el foco. */
+    scroll-padding-bottom: var(--spacing-flotante);
+  }
+
+  body {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    font-family: var(--font-sans);
+    font-size: var(--text-cuerpo);
+    line-height: var(--text-cuerpo--line-height);
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-titulo-1);
+    line-height: var(--text-titulo-1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-titulo-2);
+    line-height: var(--text-titulo-2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-titulo-3);
+    line-height: var(--text-titulo-3--line-height);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 2px;
+  }
+
+  .sobre-inverso :focus-visible {
+    outline-color: var(--color-foco-inverso);
+  }
+}
+
+@layer components {
+  .pagina {
+    width: 100%;
+    max-width: var(--container-pagina);
+    margin-inline: auto;
+    padding-inline: var(--spacing-margen);
+  }
+}
+
+/*
+ * Fuera de las capas para que ganen a las clases de utilidad.
+ * El menú se pliega solo en pantallas angostas y si hay JavaScript. Sin él, los enlaces quedan
+ * a la vista.
+ */
+.menu-boton {
+  display: none;
+}
+
+@media (width < 48rem) and (scripting: enabled) {
+  .menu-boton {
+    display: inline-flex;
+  }
+
+  .menu-lista:not([data-abierto]) {
+    display: none;
+  }
+}
+
+/* El botón flotante se aparta al escribir o con el menú abierto, para no tapar nada. */
+body:has(:is(input, select, textarea):focus) #whatsapp-flotante,
+body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -1,20 +1,23 @@
 ---
-import '../styles/global.css';
+import Base from '../components/Base.astro';
+import Boton from '../components/Boton.astro';
+import { obtenerPortada, obtenerWhatsapp } from '../datos';
+
+const portada = await obtenerPortada();
+const whatsapp = await obtenerWhatsapp();
 ---
 
-<!doctype html>
-<html lang="es-CL">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Sitio web del Estudio. [Por definir]" />
-    <link rel="icon" href="data:," />
-    <title>Estudio</title>
-  </head>
-  <body class="bg-blanco text-marino-900 font-sans">
-    <main class="mx-auto max-w-3xl px-4 py-16">
-      <h1 class="font-serif text-4xl">Estudio</h1>
-      <p class="text-gris-700 mt-4">Sitio en preparación. [Por definir]</p>
-    </main>
-  </body>
-</html>
+<Base descripcion={portada.bajada} ruta="/">
+  <section class="pagina py-seccion">
+    <div class="border-borde border-b pb-12">
+      <h1 class="max-w-titulo">{portada.titulo}</h1>
+      <p class="text-bajada text-texto-suave max-w-texto mt-6">{portada.bajada}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        {whatsapp && <Boton href={whatsapp.enlace}>Escríbenos por WhatsApp</Boton>}
+        <Boton href="/contacto" variante="secundaria">
+          Contáctanos
+        </Boton>
+      </div>
+    </div>
+  </section>
+</Base>
