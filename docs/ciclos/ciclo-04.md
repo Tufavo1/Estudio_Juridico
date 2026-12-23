@@ -44,7 +44,20 @@ Construir las páginas del sitio. El formulario de contacto queda para el ciclo 
 
 ## Resultados desde una instalación limpia
 
-RESULTADOS
+| Comando                   | Resultado                                    |
+| ------------------------- | -------------------------------------------- |
+| `npm ci`                  | Correcto, 812 paquetes                       |
+| `npm run check`           | 0 errores, 0 advertencias                    |
+| `npm run lint`            | Sin observaciones                            |
+| `npm run format:check`    | Correcto                                     |
+| `npm test`                | 383 de 383                                   |
+| `npm run test:coverage`   | Líneas 100 %, ramas 98,93 %, funciones 100 % |
+| `npm run build`           | Correcto                                     |
+| `npm run test:e2e`        | 228 de 228, en 73 s                          |
+| `npm run test:api`        | 5 solicitudes y 6 comprobaciones, sin fallos |
+| `node tests/capturas.mjs` | 26 capturas en `reports/ciclo-04/`           |
+
+La prueba `vacios.test.mjs` modifica `src/content`, compila, lo restaura y vuelve a compilar.
 
 ## Casos del plan de pruebas
 
