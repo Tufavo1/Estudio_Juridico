@@ -18,7 +18,9 @@ const PATRONES = [
   /\b(?:tasa|porcentaje)s? de exito\b/g,
 ];
 
-const NEGACION = /\b(?:no|ni|nunca|jamas|tampoco|ningun[oa]?|sin(?! dudas?\b))\b/;
+// "Sin duda" y "no dude" refuerzan la promesa en vez de negarla.
+const NEGACION =
+  /\b(?:no(?! (?:lo )?dudes?\b)|ni|nunca|jamas|tampoco|ningun[oa]?|sin(?! dudas?\b))\b/;
 
 /** Devuelve las frases que prometen resultados, salvo las que vienen negadas. */
 export function detectarFrasesProhibidas(texto: string): string[] {
