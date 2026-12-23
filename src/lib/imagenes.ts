@@ -24,7 +24,7 @@ export function validarImagen(nombre: string, contenido: Uint8Array): ResultadoI
   const extension = /\.([a-z]+)$/i.exec(nombre)?.[1]?.toLowerCase() ?? '';
   const tipo = EXTENSIONES[extension];
   if (!tipo || !FIRMAS[tipo](contenido)) {
-    return { ok: false, error: 'Use una imagen JPG, PNG o WebP.' };
+    return { ok: false, error: 'Usa una imagen JPG, PNG o WebP.' };
   }
   return { ok: true, tipo };
 }

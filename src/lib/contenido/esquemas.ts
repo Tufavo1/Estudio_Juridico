@@ -21,7 +21,9 @@ const opcional = <T extends z.ZodType>(esquema: T) =>
   z.preprocess((valor) => (estaVacio(valor) ? undefined : valor), esquema.optional());
 
 const esHttps = (valor: string) => URL.parse(valor)?.protocol === 'https:';
-const video = opcional(texto.refine((v) => analizarVideo(v) !== null, 'Use YouTube o Vimeo.'));
+const video = opcional(
+  texto.refine((v) => analizarVideo(v) !== null, 'Usa un enlace de YouTube o Vimeo.'),
+);
 // El YAML entrega las fechas como Date o como texto, según si van entre comillas.
 const fecha = z.union([z.date(), z.iso.date().transform((v) => new Date(v))]);
 
@@ -68,7 +70,7 @@ export const esquemaTestimonio = z.object({
 
 const enlace = texto.refine(
   (v) => /^\/(?![/\\])/.test(v) || esHttps(v),
-  'Use una ruta del sitio o un enlace https.',
+  'Usa una ruta del sitio o un enlace https.',
 );
 
 export const esquemaPortada = z.object({
@@ -83,7 +85,7 @@ export const esquemaPortada = z.object({
 const mapa = texto.refine((v) => {
   const url = URL.parse(v);
   return url?.origin === ORIGENES.mapa && url.pathname.startsWith('/maps');
-}, 'Use el enlace para insertar de Google Maps.');
+}, 'Usa el enlace para insertar de Google Maps.');
 
 export const esquemaAjustes = z.object({
   nombre: texto,
@@ -100,8 +102,8 @@ export const esquemaAjustes = z.object({
       .object({ modalidad: z.enum(['gratis', 'pagada']), valor: opcional(texto) })
       .refine((c) => c.modalidad === 'gratis' || c.valor !== undefined, {
         path: ['valor'],
-        message: 'Indique el valor de la consulta.',
+        message: 'Indica el valor de la consulta.',
       }),
   ),
-  redes: z.array(z.object({ nombre: texto, url: texto.refine(esHttps, 'Use un enlace https.') })),
+  redes: z.array(z.object({ nombre: texto, url: texto.refine(esHttps, 'Usa un enlace https.') })),
 });

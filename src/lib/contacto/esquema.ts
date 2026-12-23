@@ -12,17 +12,17 @@ export type Errores = Record<string, string>;
 export type Validacion =
   { ok: true; consulta: Consulta; pase: string } | { ok: false; errores: Errores };
 
-const ERROR_CORREO = 'Escriba un correo válido.';
-const SIN_CONTACTO = 'Escriba un correo o un teléfono para responderle.';
-const ERROR_NOMBRE = 'Escriba su nombre, entre 2 y 80 caracteres.';
+const ERROR_CORREO = 'Escribe un correo válido.';
+const SIN_CONTACTO = 'Escribe un correo o un teléfono para responderte.';
+const ERROR_NOMBRE = 'Escribe tu nombre, entre 2 y 80 caracteres.';
 
 const vacioComoAusente = (valor: unknown) =>
   typeof valor === 'string' && valor.trim() === '' ? undefined : valor;
 
-const telefono = z.string({ error: 'Escriba un teléfono válido.' }).transform((valor, ctx) => {
+const telefono = z.string({ error: 'Escribe un teléfono válido.' }).transform((valor, ctx) => {
   const numero = normalizarTelefono(valor);
   if (!numero) {
-    ctx.addIssue({ code: 'custom', message: 'Escriba un celular chileno, como +56 9 1234 5678.' });
+    ctx.addIssue({ code: 'custom', message: 'Escribe un celular chileno, como +56 9 1234 5678.' });
     return z.NEVER;
   }
   return numero;
@@ -52,21 +52,21 @@ function esquemaContacto(tipos: string[]) {
           .optional(),
       ),
       telefono: z.preprocess(vacioComoAusente, telefono.optional()),
-      tipo: z.enum([...tipos, 'otra'], { error: 'Elija el tipo de consulta.' }),
+      tipo: z.enum([...tipos, 'otra'], { error: 'Elige el tipo de consulta.' }),
       mensaje: z
-        .string({ error: 'Escriba su mensaje.' })
+        .string({ error: 'Escribe tu mensaje.' })
         .transform((v) => v.replace(/\r\n?/g, '\n').trim())
         .pipe(
           z
             .string()
-            .min(10, 'Escriba un mensaje de al menos 10 caracteres.')
+            .min(10, 'Escribe un mensaje de al menos 10 caracteres.')
             .max(1000, 'El mensaje puede tener hasta 1.000 caracteres.'),
         ),
-      consentimiento: z.literal(true, { error: 'Acepte la política de privacidad.' }),
+      consentimiento: z.literal(true, { error: 'Acepta la política de privacidad.' }),
       // Si falta o es inválido queda vacío, y el servicio lo rechaza como no verificado.
       turnstileToken: z.string().max(2048).catch(''),
     },
-    { error: 'No pudimos leer su consulta.' },
+    { error: 'No pudimos leer tu consulta.' },
   );
 }
 
