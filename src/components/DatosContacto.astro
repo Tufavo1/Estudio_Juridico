@@ -3,6 +3,12 @@ import { obtenerAjustes } from '../datos';
 import { textoPrimeraConsulta } from '../lib/presentacion';
 import BloqueWhatsapp from './BloqueWhatsapp.astro';
 
+interface Props {
+  // En contacto el QR va antes que los datos.
+  qrPrimero?: boolean;
+}
+
+const { qrPrimero = false } = Astro.props;
 const ajustes = await obtenerAjustes();
 const primeraConsulta = textoPrimeraConsulta(ajustes.primeraConsulta);
 const datos = [
@@ -14,6 +20,11 @@ const datos = [
 
 <div>
   {primeraConsulta && <p class="mb-6 font-medium">{primeraConsulta}</p>}
+  {qrPrimero && (
+    <div class="mb-8">
+      <BloqueWhatsapp />
+    </div>
+  )}
   <dl class="grid gap-3">
     {datos.map(([rotulo, valor]) => (
       <div class="border-borde border-t pt-3">
@@ -22,7 +33,9 @@ const datos = [
       </div>
     ))}
   </dl>
-  <div class="mt-8">
-    <BloqueWhatsapp />
-  </div>
+  {!qrPrimero && (
+    <div class="mt-8">
+      <BloqueWhatsapp />
+    </div>
+  )}
 </div>

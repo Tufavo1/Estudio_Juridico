@@ -14,136 +14,134 @@ const tipos = [
   { valor: 'otra', texto: 'Otra consulta' },
 ];
 const exito = SITIO.maqueta
-  ? 'Esto es una simulación: tu consulta pasó la revisión, pero no se envió ni se guardó.'
+  ? 'Esto es una simulación: tu consulta se revisó, pero no llegó al Estudio ni se guardó.'
   : 'Recibimos tu consulta. Te responderemos con los datos que dejaste.';
 ---
 
-<section id="formulario" class="bg-superficie-suave py-seccion">
-  <div class="pagina">
-    <div class="max-w-texto">
-      <h2>Escríbenos una consulta</h2>
+<section id="formulario">
+  <h2>Escríbenos una consulta</h2>
 
-      <div id="sin-formulario" class="mt-6">
-        <Aviso titulo="El formulario necesita JavaScript">
-          <p>Si no aparece, puedes escribirnos directamente.</p>
-          {whatsapp && (
-            <a href={whatsapp.enlace} class="text-accion min-h-toque flex items-center underline">
+  <div id="sin-formulario" class="mt-6">
+    <Aviso titulo="El formulario necesita JavaScript">
+      <p>Si no aparece, puedes escribirnos directamente.</p>
+      {whatsapp && (
+        <a href={whatsapp.enlace} class="text-accion min-h-toque flex items-center underline">
+          Escríbenos por WhatsApp
+        </a>
+      )}
+    </Aviso>
+  </div>
+
+  <form
+    id="formulario-contacto"
+    class="mt-6 grid gap-6"
+    method="post"
+    novalidate
+    hidden
+    data-limite="15000"
+    data-exito={exito}
+    data-pase={SITIO.maqueta ? PASE_SIMULADO : ''}
+  >
+    <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
+
+    <fieldset class="grid gap-4">
+      <legend class="font-medium">Cómo responderte</legend>
+      <p class="text-menor text-texto-suave">Basta con un correo o un teléfono.</p>
+      <Campo
+        nombre="correo"
+        etiqueta="Correo"
+        tipo="email"
+        modoEntrada="email"
+        autocompletar="email"
+      />
+      <Campo
+        nombre="telefono"
+        etiqueta="Teléfono"
+        tipo="tel"
+        modoEntrada="tel"
+        autocompletar="tel"
+        ayuda="Celular chileno, por ejemplo 9 1234 5678."
+      />
+      <p id="campo-contacto-error" class="text-menor text-error" hidden></p>
+    </fieldset>
+
+    <Campo nombre="tipo" etiqueta="Tipo de consulta" tipo="select" opciones={tipos} requerido />
+
+    <div>
+      <Campo
+        nombre="mensaje"
+        etiqueta="Mensaje"
+        tipo="textarea"
+        maximo={1000}
+        ayuda="Entre 10 y 1.000 caracteres."
+        requerido
+      />
+      <p id="contador" class="text-menor text-texto-suave mt-1 text-right">
+        0 de 1.000 caracteres
+      </p>
+    </div>
+
+    <div>
+      <div class="flex items-start gap-3">
+        <input
+          type="checkbox"
+          id="campo-consentimiento"
+          name="consentimiento"
+          class="accent-accion size-6 shrink-0"
+          required
+        />
+        <label for="campo-consentimiento">Acepto la política de privacidad.</label>
+      </div>
+      <a
+        href="/privacidad"
+        target="_blank"
+        class="text-accion min-h-toque inline-flex items-center underline"
+      >
+        Leer la política (se abre en otra pestaña)
+      </a>
+      <p id="campo-consentimiento-error" class="text-menor text-error" hidden></p>
+    </div>
+
+    <div class="sr-only" aria-hidden="true">
+      <label for="campo-sitio-web">No completar</label>
+      <input id="campo-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="border-borde-control border-l-4 pl-4">
+      <p>
+        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
+        de tu caso.
+      </p>
+      {SITIO.maqueta && (
+        <p class="mt-2 font-medium">
+          Maqueta: tu consulta se revisa, pero no llega al Estudio ni se guarda.
+        </p>
+      )}
+    </div>
+
+    <div id="resultado-formulario" role="alert" tabindex="-1">
+      <div data-caja class="rounded-control border-l-4 p-4" hidden>
+        <p data-titulo class="font-medium"></p>
+        <ul data-lista class="mt-1"></ul>
+        {whatsapp && (
+          <p data-whatsapp hidden>
+            <a
+              href={whatsapp.enlace}
+              class="text-accion min-h-toque inline-flex items-center underline"
+            >
               Escríbenos por WhatsApp
             </a>
-          )}
-        </Aviso>
+          </p>
+        )}
       </div>
-
-      <form
-        id="formulario-contacto"
-        class="mt-6 grid gap-6"
-        method="post"
-        novalidate
-        hidden
-        data-limite="15000"
-        data-exito={exito}
-        data-pase={SITIO.maqueta ? PASE_SIMULADO : ''}
-      >
-        <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
-
-        <fieldset class="grid gap-4">
-          <legend class="font-medium">Cómo responderte</legend>
-          <p class="text-menor text-texto-suave">Basta con un correo o un teléfono.</p>
-          <Campo
-            nombre="correo"
-            etiqueta="Correo"
-            tipo="email"
-            modoEntrada="email"
-            autocompletar="email"
-          />
-          <Campo
-            nombre="telefono"
-            etiqueta="Teléfono"
-            tipo="tel"
-            modoEntrada="tel"
-            autocompletar="tel"
-            ayuda="Celular chileno, por ejemplo 9 1234 5678."
-          />
-          <p id="campo-contacto-error" class="text-menor text-error" hidden></p>
-        </fieldset>
-
-        <Campo nombre="tipo" etiqueta="Tipo de consulta" tipo="select" opciones={tipos} requerido />
-
-        <div>
-          <Campo
-            nombre="mensaje"
-            etiqueta="Mensaje"
-            tipo="textarea"
-            maximo={1000}
-            ayuda="Entre 10 y 1.000 caracteres."
-            requerido
-          />
-          <p id="contador" class="text-menor text-texto-suave mt-1 text-right">
-            0 de 1.000 caracteres
-          </p>
-        </div>
-
-        <div>
-          <div class="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id="campo-consentimiento"
-              name="consentimiento"
-              class="accent-accion size-6 shrink-0"
-              required
-            />
-            <label for="campo-consentimiento">Acepto la política de privacidad.</label>
-          </div>
-          <a
-            href="/privacidad"
-            target="_blank"
-            class="text-accion min-h-toque inline-flex items-center underline"
-          >
-            Leer la política (se abre en otra pestaña)
-          </a>
-          <p id="campo-consentimiento-error" class="text-menor text-error" hidden></p>
-        </div>
-
-        <div class="sr-only" aria-hidden="true">
-          <label for="campo-sitio-web">No completar</label>
-          <input id="campo-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <div class="border-borde-control border-l-4 pl-4">
-          <p>
-            Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles
-            privados de tu caso.
-          </p>
-          {SITIO.maqueta && (
-            <p class="mt-2 font-medium">Maqueta: lo que escribas aquí no se envía ni se guarda.</p>
-          )}
-        </div>
-
-        <div id="resultado-formulario" role="alert" tabindex="-1">
-          <div data-caja class="rounded-control border-l-4 p-4" hidden>
-            <p data-titulo class="font-medium"></p>
-            <ul data-lista class="mt-1"></ul>
-            {whatsapp && (
-              <p data-whatsapp hidden>
-                <a
-                  href={whatsapp.enlace}
-                  class="text-accion min-h-toque inline-flex items-center underline"
-                >
-                  Escríbenos por WhatsApp
-                </a>
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div>
-          <Boton tipo="submit" id="enviar">
-            Enviar consulta
-          </Boton>
-        </div>
-      </form>
     </div>
-  </div>
+
+    <div>
+      <Boton tipo="submit" id="enviar">
+        Enviar consulta
+      </Boton>
+    </div>
+  </form>
 </section>
 
 <script>
