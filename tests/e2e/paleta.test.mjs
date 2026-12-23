@@ -40,7 +40,7 @@ after(async () => {
 
 describe('Cambio de paleta', () => {
   it('PNF-09 cambiando solo global.css cambian los colores y se mantiene el contraste', async () => {
-    mkdirSync('reports/ciclo-06', { recursive: true });
+    mkdirSync('reports/pruebas', { recursive: true });
     await fijarTamano(driver, 1280);
     for (const [nombre, pagina] of [
       ['portada', '/'],
@@ -52,7 +52,7 @@ describe('Cambio de paleta', () => {
           getComputedStyle(document.querySelector('footer')).backgroundColor];`);
       assert.deepEqual(colores, ['rgb(43, 22, 32)', 'rgb(43, 22, 32)'], pagina);
       assert.deepEqual(await revisarAccesibilidad(driver), [], pagina);
-      await capturar(driver, null, 1280, `reports/ciclo-06/paleta-alternativa-${nombre}.png`);
+      await capturar(driver, null, 1280, `reports/pruebas/paleta-alternativa-${nombre}.png`);
     }
   });
 });

@@ -28,7 +28,7 @@ export default function segunEntorno() {
           updateConfig({ integrations: [react(), keystatic()] });
           return;
         }
-        const adapter = cloudflare({ imageService: 'compile' });
+        const adapter = cloudflare({ imageService: 'compile', inspectorPort: false });
         // El servicio de contacto se ejecuta en el servidor. Astro pide el adaptador en `adapter`,
         // y como se agrega desde una integración debe ir además en la lista para que actúe.
         updateConfig({

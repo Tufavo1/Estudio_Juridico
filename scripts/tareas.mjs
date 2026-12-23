@@ -32,7 +32,7 @@ const cerrarGrupo = (pid) => {
 
 export const detenerTodo = () => activos.forEach(cerrarGrupo);
 
-export function ejecutar({ nombre, comando, args, env }) {
+export function ejecutar({ nombre, comando, args, env = {} }) {
   const inicio = performance.now();
   return new Promise((listo) => {
     const proceso = spawn(comando, args, {

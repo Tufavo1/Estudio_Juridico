@@ -210,7 +210,7 @@ describe('Accesibilidad más allá de axe-core', () => {
           .map((e) => e.outerHTML.slice(0, 90));`);
       assert.deepEqual(sinBorde, [], ruta);
     });
-    mkdirSync('reports/ciclo-06', { recursive: true });
+    mkdirSync('reports/pruebas', { recursive: true });
     for (const [nombre, ruta] of [
       ['portada', '/'],
       ['contacto', '/contacto'],
@@ -219,7 +219,7 @@ describe('Accesibilidad más allá de axe-core', () => {
         driver,
         URL_BASE + ruta,
         375,
-        `reports/ciclo-06/colores-forzados-${nombre}.png`,
+        `reports/pruebas/colores-forzados-${nombre}.png`,
       );
     }
     await emular(driver, []);

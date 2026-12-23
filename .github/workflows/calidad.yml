@@ -1,7 +1,9 @@
 name: Calidad
 
+# Las demás ramas se revisan con la solicitud de integración, para no correr dos veces lo mismo.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
