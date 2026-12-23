@@ -66,13 +66,13 @@ No quedaron pruebas fallidas. No se ejecutaron Lighthouse ni axe, que correspond
 
 ## Validación de Keystatic
 
-| Punto                     | Resultado                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| Panel en desarrollo       | `/keystatic` y `/api/keystatic/tree` responden 200                            |
-| Escritura                 | Crear y editar desde el panel cambió `src/content/areas/area-de-ejemplo.yaml` |
-| Compilación               | Correcta, solo archivos estáticos                                             |
-| Rutas en la compilación   | `/keystatic` y su API responden 404 en el runtime de Workers                  |
-| React en páginas públicas | La compilación no contiene React ni Keystatic, y la portada no tiene scripts  |
+| Punto                     | Resultado                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Panel en desarrollo       | `/keystatic` responde 200. `/api/keystatic/tree` responde 200 solo con la cabecera `no-cors: 1` que envía el panel, y 400 sin ella |
+| Escritura                 | Crear y editar desde el panel cambió `src/content/areas/area-de-ejemplo.yaml`                                                      |
+| Compilación               | Correcta, solo archivos estáticos                                                                                                  |
+| Rutas en la compilación   | `/keystatic` y su API responden 404 en el runtime de Workers                                                                       |
+| React en páginas públicas | La compilación no contiene React ni Keystatic, y la portada no tiene scripts                                                       |
 
 ### Modo `github` en Workers
 
