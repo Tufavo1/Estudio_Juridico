@@ -23,8 +23,10 @@ function dependencias(cambios: Partial<Dependencias> = {}) {
   return {
     tipos: ['familia'],
     enlaceWhatsapp: ENLACE,
-    verificarTurnstile: vi.fn<Dependencias['verificarTurnstile']>().mockResolvedValue(true),
-    enviarCorreo: vi.fn<Dependencias['enviarCorreo']>().mockResolvedValue(undefined),
+    verificarTurnstile: vi
+      .fn<NonNullable<Dependencias['verificarTurnstile']>>()
+      .mockResolvedValue(true),
+    enviarCorreo: vi.fn<NonNullable<Dependencias['enviarCorreo']>>().mockResolvedValue(undefined),
     registrar: vi.fn<Dependencias['registrar']>(),
     ...cambios,
   };

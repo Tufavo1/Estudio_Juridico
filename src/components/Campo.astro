@@ -8,6 +8,7 @@ interface Props {
   error?: string;
   requerido?: boolean;
   autocompletar?: 'name' | 'email' | 'tel' | 'off';
+  modoEntrada?: 'email' | 'tel';
   maximo?: number;
 }
 
@@ -20,6 +21,7 @@ const {
   error,
   requerido,
   autocompletar,
+  modoEntrada,
   maximo,
 } = Astro.props;
 
@@ -61,14 +63,14 @@ const caja = [
         {...atributos}
         type={tipo}
         autocomplete={autocompletar}
+        inputmode={modoEntrada}
+        autocapitalize={tipo === 'email' ? 'none' : undefined}
         maxlength={maximo}
         class:list={caja}
       />
     )}
   </div>
-  {error && (
-    <p id={`${id}-error`} class="text-menor text-error mt-1">
-      {error}
-    </p>
-  )}
+  <p id={`${id}-error`} class="text-menor text-error mt-1" hidden={!error}>
+    {error}
+  </p>
 </div>

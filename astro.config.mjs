@@ -13,7 +13,11 @@ export default defineConfig({
   build: { format: 'file' },
   // Sin sesiones: evita que el adaptador pida un espacio KV que no se usa.
   session: false,
-  security: { csp: politicaCsp() },
+  security: {
+    csp: politicaCsp(),
+    // El servicio de contacto revisa el origen de toda solicitud y responde con su propio formato.
+    checkOrigin: false,
+  },
   // El resaltado de código usa estilos en línea, que la política no permite, y no se necesita.
   markdown: { syntaxHighlight: false },
   devToolbar: { enabled: false },

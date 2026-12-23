@@ -37,3 +37,9 @@ export async function obtenerContenido() {
     testimonios: soloVisibles(testimonios),
   };
 }
+
+/** Lo que necesita el servicio de contacto: los tipos del selector y la alternativa si falla. */
+export async function obtenerOpcionesContacto() {
+  const [{ areas }, whatsapp] = await Promise.all([obtenerContenido(), obtenerWhatsapp()]);
+  return { tipos: areas.map((area) => area.id), whatsapp: whatsapp?.enlace ?? null };
+}

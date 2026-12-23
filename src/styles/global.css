@@ -202,6 +202,15 @@
   }
 }
 
+/* El formulario marca sus errores al recibir la respuesta. */
+[aria-invalid='true']:is(input, select, textarea) {
+  border: 2px solid var(--color-error);
+}
+
+[aria-disabled='true'] {
+  cursor: progress;
+}
+
 /* El botón flotante se aparta al escribir o con el menú abierto, para no tapar nada. */
 body:has(:is(input, select, textarea):focus) #whatsapp-flotante,
 body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
