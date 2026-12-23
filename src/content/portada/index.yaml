@@ -1,0 +1,34 @@
+titulo: 'Lorem ipsum dolor sit amet, consectetur adipiscing'
+bajada: 'Texto de ejemplo. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.'
+nosotros: 'Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.'
+valores: ['Lorem ipsum', 'Dolor sit amet', 'Consectetur elit']
+entrevista:
+  {
+    'titulo': 'Entrevista de ejemplo a un socio',
+    'texto': 'Texto de ejemplo. Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.',
+    'imagen': '../../assets/contenido/portada/entrevista/imagen.webp',
+    'enlace': '/articulos/articulo-de-ejemplo-1',
+  }
+preguntas:
+  [
+    {
+      'pregunta': '¿Pregunta de ejemplo 1: lorem ipsum dolor sit amet?',
+      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
+    },
+    {
+      'pregunta': '¿Pregunta de ejemplo 2: lorem ipsum dolor sit amet?',
+      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
+    },
+    {
+      'pregunta': '¿Pregunta de ejemplo 3: lorem ipsum dolor sit amet?',
+      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
+    },
+    {
+      'pregunta': '¿Pregunta de ejemplo 4: lorem ipsum dolor sit amet?',
+      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
+    },
+    {
+      'pregunta': '¿Pregunta de ejemplo 5: lorem ipsum dolor sit amet?',
+      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
+    },
+  ]

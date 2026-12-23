@@ -1,0 +1,11 @@
+nombre: 'Estudio'
+razonSocial: '[Por definir]'
+rut: '[Por definir]'
+domicilio: '[Por definir]'
+correo: '[Por definir]'
+whatsapp: '+56 9 0000 0000'
+mensajeInicial: 'Hola, quisiera hacer una consulta.'
+horario: '[Por definir]'
+mapa: 'https://www.google.com/maps?q=Plaza+de+Armas,+Santiago&output=embed'
+primeraConsulta: { 'modalidad': 'no' }
+redes: []
