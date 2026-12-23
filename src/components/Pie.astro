@@ -2,6 +2,10 @@
 import { obtenerAjustes } from '../datos';
 import BloqueWhatsapp from './BloqueWhatsapp.astro';
 
+interface Props {
+  conQr: boolean;
+}
+
 const ajustes = await obtenerAjustes();
 const legales = [
   ['Razón social', ajustes.razonSocial],
@@ -36,7 +40,7 @@ const legales = [
         </li>
       </ul>
     </div>
-    <BloqueWhatsapp />
+    {Astro.props.conQr && <BloqueWhatsapp />}
   </div>
   <p class="pagina text-menor text-texto-inverso-suave mt-12">
     © 2026 {ajustes.nombre}. Todos los derechos reservados. Sitio desarrollado por Dinovance

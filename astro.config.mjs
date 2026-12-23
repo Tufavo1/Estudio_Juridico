@@ -3,10 +3,14 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import segunEntorno from './src/integrations/entorno.mjs';
 import { politicaCsp } from './src/lib/seguridad';
+import { SITIO } from './src/lib/sitio';
 
 export default defineConfig({
   // Dirección provisoria hasta que exista el [dominio]. Se usa en las URL canónicas.
-  site: 'https://dominio.invalid',
+  site: SITIO.url,
+  // Cada página es un archivo y su dirección no lleva barra final.
+  trailingSlash: 'never',
+  build: { format: 'file' },
   // Sin sesiones: evita que el adaptador pida un espacio KV que no se usa.
   session: false,
   security: { csp: politicaCsp() },

@@ -34,3 +34,11 @@ export function textoPrimeraConsulta(
     ? 'La primera consulta es gratis.'
     : `La primera consulta es pagada. Valor: ${consulta.valor}.`;
 }
+
+/** Valor de `aria-current` de un enlace del menú según la dirección que se está viendo. */
+export function estadoEnlace(direccion: string, enlace: string): 'page' | 'true' | undefined {
+  // Al compilar, la dirección puede venir con la extensión del archivo.
+  const actual = direccion.replace(/\.html$/, '');
+  if (actual === enlace) return 'page';
+  return actual.startsWith(`${enlace}/`) ? 'true' : undefined;
+}

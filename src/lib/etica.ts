@@ -1,4 +1,4 @@
-import { sinTildes } from './texto';
+import { sinTildes } from './texto.ts';
 
 const OBJETO = '(?:juicio|caso|causa|demanda)s?';
 const LOGRO = '(?:resultado|exito|triunfo|absolucion)s?';

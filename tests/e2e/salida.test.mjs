@@ -162,7 +162,7 @@ describe('Salida compilada', () => {
   });
 
   it('PE-15 cada página tiene el botón flotante y un solo código QR', () => {
-    for (const { archivo, html } of paginas) {
+    for (const { html } of paginas) {
       uno(html, /id="(whatsapp-flotante)"/g);
       uno(html, /aria-label="(Código QR que abre el chat de WhatsApp)"/g);
     }
@@ -176,6 +176,15 @@ describe('Salida compilada', () => {
     for (const ruta of enlaces) {
       const respuesta = await fetch(URL_BASE + ruta);
       assert.equal(respuesta.status, 200, ruta);
+    }
+  });
+
+  it('la imagen que se comparte en redes existe', async () => {
+    for (const { archivo, html } of paginas) {
+      const imagen = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
+      if (!imagen) continue;
+      const respuesta = await fetch(URL_BASE + new URL(imagen).pathname);
+      assert.equal(respuesta.status, 200, archivo);
     }
   });
 

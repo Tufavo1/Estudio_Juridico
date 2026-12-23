@@ -1,0 +1,29 @@
+---
+import Aviso from '../../components/Aviso.astro';
+import Base from '../../components/Base.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import TarjetaPersona from '../../components/TarjetaPersona.astro';
+import { obtenerContenido } from '../../datos';
+
+const { equipo } = await obtenerContenido();
+const bajada = 'Las personas que atienden las consultas y llevan los casos del Estudio.';
+---
+
+<Base titulo="Equipo" descripcion={bajada} ruta="/equipo">
+  <EncabezadoPagina titulo="Equipo" bajada={bajada} />
+  <div class="pagina py-seccion grid gap-8 md:grid-cols-2">
+    {equipo.length === 0 && (
+      <Aviso titulo="Equipo por definir">Todavía no hay perfiles publicados.</Aviso>
+    )}
+    {equipo.map(({ id, data }) => (
+      <TarjetaPersona
+        id={id}
+        nombre={data.nombre}
+        cargo={data.cargo}
+        tituloProfesional={data.tituloProfesional}
+        foto={data.foto}
+        nivel="h2"
+      />
+    ))}
+  </div>
+</Base>

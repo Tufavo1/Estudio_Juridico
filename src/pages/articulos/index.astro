@@ -1,0 +1,31 @@
+---
+import Aviso from '../../components/Aviso.astro';
+import Base from '../../components/Base.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
+import { obtenerContenido } from '../../datos';
+
+const { articulos } = await obtenerContenido();
+const bajada = 'Textos de información general escritos por el Estudio.';
+---
+
+<Base titulo="Artículos" descripcion={bajada} ruta="/articulos">
+  <EncabezadoPagina titulo="Artículos" bajada={bajada} />
+  <div class="pagina py-seccion grid gap-x-8 gap-y-12 md:grid-cols-2">
+    {articulos.length === 0 && (
+      <Aviso titulo="Aún no hay artículos">Todavía no hay artículos publicados.</Aviso>
+    )}
+    {articulos.map(({ id, data, autor, area }) => (
+      <TarjetaArticulo
+        id={id}
+        titulo={data.titulo}
+        resumen={data.resumen}
+        fecha={data.fecha}
+        imagen={data.imagen}
+        autor={autor?.nombre}
+        area={area?.titulo}
+        nivel="h2"
+      />
+    ))}
+  </div>
+</Base>

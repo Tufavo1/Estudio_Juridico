@@ -1,15 +1,17 @@
 ---
 import '../styles/global.css';
 import { obtenerAjustes } from '../datos';
+import { SITIO } from '../lib/sitio';
 import { datosEstructurados, metadatos, serializarJsonLd, type Pagina } from '../lib/seo';
 import Encabezado from './Encabezado.astro';
 import Pie from './Pie.astro';
 import WhatsappFlotante from './WhatsappFlotante.astro';
 
-type Props = Pagina;
+// En las páginas que ya muestran el QR en su contenido, el pie no lo repite.
+type Props = Pagina & { qrEnPie?: boolean };
 
 const ajustes = await obtenerAjustes();
-const url = Astro.site!.href;
+const url = SITIO.url;
 const meta = metadatos(Astro.props, { url, nombre: ajustes.nombre });
 const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
 ---
@@ -21,6 +23,7 @@ const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{meta.titulo}</title>
     <meta name="description" content={meta.descripcion} />
+    {SITIO.maqueta && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={meta.canonica} />
     {Object.entries(meta.openGraph).map(([nombre, valor]) => (
       <meta property={nombre} content={valor} />
@@ -35,11 +38,18 @@ const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
     >
       Saltar al contenido
     </a>
+    {SITIO.maqueta && (
+      <aside aria-label="Aviso de maqueta" class="bg-superficie-suave border-borde border-b">
+        <p class="pagina text-menor text-texto-suave py-1 text-center">
+          Maqueta con contenido de ejemplo
+        </p>
+      </aside>
+    )}
     <Encabezado nombre={ajustes.nombre} />
     <main id="contenido" tabindex="-1" class="flex-1">
       <slot />
     </main>
-    <Pie />
+    <Pie conQr={Astro.props.qrEnPie ?? true} />
     <WhatsappFlotante />
   </body>
 </html>

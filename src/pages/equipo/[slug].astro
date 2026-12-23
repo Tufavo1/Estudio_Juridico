@@ -1,0 +1,86 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../components/Base.astro';
+import Boton from '../../components/Boton.astro';
+import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import LlamadoAccion from '../../components/LlamadoAccion.astro';
+import { obtenerContenido } from '../../datos';
+import { areasDe } from '../../lib/contenido/filtros';
+import { iniciales } from '../../lib/texto';
+
+export async function getStaticPaths() {
+  const { areas, equipo } = await obtenerContenido();
+  return equipo.map((persona) => ({
+    params: { slug: persona.id },
+    props: {
+      persona,
+      areas: areasDe(areas, persona.data.areas),
+    },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { persona, areas } = Astro.props;
+const { nombre, cargo, tituloProfesional, bioBreve, foto } = persona.data;
+const { Content } = await render(persona);
+const compartida = foto && (await getImage({ src: foto, width: 1200 }));
+---
+
+<Base
+  titulo={nombre}
+  descripcion={`${nombre}, ${cargo}. ${bioBreve}`}
+  ruta={`/equipo/${persona.id}`}
+  {...(compartida && { imagen: compartida.src })}
+>
+  <EncabezadoPagina titulo={nombre} padres={[{ texto: 'Equipo', href: '/equipo' }]} />
+  <div class="pagina py-seccion grid gap-10 md:grid-cols-3">
+    <div>
+      {foto ? (
+        <Image
+          src={foto}
+          alt={`Fotografía de ${nombre}`}
+          widths={[320, 640]}
+          sizes="(min-width: 48rem) 20rem, 100vw"
+          loading="eager"
+          class="rounded-panel aspect-square w-full max-w-texto object-cover"
+        />
+      ) : (
+        <span
+          class="bg-superficie-suave border-borde text-titulo-1 text-accion rounded-panel flex aspect-square w-40 items-center justify-center border font-serif md:w-full"
+          aria-hidden="true"
+        >
+          {iniciales(nombre)}
+        </span>
+      )}
+      <p class="mt-4 font-medium">{cargo}</p>
+      <p class="text-menor text-texto-suave">Título profesional: {tituloProfesional}</p>
+      {areas.length > 0 && (
+        <div id="areas-del-perfil" class="mt-6">
+          <h2 class="text-titulo-3">Áreas en que trabaja</h2>
+          <ul class="mt-1">
+            {areas.map(({ id, data }) => (
+              <li>
+                <Boton href={`/areas/${id}`} variante="enlace">
+                  {data.titulo}
+                </Boton>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+    <div class="md:col-span-2">
+      <p class="text-bajada max-w-texto">{bioBreve}</p>
+      <section id="curriculum" class="mt-10">
+        <h2>Currículum</h2>
+        <div class="prosa mt-4">
+          <Content />
+        </div>
+      </section>
+    </div>
+  </div>
+  <LlamadoAccion titulo="¿Quieres hacer una consulta?" />
+</Base>

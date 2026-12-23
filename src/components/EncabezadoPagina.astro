@@ -1,0 +1,18 @@
+---
+import Migas from './Migas.astro';
+
+interface Props {
+  titulo: string;
+  bajada?: string;
+  padres?: { texto: string; href: string }[];
+}
+
+const { titulo, bajada, padres = [] } = Astro.props;
+---
+
+<div class="pagina pt-6">
+  <Migas pasos={[{ texto: 'Inicio', href: '/' }, ...padres, { texto: titulo }]} />
+  <h1 class="max-w-titulo mt-6">{titulo}</h1>
+  {bajada && <p class="text-bajada text-texto-suave max-w-texto mt-4">{bajada}</p>}
+  <slot />
+</div>
