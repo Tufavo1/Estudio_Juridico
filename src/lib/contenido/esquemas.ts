@@ -74,6 +74,19 @@ export const esquemaTestimonio = z.object({
   visible: z.boolean(),
 });
 
+/** Sin esta revisión el aviso sería una lista de errores de tipo, uno por campo. */
+const entrevistaCompleta = z
+  .looseObject({})
+  .superRefine((valor: Record<string, unknown>, contexto) => {
+    const faltan = ['titulo', 'texto', 'imagen', 'enlace'].filter((c) => estaVacio(valor[c]));
+    if (faltan.length > 0) {
+      contexto.addIssue({
+        code: 'custom',
+        message: `La entrevista está incompleta: falta ${faltan.join(', ')}. Completa los cuatro campos o deja todos vacíos.`,
+      });
+    }
+  });
+
 export const crearEsquemaPortada = <I extends z.ZodType>(imagen: I) =>
   z.object({
     titulo: texto,
@@ -81,12 +94,14 @@ export const crearEsquemaPortada = <I extends z.ZodType>(imagen: I) =>
     nosotros: texto,
     valores: z.array(texto).min(1),
     entrevista: opcional(
-      z.object({
-        titulo: texto,
-        texto,
-        imagen,
-        enlace: texto.regex(PATRONES.enlace, 'Usa una ruta del sitio o un enlace https.'),
-      }),
+      entrevistaCompleta.pipe(
+        z.object({
+          titulo: texto,
+          texto,
+          imagen,
+          enlace: texto.regex(PATRONES.enlace, 'Usa una ruta del sitio o un enlace https.'),
+        }),
+      ),
     ),
     preguntas: z.array(z.object({ pregunta: texto, respuesta: texto })),
   });

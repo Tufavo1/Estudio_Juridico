@@ -4,6 +4,7 @@ import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
 import limpiarSalida from './limpiar-salida.mjs';
+import revisionDeImagenes from './revisar-imagenes.mjs';
 
 /**
  * Separa lo que se usa en desarrollo de lo que se publica.
@@ -30,7 +31,10 @@ export default function segunEntorno() {
         const adapter = cloudflare({ imageService: 'compile' });
         // El servicio de contacto se ejecuta en el servidor. Astro pide el adaptador en `adapter`,
         // y como se agrega desde una integración debe ir además en la lista para que actúe.
-        updateConfig({ adapter, integrations: [adapter, sitemap(), limpiarSalida()] });
+        updateConfig({
+          adapter,
+          integrations: [adapter, sitemap(), revisionDeImagenes(), limpiarSalida()],
+        });
       },
     },
   };

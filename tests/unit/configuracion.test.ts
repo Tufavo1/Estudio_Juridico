@@ -30,6 +30,7 @@ describe('entornos', () => {
       expect(publicado.integraciones).toEqual([
         '@astrojs/cloudflare',
         '@astrojs/sitemap',
+        'revisar-imagenes',
         'limpiar-salida',
       ]);
     }
