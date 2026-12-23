@@ -70,6 +70,7 @@
 
   --container-*: initial;
   --container-texto: 40rem;
+  --container-titulo: 52rem;
   --container-pagina: 72rem;
 
   --radius-*: initial;
@@ -159,8 +160,9 @@
   }
 }
 
-/* Al escribir, el botón flotante se aparta para no tapar el campo. */
-body:has(:is(input, select, textarea):focus) #whatsapp-flotante {
+/* El botón flotante se aparta al escribir o con el menú abierto, para no tapar nada. */
+body:has(:is(input, select, textarea):focus) #whatsapp-flotante,
+body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
   visibility: hidden;
 }
 

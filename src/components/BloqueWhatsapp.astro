@@ -1,5 +1,6 @@
 ---
 import { obtenerWhatsapp } from '../datos';
+import { enlaceCorto } from '../lib/presentacion';
 import { qrSvg } from '../lib/whatsapp';
 
 const whatsapp = await obtenerWhatsapp();
@@ -21,7 +22,7 @@ const qr = whatsapp && (await qrSvg(whatsapp.enlace));
         href={whatsapp.enlace}
         class="text-menor min-h-toque mt-1 flex items-center break-all underline underline-offset-4"
       >
-        {whatsapp.enlace}
+        {enlaceCorto(whatsapp.enlace)}
       </a>
       {whatsapp.esEjemplo && <p class="text-menor">Número de ejemplo.</p>}
     </div>

@@ -46,7 +46,7 @@ const opciones = [
 
     <section aria-labelledby="areas">
       <h2 id="areas">Áreas</h2>
-      <div class="mt-6 grid gap-8 md:grid-cols-3">
+      <div class="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {areas.map((a) => (
           <TarjetaArea id={a.id} {...a.data} />
         ))}
@@ -64,7 +64,7 @@ const opciones = [
 
     <section aria-labelledby="articulos">
       <h2 id="articulos">Artículos</h2>
-      <div class="mt-6 grid gap-8 md:grid-cols-3">
+      <div class="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {articulos.map((a) => (
           <TarjetaArticulo id={a.id} {...a.data} autor={a.autor?.nombre} area={a.area?.titulo} />
         ))}
@@ -73,7 +73,7 @@ const opciones = [
 
     <section aria-labelledby="testimonios">
       <h2 id="testimonios">Testimonios</h2>
-      <div class="mt-6 grid gap-8 md:grid-cols-3">
+      <div class="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {testimonios.map((t) => (
           <Testimonio {...t.data} />
         ))}

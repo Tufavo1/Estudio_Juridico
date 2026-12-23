@@ -51,6 +51,9 @@ for (const navegador of NAVEGADORES) {
       await menu.sendKeys(Key.ENTER);
       assert.equal(await menu.getAttribute('aria-expanded'), 'true');
       assert.equal(await driver.findElement(enlaceAreas).isDisplayed(), true);
+      // Con el menú abierto el contenido baja y el botón flotante lo taparía.
+      const flotante = await driver.findElement(By.id('whatsapp-flotante'));
+      assert.equal(await flotante.isDisplayed(), false);
 
       await driver.actions().sendKeys(Key.TAB, Key.ESCAPE).perform();
       assert.equal(await menu.getAttribute('aria-expanded'), 'false');

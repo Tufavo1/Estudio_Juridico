@@ -15,6 +15,8 @@ mkdirSync(DESTINO, { recursive: true });
 
 const detener = [await iniciarVistaPrevia(), await iniciarDesarrollo()];
 const driver = await abrirNavegador(Browser.CHROME);
+// Sin barra de desplazamiento, como en un celular.
+await driver.sendDevToolsCommand('Emulation.setScrollbarsHidden', { hidden: true });
 const guardar = async (nombre) =>
   writeFileSync(`${DESTINO}/${nombre}.png`, await driver.takeScreenshot(), 'base64');
 
@@ -46,6 +48,12 @@ try {
     await esperar(500);
     await guardar(`menu-abierto-${ancho}`);
   }
+
+  await fijarTamano(driver, 390, 740);
+  await driver.get(`${URL_DESARROLLO}/muestra`);
+  await driver.findElement(By.id('probar-notificacion')).click();
+  await esperar(500);
+  await guardar('notificacion-390');
 } finally {
   await driver.quit();
   detener.forEach((parar) => parar());
