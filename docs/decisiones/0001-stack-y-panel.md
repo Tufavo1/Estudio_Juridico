@@ -1,6 +1,6 @@
 # 0001. Stack y panel de edición
 
-Fecha: 2026-12-22. Estado: propuesta, en auditoría.
+Fecha: 2026-12-22. Estado: Aceptada.
 
 ## Contexto
 

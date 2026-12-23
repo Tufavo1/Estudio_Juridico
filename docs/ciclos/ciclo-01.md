@@ -3,7 +3,8 @@
 - Identificador: CICLO-01
 - Fecha: 2026-12-22
 - Rama: `feat/ciclo-01-base`, creada desde `develop`
-- Estado: En auditoría
+- Estado: Aprobado
+- Aprobación: líder técnico, 2026-12-22
 
 ## Objetivo
 
@@ -105,7 +106,7 @@ Ver `docs/decisiones/0001-stack-y-panel.md`.
 
 - Desarrollo y publicación usan entornos distintos (Node y Workers).
 - El paso a modo `github` no está probado de punta a punta.
-- Avisos de `npm audit` sin corrección compatible.
+- Riesgo aceptado: avisos de `npm audit` sin corrección compatible.
 - Falta la página 404 y decidir `notFoundHandling`.
 - El sitio no usa todavía las colecciones de contenido de Astro.
 
