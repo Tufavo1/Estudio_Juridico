@@ -42,7 +42,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
     bajada={resumen}
     padres={[{ texto: 'Áreas', href: '/areas' }]}
   />
-  <div class="pagina pt-10 pb-seccion grid gap-10 lg:grid-cols-2">
+  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-10 lg:grid-cols-2">
     <div class="prosa">
       <Content />
     </div>
@@ -63,7 +63,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
     <section id="abogados" class="bg-superficie-suave py-seccion">
       <div class="pagina">
         <h2>Quiénes trabajan en esta área</h2>
-        <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
           {abogados.map(({ id, data }) => (
             <TarjetaPersona
               id={id}
@@ -81,7 +81,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
   {relacionados.length > 0 && (
     <section id="relacionados" class="pagina pt-seccion">
       <h2>Artículos relacionados</h2>
-      <div class="mt-8 grid gap-8 md:grid-cols-3">
+      <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
         {relacionados.map(({ id, data, autor }) => (
           <TarjetaArticulo
             id={id}

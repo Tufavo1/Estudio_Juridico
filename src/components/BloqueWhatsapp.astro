@@ -10,7 +10,7 @@ const qr = whatsapp && (await qrSvg(whatsapp.enlace));
 {whatsapp && qr && (
   <div class="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
     <div
-      class="rounded-panel bg-superficie w-36 shrink-0 overflow-hidden"
+      class="rounded-panel bg-superficie w-36 max-w-full shrink-0 overflow-hidden"
       role="img"
       aria-label="Código QR que abre el chat de WhatsApp"
       set:html={qr}

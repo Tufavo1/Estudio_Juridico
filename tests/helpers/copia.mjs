@@ -1,0 +1,56 @@
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const PROYECTO = [
+  'src',
+  'public',
+  'astro.config.mjs',
+  'cloudflare.config.ts',
+  'keystatic.config.ts',
+  'tsconfig.json',
+  'package.json',
+];
+
+/**
+ * Copia el proyecto a una carpeta temporal para probar con otro contenido. Si la prueba se
+ * interrumpe queda una carpeta suelta, pero el repositorio no cambia.
+ */
+export function crearCopia() {
+  const raiz = mkdtempSync(join(tmpdir(), 'sitio-'));
+  for (const elemento of PROYECTO) cpSync(elemento, join(raiz, elemento), { recursive: true });
+  // Cada paquete es un enlace. Las cachés no, para que la copia no toque las del proyecto.
+  mkdirSync(join(raiz, 'node_modules'));
+  for (const nombre of readdirSync('node_modules')) {
+    if (nombre.startsWith('.') && nombre !== '.bin') continue;
+    symlinkSync(resolve('node_modules', nombre), join(raiz, 'node_modules', nombre));
+  }
+  // El servidor de desarrollo solo entrega archivos de rutas permitidas, y los enlaces salen de la
+  // copia.
+  const configuracion = join(raiz, 'astro.config.mjs');
+  const permitidas = JSON.stringify([raiz, resolve('node_modules')]);
+  const original = readFileSync(configuracion, 'utf8');
+  const ajustada = original.replace('vite: {', `vite: { server: { fs: { allow: ${permitidas} } },`);
+  if (ajustada === original) throw new Error('No se encontró la sección vite de astro.config.mjs.');
+  writeFileSync(configuracion, ajustada);
+  return {
+    raiz,
+    ruta: (relativa) => join(raiz, relativa),
+    compilar: () =>
+      execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
+        cwd: raiz,
+        stdio: 'pipe',
+      }),
+    eliminar: () => rmSync(raiz, { recursive: true, force: true }),
+  };
+}

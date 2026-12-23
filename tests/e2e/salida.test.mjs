@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
+import sharp from 'sharp';
 import { detectarFrasesProhibidas } from '../../src/lib/etica.ts';
 import { archivos, leer, paginasHtml, rutasDelSitio } from '../helpers/compilado.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
@@ -233,6 +234,37 @@ describe('Salida compilada', () => {
     }
   });
 
+  it('lo compilado no lleva mapas de código, rutas locales ni comentarios propios', () => {
+    const todos = readdirSync('.cloudflare/output/v1/workers', {
+      recursive: true,
+      withFileTypes: true,
+    }).filter((e) => e.isFile());
+    for (const e of todos) {
+      const ruta = `${e.parentPath}/${e.name}`;
+      assert.ok(!ruta.endsWith('.map'), ruta);
+      const contenido = readFileSync(ruta, 'utf8');
+      assert.doesNotMatch(contenido, /\/home\/|\/Users\/|sourceMappingURL/, ruta);
+      // Comentarios de este proyecto, tanto en el código del servidor como en la página.
+      assert.doesNotMatch(contenido, /Único punto de control|\/\/ src\/|<!-- (?!@license)/, ruta);
+    }
+  });
+
+  it('el formulario ocupa su lugar desde el primer dibujo y no envía sin su código', () => {
+    const html = leer('contacto.html');
+    const [formulario] = /<form[^>]*id="formulario-contacto"[^>]*>/.exec(html);
+    assert.doesNotMatch(formulario, /\shidden/);
+    const [boton] = /<button[^>]*id="enviar"[^>]*>/.exec(html);
+    assert.match(boton, /\sdisabled/);
+  });
+
+  it('las imágenes publicadas no llevan metadatos', async () => {
+    const emitidas = archivos().filter((ruta) => /\.(webp|png|jpe?g|avif)$/.test(ruta));
+    for (const ruta of emitidas) {
+      const { exif, xmp, iptc } = await sharp(ruta).metadata();
+      assert.deepEqual([exif, xmp, iptc], [undefined, undefined, undefined], ruta);
+    }
+  });
+
   it('RF-07 las imágenes de contenido oculto no se publican', () => {
     const raiz = 'src/assets/contenido';
     const ocultas = [
@@ -264,13 +296,16 @@ describe('Salida compilada', () => {
     const privacidad = texto(leer('privacidad.html'));
     for (const dicho of [
       /nombre, un correo o un teléfono, el tipo de consulta y el mensaje/,
-      /no se envían ni se guardan/,
+      /no llega al Estudio ni se guarda/,
       /llegará[n]? al correo del Estudio sin guardarse en el sitio/,
       /Turnstile/,
     ]) {
       assert.match(privacidad, dicho);
     }
     assert.doesNotMatch(privacidad, /no tiene formulario/);
-    assert.match(texto(leer('aviso-legal.html')), /formulario/);
+    assert.match(texto(leer('aviso-legal.html')), /no llega al Estudio/);
+    for (const archivo of ['privacidad.html', 'aviso-legal.html', 'contacto.html']) {
+      assert.doesNotMatch(leer(archivo), /no se envía/, archivo);
+    }
   });
 });

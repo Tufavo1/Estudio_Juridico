@@ -17,7 +17,10 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
-    "test:api": "node tests/api/run.mjs"
+    "test:api": "node tests/api/run.mjs",
+    "secretos": "node scripts/buscar-secretos.mjs",
+    "verificar": "npm run format:check && npm run lint && npm run check && npm run test:coverage && npm run build && npm run test:e2e && npm run test:api && npm run secretos && npm run auditoria",
+    "auditoria": "npm audit --audit-level=high || echo \"Auditoría informativa: revisar docs/seguridad.md\""
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -57,5 +60,14 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "handlebars": "4.7.10",
+    "node-forge": "1.4.5",
+    "lodash": "4.18.1",
+    "underscore": "1.13.9",
+    "uvm": {
+      "flatted": "3.4.4"
+    }
   }
 }

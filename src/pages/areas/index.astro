@@ -11,7 +11,7 @@ const bajada = 'Materias en las que el Estudio presta asesoría y representació
 
 <Base titulo="Áreas de práctica" descripcion={bajada} ruta="/areas">
   <EncabezadoPagina titulo="Áreas" bajada={bajada} />
-  <div class="pagina pt-10 pb-seccion grid gap-8 md:grid-cols-3">
+  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-8 md:grid-cols-3">
     {areas.length === 0 && (
       <Aviso titulo="Áreas por definir">Todavía no hay áreas publicadas.</Aviso>
     )}

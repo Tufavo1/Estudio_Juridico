@@ -96,7 +96,8 @@
     font-family: var(--font-sans);
     font-size: var(--text-cuerpo);
     line-height: var(--text-cuerpo--line-height);
-    overflow-wrap: break-word;
+    /* Con `anywhere`, una palabra muy larga tampoco ensancha las columnas de una grilla. */
+    overflow-wrap: anywhere;
   }
 
   h1,
@@ -224,5 +225,21 @@ body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * El formulario se dibuja desde el principio para que la página no salte. Sin JavaScript se cambia
+ * por el aviso.
+ */
+@media (scripting: enabled) {
+  #sin-formulario {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  #formulario-contacto {
+    display: none;
   }
 }

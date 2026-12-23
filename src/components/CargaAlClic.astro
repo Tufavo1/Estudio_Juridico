@@ -11,7 +11,7 @@ const { incrustacion, enlace, titulo, accion, aviso } = Astro.props;
 ---
 
 <div class="carga-al-clic">
-  <div class="bg-superficie-suave border-borde rounded-panel flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden border p-4 text-center">
+  <div class="bg-superficie-suave border-borde rounded-panel flex aspect-video w-full flex-col items-center justify-center gap-3 border p-4 text-center">
     <p class="font-serif">{titulo}</p>
     <a
       href={enlace}
@@ -37,7 +37,9 @@ const { incrustacion, enlace, titulo, accion, aviso } = Astro.props;
       marco.referrerPolicy = 'strict-origin-when-cross-origin';
       marco.className = 'h-full w-full';
       const caja = enlace.parentElement!;
+      // Sin recorte hasta aquí, para que la caja crezca con el texto ampliado.
       caja.classList.remove('p-4');
+      caja.classList.add('overflow-hidden');
       caja.replaceChildren(marco);
       marco.focus();
     });

@@ -8,7 +8,7 @@ export const archivos = () =>
     .filter((e) => e.isFile())
     .map((e) => join(e.parentPath, e.name));
 
-export const leer = (ruta) => readFileSync(join(SALIDA, ruta), 'utf8');
+export const leer = (ruta, raiz = '.') => readFileSync(join(raiz, SALIDA, ruta), 'utf8');
 
 /** Rutas publicadas según el mapa del sitio, sin el dominio. */
 export const rutasDelSitio = () =>

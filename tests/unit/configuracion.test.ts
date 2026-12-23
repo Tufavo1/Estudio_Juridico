@@ -27,7 +27,12 @@ describe('entornos', () => {
     for (const comando of ['build', 'preview'] as const) {
       const publicado = await configurar(comando);
       expect(publicado.rutas).toEqual([]);
-      expect(publicado.integraciones).toEqual(['@astrojs/cloudflare', '@astrojs/sitemap']);
+      expect(publicado.integraciones).toEqual([
+        '@astrojs/cloudflare',
+        '@astrojs/sitemap',
+        'revisar-imagenes',
+        'limpiar-salida',
+      ]);
     }
   });
 });

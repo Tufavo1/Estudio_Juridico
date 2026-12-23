@@ -36,6 +36,17 @@ El panel guarda archivos en `src/content` y no pide inicio de sesión. Solo exis
 | `npm run test:coverage` | Pruebas unitarias con cobertura                       |
 | `npm run test:e2e`      | Pruebas en Chrome y Firefox. Requiere `npm run build` |
 | `npm run test:api`      | Pruebas de rutas con Newman. Requiere `npm run build` |
+| `npm run secretos`      | Busca claves en los archivos y en el historial        |
+| `npm run auditoria`     | Informa las vulnerabilidades altas y críticas         |
+| `npm run verificar`     | Corre todo lo que corre la integración continua       |
+
+Mediciones que se corren a mano, después de `npm run build`:
+
+- `node tests/lighthouse.mjs`: Lighthouse móvil. Descarga la versión fija con `npx`.
+- `node tests/carga.mjs`: carga breve y local del servicio de contacto.
+
+El panel no permite limitar las imágenes al subirlas. Si una pesa más de 5 MB o no es JPG, PNG o
+WebP, la compilación falla y la versión anterior sigue en línea.
 
 ## Carpetas
 
