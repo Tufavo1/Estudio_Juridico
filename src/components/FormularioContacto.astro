@@ -221,7 +221,20 @@ const exito = SITIO.maqueta
     if (envio.estado === 'validacion') {
       const lineas: Node[] = [];
       let general = '';
-      for (const [nombre, texto] of Object.entries(envio.errores)) {
+      // El resumen sigue el orden en que están los campos.
+      const orden = [
+        'nombre',
+        'contacto',
+        'correo',
+        'telefono',
+        'tipo',
+        'mensaje',
+        'consentimiento',
+      ];
+      const errores = Object.entries(envio.errores).sort(
+        ([a], [b]) => orden.indexOf(a) - orden.indexOf(b),
+      );
+      for (const [nombre, texto] of errores) {
         if (!marcar(nombre, texto)) {
           general = texto;
           continue;
