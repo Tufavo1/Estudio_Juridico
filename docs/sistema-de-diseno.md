@@ -43,7 +43,8 @@ pliega bajo 48 rem.
 Están en `src/components` y se ven en `/muestra` durante el desarrollo: `Base`, `Encabezado`,
 `Pie`, `Boton`, `BloqueWhatsapp`, `WhatsappFlotante`, `TarjetaArea`, `TarjetaPersona`,
 `TarjetaArticulo`, `Testimonio`, `Preguntas`, `Video`, `Mapa`, `CargaAlClic`, `Campo`, `Aviso`,
-`Notificacion`, `Migas`, `EncabezadoPagina`, `ComposicionHero`, `LlamadoAccion` y `DatosContacto`.
+`Notificacion`, `Migas`, `EncabezadoPagina`, `ComposicionHero`, `LlamadoAccion`, `DatosContacto` y
+`FormularioContacto`.
 
 Sobre fondos oscuros se usan las variantes `inversa` e `inversaSecundaria` de `Boton`.
 
