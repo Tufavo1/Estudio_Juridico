@@ -1,11 +1,11 @@
-// Evidencia visual. Uso: npm run build && node tests/capturas.mjs
+// Evidencia visual. Uso: npm run build && node tests/capturas.mjs (la carpeta se cambia con DESTINO)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { Browser, By } from 'selenium-webdriver';
 import { abrirNavegador, fijarTamano } from './helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from './helpers/servidor.mjs';
 
-const DESTINO = 'reports/ciclo-05';
+const DESTINO = process.env.DESTINO ?? 'reports/ciclo-06';
 mkdirSync(DESTINO, { recursive: true });
 
 const detener = await iniciarVistaPrevia();
