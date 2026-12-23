@@ -3,7 +3,8 @@
 - Identificador: CICLO-06
 - Fecha: 2026-12-23
 - Rama: `feat/ciclo-06-calidad`, creada desde `develop`
-- Estado: En auditoría
+- Estado: Aprobado
+- Aprobación: líder técnico, 2026-12-23
 
 ## Objetivo
 
