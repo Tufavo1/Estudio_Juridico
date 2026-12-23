@@ -1,0 +1,29 @@
+---
+import { obtenerWhatsapp } from '../datos';
+import { qrSvg } from '../lib/whatsapp';
+
+const whatsapp = await obtenerWhatsapp();
+const qr = whatsapp && (await qrSvg(whatsapp.enlace));
+---
+
+{whatsapp && qr && (
+  <div class="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
+    <div
+      class="rounded-panel bg-superficie w-36 shrink-0 overflow-hidden"
+      role="img"
+      aria-label="Código QR que abre el chat de WhatsApp"
+      set:html={qr}
+    />
+    <div class="min-w-0">
+      <p class="font-medium">Escríbenos por WhatsApp</p>
+      <p class="text-menor mt-1">Escanea el código o abre este enlace:</p>
+      <a
+        href={whatsapp.enlace}
+        class="text-menor min-h-toque mt-1 flex items-center break-all underline underline-offset-4"
+      >
+        {whatsapp.enlace}
+      </a>
+      {whatsapp.esEjemplo && <p class="text-menor">Número de ejemplo.</p>}
+    </div>
+  </div>
+)}

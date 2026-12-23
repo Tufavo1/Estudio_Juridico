@@ -1,0 +1,24 @@
+---
+import { enlaceMapa } from '../lib/presentacion';
+import Aviso from './Aviso.astro';
+import CargaAlClic from './CargaAlClic.astro';
+
+interface Props {
+  mapa: string;
+  titulo: string;
+}
+
+const enlace = enlaceMapa(Astro.props.mapa);
+---
+
+{enlace ? (
+  <CargaAlClic
+    incrustacion={Astro.props.mapa}
+    enlace={enlace}
+    titulo={Astro.props.titulo}
+    accion="Ver mapa"
+    aviso="Al ver el mapa, Google recibe datos de tu conexión."
+  />
+) : (
+  <Aviso titulo="Dirección por definir">El mapa se mostrará cuando exista una dirección.</Aviso>
+)}

@@ -1,0 +1,23 @@
+---
+interface Props {
+  tipo?: 'informacion' | 'error' | 'exito';
+  titulo: string;
+}
+
+const { tipo = 'informacion', titulo } = Astro.props;
+const estilos = {
+  informacion: 'border-borde-control bg-superficie-suave',
+  error: 'border-error bg-error-superficie',
+  exito: 'border-exito bg-exito-superficie',
+};
+---
+
+<div
+  class:list={['rounded-control border-l-4 p-4', estilos[tipo]]}
+  role={tipo === 'error' ? 'alert' : undefined}
+>
+  <p class="font-medium">{titulo}</p>
+  <div class="text-menor mt-1">
+    <slot />
+  </div>
+</div>

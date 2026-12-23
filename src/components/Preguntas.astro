@@ -1,0 +1,23 @@
+---
+import signo from 'lucide-static/icons/plus.svg?raw';
+
+interface Props {
+  preguntas: { pregunta: string; respuesta: string }[];
+}
+---
+
+<div class="border-borde border-b">
+  {Astro.props.preguntas.map(({ pregunta, respuesta }) => (
+    <details class="border-borde group border-t">
+      <summary class="min-h-toque flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium">
+        {pregunta}
+        <span
+          class="text-accion shrink-0 transition-transform group-open:rotate-45"
+          aria-hidden="true"
+          set:html={signo}
+        />
+      </summary>
+      <p class="text-texto-suave max-w-texto pb-5">{respuesta}</p>
+    </details>
+  ))}
+</div>

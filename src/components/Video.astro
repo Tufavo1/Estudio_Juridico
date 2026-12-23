@@ -1,0 +1,22 @@
+---
+import { analizarVideo } from '../lib/video';
+import CargaAlClic from './CargaAlClic.astro';
+
+interface Props {
+  enlace: string;
+  titulo: string;
+}
+
+const video = analizarVideo(Astro.props.enlace);
+const servicio = video?.proveedor === 'vimeo' ? 'Vimeo' : 'YouTube';
+---
+
+{video && (
+  <CargaAlClic
+    incrustacion={video.incrustacion}
+    enlace={Astro.props.enlace}
+    titulo={Astro.props.titulo}
+    accion="Ver video"
+    aviso={`Al ver el video, ${servicio} recibe datos de tu conexión.`}
+  />
+)}

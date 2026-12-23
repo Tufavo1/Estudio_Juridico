@@ -1,0 +1,74 @@
+---
+interface Props {
+  nombre: string;
+  etiqueta: string;
+  tipo?: 'text' | 'email' | 'tel' | 'textarea' | 'select';
+  opciones?: { valor: string; texto: string }[];
+  ayuda?: string;
+  error?: string;
+  requerido?: boolean;
+  autocompletar?: 'name' | 'email' | 'tel' | 'off';
+  maximo?: number;
+}
+
+const {
+  nombre,
+  etiqueta,
+  tipo = 'text',
+  opciones = [],
+  ayuda,
+  error,
+  requerido,
+  autocompletar,
+  maximo,
+} = Astro.props;
+
+const id = `campo-${nombre}`;
+const descripcion = [ayuda && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ');
+const atributos = {
+  id,
+  name: nombre,
+  required: requerido,
+  'aria-invalid': error ? ('true' as const) : undefined,
+  'aria-describedby': descripcion || undefined,
+};
+const caja = [
+  'bg-superficie rounded-control min-h-toque w-full border px-3 py-2',
+  error ? 'border-error border-2' : 'border-borde-control',
+];
+---
+
+<div>
+  <label for={id} class="block font-medium">
+    {etiqueta}
+  </label>
+  {ayuda && (
+    <p id={`${id}-ayuda`} class="text-menor text-texto-suave">
+      {ayuda}
+    </p>
+  )}
+  <div class="mt-1">
+    {tipo === 'textarea' ? (
+      <textarea {...atributos} rows="5" maxlength={maximo} class:list={caja} />
+    ) : tipo === 'select' ? (
+      <select {...atributos} class:list={caja}>
+        {opciones.map((o) => (
+          <option value={o.valor}>{o.texto}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        {...atributos}
+        type={tipo}
+        autocomplete={autocompletar}
+        maxlength={maximo}
+        class:list={caja}
+      />
+    )}
+  </div>
+  {error && (
+    <p id={`${id}-error`} class="text-menor text-error mt-1">
+      {error}
+    </p>
+  )}
+</div>

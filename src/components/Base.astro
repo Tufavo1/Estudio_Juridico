@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+import { obtenerAjustes } from '../datos';
+import { datosEstructurados, metadatos, serializarJsonLd, type Pagina } from '../lib/seo';
+import Encabezado from './Encabezado.astro';
+import Pie from './Pie.astro';
+import WhatsappFlotante from './WhatsappFlotante.astro';
+
+type Props = Pagina;
+
+const ajustes = await obtenerAjustes();
+const url = Astro.site!.href;
+const meta = metadatos(Astro.props, { url, nombre: ajustes.nombre });
+const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.titulo}</title>
+    <meta name="description" content={meta.descripcion} />
+    <link rel="canonical" href={meta.canonica} />
+    {Object.entries(meta.openGraph).map(([nombre, valor]) => (
+      <meta property={nombre} content={valor} />
+    ))}
+    <link rel="icon" href="data:," />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#contenido"
+      class="bg-accion text-accion-texto rounded-control sr-only z-50 px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+    >
+      Saltar al contenido
+    </a>
+    <Encabezado nombre={ajustes.nombre} />
+    <main id="contenido" tabindex="-1" class="flex-1">
+      <slot />
+    </main>
+    <Pie />
+    <WhatsappFlotante />
+  </body>
+</html>
