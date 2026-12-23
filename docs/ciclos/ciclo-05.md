@@ -49,7 +49,21 @@ atrapado del servidor (sin la página responde 500 vacío), por eso se creó.
 
 ## Resultados desde una instalación limpia
 
-RESULTADOS
+| Comando                   | Resultado                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `npm ci`                  | Correcto, 812 paquetes                                                       |
+| `npm run check`           | 0 errores, 0 advertencias                                                    |
+| `npm run lint`            | Sin observaciones                                                            |
+| `npm run format:check`    | Correcto                                                                     |
+| `npm test`                | 408 de 408                                                                   |
+| `npm run test:coverage`   | Líneas 100 %, ramas 98,66 %, funciones 100 %                                 |
+| `npm run build`           | Correcto                                                                     |
+| `npm run test:e2e`        | 260 de 260, en 101 s                                                         |
+| `npm run test:api`        | Humo: 5 solicitudes. Contacto: 17 solicitudes, 34 comprobaciones. Sin fallos |
+| `node tests/capturas.mjs` | 11 capturas en `reports/ciclo-05/`                                           |
+
+Las pruebas `vacios.test.mjs` y `error-servidor.test.mjs` cambian archivos de `src`, compilan,
+restauran y vuelven a compilar.
 
 ## Casos del plan de pruebas
 
