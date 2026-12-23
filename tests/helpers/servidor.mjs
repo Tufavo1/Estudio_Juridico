@@ -11,7 +11,7 @@ const responde = (url) =>
   );
 
 // Con `salida` se junta lo que el servidor escribe, para revisar sus registros.
-async function iniciar(comando, base, salida) {
+async function iniciar(comando, base, { salida, raiz = process.cwd() } = {}) {
   if (await responde(base)) {
     throw new Error(`${base} ya está ocupado. No se probará un servidor ajeno.`);
   }
@@ -21,6 +21,7 @@ async function iniciar(comando, base, salida) {
     process.execPath,
     ['node_modules/astro/bin/astro.mjs', comando, '--host', '127.0.0.1', '--port', port],
     {
+      cwd: raiz,
       stdio: ['ignore', salida ? 'pipe' : 'ignore', salida ? 'pipe' : 'inherit'],
       // Las variables impiden que Astro se pase a segundo plano y quede sin dueño.
       env: { ...process.env, ASTRO_PREVIEW_BACKGROUND: '1', ASTRO_DEV_BACKGROUND: '1' },
@@ -41,10 +42,11 @@ async function iniciar(comando, base, salida) {
 }
 
 /** Sirve la última compilación en el runtime de Workers. Requiere `npm run build`. */
-export const iniciarVistaPrevia = (salida) => iniciar('preview', URL_BASE, salida);
+/** Con `raiz` sirve una copia del proyecto en vez del repositorio. */
+export const iniciarVistaPrevia = (opciones) => iniciar('preview', URL_BASE, opciones);
 
-export async function iniciarDesarrollo() {
-  const detener = await iniciar('dev', URL_DESARROLLO);
+export async function iniciarDesarrollo(opciones) {
+  const detener = await iniciar('dev', URL_DESARROLLO, opciones);
   // La primera visita hace que Vite prepare dependencias y recargue.
   for (const ruta of ['/muestra', '/keystatic']) await fetch(URL_DESARROLLO + ruta);
   await esperar(1500);

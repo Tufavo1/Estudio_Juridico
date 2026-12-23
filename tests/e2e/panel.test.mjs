@@ -1,29 +1,27 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { Browser, By, Key, until } from 'selenium-webdriver';
+import { crearCopia } from '../helpers/copia.mjs';
 import { abrirNavegador, fijarTamano } from '../helpers/navegador.mjs';
 import { iniciarDesarrollo, URL_DESARROLLO } from '../helpers/servidor.mjs';
 
-// El panel escribe en el repositorio. Se guarda una copia para dejarlo igual al terminar.
-const CARPETAS = ['src/content', 'src/assets/contenido'];
-const copia = mkdtempSync(join(tmpdir(), 'contenido-'));
+// El panel escribe archivos, así que corre sobre una copia del proyecto.
+const copia = crearCopia();
 
 const TITULO = 'Entrada creada por la prueba';
 const SLUG = 'entrada-creada-por-la-prueba';
-const ARTICULO = `src/content/articulos/${SLUG}.md`;
-const IMAGEN = `src/assets/contenido/articulos/${SLUG}/imagen.webp`;
+const ARTICULO = copia.ruta(`src/content/articulos/${SLUG}.md`);
+const IMAGEN = copia.ruta(`src/assets/contenido/articulos/${SLUG}/imagen.webp`);
 
 describe('El panel escribe lo que Astro lee', () => {
   let detener;
   let driver;
 
   before(async () => {
-    CARPETAS.forEach((c, i) => cpSync(c, join(copia, String(i)), { recursive: true }));
-    detener = await iniciarDesarrollo();
+    detener = await iniciarDesarrollo({ raiz: copia.raiz });
     driver = await abrirNavegador(Browser.CHROME);
     await fijarTamano(driver, 1280, 1600);
   });
@@ -31,11 +29,7 @@ describe('El panel escribe lo que Astro lee', () => {
   after(async () => {
     await driver?.quit();
     detener?.();
-    CARPETAS.forEach((carpeta, i) => {
-      rmSync(carpeta, { recursive: true, force: true });
-      cpSync(join(copia, String(i)), carpeta, { recursive: true });
-    });
-    rmSync(copia, { recursive: true, force: true });
+    copia.eliminar();
   });
 
   const buscar = (localizador) => driver.wait(until.elementLocated(localizador), 30000);
@@ -149,7 +143,7 @@ describe('El panel escribe lo que Astro lee', () => {
     ['ajustes', 'Domicilio', 'Domicilio guardado desde el panel'],
   ]) {
     it(`guarda ${pagina} y la portada muestra el cambio`, async () => {
-      const archivo = `src/content/${pagina}/index.yaml`;
+      const archivo = copia.ruta(`src/content/${pagina}/index.yaml`);
       await driver.get(`${URL_DESARROLLO}/keystatic/singleton/${pagina}`);
       await campo(etiqueta);
       await esperar(1000);

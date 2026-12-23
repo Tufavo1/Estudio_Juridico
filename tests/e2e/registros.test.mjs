@@ -7,7 +7,7 @@ const MARCA = 'zzdatounico';
 const salida = [];
 let detener;
 before(async () => {
-  detener = await iniciarVistaPrevia(salida);
+  detener = await iniciarVistaPrevia({ salida });
 });
 after(() => detener?.());
 

@@ -7,7 +7,7 @@ import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 // Pruebas dinámicas contra la compilación local. No apuntan a ningún servidor externo.
 let detener;
 before(async () => {
-  detener = await iniciarVistaPrevia([]);
+  detener = await iniciarVistaPrevia({ salida: [] });
 });
 after(() => detener?.());
 

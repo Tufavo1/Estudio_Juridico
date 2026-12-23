@@ -1,32 +1,30 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { encabezadosSeguridad } from '../../src/lib/seguridad.ts';
+import { crearCopia } from '../helpers/copia.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
-// Ruta que solo existe durante esta prueba, para provocar un error que nadie atrapa.
-const RUTA = 'src/pages/api/fallo-de-prueba.ts';
-const compilar = () => execFileSync('npm', ['run', 'build'], { stdio: 'pipe' });
-
+// Ruta que solo existe en una copia del proyecto, para provocar un error que nadie atrapa.
+let copia;
 let detener;
 before(async () => {
+  copia = crearCopia();
   writeFileSync(
-    RUTA,
+    copia.ruta('src/pages/api/fallo-de-prueba.ts'),
     `export const prerender = false;
 export const ALL = () => {
   throw new Error('detalle interno de la prueba');
 };
 `,
   );
-  compilar();
-  detener = await iniciarVistaPrevia([]);
+  copia.compilar();
+  detener = await iniciarVistaPrevia({ raiz: copia.raiz, salida: [] });
 });
 
 after(() => {
   detener?.();
-  rmSync(RUTA);
-  compilar();
+  copia?.eliminar();
 });
 
 describe('Error inesperado del servidor', () => {
