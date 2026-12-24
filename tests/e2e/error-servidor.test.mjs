@@ -38,6 +38,8 @@ describe('Error inesperado del servidor', () => {
     assert.match(html, /<h1[^>]*>Algo falló de nuestro lado<\/h1>/);
     assert.match(html, /href="\/"/);
     assert.match(html, /href="\/contacto"/);
+    // La página promete WhatsApp, así que trae el enlace real.
+    assert.match(html, /href="https:\/\/wa\.me\/\d+/);
     assert.doesNotMatch(html, /detalle interno/);
   });
 });

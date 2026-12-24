@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import { formatearFecha } from '../lib/presentacion';
 
+// Con imagen es el artículo destacado. Sin ella es una entrada de la lista.
 interface Props {
   nivel?: 'h2' | 'h3';
   id: string;
@@ -17,25 +18,22 @@ interface Props {
 const { id, titulo, resumen, fecha, imagen, autor, area, nivel: Titulo = 'h3' } = Astro.props;
 ---
 
-<article class="border-borde relative border-t pt-4">
+<article class="tarjeta">
   {imagen && (
     <Image
       src={imagen}
       alt=""
       widths={[320, 640]}
       sizes="(min-width: 48rem) 22rem, 100vw"
-      class="rounded-panel aspect-3/2 w-full object-cover"
+      class="rounded-panel mb-4 aspect-3/2 w-full object-cover"
     />
   )}
-  <p class="text-menor text-texto-suave mt-4">
+  <p class="etiqueta">
     <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
     {area && <span> · {area}</span>}
   </p>
-  <Titulo class="text-titulo-3 mt-1">
-    <a
-      href={`/articulos/${id}`}
-      class="hover:text-accion after:absolute after:inset-0 hover:underline"
-    >
+  <Titulo class:list={['mt-2', imagen ? 'text-titulo-2' : 'text-titulo-3']}>
+    <a href={`/articulos/${id}`} class="tarjeta-enlace">
       {titulo}
     </a>
   </Titulo>

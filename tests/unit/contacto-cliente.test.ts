@@ -38,14 +38,43 @@ describe('envío desde el formulario', () => {
   });
 
   it.each([
-    ['un código no previsto', responde(500, { ok: false })],
-    ['un 413', responde(413, { errores: {} })],
+    [413, 'demasiado_larga'],
+    [415, 'tipo_no_admitido'],
+    [429, 'limite'],
+    [500, 'no_disponible'],
+    [503, 'no_disponible'],
+    [504, 'no_disponible'],
+  ])('reconoce un %i aunque el cuerpo sea JSON sin datos útiles', async (codigo, estado) => {
+    expect(await enviar(responde(codigo, { ok: false }))).toEqual({ estado });
+  });
+
+  it.each([413, 415, 429, 500, 502, 503, 504])(
+    'un %i con HTML de la infraestructura no rompe el envío',
+    async (codigo) => {
+      const pedir = vi.fn(async () => new Response('<html>Error</html>', { status: codigo }));
+      const { estado } = await enviar(pedir);
+      expect(estado).toBe(
+        { 413: 'demasiado_larga', 415: 'tipo_no_admitido', 429: 'limite' }[codigo] ??
+          'no_disponible',
+      );
+    },
+  );
+
+  it.each([
     ['un 200 sin ok', responde(200, {})],
     ['un 400 sin errores', responde(400, {})],
-    ['algo que no es JSON', vi.fn(async () => new Response('<html>', { status: 200 }))],
+    ['un código no previsto', responde(418, { ok: false })],
   ])('trata como respuesta inesperada %s', async (_caso, pedir) => {
     expect(await enviar(pedir)).toEqual({ estado: 'inesperado' });
   });
+
+  it.each([200, 400, 403])(
+    'una respuesta %i que no es JSON se trata como servicio no disponible',
+    async (codigo) => {
+      const pedir = vi.fn(async () => new Response('<html>', { status: codigo }));
+      expect(await enviar(pedir)).toEqual({ estado: 'no_disponible' });
+    },
+  );
 
   it('reconoce que no hay conexión', async () => {
     const pedir = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')));

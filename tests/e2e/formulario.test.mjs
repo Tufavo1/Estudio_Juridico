@@ -30,6 +30,8 @@ const RED = {
   rechazo:
     "Promise.resolve(new Response(JSON.stringify({ ok: false, errores: { general: 'No pudimos verificar tu envío. Intenta de nuevo.' } }), { status: 403 }))",
   rara: "Promise.resolve(new Response('<html>', { status: 500 }))",
+  limite: "Promise.resolve(new Response('<html>', { status: 429 }))",
+  larga: "Promise.resolve(new Response('', { status: 413 }))",
   lenta:
     "new Promise((_, no) => opciones.signal.addEventListener('abort', () => no(opciones.signal.reason)))",
 };
@@ -208,7 +210,9 @@ for (const navegador of NAVEGADORES) {
       ['sinConexion', /No hay conexión/],
       ['fallo', /No pudimos enviar tu consulta/],
       ['rechazo', /No pudimos verificar/],
-      ['rara', /No pudimos procesar la respuesta/],
+      ['rara', /servicio no está disponible/],
+      ['limite', /demasiadas solicitudes/],
+      ['larga', /demasiado largo/],
       ['lenta', /tardó demasiado/],
     ]) {
       it(`ante ${caso} conserva los datos y ofrece WhatsApp`, async () => {

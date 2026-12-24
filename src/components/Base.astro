@@ -4,11 +4,11 @@ import { obtenerAjustes } from '../datos';
 import { SITIO } from '../lib/sitio';
 import { datosEstructurados, metadatos, serializarJsonLd, type Pagina } from '../lib/seo';
 import Encabezado from './Encabezado.astro';
+import PanelAccesibilidad from './PanelAccesibilidad.astro';
 import Pie from './Pie.astro';
 import WhatsappFlotante from './WhatsappFlotante.astro';
 
-// En las páginas que ya muestran el QR en su contenido, el pie no lo repite.
-type Props = Pagina & { qrEnPie?: boolean };
+type Props = Pagina;
 
 const ajustes = await obtenerAjustes();
 const url = SITIO.url;
@@ -29,9 +29,10 @@ const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
       <meta property={nombre} content={valor} />
     ))}
     <link rel="icon" href="data:," />
+    <script is:inline src="/preferencias-accesibilidad.js"></script>
     <script is:inline type="application/ld+json" set:html={jsonLd} />
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body class="@container flex min-h-screen flex-col">
     <a
       href="#contenido"
       class="bg-accion text-accion-texto rounded-control sr-only z-50 px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -49,7 +50,8 @@ const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
     <main id="contenido" tabindex="-1" class="flex-1">
       <slot />
     </main>
-    <Pie conQr={Astro.props.qrEnPie ?? true} />
+    <Pie />
     <WhatsappFlotante />
+    <PanelAccesibilidad />
   </body>
 </html>

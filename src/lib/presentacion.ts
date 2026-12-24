@@ -42,3 +42,8 @@ export function estadoEnlace(direccion: string, enlace: string): 'page' | 'true'
   if (actual === enlace) return 'page';
   return actual.startsWith(`${enlace}/`) ? 'true' : undefined;
 }
+
+/** Número de una lista editorial: el índice 0 es el "01". */
+export function numeroDeLista(indice: number): string {
+  return String(indice + 1).padStart(2, '0');
+}

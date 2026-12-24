@@ -179,6 +179,53 @@ describe('Accesibilidad más allá de axe-core', () => {
     }
   });
 
+  it('1.4.1 la información no depende solo del color', async () => {
+    await fijarTamano(driver, 1280);
+    // La sección activa del menú se distingue por el subrayado y el peso, no solo por el color.
+    for (const ruta of ['/areas', '/equipo', '/articulos', '/contacto']) {
+      await driver.get(URL_BASE + ruta);
+      const actual = await driver.executeScript(`
+        const a = document.querySelector('header nav [aria-current="page"]');
+        const s = getComputedStyle(a);
+        return [s.textDecorationLine, s.fontWeight];`);
+      assert.match(actual[0], /underline/, ruta);
+      assert.ok(Number(actual[1]) >= 600, ruta);
+    }
+    // Los enlaces dentro de un texto llevan subrayado.
+    for (const ruta of rutas) {
+      await driver.get(URL_BASE + ruta);
+      const sinSubrayar = await driver.executeScript(`
+        return [...document.querySelectorAll('main p a, footer p a, .prosa a')]
+          .filter((a) => !getComputedStyle(a).textDecorationLine.includes('underline'))
+          .map((a) => a.outerHTML.slice(0, 80));`);
+      assert.deepEqual(sinSubrayar, [], ruta);
+    }
+    // Los errores del formulario llevan texto e icono.
+    await driver.get(`${URL_BASE}/contacto`);
+    await driver.findElement(By.id('campo-nombre')).sendKeys(Key.ENTER);
+    await driver.wait(
+      async () =>
+        driver.executeScript(
+          "return !document.querySelector('#resultado-formulario [data-caja]:not([hidden])') === false",
+        ),
+      5000,
+    );
+    const errores = await driver.executeScript(`
+      const campos = [...document.querySelectorAll('[id$="-error"]:not([hidden])')].map((e) => ({
+        texto: e.textContent.trim(),
+        icono: getComputedStyle(e, '::before').content,
+      }));
+      const caja = document.querySelector('#resultado-formulario [data-caja]:not([hidden])');
+      return { campos, resumen: caja.textContent.trim(), icono: !!caja.querySelector('svg') };`);
+    assert.ok(errores.campos.length > 0);
+    for (const campo of errores.campos) {
+      assert.notEqual(campo.texto, '');
+      assert.notEqual(campo.icono, 'none');
+    }
+    assert.notEqual(errores.resumen, '');
+    assert.equal(errores.icono, true);
+  });
+
   it('2.3.3 con movimiento reducido no hay transiciones ni desplazamiento suave', async () => {
     await emular(driver, [{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await enCadaPagina(1280, async (ruta) => {

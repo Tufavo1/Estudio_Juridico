@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
+import { generarRobots } from '../lib/robots';
 import { SITIO } from '../lib/sitio';
 
-// Se permite rastrear aun en la maqueta: un buscador bloqueado no alcanza a leer el noindex.
 export const GET: APIRoute = () =>
-  new Response(`User-agent: *\nAllow: /\n\nSitemap: ${SITIO.url}/sitemap-index.xml\n`);
+  new Response(generarRobots(SITIO.url), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });

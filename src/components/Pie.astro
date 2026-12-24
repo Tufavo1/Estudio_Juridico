@@ -1,24 +1,32 @@
 ---
-import { obtenerAjustes } from '../datos';
-import BloqueWhatsapp from './BloqueWhatsapp.astro';
-
-interface Props {
-  conQr: boolean;
-}
+import { obtenerAjustes, obtenerContenido, obtenerWhatsapp } from '../datos';
 
 const ajustes = await obtenerAjustes();
+const { areas } = await obtenerContenido();
+const whatsapp = await obtenerWhatsapp();
 const legales = [
   ['Razón social', ajustes.razonSocial],
   ['RUT', ajustes.rut],
   ['Domicilio', ajustes.domicilio],
+];
+const contacto = [
+  ['Horario', ajustes.horario],
+  ['Dirección', ajustes.domicilio],
   ['Correo', ajustes.correo],
 ];
+const legal = [
+  ['Política de privacidad', '/privacidad'],
+  ['Cookies', '/privacidad#cookies'],
+  ['Aviso legal', '/aviso-legal'],
+];
+const enlace = 'min-h-toque flex items-center underline underline-offset-4';
 ---
 
 <footer class="sobre-inverso bg-superficie-inversa text-texto-inverso pt-seccion pb-flotante">
-  <div class="pagina grid grid-cols-1 gap-12 lg:grid-cols-2">
+  <div class="pagina grid grid-cols-1 gap-x-8 gap-y-10 @sm:grid-cols-2 @lg:grid-cols-4">
     <div>
-      <p class="text-titulo-3 font-serif">{ajustes.nombre}</p>
+      <h2 class="etiqueta font-sans">Estudio</h2>
+      <p class="text-titulo-3 mt-3 font-serif">{ajustes.nombre}</p>
       <dl class="text-menor mt-4 grid gap-2">
         {legales.map(([rotulo, valor]) => (
           <div class="flex flex-wrap gap-x-2">
@@ -27,20 +35,49 @@ const legales = [
           </div>
         ))}
       </dl>
-      <ul class="text-menor mt-4 flex flex-wrap gap-x-6">
-        <li>
-          <a href="/privacidad" class="min-h-toque flex items-center underline underline-offset-4">
-            Política de privacidad
-          </a>
-        </li>
-        <li>
-          <a href="/aviso-legal" class="min-h-toque flex items-center underline underline-offset-4">
-            Aviso legal
-          </a>
-        </li>
-      </ul>
     </div>
-    {Astro.props.conQr && <BloqueWhatsapp />}
+    {areas.length > 0 && (
+      <nav aria-label="Áreas de práctica en el pie">
+        <h2 class="etiqueta font-sans">Áreas</h2>
+        <ul class="text-menor mt-3">
+          {areas.map(({ id, data }) => (
+            <li>
+              <a href={`/areas/${id}`} class={enlace}>
+                {data.titulo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <div>
+      <h2 class="etiqueta font-sans">Contacto</h2>
+      <dl class="text-menor mt-3 grid gap-2">
+        {contacto.map(([rotulo, valor]) => (
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="text-texto-inverso-suave">{rotulo}:</dt>
+            <dd>{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {whatsapp && (
+        <a href={whatsapp.enlace} class={`${enlace} text-menor mt-2`}>
+          Escríbenos por WhatsApp
+        </a>
+      )}
+    </div>
+    <nav aria-label="Información legal">
+      <h2 class="etiqueta font-sans">Legal</h2>
+      <ul class="text-menor mt-3">
+        {legal.map(([texto, href]) => (
+          <li>
+            <a href={href} class={enlace}>
+              {texto}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
   <p class="pagina text-menor text-texto-inverso-suave mt-12">
     © 2026 {ajustes.nombre}. Todos los derechos reservados. Sitio desarrollado por Dinovance

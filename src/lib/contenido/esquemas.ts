@@ -91,6 +91,8 @@ export const crearEsquemaPortada = <I extends z.ZodType>(imagen: I) =>
   z.object({
     titulo: texto,
     bajada: texto,
+    // Fotografía opcional de la portada. Sin ella se muestra la composición tipográfica.
+    imagenHero: opcional(imagen),
     nosotros: texto,
     valores: z.array(texto).min(1),
     entrevista: opcional(

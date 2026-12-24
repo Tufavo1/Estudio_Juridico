@@ -11,7 +11,7 @@ const bajada = 'Las personas que atienden las consultas y llevan los casos del E
 
 <Base titulo="Equipo" descripcion={bajada} ruta="/equipo">
   <EncabezadoPagina titulo="Equipo" bajada={bajada} />
-  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-8 md:grid-cols-2">
+  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-x-8 gap-y-10 @md:grid-cols-2 @lg:grid-cols-3">
     {equipo.length === 0 && (
       <Aviso titulo="Equipo por definir">Todavía no hay perfiles publicados.</Aviso>
     )}

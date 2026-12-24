@@ -5,10 +5,15 @@ import {
   esNumeroDeEjemplo,
   estadoEnlace,
   formatearFecha,
+  numeroDeLista,
   textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
 
 describe('presentación de datos', () => {
+  it('numera las listas editoriales con dos cifras desde el 01', () => {
+    expect([0, 8, 9, 98].map(numeroDeLista)).toEqual(['01', '09', '10', '99']);
+  });
+
   it('RF-11 escribe la fecha en español sin correrla por la zona horaria', () => {
     expect(formatearFecha(new Date('2026-12-01'))).toBe('1 de diciembre de 2026');
   });

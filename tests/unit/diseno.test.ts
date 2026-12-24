@@ -2,10 +2,26 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync('src/styles/global.css', 'utf8');
-const variables = new Map(
-  [...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, nombre, valor]) => [nombre, valor?.trim()]),
+const cssCompleto = readFileSync('src/styles/global.css', 'utf8');
+// El modo de alto contraste sobrescribe los tokens semánticos y se prueba aparte.
+const INICIO_ALTO = '/* contraste-alto:inicio */';
+const FIN_ALTO = '/* contraste-alto:fin */';
+const bloqueAlto = cssCompleto.slice(
+  cssCompleto.indexOf(INICIO_ALTO),
+  cssCompleto.indexOf(FIN_ALTO),
 );
+const css = cssCompleto.replace(bloqueAlto, '');
+
+const leerVariables = (texto: string) =>
+  new Map(
+    [...texto.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, nombre, valor]) => [
+      nombre,
+      valor?.trim(),
+    ]),
+  );
+const base = leerVariables(css);
+const alto = new Map([...base, ...leerVariables(bloqueAlto)]);
+let variables: Map<string, string | undefined> = base;
 
 function color(nombre: string): string {
   let valor = variables.get(`--color-${nombre}`);
@@ -43,6 +59,7 @@ const TEXTO = [
   ['accion-texto', 'accion-activa'],
   ['acento', 'superficie'],
   ['acento', 'superficie-suave'],
+  ['acento-inverso', 'superficie-inversa'],
   ['error', 'superficie'],
   ['error', 'error-superficie'],
   ['texto', 'error-superficie'],
@@ -56,6 +73,28 @@ const CONTROLES = [
   ['foco', 'superficie-suave'],
   ['foco-inverso', 'superficie-inversa'],
   ['error', 'superficie'],
+];
+
+// Alto contraste: el texto llega a 7:1 (nivel AAA) y los controles a 3:1.
+const TEXTO_ALTO = [
+  ['texto', 'superficie'],
+  ['texto', 'superficie-suave'],
+  ['texto-suave', 'superficie'],
+  ['texto-suave', 'superficie-suave'],
+  ['texto-inverso', 'superficie-inversa'],
+  ['texto-inverso-suave', 'superficie-inversa'],
+  ['accion', 'superficie'],
+  ['accion', 'superficie-suave'],
+  ['accion-texto', 'accion'],
+  ['accion-texto', 'accion-activa'],
+  ['acento', 'superficie'],
+  ['acento', 'superficie-suave'],
+  ['acento-inverso', 'superficie-inversa'],
+  ['error', 'superficie'],
+  ['error', 'error-superficie'],
+  ['texto', 'error-superficie'],
+  ['exito', 'exito-superficie'],
+  ['texto', 'exito-superficie'],
 ];
 
 describe('sistema de diseño', () => {
@@ -75,5 +114,28 @@ describe('sistema de diseño', () => {
       /#[0-9a-f]{3}(?:[0-9a-f]{3})?\b|\b(?:rgb|hsl|oklch)a?\(|-\[[^\]]+\]|\sstyle=|<style/i;
     expect(archivos.filter((a) => prohibido.test(readFileSync(a, 'utf8')))).toEqual([]);
     expect(archivos.length).toBeGreaterThan(10);
+  });
+
+  describe('alto contraste', () => {
+    const con = (mapa: Map<string, string | undefined>, prueba: () => void) => {
+      variables = mapa;
+      try {
+        prueba();
+      } finally {
+        variables = base;
+      }
+    };
+
+    it('existe el bloque de alto contraste', () => {
+      expect(bloqueAlto.length).toBeGreaterThan(0);
+    });
+
+    it.each(TEXTO_ALTO)('el texto %s sobre %s llega a 7:1', (frente, fondo) => {
+      con(alto, () => expect(contraste(frente!, fondo!)).toBeGreaterThanOrEqual(7));
+    });
+
+    it.each(CONTROLES)('el control o foco %s sobre %s llega a 3:1', (frente, fondo) => {
+      con(alto, () => expect(contraste(frente!, fondo!)).toBeGreaterThanOrEqual(3));
+    });
   });
 });

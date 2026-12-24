@@ -1,0 +1,202 @@
+{
+  "axeAltoContraste": [
+    {
+      "pagina": "404",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "inicio",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "areas",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "area",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "equipo",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "persona",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "articulos",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "articulo",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "contacto",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "privacidad",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "aviso-legal",
+      "ancho": 390,
+      "violaciones": []
+    },
+    {
+      "pagina": "404",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "inicio",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "areas",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "area",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "equipo",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "persona",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "articulos",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "articulo",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "contacto",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "privacidad",
+      "ancho": 1440,
+      "violaciones": []
+    },
+    {
+      "pagina": "aviso-legal",
+      "ancho": 1440,
+      "violaciones": []
+    }
+  ],
+  "axeTexto175": [
+    {
+      "pagina": "404",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "inicio",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "areas",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "area",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "equipo",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "persona",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "articulos",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "articulo",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "contacto",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "privacidad",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    },
+    {
+      "pagina": "aviso-legal",
+      "ancho": 320,
+      "violaciones": [],
+      "sobra": 0
+    }
+  ],
+  "notas": [
+    {
+      "n": "inicio",
+      "sobra": 0
+    },
+    {
+      "n": "contacto",
+      "sobra": 0
+    },
+    {
+      "p500": 390,
+      "h1": "Algo falló de nuestro lado",
+      "whatsapp": true
+    },
+    {
+      "p500": 1440,
+      "h1": "Algo falló de nuestro lado",
+      "whatsapp": true
+    }
+  ]
+}

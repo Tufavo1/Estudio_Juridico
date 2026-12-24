@@ -1,23 +1,41 @@
 ---
-interface Props {
+import type { HTMLAttributes } from 'astro/types';
+import exitoIcono from 'lucide-static/icons/circle-check.svg?raw';
+import errorIcono from 'lucide-static/icons/circle-alert.svg?raw';
+import infoIcono from 'lucide-static/icons/info.svg?raw';
+
+interface Props extends HTMLAttributes<'div'> {
   tipo?: 'informacion' | 'error' | 'exito';
   titulo: string;
+  // Por defecto solo el error se anuncia como alerta. Quien ya lo anuncia desde otro lugar la quita.
+  alerta?: boolean;
 }
 
-const { tipo = 'informacion', titulo } = Astro.props;
+const { tipo = 'informacion', titulo, alerta = tipo === 'error', ...resto } = Astro.props;
 const estilos = {
   informacion: 'border-borde-control bg-superficie-suave',
   error: 'border-error bg-error-superficie',
   exito: 'border-exito bg-exito-superficie',
 };
+// El icono acompaña al texto: la información no depende solo del color.
+const iconos = { informacion: infoIcono, error: errorIcono, exito: exitoIcono };
 ---
 
 <div
-  class:list={['rounded-control border-l-4 p-4', estilos[tipo]]}
-  role={tipo === 'error' ? 'alert' : undefined}
+  {...resto}
+  class:list={[
+    'rounded-control flex flex-col gap-1 border-l-4 p-3 @xs:flex-row @xs:gap-3 @xs:p-4',
+    estilos[tipo],
+  ]}
+  role={alerta ? 'alert' : undefined}
 >
-  <p class="font-medium">{titulo}</p>
-  <div class="text-menor mt-1">
-    <slot />
+  <span class="mt-0.5 shrink-0" aria-hidden="true" set:html={iconos[tipo]} />
+  <div class="min-w-0">
+    <p class="font-medium" data-titulo>
+      {titulo}
+    </p>
+    <div class="text-menor mt-1">
+      <slot />
+    </div>
   </div>
 </div>

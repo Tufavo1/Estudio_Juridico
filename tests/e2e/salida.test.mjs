@@ -77,7 +77,8 @@ describe('Salida compilada', () => {
     const robots = await respuesta.text();
     assert.match(robots, /^User-agent: \*$/m);
     assert.match(robots, /^Allow: \/$/m);
-    assert.doesNotMatch(robots, /^Disallow: \S/m);
+    // Solo los rastreadores de IA nombrados quedan bloqueados (ver indexacion.test.mjs).
+    assert.doesNotMatch(robots, /^User-agent: \*\n(?:Allow: \/\n)?Disallow:/m);
     assert.match(robots, /^Sitemap: https:\/\/dominio\.invalid\/sitemap-index\.xml$/m);
   });
 
@@ -185,10 +186,11 @@ describe('Salida compilada', () => {
     }
   });
 
-  it('PE-15 cada página tiene el botón flotante y un solo código QR', () => {
-    for (const { html } of paginas) {
+  it('PE-15 cada página tiene el botón flotante y el código QR está solo en contacto', () => {
+    for (const { archivo, html } of paginas) {
       uno(html, /id="(whatsapp-flotante)"/g);
-      uno(html, /aria-label="(Código QR que abre el chat de WhatsApp)"/g);
+      const qr = html.match(/aria-label="Código QR que abre el chat de WhatsApp"/g) ?? [];
+      assert.equal(qr.length, archivo === 'contacto.html' ? 1 : 0, archivo);
     }
   });
 

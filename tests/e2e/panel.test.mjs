@@ -103,7 +103,11 @@ describe('El panel escribe lo que Astro lee', () => {
 
     const pagina = await muestra();
     for (const texto of [TITULO, '22 de diciembre de 2026', 'Penal', 'Por Socia B']) {
-      assert.ok(pagina.includes(texto), `la muestra no contiene "${texto}"`);
+      // La fecha y el área van en una etiqueta en mayúsculas, que getText devuelve ya transformada.
+      assert.ok(
+        pagina.toLowerCase().includes(texto.toLowerCase()),
+        `la muestra no contiene "${texto}"`,
+      );
     }
     const imagen = await driver.findElement(By.css(`article a[href="/articulos/${SLUG}"]`));
     const ancho = await driver.executeScript(

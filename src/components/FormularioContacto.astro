@@ -34,7 +34,7 @@ const exito = SITIO.maqueta
 
   <form
     id="formulario-contacto"
-    class="mt-6 grid gap-6"
+    class="bg-superficie-suave border-borde rounded-panel mt-6 grid gap-8 border px-0 py-3 @xs:p-4 @sm:p-6 @md:p-10"
     method="post"
     novalidate
     data-limite="15000"
@@ -61,7 +61,7 @@ const exito = SITIO.maqueta
         autocompletar="tel"
         ayuda="Celular chileno, por ejemplo 9 1234 5678."
       />
-      <p id="campo-contacto-error" class="text-menor text-error" hidden></p>
+      <p id="campo-contacto-error" class="error-campo text-menor text-error" hidden></p>
     </fieldset>
 
     <Campo nombre="tipo" etiqueta="Tipo de consulta" tipo="select" opciones={tipos} requerido />
@@ -81,12 +81,12 @@ const exito = SITIO.maqueta
     </div>
 
     <div>
-      <div class="flex items-start gap-3">
+      <div class="flex items-start gap-2 @xs:gap-3">
         <input
           type="checkbox"
           id="campo-consentimiento"
           name="consentimiento"
-          class="accent-accion size-6 shrink-0"
+          class="accent-accion size-5 shrink-0 @xs:size-6"
           required
         />
         <label for="campo-consentimiento">Acepto la política de privacidad.</label>
@@ -98,7 +98,7 @@ const exito = SITIO.maqueta
       >
         Leer la política (se abre en otra pestaña)
       </a>
-      <p id="campo-consentimiento-error" class="text-menor text-error" hidden></p>
+      <p id="campo-consentimiento-error" class="error-campo text-menor text-error" hidden></p>
     </div>
 
     <div class="sr-only" aria-hidden="true">
@@ -106,7 +106,7 @@ const exito = SITIO.maqueta
       <input id="campo-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off" />
     </div>
 
-    <div class="border-borde-control border-l-4 pl-4">
+    <div class="border-borde-control border-l-4 pl-2 @xs:pl-4">
       <p>
         Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
         de tu caso.
@@ -119,9 +119,11 @@ const exito = SITIO.maqueta
     </div>
 
     <div id="resultado-formulario" role="alert" tabindex="-1">
-      <div data-caja class="rounded-control border-l-4 p-4" hidden>
-        <p data-titulo class="font-medium"></p>
-        <ul data-lista class="mt-1"></ul>
+      <Aviso tipo="exito" titulo="" alerta={false} data-caja hidden>
+        <ul data-lista></ul>
+      </Aviso>
+      <Aviso tipo="error" titulo="" alerta={false} data-caja hidden>
+        <ul data-lista></ul>
         {whatsapp && (
           <p data-whatsapp hidden>
             <a
@@ -132,11 +134,11 @@ const exito = SITIO.maqueta
             </a>
           </p>
         )}
-      </div>
+      </Aviso>
     </div>
 
     <div>
-      <Boton tipo="submit" id="enviar" desactivado>
+      <Boton tipo="submit" id="enviar" desactivado anchoCompleto>
         Enviar consulta
       </Boton>
     </div>
@@ -148,7 +150,7 @@ const exito = SITIO.maqueta
 
   const formulario = document.querySelector<HTMLFormElement>('#formulario-contacto')!;
   const resultado = document.querySelector<HTMLElement>('#resultado-formulario')!;
-  const caja = resultado.querySelector<HTMLElement>('[data-caja]')!;
+  const [cajaExito, cajaError] = [...resultado.querySelectorAll<HTMLElement>('[data-caja]')];
   const boton = document.querySelector<HTMLButtonElement>('#enviar')!;
   const contador = document.querySelector('#contador')!;
   const campo = (nombre: string) => formulario.elements.namedItem(nombre) as HTMLInputElement;
@@ -176,7 +178,8 @@ const exito = SITIO.maqueta
   }
 
   function limpiar() {
-    caja.hidden = true;
+    cajaExito!.hidden = true;
+    cajaError!.hidden = true;
     for (const error of formulario.querySelectorAll<HTMLElement>('[id$="-error"]')) {
       error.hidden = true;
       for (const control of formulario.querySelectorAll(`[aria-describedby~="${error.id}"]`)) {
@@ -188,10 +191,7 @@ const exito = SITIO.maqueta
   }
 
   function mostrar(titulo: string, exito: boolean, conWhatsapp: boolean, errores: Node[] = []) {
-    caja.classList.toggle('border-exito', exito);
-    caja.classList.toggle('bg-exito-superficie', exito);
-    caja.classList.toggle('border-error', !exito);
-    caja.classList.toggle('bg-error-superficie', !exito);
+    const caja = (exito ? cajaExito : cajaError)!;
     caja.querySelector('[data-titulo]')!.textContent = titulo;
     caja.querySelector('[data-lista]')!.replaceChildren(...errores);
     const alternativa = caja.querySelector<HTMLElement>('[data-whatsapp]');
@@ -205,6 +205,12 @@ const exito = SITIO.maqueta
     inesperado: 'No pudimos procesar la respuesta. Intenta de nuevo.',
     rechazado: 'No pudimos verificar tu envío. Intenta de nuevo.',
     fallo: 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.',
+    demasiado_larga: 'El mensaje es demasiado largo. Acórtalo e intenta de nuevo.',
+    tipo_no_admitido:
+      'No pudimos enviar el formulario desde este navegador. Recarga la página e intenta de nuevo.',
+    limite: 'Hay demasiadas solicitudes. Intenta de nuevo en unos minutos.',
+    no_disponible:
+      'El servicio no está disponible por ahora. Intenta en unos minutos o escríbenos por WhatsApp.',
   };
 
   function informar(envio: Envio) {
@@ -260,6 +266,8 @@ const exito = SITIO.maqueta
     limpiar();
     // aria-disabled no quita el foco, a diferencia de disabled.
     boton.setAttribute('aria-disabled', 'true');
+    boton.setAttribute('aria-busy', 'true');
+    formulario.setAttribute('aria-busy', 'true');
     boton.textContent = 'Enviando…';
 
     const datos = {
@@ -274,6 +282,8 @@ const exito = SITIO.maqueta
 
     enviando = false;
     boton.removeAttribute('aria-disabled');
+    boton.removeAttribute('aria-busy');
+    formulario.removeAttribute('aria-busy');
     boton.textContent = 'Enviar consulta';
     informar(envio);
   });

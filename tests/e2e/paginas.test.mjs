@@ -3,7 +3,13 @@ import { after, before, describe, it } from 'node:test';
 import { Browser, By, Key, logging, until } from 'selenium-webdriver';
 import { probarPagina } from '../helpers/comunes.mjs';
 import { rutasDelSitio } from '../helpers/compilado.mjs';
-import { abrirNavegador, fijarTamano, medirDesborde, NAVEGADORES } from '../helpers/navegador.mjs';
+import {
+  abrirNavegador,
+  fijarTamano,
+  medirDesborde,
+  NAVEGADORES,
+  revisarLandmarks,
+} from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
 let detener;
@@ -48,6 +54,10 @@ for (const navegador of NAVEGADORES) {
           await driver.get(URL_BASE + ruta);
           assert.deepEqual(await driver.manage().getCookies(), []);
           assert.equal(await driver.executeScript('return document.cookie'), '');
+          assert.equal(
+            await driver.executeScript('return localStorage.length + sessionStorage.length'),
+            0,
+          );
           const ajenas = await driver.executeScript(`
             return performance.getEntriesByType('resource')
               .map((r) => r.name)
@@ -145,8 +155,83 @@ for (const navegador of NAVEGADORES) {
       );
       assert.equal(await contar(driver, '#testimonios figure'), 3);
       assert.equal(await contar(driver, '#articulos article'), 3);
-      assert.equal(await contar(driver, '#contacto [role="img"]'), 1);
+      // El código QR está solo en la página de contacto.
+      assert.equal(await contar(driver, '[role="img"]'), 0);
       assert.equal(await contar(driver, '#contacto [data-incrustar]'), 1);
+    });
+
+    it('F4 todo el contenido queda dentro de un landmark, también el botón flotante', async () => {
+      await fijarTamano(driver, 375);
+      for (const ruta of rutas) {
+        await driver.get(URL_BASE + ruta);
+        assert.deepEqual(await revisarLandmarks(driver), [], ruta);
+      }
+    });
+
+    it('F4 el pie enlaza privacidad, cookies y aviso legal, y la ancla #cookies existe', async () => {
+      await fijarTamano(driver, 1280);
+      for (const ruta of rutas) {
+        await driver.get(URL_BASE + ruta);
+        for (const destino of ['/privacidad', '/privacidad#cookies', '/aviso-legal']) {
+          assert.equal(
+            await contar(driver, `footer a[href="${destino}"]`),
+            1,
+            `${ruta}: ${destino}`,
+          );
+        }
+      }
+      await driver.get(`${URL_BASE}/privacidad#cookies`);
+      assert.equal(await contar(driver, 'h2#cookies, section#cookies'), 1);
+      // La única excepción es la clave del panel de accesibilidad.
+      assert.match(
+        await driver.findElement(By.css('#cookies')).getText(),
+        /preferencias-accesibilidad/,
+      );
+      assert.equal(await driver.executeScript('return document.cookie'), '');
+      assert.equal(
+        await driver.executeScript('return localStorage.length + sessionStorage.length'),
+        0,
+      );
+    });
+
+    it('F3 la portada muestra h1, la acción principal y un enlace a cada área publicada', async () => {
+      await fijarTamano(driver, 1280, 800);
+      await driver.get(URL_BASE);
+      assert.equal(await contar(driver, '#inicio h1'), 1);
+      assert.deepEqual(await textos(driver, '#inicio .hero-acciones a'), [
+        'Agenda tu consulta',
+        'Escríbenos por WhatsApp',
+      ]);
+      assert.equal(
+        await contar(driver, '#inicio .hero-acciones a[href="/contacto#formulario"]'),
+        1,
+      );
+      const enHero = await driver.executeScript(
+        "return [...document.querySelectorAll('#inicio nav[aria-label=\"Áreas de práctica\"] a')].map((a) => a.getAttribute('href'))",
+      );
+      const enLista = await driver.executeScript(
+        "return [...document.querySelectorAll('#areas a[href^=\"/areas/\"]')].map((a) => a.getAttribute('href'))",
+      );
+      assert.equal(enHero.length, 3);
+      assert.deepEqual(enHero, [...new Set(enLista)]);
+      // Las áreas se ven en el primer pantallazo.
+      for (const a of await driver.findElements(
+        By.css('#inicio nav[aria-label="Áreas de práctica"] a'),
+      )) {
+        assert.equal(await a.isDisplayed(), true);
+        assert.ok((await a.getRect()).y + (await a.getRect()).height <= 800);
+      }
+      // Sin fotografía de portada no hay imagen rota ni hueco.
+      assert.equal(await contar(driver, '#inicio img'), 0);
+    });
+
+    it('F3 las áreas se listan numeradas y las personas sin foto muestran sus iniciales', async () => {
+      await driver.get(`${URL_BASE}/areas`);
+      assert.deepEqual(await textos(driver, 'main ol > li .numero-area'), ['01', '02', '03']);
+      assert.equal(await contar(driver, 'main img'), 0);
+      await driver.get(`${URL_BASE}/equipo`);
+      assert.equal(await contar(driver, 'main article .retrato'), 2);
+      assert.equal(await contar(driver, 'main article img'), 0);
     });
 
     it('PE-26 las preguntas abren y cierran con mouse y teclado', async () => {

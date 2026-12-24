@@ -50,6 +50,13 @@ function sinEntrevista(copia) {
   );
 }
 
+// La imagen de la entrevista ya está en la copia, así que se reutiliza como portada.
+function conImagenHero(copia) {
+  const ruta = copia.ruta('src/content/portada/index.yaml');
+  const imagen = '../../assets/contenido/portada/entrevista/imagen.webp';
+  writeFileSync(ruta, `imagenHero: '${imagen}'\n${readFileSync(ruta, 'utf8')}`);
+}
+
 const vaciar = (copia, nombre) => {
   rmSync(carpeta(copia, nombre), { recursive: true });
   mkdirSync(carpeta(copia, nombre));
@@ -66,6 +73,7 @@ const CASOS = {
     vaciar(copia, 'articulos');
     vaciar(copia, 'testimonios');
     sinEntrevista(copia);
+    conImagenHero(copia);
   },
   muchos(copia) {
     repetir(copia, 'areas', 'familia', 12, (i) => ({
@@ -147,7 +155,34 @@ for (const [caso, preparar] of Object.entries(CASOS)) {
       }
     });
 
+    if (caso === 'uno') {
+      it('F3 con imagen de portada el hero la muestra con medidas reservadas y prioridad', () => {
+        const inicio = leer('index.html', copia.raiz);
+        const hero = inicio.slice(
+          inicio.indexOf('<section id="inicio"'),
+          inicio.indexOf('</section>'),
+        );
+        const [imagen] = hero.match(/<img\b[^>]*>/) ?? [];
+        assert.ok(imagen, 'el hero no tiene imagen');
+        assert.match(imagen, /fetchpriority="high"/);
+        assert.match(imagen, /loading="eager"/);
+        assert.match(imagen, /width="\d+"/);
+        assert.match(imagen, /height="\d+"/);
+      });
+    }
+
     if (caso === 'vacio') {
+      it('F3 sin imagen ni áreas el hero no deja imagen rota ni columna vacía', () => {
+        const inicio = leer('index.html', copia.raiz);
+        const hero = inicio.slice(
+          inicio.indexOf('<section id="inicio"'),
+          inicio.indexOf('</section>'),
+        );
+        assert.doesNotMatch(hero, /<img\b/);
+        assert.doesNotMatch(hero, /Áreas de práctica/);
+        assert.doesNotMatch(hero, /hero-lateral/);
+      });
+
       it('PE-25 la portada no muestra secciones vacías y los listados lo explican', () => {
         const pagina = (ruta) => leer(ruta, copia.raiz);
         const secciones = [...pagina('index.html').matchAll(/<section id="([^"]+)"/g)];

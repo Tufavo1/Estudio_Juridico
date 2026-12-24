@@ -12,7 +12,7 @@ const whatsapp = await obtenerWhatsapp();
 const bajada = 'Usa el formulario o WhatsApp, y revisa dónde y cuándo atiende el Estudio.';
 ---
 
-<Base titulo="Contacto" descripcion={bajada} ruta="/contacto" qrEnPie={false}>
+<Base titulo="Contacto" descripcion={bajada} ruta="/contacto">
   <EncabezadoPagina titulo="Contacto" bajada={bajada}>
     {whatsapp && (
       <div class="mt-5">
@@ -22,13 +22,13 @@ const bajada = 'Usa el formulario o WhatsApp, y revisa dónde y cuándo atiende 
       </div>
     )}
   </EncabezadoPagina>
-  <div class="pagina pt-8 pb-seccion grid grid-cols-1 gap-12 lg:grid-cols-5">
-    <div class="lg:col-span-3">
+  <div class="pagina pt-8 pb-seccion grid grid-cols-1 gap-12 @lg:grid-cols-5">
+    <div class="@lg:col-span-3">
       <FormularioContacto />
     </div>
-    <section id="datos" class="grid content-start gap-8 lg:col-span-2">
+    <section id="datos" class="grid content-start gap-8 @lg:col-span-2">
       <h2>Datos y ubicación</h2>
-      <DatosContacto qrPrimero />
+      <DatosContacto conQr />
       <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />
     </section>
   </div>
