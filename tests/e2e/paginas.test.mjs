@@ -8,12 +8,17 @@ import { probarPagina } from '../helpers/comunes.mjs';
 import { rutasDelSitio } from '../helpers/compilado.mjs';
 import {
   abrirNavegador,
+  CLAVE_ELECCION,
   fijarTamano,
   medirDesborde,
   NAVEGADORES,
   revisarLandmarks,
 } from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
+
+// Todo lo que hay guardado en el navegador.
+const almacenado = (driver) =>
+  driver.executeScript('return [...Object.keys(localStorage), ...Object.keys(sessionStorage)]');
 
 let detener;
 before(async () => {
@@ -59,10 +64,8 @@ for (const navegador of NAVEGADORES) {
           await driver.get(URL_BASE + ruta);
           assert.deepEqual(await driver.manage().getCookies(), []);
           assert.equal(await driver.executeScript('return document.cookie'), '');
-          assert.equal(
-            await driver.executeScript('return localStorage.length + sessionStorage.length'),
-            0,
-          );
+          // La única clave es la elección de cookies que deja el navegador de prueba.
+          assert.deepEqual(await almacenado(driver), [CLAVE_ELECCION]);
           const ajenas = await driver.executeScript(`
             return performance.getEntriesByType('resource')
               .map((r) => r.name)
@@ -226,10 +229,7 @@ for (const navegador of NAVEGADORES) {
         /preferencias-accesibilidad/,
       );
       assert.equal(await driver.executeScript('return document.cookie'), '');
-      assert.equal(
-        await driver.executeScript('return localStorage.length + sessionStorage.length'),
-        0,
-      );
+      assert.deepEqual(await almacenado(driver), [CLAVE_ELECCION]);
     });
 
     it('F3 la portada muestra h1, la acción principal y un enlace a cada área publicada', async () => {
@@ -316,7 +316,7 @@ describe('Terceros al hacer clic, con la política de contenido activa', () => {
   after(() => driver?.quit());
 
   for (const [caso, ruta, anfitrion] of [
-    ['PE-08 el video', '/areas/familia', 'www.youtube-nocookie.com'],
+    ['PE-08 el video', '/articulos/articulo-de-ejemplo-2', 'www.youtube-nocookie.com'],
     ['PE-09 el mapa', '/contacto', 'www.google.com'],
   ]) {
     it(`${caso} carga recién al hacer clic y sin violar la política`, async () => {

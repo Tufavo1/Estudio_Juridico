@@ -186,15 +186,57 @@ Nunca se muestra un mensaje de éxito si el envío falló.
 
 ## Almacenamiento del navegador
 
-El sitio no instala cookies. La única excepción es la clave `preferencias-accesibilidad` de
-`localStorage`, que guarda las elecciones del menú de accesibilidad solo si la persona cambia algo,
-sin datos personales, y se borra con "Volver a lo normal". Lo comprueban `paginas.test.mjs` y
-`preferencias.test.mjs`. El script que la aplica es un archivo de `public/`, permitido por
-`script-src 'self'`.
+El sitio no instala cookies propias. En `localStorage` guarda solo lo que la persona pide:
 
-El mapa y los videos se cargan solo al hacer clic. Desde el 2026-12-24 el recuadro no muestra el
-aviso de conexión, por decisión del propietario: la explicación queda en `/privacidad`, en "Cookies y
-almacenamiento" y "Contenido de terceros". Debe revisarlo quien revise el texto jurídico.
+- `consentimiento-cookies`: versión, categorías permitidas y fecha. Se escribe al elegir en el aviso
+  y caduca a los seis meses. Un valor dañado, de otra versión o un almacenamiento bloqueado cuentan
+  como sin permiso.
+- `preferencias-accesibilidad`: las elecciones del menú de accesibilidad.
+
+El mapa y los videos se cargan al pulsar su botón, o solos con «Aceptar todas». No hay medición
+activa: `permiteAnalisis()` en `src/lib/consentimiento.ts` es la puerta que deberá consultar quien
+la agregue. El recuadro no lleva aviso de conexión, por decisión del propietario; la explicación
+está en `/privacidad`.
+
+## Script insertado por Cloudflare
+
+En línea (2026-12-25) cada página pedía `static.cloudflareinsights.com/beacon.min.js`, que no está en
+el código: lo inserta la configuración automática de Web Analytics de la zona del dominio. La CSP lo
+bloqueaba, así que no se enviaban mediciones, pero era un intento de carga sin permiso y bajaba
+«buenas prácticas» de Lighthouse de 100 a 92.
+
+Las páginas piden ahora `Cache-Control: public, max-age=0, must-revalidate, no-transform`. La
+documentación de Cloudflare dice que con `no-transform` el proxy no puede modificar la página. No se
+apaga en la zona porque afectaría a los demás sitios del dominio. **Falta comprobarlo publicado.**
+
+La misma directiva impide que Cloudflare cambie la compresión de la respuesta. **No se sabe si los
+archivos estáticos seguirán llegando comprimidos**: se mide publicado.
+
+Fuentes: <https://developers.cloudflare.com/web-analytics/faq/>,
+<https://developers.cloudflare.com/speed/optimization/content/compression/> y
+<https://developers.cloudflare.com/workers/static-assets/headers/>.
+
+## Revisión en línea del 2026-12-25
+
+Sobre <https://mockup-estudio-juridico.dinovance.cl>, unas 60 solicitudes y sin enviar correos.
+
+| Comprobación                                                          | Resultado                          |
+| --------------------------------------------------------------------- | ---------------------------------- |
+| Sin sesión: rutas, archivos y POST                                    | Todo redirige a Access             |
+| Cookie y cabecera falsas                                              | No entran                          |
+| Con sesión: panel, archivos internos, borrador, área y perfil ocultos | 404                                |
+| Servicio de contacto                                                  | 405, 403 por origen, 415, 400, 413 |
+| TLS 1.0 y 1.1                                                         | Rechazados                         |
+| Encabezados y CSP                                                     | Presentes                          |
+
+Hallazgos:
+
+- **Cookie `CF_Authorization` sin `HttpOnly`** (bajo): **corregido**; el propietario activó el ajuste
+  en Access y se comprobó que la cookie ya sale con `HttpOnly`. No se pudo comprobar `SameSite`.
+- **Script de medición insertado por Cloudflare:** corregido en el proyecto, pendiente de comprobar
+  publicado.
+- **SEC-001** sigue abierto y bloquea la apertura al público.
+- `npm audit`: 0 avisos en producción y 6 en herramientas de prueba.
 
 ## Límites
 

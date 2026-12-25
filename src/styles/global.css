@@ -494,6 +494,27 @@ body:has(.menu-panel[open]) #whatsapp-flotante {
   visibility: hidden;
 }
 
+/*
+ * Aviso de cookies. Con el texto ampliado no pasa de parte de la pantalla y se desplaza por dentro.
+ * Mientras está abierto se reserva su alto y el botón flotante se guarda, para no tapar nada.
+ */
+.aviso-cookies {
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+html[data-aviso] {
+  scroll-padding-bottom: calc(var(--aviso-alto, 0px) + 1rem);
+
+  & body {
+    padding-bottom: var(--aviso-alto, 0px);
+  }
+
+  & #whatsapp-flotante {
+    visibility: hidden;
+  }
+}
+
 /* Con movimiento reducido, o con "Detener animaciones" del panel de accesibilidad. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -593,12 +614,14 @@ button[aria-busy='true']::before {
  * El botón solo existe con JavaScript.
  */
 /* Botón de accesibilidad. */
-.a11y-boton {
+.a11y-boton,
+.cookies-boton {
   display: none;
 }
 
 @media (scripting: enabled) {
-  .a11y-boton {
+  .a11y-boton,
+  .cookies-boton {
     display: flex;
   }
 }

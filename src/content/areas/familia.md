@@ -4,7 +4,6 @@ resumen: >-
   Te orientamos en alimentos, cuidado de hijos, divorcio y otras materias de
   familia.
 imagen: ../../assets/contenido/areas/familia/imagen-muestra.jpg
-video: https://youtu.be/w5wtpKbwqE8
 icono: users
 orden: 3
 publicada: true

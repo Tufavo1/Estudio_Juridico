@@ -90,24 +90,39 @@ const apartados = [
         <section id="cookies">
           <h2 id="cookies-y-almacenamiento">Cookies y almacenamiento</h2>
           <p>
-            El sitio no instala cookies propias, no tiene analítica ni herramientas de marketing o
-            de seguimiento de las personas que lo visitan, y no muestra un aviso de consentimiento
-            porque no lo necesita. Al cargar, no guarda nada en el navegador.
-          </p>
-          <p>
-            Única excepción: el menú de accesibilidad. Si la persona cambia una preferencia (tamaño
-            del texto, contraste, espaciado, subrayado de enlaces, animaciones o foco), el navegador
-            guarda esa elección en su almacenamiento local, bajo la clave
-            preferencias-accesibilidad. Solo se guarda a petición de la persona, no contiene datos
-            personales, permanece solo en ese navegador, sin viajar al sitio, y se borra con el
-            botón Volver a lo normal.
+            En la primera visita un aviso pregunta qué permites: aceptar todas, solo rendimiento y
+            análisis o rechazar. No decidir equivale a no aceptar. Puedes cambiar tu elección cuando
+            quieras en Preferencias de cookies, al pie de cada página. Lo que retires deja de
+            cargarse desde la página siguiente.
           </p>
           <ul>
+            <li>Necesarias: lo que hace funcionar el sitio. Siempre activas.</li>
             <li>
-              Mapa de Google y videos de YouTube (en modo de privacidad ampliada) o Vimeo: se cargan
-              solo cuando la persona hace clic en ellos. Desde ese momento el proveedor puede usar
-              cookies u otro almacenamiento según sus propias condiciones.
+              Rendimiento y análisis: permiso para contar visitas y medir tiempos de carga. Hoy no
+              hay ninguna medición activa en este sitio; tu elección queda guardada para cuando la
+              haya.
             </li>
+            <li>
+              Contenido externo: mapa de Google y videos de YouTube (en modo de privacidad ampliada)
+              o Vimeo. Si aceptas todas, se muestran solos. Con las otras opciones, solo al pulsar
+              su botón.
+            </li>
+          </ul>
+          <p>
+            El sitio no instala cookies propias ni usa herramientas de marketing. En el
+            almacenamiento local del navegador guarda dos cosas, que no viajan al sitio ni contienen
+            datos personales: tu elección sobre este aviso, con su fecha, bajo la clave
+            consentimiento-cookies, que se vuelve a preguntar a los seis meses. Y, si cambias una
+            preferencia en el menú de accesibilidad, esa preferencia bajo la clave
+            preferencias-accesibilidad, que se borra con el botón Volver a lo normal.
+          </p>
+          <ul>
+            {SITIO.maqueta && (
+              <li>
+                Acceso a la maqueta (Cloudflare Access): para entrar se pide un código por correo y
+                ese servicio instala la cookie CF_Authorization, necesaria para recordar el ingreso.
+              </li>
+            )}
             <li>
               Alojamiento (Cloudflare): si el Estudio activa sus protecciones de seguridad, el
               proveedor puede instalar cookies estrictamente necesarias para ese fin, como __cf_bm o
@@ -128,9 +143,10 @@ const apartados = [
 
         <h2 id="contenido-de-terceros">Contenido de terceros</h2>
         <p>
-          El mapa de Google y los videos de YouTube o Vimeo se cargan solo cuando la persona hace
-          clic en ellos. En ese momento el proveedor recibe datos de la conexión, como la dirección
-          IP, y puede guardar información en el navegador según sus propias condiciones.
+          El mapa de Google y los videos de YouTube o Vimeo se cargan cuando la persona pulsa su
+          botón, o solos si aceptó todas. En ese momento el proveedor recibe datos de la conexión,
+          como la dirección IP, y puede guardar información en el navegador según sus propias
+          condiciones.
         </p>
 
         <h2 id="proveedores-y-transferencia-a-otros-paises">

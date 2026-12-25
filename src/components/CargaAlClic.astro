@@ -29,22 +29,44 @@ const { incrustacion, enlace, titulo, accion } = Astro.props;
 </div>
 
 <script>
+  import { eleccionGuardada, type Categorias } from '../lib/consentimiento';
+
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('[data-incrustar]')];
+
+  // Cambia el recuadro por el marco del video o del mapa.
+  function incrustar(enlace: HTMLAnchorElement) {
+    const marco = document.createElement('iframe');
+    // Antes de la dirección, para que un marco fuera de la vista no se pida todavía.
+    marco.loading = 'lazy';
+    marco.src = enlace.dataset['incrustar']!;
+    marco.title = enlace.dataset['titulo']!;
+    marco.allow = 'encrypted-media; fullscreen; picture-in-picture';
+    marco.referrerPolicy = 'strict-origin-when-cross-origin';
+    marco.className = 'h-full w-full';
+    const caja = enlace.parentElement!;
+    // Sin recorte hasta aquí, para que la caja crezca con el texto ampliado.
+    caja.classList.remove('px-2', 'py-4');
+    caja.classList.add('overflow-hidden');
+    caja.replaceChildren(marco);
+    return marco;
+  }
+
   // Sin JavaScript el enlace abre el sitio de origen. Con él, el marco se crea al hacer clic.
-  for (const enlace of document.querySelectorAll<HTMLAnchorElement>('[data-incrustar]')) {
+  for (const enlace of enlaces) {
     enlace.addEventListener('click', (evento) => {
       evento.preventDefault();
-      const marco = document.createElement('iframe');
-      marco.src = enlace.dataset['incrustar']!;
-      marco.title = enlace.dataset['titulo']!;
-      marco.allow = 'encrypted-media; fullscreen; picture-in-picture';
-      marco.referrerPolicy = 'strict-origin-when-cross-origin';
-      marco.className = 'h-full w-full';
-      const caja = enlace.parentElement!;
-      // Sin recorte hasta aquí, para que la caja crezca con el texto ampliado.
-      caja.classList.remove('px-2', 'py-4');
-      caja.classList.add('overflow-hidden');
-      caja.replaceChildren(marco);
-      marco.focus();
+      incrustar(enlace).focus();
     });
   }
+
+  // Con permiso para contenido externo se muestran solos, sin mover el foco ni la página.
+  function mostrarPermitidos(permitido: Categorias | null) {
+    if (!permitido?.externo) return;
+    for (const enlace of enlaces) if (enlace.isConnected) incrustar(enlace);
+  }
+
+  mostrarPermitidos(eleccionGuardada());
+  document.addEventListener('consentimiento', (e) =>
+    mostrarPermitidos((e as CustomEvent<Categorias>).detail),
+  );
 </script>

@@ -34,8 +34,8 @@ Está en [lo que necesitamos del Estudio](../estudio/que-necesitamos-del-estudio
 ## Qué funciona de punta a punta en local y qué solo se prueba en producción
 
 Comprobado en local (vista previa, Chrome y Firefox, con y sin JavaScript): navegación, formulario
-con envío simulado (y el real con un servicio falso) y sus errores, menú de accesibilidad, encabezados de seguridad, ausencia de
-cookies, robots.txt, mapa del sitio y `noindex`, recorridos completos (`recorridos.test.mjs`).
+con envío simulado (y el real con un servicio falso) y sus errores, menú de accesibilidad, aviso de cookies, encabezados de seguridad, ausencia de
+cookies propias, robots.txt, mapa del sitio y `noindex`, recorridos completos (`recorridos.test.mjs`).
 
 Solo se puede comprobar publicado: entrega real del correo, verificación real de Turnstile,
 límite de solicitudes de Cloudflare y bloqueo de bots de IA del panel, cookies y encabezados que
@@ -47,9 +47,9 @@ añada Cloudflare, Cloudflare Access para el panel (decisión 0003), el comporta
 - Administrador en producción: Cloudflare Access delante de `/keystatic` y Keystatic en modo
   GitHub. Ver [`decisiones/0003-administracion-en-produccion.md`](decisiones/0003-administracion-en-produccion.md)
   y la [guía del panel](../estudio/guia-panel.md). No está implementado.
-- Maqueta privada en Cloudflare con Access: ver
-  [`publicacion.md`](publicacion.md#maqueta-privada-para-que-la-prueben-otras-personas). No se
-  ejecutó.
+- Comprobar publicado, después de desplegar el ciclo 10: que Cloudflare ya no inserte su script y
+  que las páginas sigan llegando comprimidas ([seguridad](seguridad.md)).
+- Antes de abrir la maqueta al público: resolver SEC-001.
 
 ## Requiere una persona
 

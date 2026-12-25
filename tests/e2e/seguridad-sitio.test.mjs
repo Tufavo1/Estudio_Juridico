@@ -117,6 +117,25 @@ describe('Seguridad de todo el sitio compilado', () => {
     }
   });
 
+  it('las páginas piden no ser modificadas y cada respuesta lleva un solo Cache-Control', async () => {
+    const paginas = 'public, max-age=0, must-revalidate, no-transform';
+    for (const ruta of [
+      '/',
+      '/areas',
+      '/areas/familia',
+      '/contacto',
+      '/privacidad',
+      '/no-existe',
+    ]) {
+      assert.equal((await crudo(ruta)).cabeceras['cache-control'], paginas, ruta);
+    }
+    const [conHuella] = /\/_astro\/[^"]+\.css/.exec(await (await fetch(URL_BASE)).text());
+    assert.equal(
+      (await crudo(conHuella)).cabeceras['cache-control'],
+      'public, max-age=31536000, immutable',
+    );
+  });
+
   it('ninguna respuesta pone cookies', async () => {
     for (const ruta of [...rutasDelSitio(), '/robots.txt', '/no-existe', '/api/contacto']) {
       assert.equal((await crudo(ruta)).cabeceras['set-cookie'], undefined, ruta);
