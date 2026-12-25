@@ -1,6 +1,9 @@
+// Integración de Astro que limpia la compilación terminada.
+
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// Carpeta donde el adaptador de Cloudflare deja el resultado.
 const SALIDA = '.cloudflare/output/v1/workers';
 // Líneas con las que el empaquetador anota de qué archivo viene cada trozo.
 const MARCAS_DE_MODULO = /^\/\/ (?:\\0|src\/|node_modules\/).*\n/gm;

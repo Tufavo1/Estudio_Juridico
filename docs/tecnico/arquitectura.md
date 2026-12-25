@@ -2,21 +2,15 @@
 
 Sitio de páginas estáticas, sin base de datos. Solo el servicio de contacto corre en el servidor.
 
-```mermaid
-flowchart LR
-  subgraph Local["Computador, solo desarrollo"]
-    Panel["Panel Keystatic"] --> Contenido["src/content y src/assets"]
-  end
-  Contenido --> Build["astro build"]
-  Build --> Paginas["Páginas estáticas e imágenes"]
-  Build --> Servicio["POST /api/contacto"]
-  subgraph Cloudflare["Cloudflare Workers, por publicar"]
-    Paginas
-    Servicio --> Adaptadores["Verificación y envío simulados"]
-  end
-  Persona["Navegador"] --> Paginas
-  Persona --> Servicio
-```
+![Arquitectura actual y publicación](diagramas/a1-arquitectura.svg)
+
+Hay cuatro diagramas del estado real, editables con draw.io:
+[A1, arquitectura](diagramas/a1-arquitectura.drawio),
+[A2, secuencia del formulario](diagramas/a2-secuencia-formulario.svg),
+[A3, datos, confianza y superficie de ataque](diagramas/a3-datos-y-confianza.svg) y
+[A4, ciclo de trabajo y calidad](diagramas/a4-ciclo-y-calidad.svg). Cada `.svg` tiene su `.drawio`
+al lado. Los once diagramas de `Documentacion/`, que no se versiona, describen el diseño objetivo y
+no el estado actual.
 
 ## Partes
 
@@ -25,7 +19,9 @@ flowchart LR
 - **Páginas.** Astro las genera en `src/pages` con los componentes de `src/components`.
 - **Lógica.** `src/lib` no depende de la interfaz y tiene pruebas unitarias.
 - **Servicio de contacto.** Revisa origen, tipo, tamaño y datos. No guarda nada. En la maqueta la
-  verificación y el envío son simulados ([decisión 0002](decisiones/0002-adaptadores-simulados.md)).
+  verificación es simulada ([decisión 0002](decisiones/0002-adaptadores-simulados.md)). El envío es
+  real por Resend si el Worker tiene las claves, y simulado si no
+  ([decisión 0004](decisiones/0004-correo-con-resend.md)).
 - **Panel.** Solo en desarrollo ([decisión 0001](decisiones/0001-stack-y-panel.md)).
 - **Seguridad.** Política de contenido generada por Astro y encabezados en `public/_headers` para
   los archivos, y en el propio servicio para sus respuestas. Sin cookies ni solicitudes a terceros

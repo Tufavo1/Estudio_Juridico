@@ -1,3 +1,5 @@
+// Pruebas unitarias con Vitest y cobertura mínima de src/lib.
+
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

@@ -1,4 +1,6 @@
 ---
+// Datos de contacto del Estudio: primera consulta, QR opcional, horario, dirección y correo.
+
 import { obtenerAjustes } from '../datos';
 import { textoPrimeraConsulta } from '../lib/presentacion';
 import BloqueWhatsapp from './BloqueWhatsapp.astro';
@@ -8,6 +10,7 @@ interface Props {
   conQr?: boolean;
 }
 
+// Los datos salen de los ajustes que se editan en el panel.
 const { conQr = false } = Astro.props;
 const ajustes = await obtenerAjustes();
 const primeraConsulta = textoPrimeraConsulta(ajustes.primeraConsulta);
@@ -18,6 +21,7 @@ const datos = [
 ];
 ---
 
+{/* Se presentan como lista de descripciones (dl), que relaciona cada rótulo con su valor. */}
 <div class="min-w-0">
   {primeraConsulta && <p class="mb-6 font-medium">{primeraConsulta}</p>}
   {conQr && (
@@ -29,7 +33,10 @@ const datos = [
     {datos.map(([rotulo, valor]) => (
       <div class="border-borde border-t pt-3">
         <dt class="text-menor text-texto-suave">{rotulo}</dt>
-        <dd>{valor}</dd>
+        {/* El correo es una sola palabra: con el texto ampliado debe poder partirse. */}
+        <dd class:list={[rotulo === 'Correo' && 'break-all']}>
+          {rotulo === 'Dirección' ? <address class="not-italic">{valor}</address> : valor}
+        </dd>
       </div>
     ))}
   </dl>

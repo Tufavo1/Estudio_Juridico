@@ -1,9 +1,11 @@
 ---
+// Migas de pan: la ruta desde el inicio hasta la página actual.
 interface Props {
   pasos: { texto: string; href?: string }[];
 }
 ---
 
+{/* El último paso no es enlace y se marca con aria-current como la página en que se está. */}
 <nav aria-label="Migas de pan">
   <ol class="text-menor text-texto-suave flex flex-wrap items-center gap-x-2">
     {Astro.props.pasos.map(({ texto, href }, i) => (

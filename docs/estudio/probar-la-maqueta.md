@@ -1,7 +1,10 @@
 # Probar la maqueta
 
-La maqueta es una versión de prueba del sitio. Todo el contenido es de ejemplo, y el formulario no
-envía nada al Estudio.
+La maqueta es una versión de prueba del sitio, en
+`https://mockup-estudio-juridico.dinovance.cl`. **Todo el contenido es inventado**: las personas,
+los datos legales, las áreas descritas, los artículos y los testimonios no son del Estudio. El
+formulario es de prueba: si el envío está activo, la consulta la recibe Dinovance, que desarrolla
+el sitio, y no el Estudio. No escribas datos de un caso real.
 
 ## Cómo entrar
 
@@ -14,12 +17,12 @@ Si tu correo no está autorizado, no verás el sitio. Pide que te agreguen.
 ## Qué revisar
 
 - **En el teléfono:** que todo se lea, que nada quede cortado y que el menú sea fácil de usar.
-- **El formulario de contacto:** completa una consulta. Debe avisar que es una simulación y que no
-  llegó al Estudio. Prueba también enviarla incompleta, para ver si los mensajes de error se
-  entienden.
-- **El panel de accesibilidad:** el botón redondo de abajo a la izquierda. Cambia el tamaño del
-  texto, el contraste y las animaciones, y navega por el sitio. Ver
-  [accesibilidad](accesibilidad.md).
+- **El formulario de contacto:** completa una consulta con datos inventados. Debe decir "Recibimos
+  tu consulta" (o avisar que es una simulación, si el correo aún no está configurado). Prueba
+  también enviarla incompleta, para ver si los mensajes de error se entienden.
+- **El botón Accesibilidad:** abajo a la izquierda. Agranda el texto, activa "Más contraste" y
+  "Lectura fácil", y navega por el sitio. Ver [accesibilidad](accesibilidad.md).
+- **WhatsApp:** los botones abren un chat con un número real; escribe solo mensajes de prueba.
 
 ## Cómo reportar
 

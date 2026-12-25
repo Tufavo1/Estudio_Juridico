@@ -1,4 +1,6 @@
 ---
+// Video de YouTube o Vimeo que se carga solo al pedirlo.
+
 import { analizarVideo } from '../lib/video';
 import CargaAlClic from './CargaAlClic.astro';
 
@@ -7,16 +9,16 @@ interface Props {
   titulo: string;
 }
 
+// Un enlace que no sea de esos servicios no muestra nada.
 const video = analizarVideo(Astro.props.enlace);
-const servicio = video?.proveedor === 'vimeo' ? 'Vimeo' : 'YouTube';
 ---
 
+{/* Reutiliza el recuadro de carga al clic. */}
 {video && (
   <CargaAlClic
     incrustacion={video.incrustacion}
     enlace={Astro.props.enlace}
     titulo={Astro.props.titulo}
     accion="Ver video"
-    aviso={`Al ver el video, ${servicio} recibe datos de tu conexión.`}
   />
 )}

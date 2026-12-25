@@ -1,6 +1,9 @@
+// Pruebas de la validación del formulario.
+
 import { describe, expect, it } from 'vitest';
 import { validarContacto } from '../../src/lib/contacto/esquema';
 
+// Consulta correcta de la que parte cada caso.
 const valida = {
   nombre: 'Persona de Prueba',
   correo: 'persona@example.com',
@@ -17,6 +20,7 @@ const errores = (cambios: Record<string, unknown>) => {
   return resultado.ok ? {} : resultado.errores;
 };
 
+// Reglas de cada campo y del par correo o teléfono.
 describe('validación del formulario de contacto', () => {
   it('PU-01 acepta una consulta válida y entrega solo lo necesario', () => {
     expect(validar({ extra: 'ignorado' })).toEqual({

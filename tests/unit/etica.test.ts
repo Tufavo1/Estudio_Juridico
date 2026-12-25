@@ -1,8 +1,11 @@
+// Pruebas del detector de promesas de resultados.
+
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { detectarFrasesProhibidas } from '../../src/lib/etica';
 
+// Frases que deben y no deben detectarse.
 describe('detectarFrasesProhibidas', () => {
   it.each([
     'Resultado garantizado',
@@ -52,6 +55,7 @@ describe('detectarFrasesProhibidas', () => {
   });
 });
 
+// Revisa todo el contenido del repositorio.
 describe('contenido publicado', () => {
   const archivos = readdirSync('src/content', { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && !/\.(jpe?g|png|webp)$/i.test(e.name))

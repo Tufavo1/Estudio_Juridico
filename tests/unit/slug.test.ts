@@ -1,3 +1,5 @@
+// Pruebas de la conversión de títulos a direcciones.
+
 import { describe, expect, it } from 'vitest';
 import { slugDesdeTitulo } from '../../src/lib/slug';
 

@@ -1,3 +1,5 @@
+// Pruebas de los esquemas de contenido.
+
 import { describe, expect, it } from 'vitest';
 import {
   esquemaAbogado,
@@ -78,6 +80,7 @@ const casos = [
   ['ajustes', esquemaAjustes, ajustes],
 ] as const;
 
+// Entradas válidas e inválidas de cada colección.
 describe('esquemas de contenido', () => {
   it.each(casos)('PU-24 acepta una entrada completa de %s', (_nombre, esquema, entrada) => {
     expect(esquema.safeParse(entrada).error).toBeUndefined();
@@ -85,6 +88,8 @@ describe('esquemas de contenido', () => {
 
   it.each(casos)('PU-24 %s rechaza cada campo obligatorio ausente', (_nombre, esquema, entrada) => {
     for (const campo of Object.keys(entrada)) {
+      // La foto de un área es opcional.
+      if (_nombre === 'área' && campo === 'imagen') continue;
       const incompleta: Record<string, unknown> = { ...entrada };
       delete incompleta[campo];
       expect(esquema.safeParse(incompleta).success, campo).toBe(false);
@@ -115,6 +120,14 @@ describe('esquemas de contenido', () => {
     ['correo mal escrito', esquemaAjustes, { ...ajustes, correo: 'correo' }],
     ['WhatsApp mal escrito', esquemaAjustes, { ...ajustes, whatsapp: '123' }],
     ['mapa de otro sitio', esquemaAjustes, { ...ajustes, mapa: 'https://otro.cl/maps' }],
+    // El mapa llega a un iframe y a un enlace.
+    ['mapa con código', esquemaAjustes, { ...ajustes, mapa: 'javascript:alert(1)' }],
+    [
+      'mapa de un dominio parecido',
+      esquemaAjustes,
+      { ...ajustes, mapa: 'https://www.google.com.otro.example/maps' },
+    ],
+    ['mapa sin cifrar', esquemaAjustes, { ...ajustes, mapa: 'http://www.google.com/maps' }],
     ['red sin https', esquemaAjustes, { ...ajustes, redes: [{ nombre: 'x', url: 'http://x.cl' }] }],
     [
       'consulta pagada sin valor',
@@ -142,11 +155,17 @@ describe('esquemas de contenido', () => {
     expect(conImagen.imagenHero).toBe('/imagenes/hero.webp');
   });
 
+  it('la foto de la entrevista y la de un área son opcionales', () => {
+    const sinFoto = { ...entrevista, imagen: null };
+    expect(esquemaPortada.safeParse({ ...portada, entrevista: sinFoto }).error).toBeUndefined();
+    expect(esquemaArea.parse({ ...area, imagen: null }).imagen).toBeUndefined();
+  });
+
   it('explica qué falta en una entrevista a medias', () => {
     const aMedias = { titulo: 'Entrevista', texto: '', imagen: null, enlace: '' };
     const { error } = esquemaPortada.safeParse({ ...portada, entrevista: aMedias });
     expect(error?.issues.map((i) => i.message)).toEqual([
-      'La entrevista está incompleta: falta texto, imagen, enlace. Completa los cuatro campos o deja todos vacíos.',
+      'La entrevista está incompleta: falta texto, enlace. Completa título, texto y enlace, o deja todo vacío.',
     ]);
   });
 
@@ -166,5 +185,25 @@ describe('esquemas de contenido', () => {
     expect((esquemaArticulo.parse(articulo) as { fecha: Date }).fecha).toEqual(
       new Date('2026-12-01'),
     );
+  });
+});
+
+describe('pasos y punto de interés de la portada', () => {
+  const basica = { titulo: 'T', bajada: 'B', nosotros: 'N', valores: ['V'], preguntas: [] };
+
+  it('sin completarlos usa los tres pasos, lo que pasa después y el centro', () => {
+    const datos = esquemaPortada.parse(basica);
+    expect(datos.pasos).toHaveLength(3);
+    expect(datos.despues).toHaveLength(3);
+    expect(datos.enfoque).toEqual({ x: 50, y: 50 });
+  });
+
+  it.each([
+    ['un título de paso demasiado largo', { pasos: [{ titulo: 'x'.repeat(41), texto: 't' }] }],
+    ['un texto de paso demasiado largo', { pasos: [{ titulo: 't', texto: 'x'.repeat(121) }] }],
+    ['una línea posterior demasiado larga', { despues: ['x'.repeat(91)] }],
+    ['un punto de interés fuera de la foto', { enfoque: { x: 101, y: 0 } }],
+  ])('rechaza %s', (_, cambio) => {
+    expect(esquemaPortada.safeParse({ ...basica, ...cambio }).success).toBe(false);
   });
 });

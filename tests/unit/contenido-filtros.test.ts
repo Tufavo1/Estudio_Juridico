@@ -1,3 +1,5 @@
+// Pruebas de qué se publica y en qué orden.
+
 import { describe, expect, it } from 'vitest';
 import {
   abogadosDeArea,
@@ -7,6 +9,7 @@ import {
   soloVisibles,
 } from '../../src/lib/contenido/filtros';
 
+// Entradas mínimas de ejemplo.
 const area = (id: string, orden: number, publicada = true) => ({
   id,
   data: { titulo: id, orden, publicada },
@@ -22,6 +25,7 @@ const equipo = [persona('socio-a', 1, true), persona('oculto', 2, false)];
 const areas = [area('familia', 1), area('cerrada', 2, false)];
 const ids = (lista: { id: string }[]) => lista.map((e) => e.id);
 
+// Publicado, visible y orden.
 describe('filtros de contenido', () => {
   it('PU-17 excluye las áreas no publicadas', () => {
     expect(ids(areasPublicadas(areas))).toEqual(['familia']);
@@ -81,6 +85,7 @@ describe('filtros de contenido', () => {
   );
 });
 
+// Que lo oculto no aparezca a través de una relación.
 describe('relaciones entre contenidos', () => {
   const personas = [
     { id: 'a', data: { areas: ['familia', 'cerrada'] } },

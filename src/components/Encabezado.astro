@@ -1,57 +1,105 @@
 ---
+// Encabezado fijo con la marca y el menú, que en pantallas angostas se abre como panel lateral.
+
 import { estadoEnlace } from '../lib/presentacion';
 import cerrar from 'lucide-static/icons/x.svg?raw';
 import menu from 'lucide-static/icons/menu.svg?raw';
+import abajo from 'lucide-static/icons/chevron-down.svg?raw';
+import accesibilidad from 'lucide-static/icons/accessibility.svg?raw';
+import { obtenerContenido, obtenerWhatsapp } from '../datos';
 import Boton from './Boton.astro';
 
 interface Props {
   nombre: string;
 }
 
+// Secciones del menú principal. A contacto se llega con el botón, que marca si ya se está ahí.
+const { areas } = await obtenerContenido();
+const whatsapp = await obtenerWhatsapp();
+const enContacto = estadoEnlace(Astro.url.pathname, '/contacto');
+const enAreas = estadoEnlace(Astro.url.pathname, '/areas');
 const enlaces = [
-  { href: '/areas', texto: 'Áreas' },
   { href: '/equipo', texto: 'Equipo' },
   { href: '/articulos', texto: 'Artículos' },
-  { href: '/contacto', texto: 'Contacto' },
 ];
+const enlace = 'hover:text-accion min-h-toque flex items-center transition-colors hover:underline';
 ---
 
 {/* Marca el punto desde el cual el encabezado pasa a su estado compacto. */}
 <div id="encabezado-centinela" class="-mb-px h-px" aria-hidden="true"></div>
 <header class="encabezado bg-superficie sticky top-0 z-30 border-b border-transparent">
-  <div class="encabezado-fila pagina flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-    {/* Para usar un logo, reemplazar el contenido de este enlace conservando el nombre accesible. */}
-    <a href="/" class="min-h-toque flex flex-col justify-center py-2 font-serif">
-      <span class="text-titulo-3">{Astro.props.nombre}</span>
-      <span class="bg-acento mt-1 h-0.5 w-8" aria-hidden="true"></span>
+  <div class="encabezado-fila pagina flex flex-wrap items-center justify-between gap-x-2 gap-y-2 @sm:gap-x-4 @lg:gap-x-6">
+    {/* Para usar un logo, reemplazar el texto de este enlace. */}
+    <a
+      href="/"
+      class="min-h-toque flex min-w-0 flex-1 items-center py-2 font-serif leading-tight @md:flex-none"
+    >
+      <span class="text-marca font-semibold">{Astro.props.nombre}</span>
     </a>
     <button
       type="button"
-      class="menu-boton min-h-toque border-borde-control rounded-control items-center gap-2 border px-3"
+      class="menu-boton min-h-toque border-borde-control rounded-control items-center gap-2 border px-2.5"
       aria-expanded="false"
       aria-controls="menu-panel"
     >
       <span aria-hidden="true" set:html={menu} />
       Menú
     </button>
+    {/* El mismo marcado sirve de barra en escritorio y de panel modal en el teléfono. */}
     <dialog id="menu-panel" class="menu-panel" aria-label="Menú">
       <div class="menu-panel-cuerpo">
         <button
           type="button"
-          class="menu-panel-cerrar min-h-toque border-borde-control rounded-control items-center gap-2 border px-3"
+          class="menu-panel-cerrar min-h-toque border-borde-control rounded-control items-center gap-2 border px-2.5"
         >
           <span aria-hidden="true" set:html={cerrar} />
           Cerrar
         </button>
         <nav aria-label="Principal">
-          <ul id="menu-principal" class="menu-lista flex flex-col @md:flex-row @md:gap-8">
+          <ul
+            id="menu-principal"
+            class="menu-lista flex flex-col @md:flex-row @md:items-center @md:gap-4 @lg:gap-8"
+          >
+            <li class="menu-areas border-borde border-t @md:border-0">
+              <button
+                type="button"
+                class="areas-boton min-h-toque border border-transparent hover:text-accion cursor-pointer items-center gap-1"
+                aria-expanded="false"
+                aria-controls="submenu-areas"
+                aria-current={enAreas ? 'true' : undefined}
+              >
+                Áreas
+                <span aria-hidden="true" set:html={abajo} />
+              </button>
+              <a href="/areas" class:list={['areas-titulo', enlace]} aria-current={enAreas}>
+                Áreas
+              </a>
+              <ul id="submenu-areas" class="submenu">
+                {areas.map(({ id, data }) => (
+                  <li>
+                    <a
+                      href={`/areas/${id}`}
+                      class="hover:underline"
+                      aria-current={estadoEnlace(Astro.url.pathname, `/areas/${id}`)}
+                    >
+                      {data.titulo}
+                    </a>
+                  </li>
+                ))}
+                <li class="areas-todas">
+                  <a
+                    href="/areas"
+                    class="font-medium hover:underline"
+                    aria-current={enAreas === 'page' ? 'page' : undefined}
+                  >
+                    Ver todas las áreas
+                  </a>
+                </li>
+              </ul>
+            </li>
             {enlaces.map(({ href, texto }) => (
               <li class="border-borde border-t @md:border-0">
-                <a
-                  href={href}
-                  class="hover:text-accion min-h-toque flex items-center transition-colors hover:underline"
-                  aria-current={estadoEnlace(Astro.url.pathname, href)}
-                >
+                <a href={href} class={enlace} aria-current={estadoEnlace(Astro.url.pathname, href)}>
                   {texto}
                 </a>
               </li>
@@ -59,18 +107,41 @@ const enlaces = [
           </ul>
         </nav>
         <div class="menu-accion">
-          <Boton href="/contacto#formulario" compacto>
+          <Boton
+            href="/contacto#formulario"
+            compacto
+            atributos={enContacto ? { 'aria-current': enContacto } : {}}
+          >
             Agenda tu consulta
           </Boton>
         </div>
+        {whatsapp && (
+          <a
+            href={whatsapp.enlace}
+            class="menu-whatsapp min-h-toque items-center justify-center underline"
+          >
+            Escríbenos por WhatsApp
+          </a>
+        )}
       </div>
     </dialog>
+    <button
+      type="button"
+      id="accesibilidad-abrir"
+      class="a11y-boton text-accion border-borde-control rounded-control size-11 shrink-0 cursor-pointer items-center justify-center border"
+      popovertarget="accesibilidad-panel"
+      aria-expanded="false"
+    >
+      <span aria-hidden="true" set:html={accesibilidad} />
+      <span class="sr-only">Accesibilidad</span>
+    </button>
   </div>
 </header>
 
 <script>
   import { atraparFoco } from '../lib/dialogo';
 
+  // Encabezado compacto al bajar por la página.
   const encabezado = document.querySelector<HTMLElement>('body > header');
   const centinela = document.querySelector('#encabezado-centinela');
 
@@ -81,6 +152,32 @@ const enlaces = [
     }).observe(centinela);
   }
 
+  // Desplegable de áreas: se abre con el botón y se cierra con Escape, al salir o al tocar fuera.
+  const areas = document.querySelector<HTMLElement>('.menu-areas');
+  const botonAreas = areas?.querySelector<HTMLButtonElement>('.areas-boton');
+
+  if (areas && botonAreas) {
+    const fijar = (abierto: boolean) => {
+      areas.toggleAttribute('data-abierto', abierto);
+      botonAreas.setAttribute('aria-expanded', String(abierto));
+    };
+    botonAreas.addEventListener('click', () => fijar(!areas.hasAttribute('data-abierto')));
+    areas.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Escape' || !areas.hasAttribute('data-abierto')) return;
+      evento.preventDefault();
+      fijar(false);
+      botonAreas.focus();
+    });
+    areas.addEventListener('focusout', (evento) => {
+      const destino = evento.relatedTarget as Node | null;
+      if (destino && !areas.contains(destino)) fijar(false);
+    });
+    document.addEventListener('click', (evento) => {
+      if (!areas.contains(evento.target as Node)) fijar(false);
+    });
+  }
+
+  // Menú del teléfono: abrir, cerrar y mantener el foco dentro del panel.
   const boton = document.querySelector<HTMLButtonElement>('.menu-boton');
   const panel = document.querySelector<HTMLDialogElement>('#menu-panel');
 
@@ -90,7 +187,7 @@ const enlaces = [
     boton.addEventListener('click', () => {
       panel.showModal();
       boton.setAttribute('aria-expanded', 'true');
-      panel.querySelector<HTMLElement>('nav a')?.focus();
+      panel.querySelector<HTMLElement>('nav .areas-titulo')?.focus();
     });
     panel.querySelector('.menu-panel-cerrar')?.addEventListener('click', cerrarPanel);
     // Un clic fuera del cuerpo, sobre el fondo, cierra.
@@ -103,9 +200,10 @@ const enlaces = [
       boton.setAttribute('aria-expanded', 'false');
       boton.focus();
     });
-    // Al ensanchar la ventana el panel pasa a ser la barra de escritorio.
-    matchMedia('(min-width: 48rem)').addEventListener('change', (evento) => {
-      if (evento.matches) cerrarPanel();
-    });
+    // El botón deja de mostrarse cuando el panel pasa a ser la barra de escritorio. Se observa el
+    // botón porque la consulta de contenedor crece con el texto ampliado y matchMedia no lo sabe.
+    new ResizeObserver(() => {
+      if (boton.getClientRects().length === 0) cerrarPanel();
+    }).observe(boton);
   }
 </script>

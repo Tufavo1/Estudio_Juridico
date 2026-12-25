@@ -6,6 +6,7 @@ import { capturar } from './helpers/captura.mjs';
 import { abrirNavegador, fijarTamano } from './helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from './helpers/servidor.mjs';
 
+// Carpeta de salida y páginas que se fotografían.
 const DESTINO = process.env.DESTINO ?? 'reports/capturas';
 const PAGINAS = {
   portada: '/',
@@ -25,6 +26,7 @@ const js = (codigo, ...valores) => driver.executeScript(codigo, ...valores);
 const escribir = (id, texto) => driver.findElement(By.id(id)).sendKeys(texto);
 const enviar = () => js("document.querySelector('#formulario-contacto').requestSubmit()");
 
+// Completa el formulario con datos de ejemplo.
 async function completar() {
   await escribir('campo-nombre', 'Persona de ejemplo');
   await escribir('campo-correo', 'persona@example.com');
@@ -33,6 +35,7 @@ async function completar() {
   await js("document.querySelector('#campo-consentimiento').click()");
 }
 
+// Cómo llegar a cada estado del formulario.
 const ESTADOS = {
   inicial: async () => {},
   errores: enviar,
@@ -56,6 +59,7 @@ const ESTADOS = {
 const guardar = (nombre, ancho) =>
   capturar(driver, null, ancho, `${DESTINO}/${nombre}-${ancho}.png`);
 
+// Captura las páginas y luego los estados, en varios anchos.
 try {
   for (const ancho of [375, 768, 1440]) {
     for (const [nombre, ruta] of Object.entries(PAGINAS)) {

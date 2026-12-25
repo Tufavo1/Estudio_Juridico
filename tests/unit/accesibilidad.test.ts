@@ -1,3 +1,6 @@
+// Pruebas de las preferencias de accesibilidad y del script que las aplica antes del primer
+// pintado.
+
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLAVE, normalizar, serializar } from '../../src/lib/accesibilidad';
@@ -19,6 +22,7 @@ function aplicar(guardado: string | null | 'falla') {
   return { dataset, lecturas };
 }
 
+// Lectura, guardado y coincidencia con el script público.
 describe('preferencias de accesibilidad', () => {
   it('guarda todo bajo una sola clave', () => {
     expect(CLAVE).toBe('preferencias-accesibilidad');

@@ -1,3 +1,5 @@
+// Comprueba que el panel y la compilación acepten y rechacen los mismos datos.
+
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -17,6 +19,7 @@ const imagen = '../../assets/contenido/x/imagen.webp';
 const pendiente = '[Por definir]';
 
 // Entradas con la forma que escribe el panel. JSON también es YAML válido.
+// Una entrada válida de cada colección.
 const BASE = {
   areas: {
     titulo: 'Área',
@@ -75,6 +78,7 @@ const BASE = {
 
 type Nombre = keyof typeof BASE;
 
+// Relaciona cada colección del panel con su esquema.
 const COLECCIONES = {
   areas: { esquema: esquemaArea, cuerpo: 'contenido' },
   equipo: { esquema: esquemaAbogado, cuerpo: 'curriculum' },
@@ -93,6 +97,7 @@ const raiz = mkdtempSync(join(tmpdir(), 'panel-'));
 afterAll(() => rmSync(raiz, { recursive: true, force: true }));
 const lector = createReader(raiz, panel);
 
+// Escribe la entrada en una carpeta temporal y la lee con el lector del panel.
 async function loAceptaElPanel(nombre: Nombre, datos: object): Promise<boolean> {
   const esSingleton = nombre === 'portada' || nombre === 'ajustes';
   const cuerpo = COLECCIONES[nombre].cuerpo;
@@ -117,6 +122,7 @@ async function loAceptaElPanel(nombre: Nombre, datos: object): Promise<boolean> 
   }
 }
 
+// Casos límite de cada campo.
 const largo = (n: number) => 'a'.repeat(n);
 const sin = undefined;
 
@@ -128,7 +134,7 @@ const CASOS: [Nombre, string, unknown, boolean][] = [
   ['areas', 'resumen', largo(161), false],
   ['areas', 'resumen', sin, false],
   ['areas', 'icono', 'otro', false],
-  ['areas', 'imagen', sin, false],
+  ['areas', 'imagen', sin, true],
   ['areas', 'video', 'https://youtu.be/w5wtpKbwqE8', true],
   ['areas', 'video', 'https://www.youtube.com/watch?v=w5wtpKbwqE8&t=5', true],
   ['areas', 'video', 'https://vimeo.com/123456', true],
@@ -158,7 +164,18 @@ const CASOS: [Nombre, string, unknown, boolean][] = [
   ['portada', 'valores', [], false],
   ['portada', 'valores', ['  '], false],
   ['portada', 'preguntas', [{ pregunta: '¿Lorem?', respuesta: '' }], false],
+  ['portada', 'enfoque', sin, true],
+  ['portada', 'enfoque', {}, true],
+  ['portada', 'enfoque', { x: 0, y: 100 }, true],
+  ['portada', 'enfoque', { x: 101, y: 50 }, false],
+  ['portada', 'imagenNosotros', sin, true],
+  ['portada', 'pasos', [], true],
+  ['portada', 'pasos', [{ titulo: largo(40), texto: largo(120) }], true],
+  ['portada', 'pasos', [{ titulo: largo(41), texto: 'x' }], false],
+  ['portada', 'despues', [largo(90)], true],
+  ['portada', 'despues', [largo(91)], false],
   ['portada', 'entrevista', {}, true],
+  ['portada', 'entrevista', { titulo: 'x', texto: 'x', enlace: '/articulos/x' }, true],
   ['portada', 'entrevista', { titulo: 'x', texto: 'x', imagen, enlace: '/articulos/x' }, true],
   [
     'portada',
@@ -179,6 +196,7 @@ const CASOS: [Nombre, string, unknown, boolean][] = [
   ['ajustes', 'redes', [{ nombre: 'x', url: 'http://example.com' }], false],
 ];
 
+// Recorre los casos con ambos validadores.
 describe('el panel y los esquemas dicen lo mismo', () => {
   it.each(Object.keys(COLECCIONES) as Nombre[])('PU-24 %s declara los mismos campos', (nombre) => {
     const { esquema, cuerpo } = COLECCIONES[nombre];

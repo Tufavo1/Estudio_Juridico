@@ -1,17 +1,21 @@
+// Revisa los archivos que se publican.
+
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import sharp from 'sharp';
 import { detectarFrasesProhibidas } from '../../src/lib/etica.ts';
+import { limiteDe } from '../../src/lib/peso-imagenes.ts';
 import { archivos, leer, paginasHtml, rutasDelSitio } from '../helpers/compilado.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
+// Rutas que deben existir, las que no, y lo que nunca puede aparecer.
 const RUTAS_ESPERADAS = [
   '/',
   '/areas',
-  '/areas/area-por-definir',
   '/areas/familia',
   '/areas/penal',
+  '/areas/penal-economico',
   '/articulos',
   '/articulos/articulo-de-ejemplo-1',
   '/articulos/articulo-de-ejemplo-2',
@@ -34,16 +38,17 @@ const NO_EXISTEN = [
 ];
 
 const OCULTOS = [
-  'Socio C',
+  'Bruno Ejemplo Lagos',
   'socio-c',
-  'Área no publicada',
+  'Recursos ante tribunales superiores',
   'area-no-publicada',
-  'en borrador',
+  'Cómo es un juicio oral',
   'articulo-de-ejemplo-borrador',
   'Cliente de ejemplo 4',
 ];
 
 const PAGINAS_DE_ERROR = ['404.html', '500.html'];
+// Ayudantes para extraer datos del HTML.
 const uno = (html, patron) => {
   const hallados = [...html.matchAll(patron)];
   assert.equal(hallados.length, 1, `${patron} aparece ${hallados.length} veces`);
@@ -63,6 +68,7 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Mapa del sitio, metadatos, privacidad y contenido oculto.
 describe('Salida compilada', () => {
   it('PA-15 entrega el mapa del sitio con todas las rutas públicas y ninguna otra', async () => {
     const indice = await fetch(`${URL_BASE}/sitemap-index.xml`);
@@ -79,7 +85,10 @@ describe('Salida compilada', () => {
     assert.match(robots, /^Allow: \/$/m);
     // Solo los rastreadores de IA nombrados quedan bloqueados (ver indexacion.test.mjs).
     assert.doesNotMatch(robots, /^User-agent: \*\n(?:Allow: \/\n)?Disallow:/m);
-    assert.match(robots, /^Sitemap: https:\/\/dominio\.invalid\/sitemap-index\.xml$/m);
+    assert.match(
+      robots,
+      /^Sitemap: https:\/\/mockup-estudio-juridico\.dinovance\.cl\/sitemap-index\.xml$/m,
+    );
   });
 
   it('cada ruta responde 200 sin redirección y con encabezados de seguridad', async () => {
@@ -90,11 +99,16 @@ describe('Salida compilada', () => {
     }
   });
 
-  it('los llamados a la acción llegan al formulario, que no se repite en la portada', () => {
+  it('los llamados a la acción llegan a un formulario y no hay dos en una página', () => {
     assert.match(leer('contacto.html'), /<section id="formulario"/);
-    assert.equal([...leer('contacto.html').matchAll(/<form\b/g)].length, 1);
-    assert.doesNotMatch(leer('index.html'), /<form\b/);
-    for (const archivo of ['index.html', 'areas/familia.html']) {
+    for (const { archivo, html } of paginas) {
+      assert.ok([...html.matchAll(/<form\b/g)].length <= 1, archivo);
+    }
+    // La portada y las áreas traen su propia consulta.
+    for (const archivo of ['contacto.html', 'index.html', 'areas/familia.html']) {
+      assert.equal([...leer(archivo).matchAll(/<form\b/g)].length, 1, archivo);
+    }
+    for (const archivo of ['index.html', 'areas.html', 'equipo.html']) {
       assert.match(leer(archivo), /href="\/contacto#formulario"/, archivo);
     }
   });
@@ -138,9 +152,13 @@ describe('Salida compilada', () => {
 
   it('cada página declara canónica, Open Graph y los datos del estudio', () => {
     for (const { archivo, html } of paginas) {
-      const canonica = uno(html, /<link rel="canonical" href="([^"]*)"/g);
-      assert.equal(uno(html, /<meta property="og:url" content="([^"]*)"/g), canonica, archivo);
-      if (!PAGINAS_DE_ERROR.includes(archivo)) {
+      // Las páginas de error no declaran canónica: no deben indexarse como una página más.
+      if (PAGINAS_DE_ERROR.includes(archivo)) {
+        assert.doesNotMatch(html, /rel="canonical"/, archivo);
+        assert.ok(uno(html, /<meta property="og:url" content="([^"]*)"/g), archivo);
+      } else {
+        const canonica = uno(html, /<link rel="canonical" href="([^"]*)"/g);
+        assert.equal(uno(html, /<meta property="og:url" content="([^"]*)"/g), canonica, archivo);
         const ruta = new URL(canonica).pathname;
         assert.ok(RUTAS_ESPERADAS.includes(ruta), `${archivo}: ${ruta}`);
       }
@@ -186,6 +204,24 @@ describe('Salida compilada', () => {
     }
   });
 
+  it('el pie no repite ningún dato y lleva el año de la compilación', () => {
+    const anio = new Date().getFullYear();
+    for (const { archivo, html } of paginas) {
+      const pie = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+      // Los dos rótulos salen del mismo ajuste; RF-26 exige el de Domicilio.
+      const rotulos = [...pie.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map(([, v]) => v.trim());
+      assert.deepEqual(
+        rotulos,
+        ['Razón social:', 'RUT:', 'Domicilio:', 'Horario:', 'Correo:'],
+        archivo,
+      );
+      assert.ok(
+        texto(pie).includes(`© ${anio} Dinovance. Todos los derechos reservados.`),
+        `${archivo}: falta la línea de derechos de ${anio}`,
+      );
+    }
+  });
+
   it('PE-15 cada página tiene el botón flotante y el código QR está solo en contacto', () => {
     for (const { archivo, html } of paginas) {
       uno(html, /id="(whatsapp-flotante)"/g);
@@ -202,6 +238,87 @@ describe('Salida compilada', () => {
     for (const ruta of enlaces) {
       const respuesta = await fetch(URL_BASE + ruta);
       assert.equal(respuesta.status, 200, ruta);
+    }
+  });
+
+  it('el favicon responde y es cuadrado', async () => {
+    for (const ruta of [
+      '/favicon.ico',
+      '/favicon.svg',
+      '/favicon-96.png',
+      '/apple-touch-icon.png',
+    ]) {
+      const respuesta = await fetch(URL_BASE + ruta);
+      assert.equal(respuesta.status, 200, ruta);
+      if (!ruta.endsWith('.png')) continue;
+      const { width, height } = await sharp(Buffer.from(await respuesta.arrayBuffer())).metadata();
+      assert.equal(width, height, ruta);
+    }
+  });
+
+  it('cada ancla apunta a un elemento que existe', () => {
+    const porRuta = new Map(
+      paginas.map(({ archivo, html }) => [
+        archivo === 'index.html' ? '/' : `/${archivo.replace(/\.html$/, '')}`,
+        html,
+      ]),
+    );
+    for (const [ruta, html] of porRuta) {
+      for (const [, destino, ancla] of html.matchAll(/href="([^"#]*)#([^"]+)"/g)) {
+        if (/^https?:/.test(destino)) continue;
+        const pagina = porRuta.get(destino || ruta);
+        assert.ok(pagina?.includes(`id="${ancla}"`), `${ruta}: ${destino}#${ancla}`);
+      }
+    }
+  });
+
+  it('cada imagen publicada existe, es lo que dice, pesa lo permitido y no lleva metadatos', async () => {
+    const usadas = new Set();
+    for (const { html } of paginas) {
+      for (const [ruta] of html.matchAll(/\/_astro\/[\w.-]+\.(?:avif|webp|jpe?g|png)/g)) {
+        usadas.add(ruta);
+      }
+    }
+    assert.ok(usadas.size > 20);
+    const formatos = { avif: 'heif', webp: 'webp', jpg: 'jpeg', jpeg: 'jpeg', png: 'png' };
+    for (const ruta of usadas) {
+      const respuesta = await fetch(URL_BASE + ruta);
+      assert.equal(respuesta.status, 200, ruta);
+      const contenido = Buffer.from(await respuesta.arrayBuffer());
+      assert.ok(
+        contenido.length <= limiteDe(ruta.split('/').at(-1)),
+        `${ruta}: ${contenido.length}`,
+      );
+      const { format, exif, xmp, iptc } = await sharp(contenido).metadata();
+      assert.equal(format, formatos[ruta.split('.').at(-1)], ruta);
+      assert.deepEqual([exif, xmp, iptc], [undefined, undefined, undefined], ruta);
+    }
+  });
+
+  it('cada fotografía se ofrece también en AVIF', () => {
+    for (const { archivo, html } of paginas) {
+      for (const [bloque] of html.matchAll(/<picture[\s\S]*?<\/picture>/g)) {
+        assert.match(bloque, /type="image\/avif"/, archivo);
+      }
+      const fueraDePicture = html.replace(/<picture[\s\S]*?<\/picture>/g, '');
+      assert.doesNotMatch(fueraDePicture, /<img[^>]+\/_astro\//, archivo);
+    }
+  });
+
+  it('declara tarjeta para compartir, con imagen y texto alternativo', () => {
+    for (const { archivo, html } of paginas) {
+      assert.equal(
+        uno(html, /<meta name="twitter:card" content="([^"]*)"/g),
+        'summary_large_image',
+        archivo,
+      );
+      assert.ok(uno(html, /<meta property="og:image:alt" content="([^"]*)"/g), archivo);
+      const tipo = archivo.startsWith('articulos/') ? 'article' : 'website';
+      assert.equal(uno(html, /<meta property="og:type" content="([^"]*)"/g), tipo, archivo);
+      if (tipo === 'article') {
+        assert.match(html, /property="article:published_time" content="\d{4}-\d{2}-\d{2}"/);
+        assert.match(html, /property="article:author" content="[^"]+"/);
+      }
     }
   });
 
@@ -259,6 +376,32 @@ describe('Salida compilada', () => {
     assert.match(boton, /\sdisabled/);
   });
 
+  it('cada página pide por adelantado las dos fuentes latinas', () => {
+    // Si llegan tarde, el texto cambia de ancho y empuja el contenido de los artículos.
+    for (const { archivo, html } of paginas) {
+      const precargas = [...html.matchAll(/<link rel="preload"[^>]*>/g)].map(([l]) => l);
+      for (const fuente of ['figtree-latin-400-normal', 'source-serif-4-latin-600-normal']) {
+        const enlace = precargas.find((l) => l.includes(`/_astro/${fuente}.`));
+        assert.ok(enlace, `${archivo}: ${fuente}`);
+        assert.match(enlace, /as="font"/);
+        assert.match(enlace, /crossorigin/);
+      }
+    }
+  });
+
+  it('la compilación no lleva claves ni direcciones de correo que no sean de ejemplo', () => {
+    const compilados = readdirSync('.cloudflare/output/v1', {
+      recursive: true,
+      withFileTypes: true,
+    }).filter((e) => e.isFile() && /\.(html|js|mjs|json|txt|xml|css)$/.test(e.name));
+    assert.ok(compilados.length > 0);
+    for (const e of compilados) {
+      const contenido = readFileSync(`${e.parentPath}/${e.name}`, 'utf8');
+      assert.doesNotMatch(contenido, /\bre_(?=\w*\d)\w{20,}/, e.name);
+      assert.doesNotMatch(contenido, /[\w.+-]+@(gmail|hotmail|outlook|yahoo)\.[a-z]+/i, e.name);
+    }
+  });
+
   it('las imágenes publicadas no llevan metadatos', async () => {
     const emitidas = archivos().filter((ruta) => /\.(webp|png|jpe?g|avif)$/.test(ruta));
     for (const ruta of emitidas) {
@@ -276,9 +419,13 @@ describe('Salida compilada', () => {
     const emitidas = archivos().filter((ruta) => /\.(webp|png|jpe?g|avif)$/.test(ruta));
     assert.ok(emitidas.length > 0);
     for (const carpeta of ocultas) {
-      const bytes = readFileSync(`${raiz}/${carpeta}.webp`);
-      assert.ok(readdirSync(`${raiz}/${carpeta.replace('/imagen', '')}`).length > 0);
-      for (const ruta of emitidas) assert.ok(!readFileSync(ruta).equals(bytes), ruta);
+      // Se compara lo publicado con cada imagen de la carpeta, cualquiera que sea su formato.
+      const originales = readdirSync(`${raiz}/${carpeta.replace('/imagen', '')}`);
+      assert.ok(originales.length > 0);
+      for (const nombre of originales) {
+        const bytes = readFileSync(`${raiz}/${carpeta.replace('/imagen', '')}/${nombre}`);
+        for (const ruta of emitidas) assert.ok(!readFileSync(ruta).equals(bytes), ruta);
+      }
     }
   });
 
@@ -299,6 +446,7 @@ describe('Salida compilada', () => {
     for (const dicho of [
       /nombre, un correo o un teléfono, el tipo de consulta y el mensaje/,
       /no llega al Estudio ni se guarda/,
+      /Si el envío está activo, se envía por correo a Dinovance/,
       /llegará[n]? al correo del Estudio sin guardarse en el sitio/,
       /Turnstile/,
     ]) {

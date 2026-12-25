@@ -1,16 +1,19 @@
 ---
+// Botón flotante para abrir WhatsApp desde cualquier página.
+
 import icono from 'lucide-static/icons/message-circle.svg?raw';
 import { obtenerWhatsapp } from '../datos';
 
 const whatsapp = await obtenerWhatsapp();
 ---
 
+{/* Solo existe si hay un número válido; el texto oculto le da nombre accesible. */}
 {whatsapp && (
   <aside aria-label="Contacto por WhatsApp">
     <a
       id="whatsapp-flotante"
       href={whatsapp.enlace}
-      class="bg-accion text-accion-texto hover:bg-accion-activa rounded-redondo shadow-flotante border-superficie fixed right-4 bottom-4 z-40 flex size-14 items-center justify-center border"
+      class="bg-accion text-accion-texto hover:bg-accion-activa rounded-redondo shadow-flotante border-superficie fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center border"
     >
       <span aria-hidden="true" set:html={icono} />
       <span class="sr-only">Escríbenos por WhatsApp</span>

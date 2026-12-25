@@ -3,6 +3,7 @@
 // línea. Las reglas repiten las de src/lib/accesibilidad.ts.
 /* global document */
 (function () {
+  // Lista blanca de preferencias y de los valores que admite cada una.
   var opciones = {
     texto: ['125', '150', '175'],
     contraste: ['alto'],
@@ -11,6 +12,7 @@
     animaciones: ['detenidas'],
     foco: ['fuerte'],
   };
+  // Lee lo guardado en localStorage y lo aplica como atributos data-* de la etiqueta html.
   try {
     var guardado = JSON.parse(localStorage.getItem('preferencias-accesibilidad'));
     if (typeof guardado !== 'object' || guardado === null || Array.isArray(guardado)) return;

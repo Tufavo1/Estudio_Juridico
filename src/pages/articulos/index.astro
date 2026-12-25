@@ -1,20 +1,33 @@
 ---
+// Lista de artículos publicados.
+
 import Aviso from '../../components/Aviso.astro';
 import Base from '../../components/Base.astro';
+import { enumerar } from '../../lib/presentacion';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
 import ListadoArticulos from '../../components/ListadoArticulos.astro';
+import LlamadoAccion from '../../components/LlamadoAccion.astro';
 import { obtenerContenido } from '../../datos';
 
-const { articulos } = await obtenerContenido();
+const { articulos, areas } = await obtenerContenido();
 const bajada = 'Textos de información general escritos por el Estudio.';
+const materias = enumerar(areas.map((area) => area.data.titulo.toLowerCase()));
+// Sin áreas publicadas queda el texto visible de la página.
+const descripcion = materias
+  ? `Artículos de información general sobre ${materias}, escritos por el Estudio.`
+  : bajada;
 ---
 
-<Base titulo="Artículos" descripcion={bajada} ruta="/articulos">
+{/* Muestra el listado o un aviso si todavía no hay artículos. */}
+<Base titulo="Artículos" descripcion={descripcion} ruta="/articulos">
   <EncabezadoPagina titulo="Artículos" bajada={bajada} />
-  <div class="pagina pt-10 pb-seccion">
+  <div class="pagina pt-8">
     {articulos.length === 0 && (
       <Aviso titulo="Aún no hay artículos">Todavía no hay artículos publicados.</Aviso>
     )}
-    <ListadoArticulos articulos={articulos} nivel="h2" />
+    <div class="lista-articulos">
+      <ListadoArticulos articulos={articulos} nivel="h2" />
+    </div>
   </div>
+  <LlamadoAccion titulo="¿Tienes una consulta?" />
 </Base>

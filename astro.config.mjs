@@ -1,12 +1,16 @@
 // @ts-check
+// Configuración de Astro: direcciones, seguridad e integraciones.
+
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import segunEntorno from './src/integrations/entorno.mjs';
+import portada from './src/integrations/portada.mjs';
 import { politicaCsp } from './src/lib/seguridad';
 import { SITIO } from './src/lib/sitio';
 
+// Sitio estático salvo el servicio de contacto, con política de contenido (CSP).
 export default defineConfig({
-  // Dirección provisoria hasta que exista el [dominio]. Se usa en las URL canónicas.
+  // Se usa en las URL canónicas y en el mapa del sitio.
   site: SITIO.url,
   // Cada página es un archivo y su dirección no lleva barra final.
   trailingSlash: 'never',
@@ -21,7 +25,7 @@ export default defineConfig({
   // El resaltado de código usa estilos en línea, que la política no permite, y no se necesita.
   markdown: { syntaxHighlight: false },
   devToolbar: { enabled: false },
-  integrations: [segunEntorno()],
+  integrations: [portada(), segunEntorno()],
   // Las fuentes pequeñas no se incrustan como data:, que la política bloquearía.
   vite: {
     plugins: [tailwindcss()],

@@ -1,4 +1,6 @@
 ---
+// Catálogo de componentes para revisar su aspecto durante el desarrollo.
+
 import Aviso from '../components/Aviso.astro';
 import Base from '../components/Base.astro';
 import BloqueWhatsapp from '../components/BloqueWhatsapp.astro';
@@ -8,15 +10,58 @@ import Mapa from '../components/Mapa.astro';
 import Migas from '../components/Migas.astro';
 import Notificacion from '../components/Notificacion.astro';
 import Preguntas from '../components/Preguntas.astro';
-import TarjetaArea from '../components/TarjetaArea.astro';
-import TarjetaArticulo from '../components/TarjetaArticulo.astro';
-import TarjetaPersona from '../components/TarjetaPersona.astro';
+import BloqueArea from '../components/BloqueArea.astro';
+import ListadoArticulos from '../components/ListadoArticulos.astro';
+import ListaEquipo from '../components/ListaEquipo.astro';
 import Testimonio from '../components/Testimonio.astro';
 import Video from '../components/Video.astro';
 import { obtenerAjustes, obtenerContenido, obtenerPortada } from '../datos';
 
-// Muestra de componentes. Solo existe con `astro dev`.
+// Catálogo interno de componentes. Solo existe con `astro dev`.
+const secciones = {
+  botones: {
+    titulo: 'Botones',
+    uso: 'Las acciones para pulsar: la principal, la secundaria y la que parece enlace. Se usan en todo el sitio.',
+  },
+  areas: {
+    titulo: 'Áreas',
+    uso: 'El bloque que presenta cada área de práctica. Se usa en la página de áreas.',
+  },
+  equipo: {
+    titulo: 'Equipo',
+    uso: 'La tarjeta de cada persona, con foto o iniciales. Se usa en la portada, en el equipo y en cada área.',
+  },
+  articulos: {
+    titulo: 'Artículos',
+    uso: 'La tarjeta de cada artículo. Se usa en la portada, en la lista de artículos y en cada área.',
+  },
+  testimonios: {
+    titulo: 'Testimonios',
+    uso: 'La cita de un cliente, siempre con autorización. Se usa en la portada.',
+  },
+  preguntas: {
+    titulo: 'Preguntas frecuentes',
+    uso: 'Preguntas que se abren para leer la respuesta. Se usan en la portada.',
+  },
+  multimedia: {
+    titulo: 'Video y mapa',
+    uso: 'Cargan recién cuando la persona los pide. El video va en áreas y artículos; el mapa, en la portada y en contacto.',
+  },
+  campos: {
+    titulo: 'Campos de formulario',
+    uso: 'Las casillas donde se escribe, con su ayuda y su mensaje de error. Se usan en la página de contacto.',
+  },
+  avisos: {
+    titulo: 'Avisos',
+    uso: 'Cuadros que informan, confirman o señalan un problema. Se usan en contacto, en las páginas legales y cuando una lista está vacía. La notificación flotante todavía no se usa en ninguna página.',
+  },
+  qr: {
+    titulo: 'Bloque de WhatsApp',
+    uso: 'El número con su código para abrir el chat desde el teléfono. Se usa en la página de contacto.',
+  },
+};
 
+// Contenido real del sitio con el que se arman los ejemplos.
 const ajustes = await obtenerAjustes();
 const portada = await obtenerPortada();
 const { areas, equipo, articulos, testimonios } = await obtenerContenido();
@@ -28,15 +73,37 @@ const opciones = [
 ];
 ---
 
-<Base titulo="Muestra de componentes" descripcion="Página interna de desarrollo." ruta="/muestra">
+{/* Introducción, índice y una sección por cada tipo de componente. */}
+<Base
+  titulo="Catálogo de piezas del sitio"
+  descripcion="Página interna de desarrollo."
+  ruta="/muestra"
+>
   <div class="pagina py-seccion grid gap-16">
     <div>
-      <Migas pasos={[{ texto: 'Inicio', href: '/' }, { texto: 'Muestra' }]} />
-      <h1 class="mt-4">Muestra de componentes</h1>
+      <Migas pasos={[{ texto: 'Inicio', href: '/' }, { texto: 'Catálogo' }]} />
+      <h1 class="mt-4">Catálogo de piezas del sitio</h1>
+      <p class="max-w-texto mt-4">
+        Esta página reúne las piezas con que se arma el sitio: botones, tarjetas, formularios y
+        avisos. Sirve para revisar de un vistazo cómo se ve cada una después de cambiar el contenido
+        o los colores. No es una página para visitantes y no existe en el sitio publicado.
+      </p>
+      <nav aria-label="Secciones del catálogo" class="mt-6">
+        <ul class="flex flex-wrap gap-x-6">
+          {Object.entries(secciones).map(([id, { titulo }]) => (
+            <li>
+              <a href={`#${id}`} class="min-h-toque text-accion flex items-center underline">
+                {titulo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
 
     <section aria-labelledby="botones">
-      <h2 id="botones">Botones</h2>
+      <h2 id="botones">{secciones.botones.titulo}</h2>
+      <p class="mt-2">{secciones.botones.uso}</p>
       <div class="mt-6 flex flex-wrap items-center gap-4">
         <Boton>Acción principal</Boton>
         <Boton variante="secundaria">Secundaria</Boton>
@@ -45,34 +112,34 @@ const opciones = [
     </section>
 
     <section aria-labelledby="areas">
-      <h2 id="areas">Áreas</h2>
-      <ol class="border-borde mt-6 border-b">
-        {areas.map((a, i) => (
-          <TarjetaArea id={a.id} titulo={a.data.titulo} resumen={a.data.resumen} posicion={i} />
+      <h2 id="areas">{secciones.areas.titulo}</h2>
+      <p class="mt-2">{secciones.areas.uso}</p>
+      <div class="bloques-area mt-6">
+        {areas.map((a) => (
+          <BloqueArea id={a.id} {...a.data} cuerpo={a.body ?? ''} />
         ))}
-      </ol>
+      </div>
     </section>
 
     <section aria-labelledby="equipo">
-      <h2 id="equipo">Equipo</h2>
-      <div class="mt-6 grid grid-cols-1 gap-8 @md:grid-cols-2 @lg:grid-cols-4">
-        {equipo.map((p) => (
-          <TarjetaPersona id={p.id} {...p.data} />
-        ))}
+      <h2 id="equipo">{secciones.equipo.titulo}</h2>
+      <p class="mt-2">{secciones.equipo.uso}</p>
+      <div class="mt-6">
+        <ListaEquipo personas={equipo} areas={areas} />
       </div>
     </section>
 
     <section aria-labelledby="articulos">
-      <h2 id="articulos">Artículos</h2>
-      <div class="mt-6 grid grid-cols-1 gap-8 @sm:grid-cols-2 @lg:grid-cols-3">
-        {articulos.map((a) => (
-          <TarjetaArticulo id={a.id} {...a.data} autor={a.autor?.nombre} area={a.area?.titulo} />
-        ))}
+      <h2 id="articulos">{secciones.articulos.titulo}</h2>
+      <p class="mt-2">{secciones.articulos.uso}</p>
+      <div class="mt-6">
+        <ListadoArticulos articulos={articulos} />
       </div>
     </section>
 
     <section aria-labelledby="testimonios">
-      <h2 id="testimonios">Testimonios</h2>
+      <h2 id="testimonios">{secciones.testimonios.titulo}</h2>
+      <p class="mt-2">{secciones.testimonios.uso}</p>
       <div class="mt-6 grid grid-cols-1 gap-8 @sm:grid-cols-2 @lg:grid-cols-3">
         {testimonios.map((t) => (
           <Testimonio {...t.data} />
@@ -81,14 +148,14 @@ const opciones = [
     </section>
 
     <section aria-labelledby="preguntas" class="max-w-texto">
-      <h2 id="preguntas" class="mb-6">
-        Preguntas frecuentes
-      </h2>
+      <h2 id="preguntas">{secciones.preguntas.titulo}</h2>
+      <p class="mt-2 mb-6">{secciones.preguntas.uso}</p>
       <Preguntas preguntas={portada.preguntas} />
     </section>
 
     <section aria-labelledby="multimedia">
-      <h2 id="multimedia">Video y mapa</h2>
+      <h2 id="multimedia">{secciones.multimedia.titulo}</h2>
+      <p class="mt-2">{secciones.multimedia.uso}</p>
       <div class="mt-6 grid grid-cols-1 gap-8 @md:grid-cols-2">
         {conVideo?.data.video && <Video enlace={conVideo.data.video} titulo="Video de ejemplo" />}
         <Mapa mapa={ajustes.mapa} titulo="Ubicación de ejemplo" />
@@ -96,7 +163,8 @@ const opciones = [
     </section>
 
     <section aria-labelledby="campos" class="max-w-texto">
-      <h2 id="campos">Campos de formulario</h2>
+      <h2 id="campos">{secciones.campos.titulo}</h2>
+      <p class="mt-2">{secciones.campos.uso}</p>
       <form class="mt-6 grid gap-5" novalidate>
         <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
         <Campo
@@ -118,7 +186,8 @@ const opciones = [
     </section>
 
     <section aria-labelledby="avisos" class="max-w-texto">
-      <h2 id="avisos">Avisos</h2>
+      <h2 id="avisos">{secciones.avisos.titulo}</h2>
+      <p class="mt-2">{secciones.avisos.uso}</p>
       <div class="mt-6 grid gap-4">
         <Aviso titulo="Información">Enviar no crea una relación entre abogado y cliente.</Aviso>
         <Aviso tipo="exito" titulo="Consulta enviada">
@@ -139,9 +208,8 @@ const opciones = [
       aria-labelledby="qr"
       class="sobre-inverso bg-superficie-inversa text-texto-inverso rounded-panel p-6"
     >
-      <h2 id="qr" class="mb-6">
-        Bloque de WhatsApp
-      </h2>
+      <h2 id="qr">{secciones.qr.titulo}</h2>
+      <p class="mt-2 mb-6">{secciones.qr.uso}</p>
       <BloqueWhatsapp />
     </section>
   </div>
@@ -149,6 +217,7 @@ const opciones = [
 </Base>
 
 <script>
+  // El botón de prueba emite el evento que muestra la notificación.
   document.querySelector('#probar-notificacion')?.addEventListener('click', () => {
     document.dispatchEvent(new CustomEvent('notificar', { detail: 'Notificación de ejemplo.' }));
   });

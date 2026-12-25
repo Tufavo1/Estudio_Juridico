@@ -1,8 +1,11 @@
+// Política de seguridad del sitio: CSP (qué recursos puede cargar el navegador) y encabezados HTTP.
+
 import type { AstroUserConfig } from 'astro';
 import { SITIO } from './sitio.ts';
 
 type PoliticaCsp = Extract<NonNullable<NonNullable<AstroUserConfig['security']>['csp']>, object>;
 
+// Únicos sitios de terceros permitidos.
 export const ORIGENES = {
   turnstile: 'https://challenges.cloudflare.com',
   youtube: 'https://www.youtube-nocookie.com',

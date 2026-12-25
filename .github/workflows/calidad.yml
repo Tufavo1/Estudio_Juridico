@@ -1,3 +1,5 @@
+# Integración continua: ejecuta la verificación completa en GitHub Actions.
+
 name: Calidad
 
 # Las demás ramas se revisan con la solicitud de integración, para no correr dos veces lo mismo.
@@ -6,13 +8,16 @@ on:
     branches: [main]
   pull_request:
 
+# El flujo solo puede leer el repositorio.
 permissions:
   contents: read
 
+# Un envío nuevo cancela la ejecución anterior de la misma rama.
 concurrency:
   group: calidad-${{ github.ref }}
   cancel-in-progress: true
 
+# Pasos: descargar el código, preparar Node, instalar, verificar y guardar capturas si algo falla.
 jobs:
   verificar:
     runs-on: ubuntu-24.04
@@ -31,3 +36,11 @@ jobs:
         run: npm ci
       - name: Formato, estilo, tipos, pruebas, compilación, claves y auditoría
         run: npm run verificar
+      - name: Guardar las capturas de las pruebas que fallaron
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-fallos
+          path: reports/fallos
+          retention-days: 7
+          if-no-files-found: ignore

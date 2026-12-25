@@ -1,3 +1,5 @@
+// Archivo JSON con las opciones que necesita el servicio de contacto.
+
 import type { APIRoute } from 'astro';
 import { obtenerOpcionesContacto } from '../datos';
 

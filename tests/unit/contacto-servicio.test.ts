@@ -1,3 +1,5 @@
+// Pruebas de cómo se arma el servicio según el modo del sitio.
+
 import { describe, expect, it, vi } from 'vitest';
 import {
   crearAdaptadoresSimulados,
@@ -14,6 +16,7 @@ const valida = {
   turnstileToken: PASE_SIMULADO,
 };
 
+// Solicitud y configuración de ejemplo.
 const solicitud = (cambios: Record<string, unknown> = {}) =>
   new Request('https://sitio.test/api/contacto', {
     method: 'POST',
@@ -28,6 +31,7 @@ const servicio = (cambios: Partial<Servicio> = {}): Servicio => ({
   ...cambios,
 });
 
+// Solo existen en la maqueta.
 describe('adaptadores simulados', () => {
   it('RF-21 solo existen en modo maqueta', () => {
     expect(crearAdaptadoresSimulados(false)).toBeNull();
@@ -52,6 +56,7 @@ describe('adaptadores simulados', () => {
   });
 });
 
+// Comportamiento completo y fallos al leer las opciones.
 describe('servicio en el sitio', () => {
   it('RF-21 en la maqueta responde 200 a una consulta válida', async () => {
     expect((await atenderContacto(solicitud(), servicio())).status).toBe(200);

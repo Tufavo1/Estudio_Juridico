@@ -1,14 +1,20 @@
+// Pruebas de las funciones de formato.
+
 import { describe, expect, it } from 'vitest';
 import {
   enlaceCorto,
   enlaceMapa,
+  enumerar,
   esNumeroDeEjemplo,
   estadoEnlace,
   formatearFecha,
+  minutosDeLectura,
   numeroDeLista,
+  primerParrafo,
   textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
 
+// Fechas, enlaces y textos que se muestran.
 describe('presentación de datos', () => {
   it('numera las listas editoriales con dos cifras desde el 01', () => {
     expect([0, 8, 9, 98].map(numeroDeLista)).toEqual(['01', '09', '10', '99']);
@@ -56,5 +62,31 @@ describe('presentación de datos', () => {
     expect(estadoEnlace('/areas/familia', '/areas')).toBe('true');
     expect(estadoEnlace('/areas-de-otro', '/areas')).toBeUndefined();
     expect(estadoEnlace('/', '/areas')).toBeUndefined();
+  });
+});
+
+// Datos que las páginas sacan del cuerpo escrito en el panel.
+describe('lectura del cuerpo', () => {
+  it('toma el primer párrafo y salta títulos, listas y citas', () => {
+    const cuerpo = '## Título\n\n- punto\n\n> cita\n\n1. paso\n\nEl texto que\nsigue.\n\nOtro.';
+    expect(primerParrafo(cuerpo)).toBe('El texto que sigue.');
+    expect(primerParrafo('## Solo título')).toBe('');
+    expect(primerParrafo('')).toBe('');
+  });
+
+  it('calcula los minutos a 200 palabras y nunca baja de uno', () => {
+    expect(minutosDeLectura('')).toBe(1);
+    expect(minutosDeLectura('palabra '.repeat(200))).toBe(1);
+    expect(minutosDeLectura('palabra '.repeat(500))).toBe(3);
+  });
+});
+
+describe('enumeración', () => {
+  it('une nombres como en una frase', () => {
+    expect(enumerar(['penal', 'penal económico', 'familia'])).toBe(
+      'penal, penal económico y familia',
+    );
+    expect(enumerar(['penal'])).toBe('penal');
+    expect(enumerar([])).toBe('');
   });
 });

@@ -1,42 +1,50 @@
 ---
+// Un artículo en una lista: foto menor, título, resumen, área, autor y fecha. El principal va en
+// grande.
+
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { formatearFecha } from '../lib/presentacion';
 
-// Con imagen es el artículo destacado. Sin ella es una entrada de la lista.
+// Recibe el artículo tal como lo entrega el contenido ya filtrado.
 interface Props {
   nivel?: 'h2' | 'h3';
   id: string;
-  titulo: string;
-  resumen: string;
-  fecha: Date;
-  imagen?: ImageMetadata | undefined;
-  autor?: string | undefined;
-  area?: string | undefined;
+  data: { titulo: string; resumen: string; fecha: Date; imagen?: ImageMetadata | undefined };
+  autor?: { nombre: string } | null | undefined;
+  area?: { titulo: string } | null | undefined;
+  destacado?: boolean;
 }
 
-const { id, titulo, resumen, fecha, imagen, autor, area, nivel: Titulo = 'h3' } = Astro.props;
+// El título es h2 o h3 según dónde se use, para respetar la jerarquía.
+const { id, data, autor, area, destacado = false, nivel: Titulo = 'h3' } = Astro.props;
+const meta = [area?.titulo, autor?.nombre].filter(Boolean);
 ---
 
-<article class="tarjeta">
-  {imagen && (
-    <Image
-      src={imagen}
-      alt=""
-      widths={[320, 640]}
-      sizes="(min-width: 48rem) 22rem, 100vw"
-      class="rounded-panel mb-4 aspect-3/2 w-full object-cover"
-    />
+<article class:list={['tarjeta-foto', destacado ? 'articulo-principal' : 'articulo-fila']}>
+  {data.imagen && (
+    <div class="foto-marco">
+      <Picture
+        src={data.imagen}
+        alt=""
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={destacado ? [480, 800, 1200] : [240, 416, 640]}
+        sizes={destacado ? '(min-width: 48rem) 44rem, 100vw' : '(min-width: 40rem) 13rem, 100vw'}
+        loading={destacado ? 'eager' : 'lazy'}
+      />
+    </div>
   )}
-  <p class="etiqueta">
-    <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
-    {area && <span> · {area}</span>}
-  </p>
-  <Titulo class:list={['mt-2', imagen ? 'text-titulo-2' : 'text-titulo-3']}>
-    <a href={`/articulos/${id}`} class="tarjeta-enlace">
-      {titulo}
-    </a>
-  </Titulo>
-  <p class="text-texto-suave mt-2">{resumen}</p>
-  {autor && <p class="text-menor mt-2">Por {autor}</p>}
+  <div class="articulo-texto min-w-0">
+    <Titulo class:list={[destacado ? 'text-titulo-2' : 'text-titulo-3']}>
+      <a href={`/articulos/${id}`} class="tarjeta-enlace hover:underline">
+        {data.titulo}
+      </a>
+    </Titulo>
+    <p class="mt-2">{data.resumen}</p>
+    <p class="text-menor text-texto-suave mt-2">
+      {meta.map((dato) => `${dato} · `).join('')}
+      <time datetime={data.fecha.toISOString().slice(0, 10)}>{formatearFecha(data.fecha)}</time>
+    </p>
+  </div>
 </article>

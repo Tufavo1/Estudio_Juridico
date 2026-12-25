@@ -1,3 +1,5 @@
+// Exige que las entradas publicadas tengan contenido.
+
 import type { Loader } from 'astro/loaders';
 
 // Marcas que el editor puede dejar sin que haya texto.

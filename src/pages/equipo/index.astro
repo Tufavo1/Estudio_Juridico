@@ -1,29 +1,44 @@
 ---
+// Lista del equipo.
+
 import Aviso from '../../components/Aviso.astro';
 import Base from '../../components/Base.astro';
+import { enumerar } from '../../lib/presentacion';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
-import TarjetaPersona from '../../components/TarjetaPersona.astro';
+import FilaPersona from '../../components/FilaPersona.astro';
+import LlamadoAccion from '../../components/LlamadoAccion.astro';
 import { obtenerContenido } from '../../datos';
+import { areasDe } from '../../lib/contenido/filtros';
 
-const { equipo } = await obtenerContenido();
+const { equipo, areas } = await obtenerContenido();
 const bajada = 'Las personas que atienden las consultas y llevan los casos del Estudio.';
+const materias = enumerar(areas.map((area) => area.data.titulo.toLowerCase()));
+// Sin áreas publicadas queda el texto visible de la página.
+const descripcion = materias
+  ? `Quiénes atienden las consultas y llevan los casos de ${materias}.`
+  : bajada;
 ---
 
-<Base titulo="Equipo" descripcion={bajada} ruta="/equipo">
+{/* Una fila por persona visible. */}
+<Base titulo="Equipo" descripcion={descripcion} ruta="/equipo">
   <EncabezadoPagina titulo="Equipo" bajada={bajada} />
-  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-x-8 gap-y-10 @md:grid-cols-2 @lg:grid-cols-3">
+  <div class="pagina pt-8">
     {equipo.length === 0 && (
       <Aviso titulo="Equipo por definir">Todavía no hay perfiles publicados.</Aviso>
     )}
-    {equipo.map(({ id, data }) => (
-      <TarjetaPersona
-        id={id}
-        nombre={data.nombre}
-        cargo={data.cargo}
-        tituloProfesional={data.tituloProfesional}
-        foto={data.foto}
-        nivel="h2"
-      />
-    ))}
+    <div class="filas-equipo">
+      {equipo.map(({ id, data }) => (
+        <FilaPersona
+          id={id}
+          nombre={data.nombre}
+          cargo={data.cargo}
+          tituloProfesional={data.tituloProfesional}
+          bioBreve={data.bioBreve}
+          foto={data.foto}
+          areas={areasDe(areas, data.areas).map((a) => ({ id: a.id, titulo: a.data.titulo }))}
+        />
+      ))}
+    </div>
   </div>
+  <LlamadoAccion titulo="¿Quieres hacer una consulta?" />
 </Base>

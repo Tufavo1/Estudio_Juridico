@@ -1,11 +1,11 @@
-nombre: 'Estudio'
-razonSocial: '[Por definir]'
-rut: '[Por definir]'
-domicilio: '[Por definir]'
-correo: '[Por definir]'
-whatsapp: '+56 9 0000 0000'
+nombre: 'Abogados Litigantes'
+razonSocial: 'Abogados Litigantes SpA (ficticia)'
+rut: '00.000.000-0 (ficticio)'
+domicilio: 'Calle Ficticia 123, oficina 45, Santiago'
+correo: 'contacto@example.com'
+whatsapp: '+56 9 8389 6471'
 mensajeInicial: 'Hola, quisiera hacer una consulta.'
-horario: '[Por definir]'
+horario: 'Lunes a viernes, de 9:00 a 18:00'
 mapa: 'https://www.google.com/maps?q=Plaza+de+Armas,+Santiago&output=embed'
 primeraConsulta: { 'modalidad': 'no' }
 redes: []

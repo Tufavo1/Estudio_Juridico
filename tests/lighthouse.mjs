@@ -7,8 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { crearCopia } from './helpers/copia.mjs';
+import { prepararPublicacion } from './helpers/publicable.mjs';
 import { iniciarVistaPrevia, URL_BASE } from './helpers/servidor.mjs';
 
+// Versión fija de Lighthouse, repeticiones y rutas medidas.
 const VERSION = '13.9.1';
 const CORRIDAS = 3;
 const CATEGORIAS = ['performance', 'accessibility', 'best-practices', 'seo'];
@@ -18,17 +20,15 @@ const RUTAS = [
   '/articulos/articulo-de-ejemplo-1',
   '/contacto',
   '/equipo/socio-a',
+  '/equipo',
 ];
 
+// Con la opción indicada se compila una copia como si fuera el sitio publicado.
 const sinMaqueta = process.argv.includes('--sin-maqueta');
 let copia;
 if (sinMaqueta) {
   copia = crearCopia();
-  const ruta = copia.ruta('src/lib/sitio.ts');
-  const original = readFileSync(ruta, 'utf8');
-  const cambiado = original.replace('maqueta: true', 'maqueta: false');
-  if (cambiado === original) throw new Error('No se encontró la marca de maqueta.');
-  writeFileSync(ruta, cambiado);
+  prepararPublicacion(copia);
   copia.compilar();
 }
 
@@ -36,6 +36,7 @@ const carpeta = mkdtempSync(join(tmpdir(), 'lighthouse-'));
 const detener = await iniciarVistaPrevia(copia && { raiz: copia.raiz });
 const mediana = (valores) => [...valores].sort((a, b) => a - b)[Math.floor(valores.length / 2)];
 
+// Ejecuta una medición y extrae puntajes y métricas Web Vitals (LCP, CLS, TBT).
 async function medir(ruta) {
   const salida = join(carpeta, 'informe.json');
   await promisify(execFile)('npx', [
@@ -65,6 +66,7 @@ async function medir(ruta) {
   };
 }
 
+// Se informa la mediana de varias corridas, menos sensible a un valor raro.
 const resumen = [];
 try {
   for (const ruta of RUTAS) {

@@ -1,12 +1,16 @@
+// Pruebas del envío desde el navegador con un fetch falso.
+
 import { describe, expect, it, vi } from 'vitest';
 import { enviarConsulta } from '../../src/lib/contacto/cliente';
 
+// Simula una respuesta del servicio.
 const responde = (estado: number, cuerpo: unknown) =>
   vi.fn(async () => new Response(JSON.stringify(cuerpo), { status: estado }));
 
 const enviar = (pedir: typeof fetch, limiteMs = 1000) =>
   enviarConsulta({ nombre: 'x' }, { pedir, limiteMs });
 
+// Cada respuesta se traduce a un estado del formulario.
 describe('envío desde el formulario', () => {
   it('RF-21 envía JSON al servicio y reconoce el éxito', async () => {
     const pedir = responde(200, { ok: true });
@@ -19,6 +23,13 @@ describe('envío desde el formulario', () => {
         body: '{"nombre":"x"}',
       }),
     );
+  });
+
+  it('distingue un envío simulado de uno real', async () => {
+    expect(await enviar(responde(200, { ok: true, simulado: true }))).toEqual({
+      estado: 'exito',
+      simulado: true,
+    });
   });
 
   it('RF-17 entrega los errores por campo de un 400', async () => {

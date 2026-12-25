@@ -1,6 +1,7 @@
 # Informe final, versión 0.1.0
 
-Fecha: 2026-12-23.
+Fecha: 2026-12-23. Describe la versión 0.1.0; los cambios posteriores están en el
+[ciclo 09](ciclos/ciclo-09.md).
 
 ## Objetivo
 

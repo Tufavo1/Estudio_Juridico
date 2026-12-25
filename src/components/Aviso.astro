@@ -1,4 +1,6 @@
 ---
+// Cuadro de aviso (información, error o éxito) que se usa en formularios y páginas legales.
+
 import type { HTMLAttributes } from 'astro/types';
 import exitoIcono from 'lucide-static/icons/circle-check.svg?raw';
 import errorIcono from 'lucide-static/icons/circle-alert.svg?raw';
@@ -21,6 +23,7 @@ const estilos = {
 const iconos = { informacion: infoIcono, error: errorIcono, exito: exitoIcono };
 ---
 
+{/* Con role="alert" el lector de pantalla lo anuncia en cuanto aparece. */}
 <div
   {...resto}
   class:list={[

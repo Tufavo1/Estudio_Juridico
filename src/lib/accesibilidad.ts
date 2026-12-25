@@ -15,6 +15,7 @@ export const OPCIONES = {
   foco: ['fuerte'],
 } as const;
 
+// Tipos derivados de la lista anterior, para que no puedan quedar desalineados.
 export type Preferencia = keyof typeof OPCIONES;
 export type Preferencias = { [P in Preferencia]?: (typeof OPCIONES)[P][number] };
 

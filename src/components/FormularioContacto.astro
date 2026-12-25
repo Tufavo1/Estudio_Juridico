@@ -1,4 +1,6 @@
 ---
+// Formulario de consulta: marcado, validación visible y envío desde el navegador.
+
 import { obtenerContenido, obtenerWhatsapp } from '../datos';
 import { PASE_SIMULADO } from '../lib/contacto/adaptadores-simulados';
 import { SITIO } from '../lib/sitio';
@@ -6,6 +8,15 @@ import Aviso from './Aviso.astro';
 import Boton from './Boton.astro';
 import Campo from './Campo.astro';
 
+// En el inicio va dentro de una sección que ya tiene su h2.
+interface Props {
+  nivel?: 'h2' | 'h3';
+  // Área que llega elegida, en su página.
+  tipo?: string | undefined;
+}
+const { nivel: Titulo = 'h2', tipo } = Astro.props;
+
+// Los tipos de consulta son las áreas publicadas más la opción "Otra consulta".
 const { areas } = await obtenerContenido();
 const whatsapp = await obtenerWhatsapp();
 const tipos = [
@@ -13,13 +24,11 @@ const tipos = [
   ...areas.map((area) => ({ valor: area.id, texto: area.data.titulo })),
   { valor: 'otra', texto: 'Otra consulta' },
 ];
-const exito = SITIO.maqueta
-  ? 'Esto es una simulación: tu consulta se revisó, pero no llegó al Estudio ni se guardó.'
-  : 'Recibimos tu consulta. Te responderemos con los datos que dejaste.';
 ---
 
+{/* Sin JavaScript no hay envío, así que se muestra este aviso con la alternativa de WhatsApp. */}
 <section id="formulario">
-  <h2>Escríbenos una consulta</h2>
+  <Titulo>Escríbenos una consulta</Titulo>
 
   <div id="sin-formulario" class="mt-6">
     <Aviso titulo="El formulario necesita JavaScript">
@@ -32,20 +41,29 @@ const exito = SITIO.maqueta
     </Aviso>
   </div>
 
+  {/* Los textos de resultado viajan en atributos data-* para que el script los lea. */}
   <form
     id="formulario-contacto"
     class="bg-superficie-suave border-borde rounded-panel mt-6 grid gap-8 border px-0 py-3 @xs:p-4 @sm:p-6 @md:p-10"
     method="post"
     novalidate
     data-limite="15000"
-    data-exito={exito}
+    data-exito="Recibimos tu consulta. Te responderemos con los datos que dejaste."
+    data-simulado="Esto es una simulación: tu consulta se revisó, pero no llegó al Estudio ni se guardó."
     data-pase={SITIO.maqueta ? PASE_SIMULADO : ''}
   >
-    <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
+    {/* Juntos, para que en el teléfono el primer campo siga a la vista. */}
+    {/* Indicaciones y nombre. */}
+    <div class="grid gap-3">
+      <p id="formulario-indicaciones" class="text-menor">
+        Completa todos los campos. Para responderte basta con un correo o un teléfono.
+      </p>
+      <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
+    </div>
 
-    <fieldset class="grid gap-4">
-      <legend class="font-medium">Cómo responderte</legend>
-      <p class="text-menor text-texto-suave">Basta con un correo o un teléfono.</p>
+    {/* Correo y teléfono van agrupados porque basta con uno de los dos. */}
+    <fieldset class="grid gap-4" aria-describedby="formulario-indicaciones">
+      <legend class="font-medium">Cómo responderte: correo o teléfono</legend>
       <Campo
         nombre="correo"
         etiqueta="Correo"
@@ -64,7 +82,14 @@ const exito = SITIO.maqueta
       <p id="campo-contacto-error" class="error-campo text-menor text-error" hidden></p>
     </fieldset>
 
-    <Campo nombre="tipo" etiqueta="Tipo de consulta" tipo="select" opciones={tipos} requerido />
+    <Campo
+      nombre="tipo"
+      valor={tipo}
+      etiqueta="Tipo de consulta"
+      tipo="select"
+      opciones={tipos}
+      requerido
+    />
 
     <div>
       <Campo
@@ -81,7 +106,7 @@ const exito = SITIO.maqueta
     </div>
 
     <div>
-      <div class="flex items-start gap-2 @xs:gap-3">
+      <div class="min-h-toque flex items-start gap-2 @xs:gap-3">
         <input
           type="checkbox"
           id="campo-consentimiento"
@@ -101,11 +126,14 @@ const exito = SITIO.maqueta
       <p id="campo-consentimiento-error" class="error-campo text-menor text-error" hidden></p>
     </div>
 
+    {/* Campo trampa (honeypot): invisible para las personas; si un programa lo completa, la
+        consulta se descarta. */}
     <div class="sr-only" aria-hidden="true">
       <label for="campo-sitio-web">No completar</label>
       <input id="campo-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off" />
     </div>
 
+    {/* Avisos legales y, en la maqueta, a quién llega la consulta. */}
     <div class="border-borde-control border-l-4 pl-2 @xs:pl-4">
       <p>
         Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
@@ -113,11 +141,13 @@ const exito = SITIO.maqueta
       </p>
       {SITIO.maqueta && (
         <p class="mt-2 font-medium">
-          Maqueta: tu consulta se revisa, pero no llega al Estudio ni se guarda.
+          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
+          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
         </p>
       )}
     </div>
 
+    {/* Zona donde se anuncia el resultado del envío. */}
     <div id="resultado-formulario" role="alert" tabindex="-1">
       <Aviso tipo="exito" titulo="" alerta={false} data-caja hidden>
         <ul data-lista></ul>
@@ -148,6 +178,7 @@ const exito = SITIO.maqueta
 <script>
   import { enviarConsulta, type Envio } from '../lib/contacto/cliente';
 
+  // Referencias a los elementos que el script lee y actualiza.
   const formulario = document.querySelector<HTMLFormElement>('#formulario-contacto')!;
   const resultado = document.querySelector<HTMLElement>('#resultado-formulario')!;
   const [cajaExito, cajaError] = [...resultado.querySelectorAll<HTMLElement>('[data-caja]')];
@@ -157,6 +188,7 @@ const exito = SITIO.maqueta
   const mensaje = campo('mensaje');
   let enviando = false;
 
+  // Contador de caracteres del mensaje.
   const contar = () => (contador.textContent = `${mensaje.value.length} de 1.000 caracteres`);
   mensaje.addEventListener('input', contar);
 
@@ -164,6 +196,7 @@ const exito = SITIO.maqueta
   const controlesDe = (nombre: string) =>
     (nombre === 'contacto' ? ['correo', 'telefono'] : [nombre]).map(campo);
 
+  // Muestra el error de un campo y lo asocia a su control para el lector de pantalla.
   function marcar(nombre: string, texto: string) {
     const error = document.querySelector<HTMLElement>(`#campo-${nombre}-error`);
     if (!error) return false;
@@ -177,19 +210,44 @@ const exito = SITIO.maqueta
     return true;
   }
 
-  function limpiar() {
-    cajaExito!.hidden = true;
-    cajaError!.hidden = true;
-    for (const error of formulario.querySelectorAll<HTMLElement>('[id$="-error"]')) {
-      error.hidden = true;
-      for (const control of formulario.querySelectorAll(`[aria-describedby~="${error.id}"]`)) {
-        const ids = control.getAttribute('aria-describedby')!.split(' ');
-        control.setAttribute('aria-describedby', ids.filter((id) => id !== error.id).join(' '));
-        control.removeAttribute('aria-invalid');
-      }
+  // Retira un error y deja el control como estaba.
+  function quitar(error: HTMLElement) {
+    error.hidden = true;
+    for (const control of formulario.querySelectorAll(`[aria-describedby~="${error.id}"]`)) {
+      const ids = control.getAttribute('aria-describedby')!.split(' ');
+      const resto = ids.filter((id) => id !== error.id);
+      control.setAttribute('aria-describedby', resto.join(' '));
+      // Un teléfono puede tener a la vez el error del par y el suyo.
+      if (!resto.some((id) => id.endsWith('-error'))) control.removeAttribute('aria-invalid');
     }
   }
 
+  // Borra resultados y errores antes de un nuevo envío.
+  function limpiar() {
+    cajaExito!.hidden = true;
+    cajaError!.hidden = true;
+    for (const error of formulario.querySelectorAll<HTMLElement>('[id$="-error"]')) quitar(error);
+  }
+
+  // Al modificar un campo se retira su error y su línea del resumen. No se valida mientras se
+  // escribe: quien valida sigue siendo el servidor.
+  function corregir(evento: Event) {
+    const control = evento.target as HTMLInputElement;
+    const propios = control.getAttribute('aria-describedby')?.split(' ') ?? [];
+    for (const id of propios.filter((id) => id.endsWith('-error'))) {
+      quitar(document.getElementById(id)!);
+      const linea = cajaError!.querySelector(`li[data-error="${id}"]`);
+      if (!linea) continue;
+      const lista = linea.parentElement!;
+      linea.remove();
+      if (lista.children.length === 0) cajaError!.hidden = true;
+    }
+  }
+  // Algunas listas desplegables avisan solo con `change`.
+  formulario.addEventListener('input', corregir);
+  formulario.addEventListener('change', corregir);
+
+  // Rellena la caja de éxito o de error con el título, la lista y, si conviene, WhatsApp.
   function mostrar(titulo: string, exito: boolean, conWhatsapp: boolean, errores: Node[] = []) {
     const caja = (exito ? cajaExito : cajaError)!;
     caja.querySelector('[data-titulo]')!.textContent = titulo;
@@ -199,6 +257,7 @@ const exito = SITIO.maqueta
     caja.hidden = false;
   }
 
+  // Mensajes para cada estado que no trae un texto propio del servidor.
   const AVISOS = {
     sin_conexion: 'No hay conexión. Revisa tu internet e intenta de nuevo.',
     tiempo: 'El envío tardó demasiado y no sabemos si llegó. Intenta de nuevo.',
@@ -213,11 +272,12 @@ const exito = SITIO.maqueta
       'El servicio no está disponible por ahora. Intenta en unos minutos o escríbenos por WhatsApp.',
   };
 
+  // Traduce la respuesta del envío a lo que ve la persona y mueve el foco allí.
   function informar(envio: Envio) {
     if (envio.estado === 'exito') {
       formulario.reset();
       contar();
-      mostrar(formulario.dataset['exito']!, true, false);
+      mostrar(formulario.dataset[envio.simulado ? 'simulado' : 'exito']!, true, false);
       resultado.focus();
       return;
     }
@@ -247,6 +307,7 @@ const exito = SITIO.maqueta
         enlace.className = 'min-h-toque flex items-center underline';
         enlace.textContent = texto;
         const linea = document.createElement('li');
+        linea.dataset['error'] = `campo-${nombre}-error`;
         linea.append(enlace);
         lineas.push(linea);
       }
@@ -259,6 +320,7 @@ const exito = SITIO.maqueta
     resultado.focus();
   }
 
+  // Envío: bloquea envíos repetidos, muestra el progreso y llama al servicio con un tiempo límite.
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     if (enviando) return;

@@ -1,5 +1,8 @@
+// Detector de promesas de resultados, que la ética profesional no permite publicar.
+
 import { sinTildes } from './texto.ts';
 
+// Expresiones regulares de las frases prohibidas, escritas sin tildes.
 const OBJETO = '(?:juicio|caso|causa|demanda)s?';
 const LOGRO = '(?:resultado|exito|triunfo|absolucion)s?';
 

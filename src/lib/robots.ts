@@ -1,3 +1,5 @@
+// Genera el archivo robots.txt, que indica a los rastreadores qué pueden leer.
+
 /**
  * Contenido de robots.txt. Los rastreadores de IA se bloquean por decisión del Estudio; los
  * buscadores normales (Googlebot, Bingbot, Applebot...) siguen bajo `User-agent: *`.

@@ -1,3 +1,5 @@
+// Pruebas del menú de accesibilidad.
+
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { By, Key } from 'selenium-webdriver';
@@ -29,7 +31,11 @@ const ILEGIBLES = `
     if (texto === '') continue;
     lienzo.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
     const natural = lienzo.measureText(texto).width;
-    const larga = Math.max(...texto.split(/[ -]/).map((w) => lienzo.measureText(w).width));
+    // Lo marcado como partible no cuenta, esté en el elemento o dentro de él.
+    const resto = e.cloneNode(true);
+    for (const partible of resto.querySelectorAll('.break-all')) partible.remove();
+    const fijas = resto.textContent.trim().replace(/\\s+/g, ' ').split(/[ -]/);
+    const larga = Math.max(...fijas.map((w) => lienzo.measureText(w).width));
     lienzo.font = raiz.fontSize + ' ' + raiz.fontFamily;
     const ch = lienzo.measureText('0').width;
     const util = r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)
@@ -55,6 +61,7 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Las mismas pruebas en cada navegador.
 for (const navegador of NAVEGADORES) {
   describe(`Panel de accesibilidad en ${navegador}`, () => {
     let driver;
@@ -63,6 +70,7 @@ for (const navegador of NAVEGADORES) {
     });
     after(() => driver?.quit());
 
+    // Ayudantes para leer estilos, preferencias guardadas y abrir el menú.
     const js = (codigo, ...valores) => driver.executeScript(codigo, ...valores);
     const estilo = (selector, propiedad) =>
       js(
@@ -76,11 +84,18 @@ for (const navegador of NAVEGADORES) {
       js(`return { claves: Object.keys(localStorage),
         valor: localStorage.getItem('${CLAVE}'), sesion: sessionStorage.length,
         cookies: document.cookie };`);
-    const abierto = () => js('return document.querySelector("#accesibilidad-panel").open');
+    const abierto = () =>
+      js('return document.querySelector("#accesibilidad-panel").matches(":popover-open")');
     const abrir = async () => {
+      // El mismo botón abre y cierra: se espera a que el estado cambie.
+      const antes = await abierto();
       await driver.findElement(By.id('accesibilidad-abrir')).click();
-      await driver.sleep(300);
+      await driver.wait(async () => (await abierto()) !== antes, 3000);
     };
+    const pulsar = async (id) => driver.findElement(By.id(`accesibilidad-${id}`)).click();
+    const atributo = (id, nombre) =>
+      driver.findElement(By.id(`accesibilidad-${id}`)).getAttribute(nombre);
+    const LECTURA = ['espaciado', 'subrayado', 'animaciones', 'foco'];
     const restablecer = async () => {
       await js('localStorage.clear(); sessionStorage.clear()');
       await driver.get(URL_BASE);
@@ -94,109 +109,182 @@ for (const navegador of NAVEGADORES) {
       assert.deepEqual(await guardado(), { claves: [], valor: null, sesion: 0, cookies: '' });
     });
 
-    it('abre y cierra con teclado y devuelve el foco al botón', async () => {
+    it('abre y cierra con teclado, sin atrapar el foco, y lo devuelve al botón', async () => {
       await fijarTamano(driver, 1280);
       await driver.get(URL_BASE);
       await js('document.querySelector("#accesibilidad-abrir").focus()');
       await driver.actions().sendKeys(Key.ENTER).perform();
-      await driver.sleep(300);
+      await driver.wait(abierto, 3000);
       assert.equal(await abierto(), true);
-      assert.equal(await js('return document.activeElement.name'), 'texto');
+      // El evento `toggle` que actualiza el atributo llega un instante después de abrir.
+      await driver.wait(async () => (await atributo('abrir', 'aria-expanded')) === 'true', 2000);
+      await driver.actions().sendKeys(Key.TAB).perform();
       assert.equal(
-        await driver.findElement(By.id('accesibilidad-abrir')).getAttribute('aria-expanded'),
-        'true',
+        await js('return !!document.activeElement.closest("#accesibilidad-panel")'),
+        true,
       );
-      // El foco no sale del panel.
-      for (let i = 0; i < 14; i += 1) {
-        await driver.actions().sendKeys(Key.TAB).perform();
-        assert.equal(
-          await js('return !!document.activeElement.closest("dialog[open]")'),
-          true,
-          `Tab ${i}`,
-        );
-      }
       await driver.actions().sendKeys(Key.ESCAPE).perform();
       assert.equal(await abierto(), false);
       assert.equal(await js('return document.activeElement.id'), 'accesibilidad-abrir');
+      await driver.wait(async () => (await atributo('abrir', 'aria-expanded')) === 'false', 2000);
 
+      // El mismo botón lo cierra.
       await abrir();
-      await driver.findElement(By.id('accesibilidad-cerrar')).click();
+      await abrir();
       assert.equal(await abierto(), false);
       assert.equal(await js('return document.activeElement.id'), 'accesibilidad-abrir');
 
       await abrir();
-      await driver.actions().move({ x: 1200, y: 300, origin: 'viewport' }).click().perform();
+      await driver.actions().move({ x: 100, y: 500, origin: 'viewport' }).click().perform();
       assert.equal(await abierto(), false);
-      assert.equal(await js('return document.activeElement.id'), 'accesibilidad-abrir');
+
+      // No es modal: al seguir con Tab se sale del menú.
+      await abrir();
+      let fuera = false;
+      for (let i = 0; i < 8 && !fuera; i += 1) {
+        await driver.actions().sendKeys(Key.TAB).perform();
+        fuera = await js('return !document.activeElement.closest("#accesibilidad-panel, aside")');
+      }
+      assert.equal(fuera, true);
     });
 
-    it('el botón queda abajo a la izquierda, mide 44 px y tiene nombre accesible', async () => {
+    it('el menú usa solo botones y deja usar la página sin taparla', async () => {
+      await fijarTamano(driver, 1280);
+      await restablecer();
+      await abrir();
+      assert.equal(
+        await js(
+          'return document.querySelectorAll("#accesibilidad-panel :is(input, select)").length',
+        ),
+        0,
+      );
+      // Ni diálogo modal ni fondo: en el centro de la página sigue estando la página.
+      assert.equal(await js('return document.querySelectorAll(":modal").length'), 0);
+      assert.equal(
+        await js('return !!document.elementFromPoint(innerWidth / 2, 300).closest("main")'),
+        true,
+      );
+      assert.notEqual(await estilo('html', 'overflow'), 'hidden');
+      await restablecer();
+    });
+
+    it('el botón está en la barra, mide 44 px y tiene nombre accesible', async () => {
       await fijarTamano(driver, 375, 667);
       await driver.get(URL_BASE);
       const boton = await driver.findElement(By.id('accesibilidad-abrir'));
       const r = await boton.getRect();
       assert.ok(r.width >= 44 && r.height >= 44, `${r.width}x${r.height}`);
-      assert.ok(r.x < 40 && r.y + r.height > 600);
+      // Arriba a la derecha, a la vista sin desplazarse.
+      assert.ok(r.x > 250 && r.y + r.height <= 120, `${r.x} ${r.y}`);
       assert.equal((await boton.getAccessibleName()).trim(), 'Accesibilidad');
       assert.equal(
-        await js('return !!document.querySelector("aside[aria-label] #accesibilidad-abrir")'),
+        await js('return !!document.querySelector("body > header #accesibilidad-abrir")'),
         true,
       );
     });
 
-    it('cada opción cambia el atributo y el aspecto', async () => {
+    it('A+ y A− recorren los cuatro tamaños y se detienen en los extremos', async () => {
       await fijarTamano(driver, 1280);
       await restablecer();
       await abrir();
-      for (const [valor, px] of [
-        ['125', '20px'],
-        ['150', '24px'],
-        ['175', '28px'],
-        ['100', '16px'],
+      const estado = () =>
+        js(`const p = document.querySelector('#accesibilidad-tamano');
+            return [p.textContent.trim(), p.getAttribute('aria-live'),
+              getComputedStyle(document.documentElement).fontSize];`);
+      assert.deepEqual(await estado(), ['Normal', 'polite', '16px']);
+      assert.equal(await atributo('achicar', 'aria-disabled'), 'true');
+      assert.equal(await atributo('achicar', 'aria-label'), 'Achicar el texto');
+      assert.equal(await atributo('agrandar', 'aria-label'), 'Agrandar el texto');
+      for (const [palabra, px, valor] of [
+        ['Grande', '20px', '125'],
+        ['Muy grande', '24px', '150'],
+        ['Máximo', '28px', '175'],
+        ['Máximo', '28px', '175'],
       ]) {
-        await js(`document.querySelector('input[name=texto][value="${valor}"]').click()`);
-        assert.equal(await dato('texto'), valor === '100' ? null : valor);
-        assert.equal(await estilo('html', 'fontSize'), px);
+        await pulsar('agrandar');
+        assert.deepEqual(await estado(), [palabra, 'polite', px]);
+        assert.equal(await dato('texto'), valor);
       }
-      const marcar = (nombre) => js(`document.querySelector('input[name=${nombre}]').click()`);
-
-      await marcar('contraste');
-      assert.equal(await dato('contraste'), 'alto');
-      assert.equal(await estilo('body', 'color'), 'rgb(0, 0, 0)');
-      await marcar('contraste');
-      assert.equal(await dato('contraste'), null);
-
-      await marcar('espaciado');
-      assert.equal(await dato('espaciado'), 'lectura');
-      assert.equal(await estilo('#inicio p.text-bajada', 'letterSpacing'), '2.16px');
-      assert.equal(await estilo('#inicio p.text-bajada', 'lineHeight'), '27px');
-      await marcar('espaciado');
-
-      await marcar('subrayado');
-      assert.equal(await dato('subrayado'), 'enlaces');
-      assert.match(await estilo('footer a', 'textDecorationLine'), /underline/);
-      await marcar('subrayado');
-
-      await marcar('animaciones');
-      assert.equal(await dato('animaciones'), 'detenidas');
-      assert.ok(parseFloat(await estilo('body > header', 'transitionDuration')) < 0.001);
-      await marcar('animaciones');
-
-      await marcar('foco');
-      assert.equal(await dato('foco'), 'fuerte');
-      await js('document.querySelector("#accesibilidad-cerrar").click()');
-      // El foco vuelve al botón; con Mayús+Tab pasa a un control de la página.
-      await driver.actions().keyDown(Key.SHIFT).sendKeys(Key.TAB).keyUp(Key.SHIFT).perform();
-      assert.equal(await js('return document.activeElement.matches(":focus-visible")'), true);
-      assert.equal(await js('return getComputedStyle(document.activeElement).outlineWidth'), '5px');
+      assert.equal(await atributo('agrandar', 'aria-disabled'), 'true');
+      assert.equal(await js('return document.activeElement.id'), 'accesibilidad-agrandar');
+      for (const palabra of ['Muy grande', 'Grande', 'Normal', 'Normal']) {
+        await pulsar('achicar');
+        assert.equal((await estado())[0], palabra);
+      }
+      assert.equal(await dato('texto'), null);
+      assert.deepEqual((await guardado()).claves, []);
     });
 
-    it('persiste al recargar y navegar, usa una sola clave y Restablecer la borra', async () => {
+    it('Más contraste cambia el aspecto y muestra su estado con texto', async () => {
       await fijarTamano(driver, 1280);
       await restablecer();
       await abrir();
-      await js('document.querySelector("input[name=texto][value=\\"150\\"]").click()');
-      await js('document.querySelector("input[name=contraste]").click()');
+      assert.equal(await atributo('contraste', 'aria-pressed'), 'false');
+      await pulsar('contraste');
+      assert.equal(await atributo('contraste', 'aria-pressed'), 'true');
+      assert.equal(await dato('contraste'), 'alto');
+      assert.equal(await estilo('body', 'color'), 'rgb(0, 0, 0)');
+      assert.match(
+        await driver.findElement(By.id('accesibilidad-contraste')).getText(),
+        /Activado/,
+      );
+      await pulsar('contraste');
+      assert.equal(await dato('contraste'), null);
+      assert.doesNotMatch(
+        await driver.findElement(By.id('accesibilidad-contraste')).getText(),
+        /Activado/,
+      );
+    });
+
+    it('Lectura fácil activa y desactiva juntas las cuatro preferencias', async () => {
+      await fijarTamano(driver, 1280);
+      await restablecer();
+      await abrir();
+      await pulsar('lectura');
+      assert.equal(await atributo('lectura', 'aria-pressed'), 'true');
+      // Sin movimiento queda una transición mínima: el estilo nuevo llega en el cuadro siguiente.
+      await driver.wait(
+        async () => (await estilo('#inicio p.text-bajada', 'letterSpacing')) === '2.16px',
+        2000,
+        'no se separan las letras',
+      );
+      assert.equal(await estilo('#inicio p.text-bajada', 'lineHeight'), '27px');
+      assert.match(await estilo('footer a', 'textDecorationLine'), /underline/);
+      assert.ok(parseFloat(await estilo('body > header', 'transitionDuration')) < 0.001);
+      await driver.actions().keyDown(Key.SHIFT).sendKeys(Key.TAB).keyUp(Key.SHIFT).perform();
+      await driver.wait(
+        async () =>
+          (await js('return getComputedStyle(document.activeElement).outlineWidth')) === '5px',
+        2000,
+        'el foco no se ve más grueso',
+      );
+      await pulsar('lectura');
+      for (const nombre of LECTURA) assert.equal(await dato(nombre), null, nombre);
+    });
+
+    it('una combinación parcial guardada se conserva y Lectura fácil la completa', async () => {
+      await fijarTamano(driver, 1280);
+      await restablecer();
+      await js(`localStorage.setItem('${CLAVE}', '{"subrayado":"enlaces"}')`);
+      await driver.navigate().refresh();
+      assert.equal(await dato('subrayado'), 'enlaces');
+      await abrir();
+      assert.equal(await atributo('lectura', 'aria-pressed'), 'false');
+      await pulsar('lectura');
+      for (const nombre of LECTURA) assert.notEqual(await dato(nombre), null, nombre);
+      await restablecer();
+    });
+
+    it('persiste al recargar y navegar, usa una sola clave y Volver a lo normal la borra', async () => {
+      await fijarTamano(driver, 1280);
+      await restablecer();
+      await abrir();
+      const volver = () => driver.findElement(By.id('accesibilidad-restablecer')).isDisplayed();
+      assert.equal(await volver(), false);
+      await pulsar('agrandar');
+      await pulsar('agrandar');
+      await pulsar('contraste');
+      assert.equal(await volver(), true);
       let estado = await guardado();
       assert.deepEqual(estado.claves, [CLAVE]);
       assert.deepEqual(JSON.parse(estado.valor), { texto: '150', contraste: 'alto' });
@@ -211,13 +299,13 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await estilo('html', 'fontSize'), '24px');
 
       await abrir();
-      assert.equal(
-        await js('return document.querySelector("input[name=texto][value=\\"150\\"]").checked'),
-        true,
-      );
-      await js('document.querySelector("#accesibilidad-restablecer").click()');
+      assert.equal(await atributo('contraste', 'aria-pressed'), 'true');
+      await pulsar('restablecer');
       assert.equal(await dato('texto'), null);
       assert.equal(await dato('contraste'), null);
+      assert.equal(await volver(), false);
+      // El botón que desaparece no deja el foco perdido.
+      assert.equal(await js('return document.activeElement.id'), 'accesibilidad-agrandar');
       assert.deepEqual(await guardado(), { claves: [], valor: null, sesion: 0, cookies: '' });
       await driver.navigate().refresh();
       assert.equal(await dato('texto'), null);
@@ -234,7 +322,7 @@ for (const navegador of NAVEGADORES) {
       await js(`Storage.prototype.setItem = () => { throw new Error('lleno'); };
                 Storage.prototype.removeItem = () => { throw new Error('lleno'); };`);
       await abrir();
-      await js('document.querySelector("input[name=foco]").click()');
+      await pulsar('lectura');
       assert.equal(await dato('foco'), 'fuerte');
     });
 
@@ -335,21 +423,36 @@ for (const navegador of NAVEGADORES) {
       });
     }
 
-    it('con 175 % y 320 px el panel abierto cabe y se puede recorrer', async () => {
+    it('con 175 % y 320 px el menú abierto cabe en la pantalla', async () => {
       await fijarTamano(driver, 320, 568);
-      await js(`localStorage.setItem('${CLAVE}', JSON.stringify({ texto: '175' }))`);
+      await js(
+        `localStorage.setItem('${CLAVE}', JSON.stringify({ texto: '175', espaciado: 'lectura' }))`,
+      );
       await driver.get(URL_BASE);
       await abrir();
       assert.equal((await medirDesborde(driver)).sobra, 0);
-      const fuera = await js(`
+      const medidas = await js(`
         const p = document.querySelector('#accesibilidad-panel');
-        return p.scrollWidth - p.clientWidth;`);
-      assert.ok(fuera <= 0, `el panel se desborda ${fuera}`);
+        const r = p.getBoundingClientRect();
+        return { desborde: p.scrollWidth - p.clientWidth, izquierda: r.left, arriba: r.top,
+          derecha: innerWidth - r.right, abajo: innerHeight - r.bottom };`);
+      assert.ok(medidas.desborde <= 0, JSON.stringify(medidas));
+      const partidos = await js(`
+        return ['achicar', 'agrandar', 'tamano'].filter((id) => {
+          const rango = document.createRange();
+          rango.selectNodeContents(document.querySelector('#accesibilidad-' + id));
+          return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+        });`);
+      assert.deepEqual(partidos, []);
+      for (const lado of ['izquierda', 'arriba', 'derecha', 'abajo']) {
+        assert.ok(medidas[lado] >= 0, JSON.stringify(medidas));
+      }
       await restablecer();
     });
   });
 }
 
+// Sin JavaScript el botón no se muestra.
 describe('Panel de accesibilidad sin JavaScript', () => {
   let driver;
   before(async () => {

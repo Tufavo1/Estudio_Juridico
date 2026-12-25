@@ -1,6 +1,6 @@
 // Revisa los archivos versionados y todo el historial. Uso: npm run secretos
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { buscarSecretos } from './secretos.mjs';
 
 const git = (...args) =>
@@ -9,9 +9,10 @@ const git = (...args) =>
 const EXCLUIDOS = ['package-lock.json'];
 
 const hallazgos = [];
+// Un archivo borrado sin confirmar sigue en el índice: no tiene contenido y el historial se revisa abajo.
 const archivos = git('ls-files', '-z')
   .split('\0')
-  .filter((ruta) => ruta && !EXCLUIDOS.includes(ruta));
+  .filter((ruta) => ruta && !EXCLUIDOS.includes(ruta) && existsSync(ruta));
 for (const ruta of archivos) {
   if (/(^|\/)\.(env|dev\.vars)(\.|$)/.test(ruta)) hallazgos.push(`${ruta}: archivo de claves`);
   for (const { linea, tipo } of buscarSecretos(readFileSync(ruta, 'utf8'))) {

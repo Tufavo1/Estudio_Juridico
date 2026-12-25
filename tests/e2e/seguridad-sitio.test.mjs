@@ -1,3 +1,5 @@
+// Pruebas de seguridad sobre todo el sitio compilado.
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
@@ -47,6 +49,7 @@ const conSeguridad = (respuesta, caso) => {
   assert.match(respuesta.cabeceras['content-security-policy'], /frame-ancestors 'none'/, caso);
 };
 
+// Encabezados, redirecciones y cookies.
 describe('Seguridad de todo el sitio compilado', () => {
   it('cada ruta publicada, la 404 y los archivos estáticos llevan los encabezados', async () => {
     const rutas = [

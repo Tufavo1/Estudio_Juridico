@@ -1,3 +1,5 @@
+// Pruebas de seguridad del servicio de contacto y de las rutas, contra la compilación local.
+
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { after, before, describe, it } from 'node:test';
@@ -11,6 +13,7 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Consulta de ejemplo y ayudantes para enviar solicitudes crudas.
 const valida = {
   nombre: 'Persona de prueba',
   correo: 'persona@example.com',
@@ -51,6 +54,7 @@ const conSeguridad = (respuesta, caso) => {
   }
 };
 
+// Orígenes, formatos y tamaños maliciosos.
 describe('Servicio de contacto ante entradas hostiles', () => {
   it('rechaza orígenes ajenos o ausentes', async () => {
     for (const origen of [
@@ -128,6 +132,18 @@ describe('Servicio de contacto ante entradas hostiles', () => {
     assert.equal((await enviar(valida)).estado, 200);
   });
 
+  it('rechaza caracteres de control en el nombre y en el correo', async () => {
+    for (const control of ['\u0000', '\t', '\u001b', '\u007f', '\u0085']) {
+      for (const [campo, valor] of [
+        ['nombre', `Ana${control}Soto`],
+        ['correo', `ana${control}@example.com`],
+      ]) {
+        const respuesta = await enviar({ ...valida, [campo]: valor });
+        assert.equal(respuesta.estado, 400, `${campo} ${JSON.stringify(control)}`);
+      }
+    }
+  });
+
   it('no acepta saltos de línea donde irían encabezados de correo, ni repite lo recibido', async () => {
     const inyeccion = 'a\r\nBcc: victima@example.com';
     for (const campo of ['nombre', 'correo', 'tipo']) {
@@ -144,6 +160,7 @@ describe('Servicio de contacto ante entradas hostiles', () => {
   });
 });
 
+// Acceso a archivos fuera de lo publicado.
 describe('Rutas y encabezados', () => {
   it('las rutas con ../ o codificadas no salen de lo publicado', async () => {
     for (const ruta of [
@@ -172,7 +189,11 @@ describe('Rutas y encabezados', () => {
       } else {
         assert.ok([400, 404].includes(respuesta.estado), `${ruta}: ${respuesta.estado}`);
       }
-      assert.doesNotMatch(respuesta.texto, /devDependencies|Socio C|compatibilityDate/, ruta);
+      assert.doesNotMatch(
+        respuesta.texto,
+        /devDependencies|Bruno Ejemplo Lagos|compatibilityDate/,
+        ruta,
+      );
     }
   });
 

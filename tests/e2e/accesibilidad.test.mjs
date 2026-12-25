@@ -1,10 +1,18 @@
+// Pruebas de accesibilidad en el navegador sobre todas las páginas compiladas.
+
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { Browser, By, Key } from 'selenium-webdriver';
 import { capturar } from '../helpers/captura.mjs';
 import { rutasDelSitio } from '../helpers/compilado.mjs';
-import { abrirNavegador, fijarTamano, medirDesborde } from '../helpers/navegador.mjs';
+import {
+  abrirNavegador,
+  fijarTamano,
+  medirDesborde,
+  revisarAccesibilidad,
+  revisarLandmarks,
+} from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
 // Complementa a axe-core. Nada de esto reemplaza una revisión con lector de pantalla.
@@ -12,6 +20,7 @@ const CONTROLES =
   'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 // Lista los textos que quedan cortados dentro de una caja que no se desplaza.
+// Utilidades para aplicar estilos, emular preferencias y recorrer las páginas.
 const RECORTADOS = `
   return [...document.querySelectorAll('body *')]
     .filter((e) => {
@@ -62,6 +71,24 @@ const sinPerdidas = async (ruta, caso) => {
   assert.deepEqual(await driver.executeScript(RECORTADOS), [], `${ruta} ${caso}: texto cortado`);
 };
 
+// En desarrollo Vite puede recargar la página. axe debe inyectarse y correr en un mismo paso.
+describe('Revisión con axe', () => {
+  it('no depende de que la página se mantenga entre la inyección y la revisión', async () => {
+    await driver.get(`${URL_BASE}/`);
+    // Cada ejecución corta recarga la página, como haría el servidor de desarrollo.
+    const conRecargas = {
+      executeScript: async (...args) => {
+        await driver.executeScript(...args);
+        await driver.navigate().refresh();
+      },
+      executeAsyncScript: (...args) => driver.executeAsyncScript(...args),
+    };
+    assert.deepEqual(await revisarAccesibilidad(conRecargas), []);
+    assert.deepEqual(await revisarLandmarks(conRecargas), []);
+  });
+});
+
+// Criterios WCAG que una herramienta automática no cubre sola.
 describe('Accesibilidad más allá de axe-core', () => {
   it('1.4.4 el texto al 200 % no desborda ni se corta', async () => {
     for (const ancho of [320, 1280]) {
@@ -181,11 +208,11 @@ describe('Accesibilidad más allá de axe-core', () => {
 
   it('1.4.1 la información no depende solo del color', async () => {
     await fijarTamano(driver, 1280);
-    // La sección activa del menú se distingue por el subrayado y el peso, no solo por el color.
+    // La sección activa del menú, o el botón en /contacto, se distingue por el subrayado y el peso, no solo por el color.
     for (const ruta of ['/areas', '/equipo', '/articulos', '/contacto']) {
       await driver.get(URL_BASE + ruta);
       const actual = await driver.executeScript(`
-        const a = document.querySelector('header nav [aria-current="page"]');
+        const a = document.querySelector('header [aria-current="page"]');
         const s = getComputedStyle(a);
         return [s.textDecorationLine, s.fontWeight];`);
       assert.match(actual[0], /underline/, ruta);

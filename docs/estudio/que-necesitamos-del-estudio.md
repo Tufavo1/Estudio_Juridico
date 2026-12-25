@@ -1,7 +1,8 @@
 # Qué necesitamos del Estudio
 
 Para pasar de la maqueta al sitio real faltan estos datos y decisiones. Todo lo que hoy se ve es
-contenido de ejemplo.
+contenido inventado para la maqueta (nombres, datos legales, textos, artículos y testimonios) y
+debe reemplazarse antes de publicar. El número de WhatsApp sí es real y hay que confirmarlo.
 
 ## Datos del Estudio
 
