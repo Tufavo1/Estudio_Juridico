@@ -1,17 +1,19 @@
 ---
-titulo: 'Penal'
-icono: 'shield'
-resumen: 'Ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.'
-imagen: '../../assets/contenido/areas/penal/imagen.webp'
-orden: 2
+titulo: Penal
+resumen: >-
+  Defensa de personas investigadas o acusadas, y representación de víctimas en
+  causas penales.
+imagen: ../../assets/contenido/areas/penal/imagen-muestra.jpg
+icono: shield
+orden: 1
 publicada: true
 ---
+Acompañamos a personas que enfrentan una investigación o una acusación, y también a víctimas que quieren participar en la causa.
 
-Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.
+## En qué podemos ayudar
 
-## Lorem ipsum
+Revisamos los antecedentes, explicamos en qué etapa está el proceso y preparamos cada audiencia contigo.
 
-Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.
-
-- Vestibulum id ligula porta felis.
-- Nullam quis risus eget urna mollis.
+- Citaciones y declaraciones ante la fiscalía o la policía.
+- Control de detención y medidas cautelares.
+- Preparación y desarrollo del juicio oral.

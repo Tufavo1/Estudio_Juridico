@@ -1,7 +1,7 @@
 # Sitio web del Estudio
 
 Maqueta funcional, versión 0.1.0. El nombre del cliente, el dominio ([dominio]) y los datos
-legales están [Por definir]. Todo el contenido es de ejemplo.
+legales son ficticios. Todo el contenido es inventado y debe reemplazarse antes de publicar.
 
 ## Instalar
 
@@ -64,7 +64,11 @@ Mediciones que se corren a mano, después de `npm run build`:
 - `node tests/lighthouse.mjs`: Lighthouse móvil. Descarga la versión fija con `npx` y tarda varios
   minutos, porque mide una página a la vez.
 - `node tests/carga.mjs`: carga breve y local del servicio de contacto.
+- `node tests/carga/jmeter.mjs`: 600 usuarios a la vez contra la vista previa local. Requiere
+  JMeter y la variable `JMETER_HOME`.
 - `node tests/capturas.mjs`: capturas en `reports/capturas`.
+- `npm run test:visual`: compara capturas con las referencias de `tests/visual/referencias`; solo
+  `-- --actualizar` las escribe.
 
 ## Estructura
 
@@ -91,11 +95,12 @@ El índice está en [docs/README.md](docs/README.md). Separa dos públicos:
   [accesibilidad](docs/estudio/accesibilidad.md).
 - **Para el equipo técnico:** [arquitectura](docs/tecnico/arquitectura.md),
   [publicación](docs/tecnico/publicacion.md), [pruebas](docs/tecnico/pruebas.md),
-  [seguridad](docs/tecnico/seguridad.md), [pendientes](docs/tecnico/pendientes-tecnicos.md),
+  [seguridad](docs/tecnico/seguridad.md), [UX/UI](docs/tecnico/ux-ui.md), [pendientes](docs/tecnico/pendientes-tecnicos.md),
   [decisiones](docs/tecnico/decisiones) y [ciclos de trabajo](docs/tecnico/ciclos).
 
 ## Maqueta y producción
 
 `src/lib/sitio.ts` reúne la dirección del sitio y la marca `maqueta`. Con `maqueta: true` todas
 las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Con `maqueta: false`
-el formulario responde que no pudo enviar (502) hasta que existan los adaptadores reales.
+el formulario responde que no pudo enviar (502) hasta que exista la verificación real. El envío
+de correo se configura según [publicación](docs/tecnico/publicacion.md#recibir-los-correos-del-formulario).

@@ -1,9 +1,13 @@
 // @ts-check
+// Integración de Astro que decide qué piezas se cargan según el comando que se ejecuta.
+
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
 import limpiarSalida from './limpiar-salida.mjs';
+import pesoImagenes from './peso-imagenes.mjs';
+import seguroProduccion from './seguro-produccion.mjs';
 import revisionDeImagenes from './revisar-imagenes.mjs';
 
 /**
@@ -39,7 +43,14 @@ export default function segunEntorno() {
         // y como se agrega desde una integración debe ir además en la lista para que actúe.
         updateConfig({
           adapter,
-          integrations: [adapter, sitemap(), revisionDeImagenes(), limpiarSalida()],
+          integrations: [
+            adapter,
+            sitemap(),
+            seguroProduccion(),
+            revisionDeImagenes(),
+            pesoImagenes(),
+            limpiarSalida(),
+          ],
         });
       },
     },

@@ -1,0 +1,44 @@
+---
+// Índice de una página larga: fijo al lado en computador y plegado en el teléfono.
+
+import abajo from 'lucide-static/icons/chevron-down.svg?raw';
+
+interface Props {
+  titulo: string;
+  apartados: { id: string; texto: string }[];
+  parte: 'fijo' | 'plegable';
+}
+
+const { titulo, apartados, parte } = Astro.props;
+---
+
+{parte === 'fijo' ? (
+  <nav class="indice-fijo" aria-label={titulo}>
+    <p class="font-semibold">{titulo}</p>
+    <ul class="mt-2">
+      {apartados.map(({ id, texto }) => (
+        <li>
+          <a href={`#${id}`} class="indice-enlace">
+            {texto}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+) : (
+  <details class="indice-plegable border-borde rounded-control border">
+    <summary class="min-h-toque flex cursor-pointer items-center justify-between gap-3 font-semibold">
+      {titulo}
+      <span class="indice-senal shrink-0" aria-hidden="true" set:html={abajo} />
+    </summary>
+    <ul class="pb-3">
+      {apartados.map(({ id, texto }) => (
+        <li>
+          <a href={`#${id}`} class="indice-enlace">
+            {texto}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}

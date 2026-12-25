@@ -1,10 +1,15 @@
+// Pruebas de la configuración: qué se carga en cada entorno, seguridad y direcciones.
+
 import { readFileSync } from 'node:fs';
 import type { AstroIntegration } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
 import config from '../../astro.config.mjs';
+import worker from '../../cloudflare.config';
 import segunEntorno from '../../src/integrations/entorno.mjs';
+import { SITIO } from '../../src/lib/sitio';
 import { encabezadosSeguridad, politicaCsp } from '../../src/lib/seguridad';
 
+// Ejecuta la integración como lo haría Astro y devuelve lo que agregó.
 async function configurar(command: 'dev' | 'build' | 'preview') {
   const injectRoute = vi.fn();
   const updateConfig = vi.fn();
@@ -18,6 +23,7 @@ async function configurar(command: 'dev' | 'build' | 'preview') {
   };
 }
 
+// El panel solo existe en desarrollo.
 describe('entornos', () => {
   it('RNF-12 la muestra de componentes y el panel existen solo en desarrollo', async () => {
     const dev = await configurar('dev');
@@ -30,13 +36,16 @@ describe('entornos', () => {
       expect(publicado.integraciones).toEqual([
         '@astrojs/cloudflare',
         '@astrojs/sitemap',
+        'seguro-de-produccion',
         'revisar-imagenes',
+        'peso-de-imagenes',
         'limpiar-salida',
       ]);
     }
   });
 });
 
+// Política de contenido y opciones de seguridad.
 describe('configuración de seguridad', () => {
   it('PU-21 public/_headers coincide con los encabezados definidos', () => {
     const esperado = `/*\n${Object.entries(encabezadosSeguridad())
@@ -51,7 +60,16 @@ describe('configuración de seguridad', () => {
   });
 });
 
+// Forma de las direcciones publicadas.
 describe('direcciones', () => {
+  it('se publica solo en su subdominio, sin direcciones alternativas sin protección', () => {
+    const dominio = 'mockup-estudio-juridico.dinovance.cl';
+    expect(SITIO.url).toBe(`https://${dominio}`);
+    expect(worker).toMatchObject({
+      worker: { domains: [dominio], workersDev: false, previewUrls: false },
+    });
+  });
+
   it('las páginas se sirven sin barra final, igual que su dirección canónica', () => {
     expect(config.trailingSlash).toBe('never');
     expect(config.build?.format).toBe('file');

@@ -1,3 +1,5 @@
+// Publica el archivo /robots.txt al compilar.
+
 import type { APIRoute } from 'astro';
 import { generarRobots } from '../lib/robots';
 import { SITIO } from '../lib/sitio';

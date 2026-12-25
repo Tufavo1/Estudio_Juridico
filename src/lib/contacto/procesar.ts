@@ -1,8 +1,13 @@
+// Servicio de contacto: revisa la solicitud, valida, verifica a la persona y envía, sin guardar
+// nada.
+
 import { encabezadosSeguridad } from '../seguridad';
 import { validarContacto, type Consulta, type Errores } from './esquema';
 
+// Tamaño máximo de la solicitud, en bytes.
 export const LIMITE_CUERPO = 10 * 1024;
 
+/** Lo único que se anota en el registro de cada solicitud. */
 export type Evento = {
   id: string;
   duracionMs: number;
@@ -11,6 +16,9 @@ export type Evento = {
     'enviado' | 'descartado' | 'invalido' | 'rechazado' | 'sin_verificar' | 'envio_fallido';
 };
 
+/**
+ * Lo que el servicio recibe desde fuera (inyección de dependencias), para poder probarlo sin red.
+ */
 export type Dependencias = {
   tipos: string[];
   enlaceWhatsapp: string | null;
@@ -19,10 +27,14 @@ export type Dependencias = {
   enviarCorreo: ((consulta: Consulta, senal: AbortSignal) => Promise<void>) | null;
   registrar: (evento: Evento) => void;
   limiteMs?: number;
+  // Se informa en la respuesta para que el formulario no diga que llegó algo que no salió.
+  simulado?: boolean;
 };
 
+// Tiempo máximo para verificar y para enviar.
 const LIMITE_MS = 5000;
 
+/** Respuesta JSON con los encabezados de seguridad y sin caché. */
 export function responder(
   estado: number,
   cuerpo: object,
@@ -40,6 +52,7 @@ export function responder(
   });
 }
 
+// Cuerpo de error con un mensaje general.
 const error = (mensaje: string): { ok: false; errores: Errores } => ({
   ok: false,
   errores: { general: mensaje },
@@ -65,6 +78,7 @@ async function leerCuerpo(solicitud: Request): Promise<string | null> {
   return texto + decodificador.decode();
 }
 
+// Ejecuta una tarea con plazo: si vence, la aborta (AbortController) y falla.
 async function conLimite<T>(tarea: (senal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
   const control = new AbortController();
   let reloj: ReturnType<typeof setTimeout> | undefined;
@@ -81,8 +95,10 @@ async function conLimite<T>(tarea: (senal: AbortSignal) => Promise<T>, ms: numbe
   }
 }
 
+// Resultado interno: la etiqueta para el registro y la respuesta para el navegador.
 type Salida = { resultado: Evento['resultado']; respuesta: Response };
 
+// Pasa la solicitud por las comprobaciones en orden y se detiene en la primera que falla.
 async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida> {
   const salida = (
     resultado: Evento['resultado'],
@@ -93,6 +109,7 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   const rechazo = (estado: number, mensaje: string, extra?: Record<string, string>) =>
     salida('rechazado', estado, error(mensaje), extra);
 
+  // Método, configuración, origen y formato se revisan antes de leer el cuerpo.
   if (solicitud.method !== 'POST') return rechazo(405, 'Método no permitido.', { Allow: 'POST' });
   const envioFallido = () =>
     salida('envio_fallido', 502, {
@@ -108,6 +125,7 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   const tipo = solicitud.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
   if (tipo !== 'application/json') return rechazo(415, 'El formato no es válido.');
 
+  // Lectura del cuerpo con límite de tamaño y conversión desde JSON.
   let datos: unknown;
   try {
     const cuerpo = await leerCuerpo(solicitud);
@@ -117,18 +135,22 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
     return salida('invalido', 400, error('No pudimos leer tu consulta.'));
   }
 
+  const exito = { ok: true, ...(deps.simulado && { simulado: true }) };
   // Campo trampa: se responde como éxito para no avisar al robot.
   if ((datos as { sitio_web?: unknown } | null)?.sitio_web) {
-    return salida('descartado', 200, { ok: true });
+    return salida('descartado', 200, exito);
   }
 
+  // Validación de los campos.
   const validacion = validarContacto(datos, deps.tipos);
   if (!validacion.ok) {
     return salida('invalido', 400, { ok: false, errores: validacion.errores });
   }
 
+  // Verificación de que la consulta la envía una persona.
   const limite = deps.limiteMs ?? LIMITE_MS;
   let verificado = false;
+  // Envío del correo, con el mismo plazo.
   try {
     verificado =
       validacion.pase !== '' &&
@@ -145,7 +167,7 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   } catch {
     return envioFallido();
   }
-  return salida('enviado', 200, { ok: true });
+  return salida('enviado', 200, exito);
 }
 
 /** Atiende `POST /api/contacto`. No guarda la consulta ni la escribe en registros. */

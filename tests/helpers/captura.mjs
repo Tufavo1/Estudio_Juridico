@@ -1,3 +1,5 @@
+// Capturas de pantalla de páginas completas.
+
 import { writeFileSync } from 'node:fs';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { Browser } from 'selenium-webdriver';

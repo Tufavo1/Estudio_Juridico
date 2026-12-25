@@ -5,6 +5,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { concurrencia, contarPruebas, detenerTodo, ejecutar, enParalelo } from './tareas.mjs';
 
+// Cuántas tareas corren a la vez y desde qué puerto.
 const LIMITE = concurrencia(availableParallelism());
 const PRIMER_PUERTO = 4329;
 // Van primero las más largas, para que no queden solas al final. Las demás se agregan solas.
@@ -30,12 +31,14 @@ for (const [senal, codigo] of [
 // Con `npm run`, npm informa dónde está su script y se ejecuta con el mismo Node. Así no depende
 // de `npm.cmd`, que en Windows no se puede lanzar sin shell.
 const npmCli = process.env.npm_execpath;
+// Describe la ejecución de un script de package.json.
 const npm = (script) => ({
   nombre: script,
   comando: npmCli ? process.execPath : 'npm',
   args: [...(npmCli ? [npmCli] : []), 'run', '--silent', script],
 });
 
+// Un grupo por cada archivo de pruebas en navegador, ordenado por duración.
 const pruebas = readdirSync('tests/e2e')
   .filter((archivo) => archivo.endsWith('.test.mjs'))
   .map((archivo) => archivo.replace('.test.mjs', ''));
@@ -48,6 +51,7 @@ const grupos = pruebas
     args: ['--test', '--test-reporter=tap', `tests/e2e/${nombre}.test.mjs`],
   }));
 
+// Etapas: revisiones de código, compilación y pruebas sobre lo compilado.
 const soloNavegador = process.argv[2] === 'e2e';
 const etapas = soloNavegador
   ? [grupos]
@@ -74,6 +78,7 @@ function resumen({ nombre, ok, salida }) {
     .join('\n');
 }
 
+// Ejecuta las etapas y se detiene en la primera que falle.
 const inicio = performance.now();
 let navegador = 0;
 const fallidas = [];
@@ -99,6 +104,7 @@ try {
   limpiar();
 }
 
+// Resumen final y código de salida para la integración continua.
 console.log(`\nPruebas en navegador: ${navegador}. Simultáneas: ${LIMITE}.`);
 console.log(`Total: ${((performance.now() - inicio) / 1000).toFixed(1)} s.`);
 console.log(fallidas.length ? `FALLÓ: ${fallidas.join(', ')}` : 'Todo correcto.');

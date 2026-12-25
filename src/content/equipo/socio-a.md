@@ -1,18 +1,23 @@
 ---
-nombre: 'Socio A'
-tituloProfesional: '[Por definir]'
-cargo: 'Socio'
-bioBreve: 'Perfil de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit.'
-areas: ['familia', 'area-por-definir']
+nombre: Tomás Ejemplo Rivas
+cargo: Socio
+tituloProfesional: Abogado (perfil ficticio)
+foto: ../../assets/contenido/equipo/socio-a/foto-muestra.jpg
+bioBreve: Abogado litigante en causas penales y de penal económico. Perfil ficticio.
+areas:
+  - penal
+  - penal-economico
 orden: 1
 visible: true
 ---
+Este perfil es ficticio y sirve para mostrar cómo se verá el equipo.
 
-Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.
+## Enfoque
 
-## Lorem ipsum
+Litigación penal con preparación detallada de cada audiencia. Explica los riesgos antes de decidir.
 
-Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.
+## Materias
 
-- Vestibulum id ligula porta felis.
-- Nullam quis risus eget urna mollis.
+- Defensa penal.
+- Delitos económicos.
+- Juicio oral.

@@ -1,4 +1,6 @@
 ---
+// Preguntas frecuentes como lista desplegable.
+
 import signo from 'lucide-static/icons/plus.svg?raw';
 
 interface Props {
@@ -6,6 +8,7 @@ interface Props {
 }
 ---
 
+{/* Usa details y summary, que abren y cierran sin JavaScript. */}
 <div class="border-borde border-b">
   {Astro.props.preguntas.map(({ pregunta, respuesta }) => (
     <details class="border-borde group border-t">

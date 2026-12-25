@@ -1,3 +1,5 @@
+// Pruebas de la búsqueda de claves.
+
 import { describe, expect, it } from 'vitest';
 import { buscarSecretos } from '../../scripts/secretos.mjs';
 
@@ -5,6 +7,7 @@ import { buscarSecretos } from '../../scripts/secretos.mjs';
 const de = (...partes: string[]) => partes.join('');
 const letras = 'Ab1'.repeat(14);
 
+// Formas de clave que deben detectarse.
 describe('búsqueda de claves', () => {
   it.each([
     ['clave privada', de('-----BEGIN ', 'RSA PRIVATE KEY-----')],
@@ -15,6 +18,7 @@ describe('búsqueda de claves', () => {
     ['secreto asignado', de('TURNSTILE_SECRET_KEY=', '0x4AAAAAAA', letras)],
     ['secreto asignado', de('api_key: "', letras, '"')],
     ['token de portador', de('Authorization: Bearer ', letras)],
+    ['clave de Resend', de('re', '_', letras.slice(0, 8), '_', letras.slice(0, 24))],
   ])('PNF-10 detecta una %s', (tipo, linea) => {
     expect(buscarSecretos(`antes\n${linea}\ndespués`)).toEqual([{ linea: 2, tipo }]);
   });
@@ -24,6 +28,8 @@ describe('búsqueda de claves', () => {
     'TURNSTILE_SECRET_KEY=[Por definir]',
     'const token = formulario.dataset.pase;',
     "turnstileToken: 'pase-simulado',",
+    'const re_de_video = /youtube/;',
+    'RESEND_API_KEY=re_[Por definir]',
     '"integrity": "sha512-cEGMFiVFQeiSaqTgvt1zRTyqzU8hnbo6tsxBvrCW8ZxEHkieH9EuEvWrbkU"',
   ])('PNF-10 no confunde %s', (linea) => {
     expect(buscarSecretos(linea)).toEqual([]);

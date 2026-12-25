@@ -1,3 +1,5 @@
+// Comprueba que la marca se cambie editando solo global.css.
+
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
@@ -8,13 +10,15 @@ import { abrirNavegador, fijarTamano, revisarAccesibilidad } from '../helpers/na
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
 // Paleta inventada, solo para demostrar el cambio.
+// Paleta de prueba aplicada a una copia del proyecto.
 const OTRA = {
-  'marino-900': '#2b1620',
-  'marino-700': '#6d2340',
+  tinta: '#2b1620',
+  'marino-950': '#2b1620',
+  'marino-900': '#6d2340',
   'marino-200': '#e6c9d3',
-  'gris-50': '#faf6f1',
-  'gris-200': '#e8ded3',
-  'oro-700': '#4f6228',
+  marfil: '#faf6f1',
+  arena: '#e8ded3',
+  'bronce-700': '#4f6228',
 };
 
 let copia;
@@ -38,6 +42,7 @@ after(async () => {
   copia?.eliminar();
 });
 
+// Cambian los colores y se mantiene el contraste.
 describe('Cambio de paleta', () => {
   it('PNF-09 cambiando solo global.css cambian los colores y se mantiene el contraste', async () => {
     mkdirSync('reports/pruebas', { recursive: true });
@@ -49,8 +54,9 @@ describe('Cambio de paleta', () => {
       await driver.get(URL_BASE + pagina);
       const colores = await driver.executeScript(`
         return [getComputedStyle(document.body).color,
-          getComputedStyle(document.querySelector('footer')).backgroundColor];`);
-      assert.deepEqual(colores, ['rgb(43, 22, 32)', 'rgb(43, 22, 32)'], pagina);
+          getComputedStyle(document.querySelector('footer')).backgroundColor,
+          getComputedStyle(document.querySelector('header .menu-accion a')).backgroundColor];`);
+      assert.deepEqual(colores, ['rgb(43, 22, 32)', 'rgb(43, 22, 32)', 'rgb(109, 35, 64)'], pagina);
       assert.deepEqual(await revisarAccesibilidad(driver), [], pagina);
       await capturar(driver, null, 1280, `reports/pruebas/paleta-alternativa-${nombre}.png`);
     }

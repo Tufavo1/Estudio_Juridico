@@ -5,5 +5,7 @@ dist/
 coverage/
 reports/
 package-lock.json
+# Material de trabajo del propietario, sin versionar.
+Documentacion/
 # Lo escribe el panel, con su propio formato.
 src/content/

@@ -1,18 +1,20 @@
 ---
-titulo: 'Familia'
-icono: 'users'
-resumen: 'Ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.'
-imagen: '../../assets/contenido/areas/familia/imagen.webp'
-video: "https://youtu.be/w5wtpKbwqE8"
-orden: 1
+titulo: Familia
+resumen: >-
+  Te orientamos en alimentos, cuidado de hijos, divorcio y otras materias de
+  familia.
+imagen: ../../assets/contenido/areas/familia/imagen-muestra.jpg
+video: https://youtu.be/w5wtpKbwqE8
+icono: users
+orden: 3
 publicada: true
 ---
+Los asuntos de familia tocan la vida diaria. Buscamos acuerdos cuando son posibles y litigamos cuando hace falta.
 
-Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.
+## En qué podemos ayudar
 
-## Lorem ipsum
+Te explicamos las vías disponibles y qué antecedentes conviene reunir.
 
-Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.
-
-- Vestibulum id ligula porta felis.
-- Nullam quis risus eget urna mollis.
+- Pensión de alimentos.
+- Cuidado personal y relación directa y regular.
+- Divorcio y sus efectos.

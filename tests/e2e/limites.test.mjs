@@ -1,5 +1,8 @@
+// Pruebas con contenido extremo: ninguno, uno, muchos y textos muy largos.
+
 import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Browser } from 'selenium-webdriver';
 import { LARGO_RESUMEN } from '../../src/lib/contenido/limites.ts';
@@ -14,7 +17,11 @@ import {
 } from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
+// Textos al máximo y ayudantes para alterar el contenido de una copia.
 const CAPTURAS = 'reports/pruebas';
+// Imagen PNG de un solo punto, para el caso con foto de portada.
+const PNG_DE_PRUEBA =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const LARGA = 'Supercalifragilisticoespialidoso'.repeat(3);
 const TITULO = `Título muy largo de prueba ${'con muchas palabras seguidas '.repeat(5)}y ${LARGA}`;
 const RESUMEN = `${LARGA} `.padEnd(LARGO_RESUMEN, 'resumen al máximo ').slice(0, LARGO_RESUMEN);
@@ -23,7 +30,9 @@ const carpeta = (copia, nombre) => copia.ruta(`src/content/${nombre}`);
 const editar = (ruta, cambios) => {
   let texto = readFileSync(ruta, 'utf8');
   for (const [campo, valor] of Object.entries(cambios)) {
-    texto = texto.replace(new RegExp(`^${campo}:.*$`, 'm'), () => `${campo}: ${valor}`);
+    // El panel puede escribir un campo en varias líneas, así que se reemplazan también las sangradas.
+    const lineas = new RegExp(`^${campo}:.*(\\n[ \\t]+.*)*$`, 'm');
+    texto = texto.replace(lineas, () => `${campo}: ${valor}`);
   }
   writeFileSync(ruta, texto);
 };
@@ -46,15 +55,21 @@ function sinEntrevista(copia) {
   const ruta = copia.ruta('src/content/portada/index.yaml');
   writeFileSync(
     ruta,
-    readFileSync(ruta, 'utf8').replace(/^entrevista:[\s\S]*$/m, 'preguntas: []\n'),
+    readFileSync(ruta, 'utf8')
+      .replace(/^imagenHero:.*\n/m, '')
+      .replace(/^entrevista:[\s\S]*$/m, 'preguntas: []\n'),
   );
 }
 
-// La imagen de la entrevista ya está en la copia, así que se reutiliza como portada.
+// La imagen se crea en la copia, para no depender de las fotos que haya en el contenido.
 function conImagenHero(copia) {
+  const carpetaHero = copia.ruta('src/assets/contenido/portada');
+  mkdirSync(carpetaHero, { recursive: true });
+  writeFileSync(join(carpetaHero, 'prueba.png'), Buffer.from(PNG_DE_PRUEBA, 'base64'));
   const ruta = copia.ruta('src/content/portada/index.yaml');
-  const imagen = '../../assets/contenido/portada/entrevista/imagen.webp';
-  writeFileSync(ruta, `imagenHero: '${imagen}'\n${readFileSync(ruta, 'utf8')}`);
+  const sinFoto = readFileSync(ruta, 'utf8').replace(/^imagenHero:.*\n/m, '');
+  const imagen = '../../assets/contenido/portada/prueba.png';
+  writeFileSync(ruta, `imagenHero: '${imagen}'\n${sinFoto}`);
 }
 
 const vaciar = (copia, nombre) => {
@@ -62,6 +77,7 @@ const vaciar = (copia, nombre) => {
   mkdirSync(carpeta(copia, nombre));
 };
 
+// Cada caso y las páginas que se revisan con él.
 const CASOS = {
   vacio(copia) {
     for (const nombre of ['areas', 'equipo', 'articulos', 'testimonios']) vaciar(copia, nombre);
@@ -112,6 +128,7 @@ const RUTAS = {
 
 mkdirSync(CAPTURAS, { recursive: true });
 
+// Compila cada caso y revisa diseño y accesibilidad.
 for (const [caso, preparar] of Object.entries(CASOS)) {
   describe(`Contenido límite: ${caso}`, () => {
     let copia;
@@ -188,7 +205,7 @@ for (const [caso, preparar] of Object.entries(CASOS)) {
         const secciones = [...pagina('index.html').matchAll(/<section id="([^"]+)"/g)];
         assert.deepEqual(
           secciones.map(([, id]) => id),
-          ['inicio', 'nosotros', 'contacto'],
+          ['inicio', 'como', 'consulta', 'formulario'],
         );
         assert.match(pagina('areas.html'), /Todavía no hay áreas publicadas/);
         assert.match(pagina('equipo.html'), /Todavía no hay perfiles publicados/);

@@ -1,8 +1,11 @@
+// Pruebas del teléfono, el enlace y el código QR.
+
 import QRCode from 'qrcode';
 import { describe, expect, it } from 'vitest';
 import { enlaceWhatsapp, normalizarTelefono, qrSvg } from '../../src/lib/whatsapp';
 
 /** Reconstruye los módulos oscuros a partir del trazo del SVG que genera `qrcode`. */
+// Comprueban que los cuadros del SVG coincidan con los del código esperado.
 function modulosDelSvg(svg: string): { lado: number; oscuros: string[] } {
   const margen = 4;
   const lado = Number(/viewBox="0 0 (\d+) \d+"/.exec(svg)?.[1]) - margen * 2;
@@ -30,6 +33,7 @@ function modulosEsperados(texto: string): { lado: number; oscuros: string[] } {
   return { lado: size, oscuros: oscuros.sort() };
 }
 
+// Formatos de teléfono.
 describe('normalizarTelefono', () => {
   it.each([
     '912345678',
@@ -57,6 +61,7 @@ describe('normalizarTelefono', () => {
   });
 });
 
+// Enlace y mensaje codificado.
 describe('enlaceWhatsapp', () => {
   it('PU-14 usa el número normalizado y codifica el mensaje', () => {
     expect(enlaceWhatsapp('+56 9 1234 5678', 'Hola, ¿atienden? & más #1')).toBe(
@@ -69,6 +74,7 @@ describe('enlaceWhatsapp', () => {
   });
 });
 
+// Contenido del código QR.
 describe('qrSvg', () => {
   const enlace = 'https://wa.me/56912345678?text=Hola';
 

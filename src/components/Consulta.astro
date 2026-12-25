@@ -1,0 +1,61 @@
+---
+// Consulta: qué pasa después de enviar, datos del Estudio y el formulario. Es la misma en el
+// inicio, en cada área, en cada perfil y en las páginas de error.
+
+import { obtenerAjustes, obtenerPortada, obtenerWhatsapp } from '../datos';
+import Boton from './Boton.astro';
+import FormularioContacto from './FormularioContacto.astro';
+
+interface Props {
+  titulo?: string;
+  // Área que llega elegida en el formulario.
+  tipo?: string | undefined;
+}
+
+const { titulo = 'Conversemos sobre tu caso', tipo } = Astro.props;
+const ajustes = await obtenerAjustes();
+const { despues } = await obtenerPortada();
+const whatsapp = await obtenerWhatsapp();
+---
+
+<section id="consulta" class="consulta bg-superficie-inversa py-seccion">
+  <div class="aparece pagina grid grid-cols-1 gap-8 @lg:grid-cols-5 @lg:gap-12">
+    <div class="sobre-inverso text-texto-inverso min-w-0 @lg:col-span-2">
+      <h2>{titulo}</h2>
+      <h3 class="mt-6">Qué pasa después de enviar</h3>
+      <ol class="numerada mt-3">
+        {despues.map((texto) => (
+          <li class="border-texto-inverso-suave/30 py-1 @lg:border-t @lg:py-4">
+            <span>{texto}</span>
+          </li>
+        ))}
+      </ol>
+      <dl class="mt-6 grid gap-3">
+        <div>
+          <dt class="text-texto-inverso-suave">Horario</dt>
+          <dd>{ajustes.horario}</dd>
+        </div>
+        <div>
+          <dt class="text-texto-inverso-suave">Dirección</dt>
+          <dd>
+            <address class="not-italic">{ajustes.domicilio}</address>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-texto-inverso-suave">Correo</dt>
+          <dd class="break-all">{ajustes.correo}</dd>
+        </div>
+      </dl>
+      {whatsapp && (
+        <div class="mt-6">
+          <Boton href={whatsapp.enlace} variante="inversaSecundaria">
+            Escríbenos por WhatsApp
+          </Boton>
+        </div>
+      )}
+    </div>
+    <div class="bg-superficie rounded-panel min-w-0 self-start p-4 @sm:p-6 @lg:col-span-3">
+      <FormularioContacto nivel="h3" tipo={tipo} />
+    </div>
+  </div>
+</section>

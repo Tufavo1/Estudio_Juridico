@@ -1,3 +1,5 @@
+// Pruebas sobre el contenido de ejemplo que trae el repositorio.
+
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createReader } from '@keystatic/core/reader';
@@ -7,6 +9,7 @@ import panel from '../../keystatic.config';
 import { validarImagen } from '../../src/lib/imagenes';
 
 const lector = createReader(process.cwd(), panel);
+// Lee el contenido como lo hace el panel y localiza las imágenes.
 const leer = async () => ({
   areas: await lector.collections.areas.all(),
   equipo: await lector.collections.equipo.all(),
@@ -21,21 +24,25 @@ const imagenes = () =>
     .filter((e) => e.isFile())
     .map((e) => join(e.parentPath, e.name));
 
+// Que todo dato de demostración se reconozca como ficticio.
 describe('datos de demostración', () => {
-  it('RF-03 hay áreas de Familia, Penal, una por definir y una sin publicar', async () => {
+  it('RF-03 hay áreas de Penal, Penal económico y Familia, en ese orden, y una sin publicar', async () => {
     const { areas } = await leer();
-    const publicadas = areas.filter((a) => a.entry.publicada).map((a) => a.entry.titulo);
-    expect(publicadas.sort()).toEqual(['Familia', 'Penal', 'Área por definir'].sort());
+    const publicadas = areas
+      .filter((a) => a.entry.publicada)
+      .sort((a, b) => a.entry.orden! - b.entry.orden!)
+      .map((a) => a.entry.titulo);
+    expect(publicadas).toEqual(['Penal', 'Penal económico', 'Familia']);
     expect(areas.filter((a) => !a.entry.publicada)).toHaveLength(1);
   });
 
-  it('RF-07 Socio A y Socia B son visibles y Socio C está oculto', async () => {
+  it('RF-07 dos perfiles ficticios son visibles y el tercero está oculto', async () => {
     const { equipo } = await leer();
     const visibles = equipo.map((p) => [p.entry.nombre, p.entry.visible]).sort();
     expect(visibles).toEqual([
-      ['Socia B', true],
-      ['Socio A', true],
-      ['Socio C', false],
+      ['Bruno Ejemplo Lagos', false],
+      ['Elena Ejemplo Salas', true],
+      ['Tomás Ejemplo Rivas', true],
     ]);
   });
 
@@ -63,13 +70,23 @@ describe('datos de demostración', () => {
     expect(portada.entrevista.titulo).not.toBe('');
   });
 
-  it('RF-26 los ajustes no inventan datos legales ni primera consulta', async () => {
+  it('RF-26 los datos legales se reconocen como ficticios y no hay primera consulta', async () => {
     const { ajustes } = await leer();
-    for (const campo of ['razonSocial', 'rut', 'domicilio', 'correo'] as const) {
-      expect(ajustes[campo]).toBe('[Por definir]');
-    }
-    expect(ajustes.whatsapp).toBe('+56 9 0000 0000');
+    expect(ajustes.razonSocial).toContain('ficticia');
+    expect(ajustes.rut).toContain('ficticio');
+    expect(ajustes.domicilio).toContain('Ficticia');
+    expect(ajustes.correo).toMatch(/@example\.com$/);
+    expect(ajustes.whatsapp).toBe('+56 9 8389 6471');
     expect(ajustes.primeraConsulta.modalidad).toBe('no');
+  });
+
+  it('el contenido no conserva texto de relleno', () => {
+    const archivos = readdirSync('src/content', { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => join(e.parentPath, e.name));
+    expect(archivos.length).toBeGreaterThan(0);
+    for (const ruta of archivos)
+      expect(readFileSync(ruta, 'utf8'), ruta).not.toMatch(/lorem|ipsum/i);
   });
 
   it('PU-24 el autor y el área de cada artículo existen', async () => {
@@ -81,8 +98,15 @@ describe('datos de demostración', () => {
   });
 
   it('RF-11 las imágenes de artículos no repiten las de otras secciones', () => {
-    const contenidos = imagenes().map((ruta) => readFileSync(ruta).toString('base64'));
-    expect(new Set(contenidos).size).toBe(contenidos.length);
+    // La regla es sobre los artículos: fuera de ellos el propietario puede reutilizar una foto.
+    const contenidos = imagenes().map((ruta) => ({
+      ruta,
+      bytes: readFileSync(ruta).toString('base64'),
+    }));
+    for (const articulo of contenidos.filter(({ ruta }) => ruta.includes('/articulos/'))) {
+      const iguales = contenidos.filter(({ bytes }) => bytes === articulo.bytes);
+      expect(iguales, articulo.ruta).toHaveLength(1);
+    }
   });
 
   it('las imágenes de artículos se distinguen del fondo de las secciones', async () => {

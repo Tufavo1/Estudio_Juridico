@@ -1,10 +1,13 @@
+// Pruebas de lo que se entrega a los buscadores.
+
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { generarRobots } from '../../src/lib/robots.ts';
 import { encabezadosSeguridad } from '../../src/lib/seguridad.ts';
 import { SITIO } from '../../src/lib/sitio.ts';
 import { crearCopia } from '../helpers/copia.mjs';
+import { prepararPublicacion } from '../helpers/publicable.mjs';
 import { leer, paginasHtml, rutasDelSitio, SALIDA } from '../helpers/compilado.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
@@ -14,9 +17,11 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Extrae las direcciones del mapa del sitio.
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 const RUTAS_ANUNCIABLES = /keystatic|\/api|muestra|\/404|\/500/i;
 
+// La maqueta pide no aparecer en buscadores.
 describe('Indexación con la maqueta activa', () => {
   it('robots.txt es texto plano, lleva los encabezados y coincide con su módulo', async () => {
     const respuesta = await fetch(`${URL_BASE}/robots.txt`);
@@ -78,29 +83,44 @@ describe('Indexación con la maqueta activa', () => {
   });
 });
 
+// Compila una copia como sitio publicado.
 describe('Indexación con la maqueta desactivada', () => {
   let copia;
   before(() => {
     copia = crearCopia();
-    // Los dos cambios que se hacen al publicar: la marca y el encabezado.
-    const sitio = copia.ruta('src/lib/sitio.ts');
-    const original = readFileSync(sitio, 'utf8');
-    const nuevo = original.replace('maqueta: true', 'maqueta: false');
-    assert.notEqual(nuevo, original);
-    writeFileSync(sitio, nuevo);
-    const cabeceras = copia.ruta('public/_headers');
-    const sin = readFileSync(cabeceras, 'utf8').replace(/ {2}X-Robots-Tag: noindex\n/, '');
-    writeFileSync(cabeceras, sin);
+    // Lo que se hace al publicar: marca, cabecera y contenido sin datos de ejemplo.
+    prepararPublicacion(copia);
     copia.compilar();
   });
   after(() => copia?.eliminar());
+
+  it('entrega el sitio, las migas y el artículo en datos estructurados', () => {
+    const datos = (pagina) =>
+      JSON.parse(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(
+          leer(pagina, copia.raiz),
+        )[1],
+      )['@graph'].map((nodo) => nodo['@type']);
+    assert.deepEqual(datos('index.html'), ['LegalService', 'WebSite']);
+    assert.deepEqual(datos('areas/familia.html'), ['LegalService', 'WebSite', 'BreadcrumbList']);
+    assert.deepEqual(datos('articulos/articulo-de-ejemplo-1.html'), [
+      'LegalService',
+      'WebSite',
+      'BreadcrumbList',
+      'Article',
+    ]);
+  });
 
   it('desaparecen noindex y X-Robots-Tag, y el mapa y robots.txt siguen correctos', () => {
     const raiz = copia.raiz;
     const salida = `${raiz}/${SALIDA}`;
     const leerCopia = (ruta) => leer(ruta, raiz);
-    for (const pagina of ['index.html', 'contacto.html', '404.html']) {
+    for (const pagina of ['index.html', 'contacto.html']) {
       assert.doesNotMatch(leerCopia(pagina), /name="robots"/, pagina);
+    }
+    // Las páginas de error no se indexan nunca, tampoco fuera de la maqueta.
+    for (const pagina of ['404.html', '500.html']) {
+      assert.match(leerCopia(pagina), /<meta name="robots" content="noindex">/, pagina);
     }
     assert.doesNotMatch(readFileSync(`${salida}/_headers`, 'utf8'), /X-Robots-Tag/i);
     assert.match(readFileSync(`${salida}/_headers`, 'utf8'), /X-Content-Type-Options/);

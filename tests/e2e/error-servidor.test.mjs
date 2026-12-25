@@ -1,3 +1,5 @@
+// Comprueba la respuesta ante un error inesperado del servidor.
+
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
@@ -27,6 +29,7 @@ after(() => {
   copia?.eliminar();
 });
 
+// Página de error y ausencia de detalles internos.
 describe('Error inesperado del servidor', () => {
   it('RNF-23 responde 500 con la página del sitio y sin detalles internos', async () => {
     const respuesta = await fetch(`${URL_BASE}/api/fallo-de-prueba`);

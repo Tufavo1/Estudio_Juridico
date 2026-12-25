@@ -1,3 +1,5 @@
+// Copias temporales del proyecto para probar con otro contenido.
+
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
@@ -12,6 +14,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+// Archivos y carpetas necesarios para compilar.
 const PROYECTO = [
   'src',
   'public',

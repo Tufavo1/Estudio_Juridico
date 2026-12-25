@@ -1,4 +1,7 @@
 ---
+// Recuadro que reemplaza un video o un mapa hasta que la persona pide verlo, para no contactar a
+// terceros al cargar la página.
+
 import Boton from './Boton.astro';
 
 interface Props {
@@ -6,12 +9,12 @@ interface Props {
   enlace: string;
   titulo: string;
   accion: string;
-  aviso: string;
 }
 
-const { incrustacion, enlace, titulo, accion, aviso } = Astro.props;
+const { incrustacion, enlace, titulo, accion } = Astro.props;
 ---
 
+{/* Título y botón. Qué recibe cada proveedor se explica en la política de privacidad. */}
 <div class="carga-al-clic">
   <div class="bg-superficie-suave border-borde rounded-panel flex aspect-video w-full flex-col items-center justify-center gap-3 border px-2 py-4 text-center">
     <p class="font-serif">{titulo}</p>
@@ -23,7 +26,6 @@ const { incrustacion, enlace, titulo, accion, aviso } = Astro.props;
       {accion}
     </Boton>
   </div>
-  <p class="text-menor text-texto-suave mt-2">{aviso}</p>
 </div>
 
 <script>

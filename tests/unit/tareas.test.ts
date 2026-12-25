@@ -1,13 +1,17 @@
+// Pruebas del ejecutor de tareas de la verificación.
+
 import { setTimeout as esperar } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { concurrencia, contarPruebas, ejecutar, enParalelo } from '../../scripts/tareas.mjs';
 
+// Tarea que corre un trozo de código con Node.
 const node = (codigo: string) => ({
   nombre: codigo,
   comando: process.execPath,
   args: ['-e', codigo],
 });
 
+// Paralelismo, resultados y cierre de procesos.
 describe('tareas de la verificación', () => {
   it('limita la concurrencia según el equipo', () => {
     expect([1, 2, 4, 8, 16, 64].map(concurrencia)).toEqual([1, 1, 2, 4, 4, 4]);

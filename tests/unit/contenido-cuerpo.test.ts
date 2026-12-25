@@ -1,9 +1,12 @@
+// Pruebas de la exigencia de contenido en lo publicado.
+
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { describe, expect, it } from 'vitest';
 import { exigirCuerpo } from '../../src/lib/contenido/cuerpo';
 
 type Entrada = { id: string; body?: string; data: Record<string, unknown> };
 
+// Cargador falso con las entradas de cada caso.
 function cargar(entradas: Entrada[]) {
   const interno: Loader = { name: 'falso', load: async () => {} };
   const contexto = { store: { values: () => entradas }, collection: 'areas' };
@@ -12,6 +15,7 @@ function cargar(entradas: Entrada[]) {
   );
 }
 
+// Publicadas sin texto y borradores.
 describe('cuerpo de las entradas publicadas', () => {
   it('PU-24 acepta entradas publicadas con texto y borradores vacíos', async () => {
     await expect(

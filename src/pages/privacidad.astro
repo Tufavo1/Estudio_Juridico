@@ -1,125 +1,154 @@
 ---
+// Política de privacidad y cookies. Es un texto de ejemplo pendiente de revisión jurídica.
+
 import Aviso from '../components/Aviso.astro';
 import Base from '../components/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Indice from '../components/Indice.astro';
 import { obtenerAjustes } from '../datos';
 import { SITIO } from '../lib/sitio';
 
 const ajustes = await obtenerAjustes();
+
+// Apartados del índice, en el mismo orden que los títulos.
+const apartados = [
+  { id: 'responsable-de-los-datos', texto: 'Responsable de los datos' },
+  { id: 'formulario-de-contacto', texto: 'Formulario de contacto' },
+  { id: 'whatsapp', texto: 'WhatsApp' },
+  { id: 'cookies-y-almacenamiento', texto: 'Cookies y almacenamiento' },
+  { id: 'contenido-de-terceros', texto: 'Contenido de terceros' },
+  {
+    id: 'proveedores-y-transferencia-a-otros-paises',
+    texto: 'Proveedores y transferencia a otros países',
+  },
+  { id: 'derechos-de-las-personas', texto: 'Derechos de las personas' },
+];
 ---
 
+{/* Responsable de los datos, formulario, cookies, terceros y derechos de las personas. */}
 <Base
   titulo="Política de privacidad"
   descripcion="Qué datos trata el sitio del Estudio, para qué y cómo ejercer los derechos sobre ellos."
   ruta="/privacidad"
 >
   <EncabezadoPagina titulo="Política de privacidad" />
-  <div class="pagina pt-8 pb-seccion">
-    <div class="max-w-texto">
-      <Aviso titulo="Texto de ejemplo, por revisar por el Estudio">
-        Este texto no está aprobado y no reemplaza la revisión legal.
-      </Aviso>
-    </div>
-    <div class="prosa mt-8">
-      <p>
-        Se refiere a la Ley 19.628 sobre protección de la vida privada, modificada por la Ley
-        21.719. Fecha de la última actualización: [Por definir].
-      </p>
-
-      <h2>Responsable de los datos</h2>
-      <ul>
-        <li>Razón social: {ajustes.razonSocial}</li>
-        <li>RUT: {ajustes.rut}</li>
-        <li>Domicilio: {ajustes.domicilio}</li>
-        <li>Correo: {ajustes.correo}</li>
-      </ul>
-
-      <h2>Formulario de contacto</h2>
-      <p>
-        El formulario pide nombre, un correo o un teléfono, el tipo de consulta y el mensaje. Esos
-        datos se usan solo para responder la consulta. No es necesario entregar detalles privados
-        del caso.
-      </p>
-      {SITIO.maqueta && (
+  <div class="pagina con-indice pt-8 pb-seccion">
+    <Indice titulo="En esta página" apartados={apartados} parte="fijo" />
+    <div class="min-w-0">
+      <Indice titulo="En esta página" apartados={apartados} parte="plegable" />
+      <div class="max-w-texto mt-4">
+        <Aviso titulo="Texto de ejemplo, por revisar por el Estudio">
+          Este texto no está aprobado y no reemplaza la revisión legal.
+        </Aviso>
+      </div>
+      <div class="prosa lectura mt-8">
         <p>
-          En esta maqueta la consulta viaja al servidor del sitio para revisar sus datos, pero no
-          llega al Estudio ni se guarda.
+          Se refiere a la Ley 19.628 sobre protección de la vida privada, modificada por la Ley
+          21.719. Fecha de la última actualización: [Por definir].
         </p>
-      )}
-      <p>
-        En el sitio definitivo, cada consulta llegará al correo del Estudio sin guardarse en el
-        sitio. Para distinguir a las personas de los programas automáticos se usará Cloudflare
-        Turnstile, que trata datos técnicos de la conexión. En la maqueta esa verificación es
-        simulada y no carga nada de terceros.
-      </p>
-      <p>
-        Los registros técnicos del formulario anotan solo un identificador, el resultado y la
-        duración. Base legal y plazo de conservación de las consultas: [Por definir].
-      </p>
 
-      <h2>WhatsApp</h2>
-      <p>
-        Quien escribe por WhatsApp entrega su número y su mensaje a través de ese servicio, que
-        aplica sus propias condiciones.
-      </p>
-
-      <section id="cookies">
-        <h2>Cookies y almacenamiento</h2>
-        <p>
-          El sitio no instala cookies propias, no tiene analítica ni herramientas de marketing o de
-          seguimiento de las personas que lo visitan, y no muestra un aviso de consentimiento porque
-          no lo necesita. Al cargar, no guarda nada en el navegador.
-        </p>
-        <p>
-          Única excepción: el panel de accesibilidad. Si la persona cambia una preferencia (tamaño
-          del texto, contraste, espaciado, subrayado de enlaces, animaciones o foco), el navegador
-          guarda esa elección en su almacenamiento local, bajo la clave preferencias-accesibilidad.
-          Solo se guarda a petición de la persona, no contiene datos personales, permanece solo en
-          ese navegador, sin viajar al sitio, y se borra con el botón Restablecer.
-        </p>
+        <h2 id="responsable-de-los-datos">Responsable de los datos</h2>
         <ul>
+          <li>Razón social: {ajustes.razonSocial}</li>
+          <li>RUT: {ajustes.rut}</li>
+          <li>Domicilio: {ajustes.domicilio}</li>
           <li>
-            Mapa de Google y videos de YouTube (en modo de privacidad ampliada) o Vimeo: se cargan
-            solo cuando la persona hace clic en ellos. Desde ese momento el proveedor puede usar
-            cookies u otro almacenamiento según sus propias condiciones.
-          </li>
-          <li>
-            Alojamiento (Cloudflare): si el Estudio activa sus protecciones de seguridad, el
-            proveedor puede instalar cookies estrictamente necesarias para ese fin, como __cf_bm o
-            cf_clearance. Su uso depende de la configuración final del sitio: [Por definir].
-          </li>
-          <li>
-            Verificación del formulario (Cloudflare Turnstile): todavía no está activa en el sitio.
-            Su efecto sobre cookies se informará al activarla: [Por definir].
+            Correo: <span class="break-all">{ajustes.correo}</span>
           </li>
         </ul>
-        <div class="max-w-texto">
-          <Aviso titulo="Pendiente de revisión jurídica">
-            Este inventario describe el estado actual del sitio y debe ser revisado por el Estudio
-            antes de su publicación.
-          </Aviso>
-        </div>
-      </section>
 
-      <h2>Contenido de terceros</h2>
-      <p>
-        El mapa de Google y los videos de YouTube o Vimeo se cargan solo cuando la persona hace clic
-        en ellos. En ese momento el proveedor recibe datos de la conexión, como la dirección IP, y
-        puede guardar información en el navegador según sus propias condiciones.
-      </p>
+        <h2 id="formulario-de-contacto">Formulario de contacto</h2>
+        <p>
+          El formulario pide nombre, un correo o un teléfono, el tipo de consulta y el mensaje. Esos
+          datos se usan solo para responder la consulta. No es necesario entregar detalles privados
+          del caso.
+        </p>
+        {SITIO.maqueta && (
+          <p>
+            En esta maqueta la consulta no llega al Estudio ni se guarda en el sitio. Si el envío
+            está activo, se envía por correo a Dinovance, que desarrolla el sitio, a través del
+            servicio Resend, solo para probar el formulario.
+          </p>
+        )}
+        <p>
+          En el sitio definitivo, cada consulta llegará al correo del Estudio sin guardarse en el
+          sitio. Para distinguir a las personas de los programas automáticos se usará Cloudflare
+          Turnstile, que trata datos técnicos de la conexión. En la maqueta esa verificación es
+          simulada y no carga nada de terceros.
+        </p>
+        <p>
+          Los registros técnicos del formulario anotan solo un identificador, el resultado y la
+          duración. Base legal y plazo de conservación de las consultas: [Por definir].
+        </p>
 
-      <h2>Proveedores y transferencia a otros países</h2>
-      <p>
-        El alojamiento del sitio puede tratar datos técnicos de la conexión, incluso fuera de Chile.
-        Proveedores y condiciones aplicables: [Por definir].
-      </p>
+        <h2 id="whatsapp">WhatsApp</h2>
+        <p>
+          Quien escribe por WhatsApp entrega su número y su mensaje a través de ese servicio, que
+          aplica sus propias condiciones.
+        </p>
 
-      <h2>Derechos de las personas</h2>
-      <p>
-        La ley reconoce los derechos de acceso, rectificación, supresión, oposición, portabilidad y
-        bloqueo. Se pueden ejercer escribiendo a: {ajustes.correo}. Plazos de respuesta y vías de
-        reclamo: [Por definir].
-      </p>
+        <section id="cookies">
+          <h2 id="cookies-y-almacenamiento">Cookies y almacenamiento</h2>
+          <p>
+            El sitio no instala cookies propias, no tiene analítica ni herramientas de marketing o
+            de seguimiento de las personas que lo visitan, y no muestra un aviso de consentimiento
+            porque no lo necesita. Al cargar, no guarda nada en el navegador.
+          </p>
+          <p>
+            Única excepción: el menú de accesibilidad. Si la persona cambia una preferencia (tamaño
+            del texto, contraste, espaciado, subrayado de enlaces, animaciones o foco), el navegador
+            guarda esa elección en su almacenamiento local, bajo la clave
+            preferencias-accesibilidad. Solo se guarda a petición de la persona, no contiene datos
+            personales, permanece solo en ese navegador, sin viajar al sitio, y se borra con el
+            botón Volver a lo normal.
+          </p>
+          <ul>
+            <li>
+              Mapa de Google y videos de YouTube (en modo de privacidad ampliada) o Vimeo: se cargan
+              solo cuando la persona hace clic en ellos. Desde ese momento el proveedor puede usar
+              cookies u otro almacenamiento según sus propias condiciones.
+            </li>
+            <li>
+              Alojamiento (Cloudflare): si el Estudio activa sus protecciones de seguridad, el
+              proveedor puede instalar cookies estrictamente necesarias para ese fin, como __cf_bm o
+              cf_clearance. Su uso depende de la configuración final del sitio: [Por definir].
+            </li>
+            <li>
+              Verificación del formulario (Cloudflare Turnstile): todavía no está activa en el
+              sitio. Su efecto sobre cookies se informará al activarla: [Por definir].
+            </li>
+          </ul>
+          <div class="max-w-texto">
+            <Aviso titulo="Pendiente de revisión jurídica">
+              Este inventario describe el estado actual del sitio y debe ser revisado por el Estudio
+              antes de su publicación.
+            </Aviso>
+          </div>
+        </section>
+
+        <h2 id="contenido-de-terceros">Contenido de terceros</h2>
+        <p>
+          El mapa de Google y los videos de YouTube o Vimeo se cargan solo cuando la persona hace
+          clic en ellos. En ese momento el proveedor recibe datos de la conexión, como la dirección
+          IP, y puede guardar información en el navegador según sus propias condiciones.
+        </p>
+
+        <h2 id="proveedores-y-transferencia-a-otros-paises">
+          Proveedores y transferencia a otros países
+        </h2>
+        <p>
+          El alojamiento del sitio puede tratar datos técnicos de la conexión, incluso fuera de
+          Chile. Proveedores y condiciones aplicables: [Por definir].
+        </p>
+
+        <h2 id="derechos-de-las-personas">Derechos de las personas</h2>
+        <p>
+          La ley reconoce los derechos de acceso, rectificación, supresión, oposición, portabilidad
+          y bloqueo. Se pueden ejercer escribiendo a:{' '}
+          <span class="break-all">{ajustes.correo}</span>. Plazos de respuesta y vías de reclamo:
+          [Por definir].
+        </p>
+      </div>
     </div>
   </div>
 </Base>

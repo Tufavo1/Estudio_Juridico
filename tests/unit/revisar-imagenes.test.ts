@@ -1,3 +1,5 @@
+// Pruebas de la revisión de imágenes al compilar.
+
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +9,7 @@ import { PESO_MAXIMO_IMAGEN } from '../../src/lib/imagenes';
 
 const JPG = [0xff, 0xd8, 0xff];
 
+// Usa una carpeta temporal que se borra al terminar cada caso.
 describe('imágenes subidas desde el panel', () => {
   let carpeta: string;
   const guardar = (nombre: string, bytes: Uint8Array) => {
@@ -29,7 +32,7 @@ describe('imágenes subidas desde el panel', () => {
     guardar('pesada.jpg', pesada);
     guardar('animada.gif', new Uint8Array([0x47, 0x49, 0x46]));
     expect(revisarImagenes(carpeta)).toEqual([
-      `${join(carpeta, 'areas', 'animada.gif')}: Usa una imagen JPG, PNG o WebP.`,
+      `${join(carpeta, 'areas', 'animada.gif')}: Usa una imagen JPG, PNG, WebP o AVIF.`,
       `${join(carpeta, 'areas', 'pesada.jpg')}: La imagen no puede pesar más de 5 MB.`,
     ]);
   });

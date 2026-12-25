@@ -1,3 +1,6 @@
+// Forma mínima de una entrada de colección.
+// Funciones que deciden qué contenido se publica y en qué orden.
+
 type Entrada<T> = { id: string; data: T };
 type Ordenable = { orden: number };
 
@@ -8,6 +11,7 @@ const porOrden = (a: Entrada<Ordenable>, b: Entrada<Ordenable>) =>
   a.data.orden - b.data.orden || porId(a, b);
 
 // Devuelven las mismas entradas que reciben, para no perder lo que la colección sabe de ellas.
+/** Áreas marcadas como publicadas, en el orden elegido. */
 export function areasPublicadas<E extends Entrada<Ordenable & { publicada: boolean }>>(
   areas: E[],
 ): E[] {
@@ -48,6 +52,7 @@ export function articulosPublicados<
     });
 }
 
+/** Personas visibles que declaran trabajar en un área. */
 export function abogadosDeArea<E extends Entrada<{ areas: string[] }>>(
   equipo: E[],
   area: string,

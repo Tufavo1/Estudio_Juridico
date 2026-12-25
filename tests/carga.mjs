@@ -6,9 +6,11 @@ import { Agent, request } from 'node:http';
 import { availableParallelism, cpus } from 'node:os';
 import { iniciarVistaPrevia, URL_BASE } from './helpers/servidor.mjs';
 
+// Intensidad y duración de la prueba.
 const CONEXIONES = 50;
 const SEGUNDOS = 20;
 
+// Consulta de ejemplo que se envía una y otra vez.
 const cuerpo = JSON.stringify({
   nombre: 'Persona de prueba',
   correo: 'persona@example.com',
@@ -20,6 +22,7 @@ const cuerpo = JSON.stringify({
 const { hostname, port } = new URL(URL_BASE);
 const agent = new Agent({ keepAlive: true, maxSockets: CONEXIONES });
 
+// Envía una solicitud y mide cuánto tarda la respuesta.
 const pedir = () =>
   new Promise((listo) => {
     const inicio = performance.now();
@@ -61,6 +64,7 @@ try {
   detener();
 }
 
+// Percentiles (p50, p95, p99) y errores para el informe.
 const tiempos = resultados.map((r) => r.ms).sort((a, b) => a - b);
 const percentil = (p) => Math.round(tiempos[Math.ceil((p / 100) * tiempos.length) - 1]);
 const errores = resultados.filter((r) => r.estado !== 200);

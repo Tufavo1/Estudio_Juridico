@@ -1,4 +1,5 @@
 ---
+// Cita de un testimonio con su autor.
 interface Props {
   autor: string;
   detalle: string;
@@ -8,8 +9,9 @@ interface Props {
 const { autor, detalle, texto } = Astro.props;
 ---
 
-<figure class="border-acento border-t-2 pt-6">
-  <blockquote class="text-titulo-3 font-serif">
+{/* figure y blockquote marcan el texto como cita ante buscadores y lectores de pantalla. */}
+<figure class="bg-superficie-suave rounded-panel p-6">
+  <blockquote class="text-bajada font-serif font-semibold">
     <p>{texto}</p>
   </blockquote>
   <figcaption class="text-menor text-texto-suave mt-4">

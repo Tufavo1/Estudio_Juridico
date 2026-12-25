@@ -1,6 +1,9 @@
+// Pruebas de la política de contenido y de los encabezados.
+
 import { describe, expect, it } from 'vitest';
 import { encabezadosSeguridad, politicaCsp } from '../../src/lib/seguridad';
 
+// Encabezados HTTP.
 describe('encabezados de seguridad', () => {
   it('PU-21 arma los encabezados HTTP esperados', () => {
     expect(encabezadosSeguridad()).toEqual({
@@ -13,7 +16,7 @@ describe('encabezados de seguridad', () => {
     });
   });
 
-  it('PU-22 X-Robots-Tag solo existe mientras el sitio sea una maqueta', () => {
+  it('RNF-04 X-Robots-Tag solo existe mientras el sitio sea una maqueta', () => {
     expect(encabezadosSeguridad(true)['X-Robots-Tag']).toBe('noindex');
     expect(encabezadosSeguridad(false)).not.toHaveProperty('X-Robots-Tag');
   });

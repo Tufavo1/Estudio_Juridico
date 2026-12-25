@@ -1,8 +1,12 @@
+// Resultado del análisis y formatos aceptados.
+// Reconoce enlaces de YouTube y Vimeo y arma la dirección para incrustarlos.
+
 export type Video = { proveedor: 'youtube' | 'vimeo'; id: string; incrustacion: string };
 
 const HOSTS_YOUTUBE = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 const ID_YOUTUBE = /^[\w-]{11}$/;
 
+// Acepta los distintos formatos de YouTube y usa el dominio sin cookies.
 function youtube(url: URL): Video | null {
   const [primero, segundo, ...resto] = url.pathname.split('/').filter(Boolean);
   let id: string | undefined | null;
@@ -24,6 +28,7 @@ function youtube(url: URL): Video | null {
   };
 }
 
+// Acepta los enlaces de Vimeo, con su clave si el video no está listado.
 function vimeo(url: URL): Video | null {
   const partes = url.pathname.split('/').filter(Boolean);
   let id: string | undefined;

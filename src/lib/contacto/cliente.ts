@@ -1,9 +1,12 @@
+// Envío del formulario desde el navegador y traducción de la respuesta a estados.
+
 import type { Errores } from './esquema';
 
+/** Resultado posible de un envío, como unión de tipos. */
 export type Envio =
+  | { estado: 'exito'; simulado?: true }
   | {
       estado:
-        | 'exito'
         | 'sin_conexion'
         | 'tiempo'
         | 'inesperado'
@@ -15,7 +18,8 @@ export type Envio =
   | { estado: 'validacion'; errores: Errores }
   | { estado: 'rechazado' | 'fallo'; mensaje: string | undefined };
 
-type Cuerpo = { ok?: unknown; errores?: Errores };
+// Forma esperada del JSON que devuelve el servicio.
+type Cuerpo = { ok?: unknown; simulado?: unknown; errores?: Errores };
 
 /** Envía la consulta y resume la respuesta en un estado que el formulario sabe mostrar. */
 export async function enviarConsulta(
@@ -50,7 +54,9 @@ export async function enviarConsulta(
   if (status === 429) return { estado: 'limite' };
   if (cuerpo === null) return { estado: 'no_disponible' };
 
-  if (status === 200 && cuerpo.ok === true) return { estado: 'exito' };
+  if (status === 200 && cuerpo.ok === true) {
+    return { estado: 'exito', ...(cuerpo.simulado === true && { simulado: true as const }) };
+  }
   if (status === 400 && cuerpo.errores) return { estado: 'validacion', errores: cuerpo.errores };
   if (status === 403) return { estado: 'rechazado', mensaje: cuerpo.errores?.['general'] };
   if (status === 502 && cuerpo.errores?.['general']) {

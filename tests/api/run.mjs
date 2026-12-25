@@ -1,8 +1,11 @@
+// Pruebas de la API con Newman, que ejecuta las colecciones de Postman.
+
 import newman from 'newman';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
 const detener = await iniciarVistaPrevia();
 
+// Ejecuta una colección e informa si pasó.
 const correr = (nombre) =>
   new Promise((listo) => {
     newman.run(

@@ -1,13 +1,27 @@
+// Metadatos para buscadores (SEO) y datos estructurados del Estudio.
+
 import { esNumeroDeEjemplo } from './presentacion';
 import { normalizarTelefono } from './whatsapp';
 
-export type Pagina = { titulo?: string; descripcion: string; ruta: string; imagen?: string };
+/** Datos de una página y del sitio de los que salen los metadatos. */
+export type Pagina = {
+  titulo?: string;
+  // Acompaña al nombre del Estudio en el título de la portada.
+  lema?: string;
+  descripcion: string;
+  ruta: string;
+  imagen?: string;
+  imagenAlt?: string;
+  // Solo en los artículos.
+  articulo?: { publicado: Date; autor?: string | undefined };
+};
 export type Sitio = { url: string; nombre: string };
 export type Metadatos = {
   titulo: string;
   descripcion: string;
   canonica: string;
   openGraph: Record<string, string>;
+  twitter: Record<string, string>;
 };
 export type DatosEstudio = {
   nombre: string;
@@ -19,6 +33,7 @@ export type DatosEstudio = {
   redes: { url: string }[];
 };
 
+// Los buscadores cortan las descripciones largas, así que se recortan por palabra.
 const LARGO_DESCRIPCION = 160;
 
 function recortar(texto: string): string {
@@ -28,13 +43,17 @@ function recortar(texto: string): string {
   return `${corte.slice(0, corte.lastIndexOf(' '))}…`;
 }
 
+// Convierte una ruta interna en dirección completa y rechaza direcciones externas.
 function absoluta(ruta: string, base: string): string {
   if (!/^\/(?![/\\])/.test(ruta)) throw new Error(`La ruta debe ser interna: ${ruta}`);
   return new URL(ruta, base).href;
 }
 
+/** Título, descripción, dirección canónica y etiquetas Open Graph de una página. */
 export function metadatos(pagina: Pagina, sitio: Sitio): Metadatos {
-  const titulo = pagina.titulo ? `${pagina.titulo} | ${sitio.nombre}` : sitio.nombre;
+  const titulo = pagina.titulo
+    ? `${pagina.titulo} | ${sitio.nombre}`
+    : [sitio.nombre, pagina.lema].filter(Boolean).join(' | ');
   const descripcion = recortar(pagina.descripcion);
   const canonica = absoluta(pagina.ruta, sitio.url);
   return {
@@ -45,12 +64,62 @@ export function metadatos(pagina: Pagina, sitio: Sitio): Metadatos {
       'og:title': titulo,
       'og:description': descripcion,
       'og:url': canonica,
-      'og:type': 'website',
+      'og:type': pagina.articulo ? 'article' : 'website',
       'og:locale': 'es_CL',
       'og:site_name': sitio.nombre,
       ...(pagina.imagen && { 'og:image': absoluta(pagina.imagen, sitio.url) }),
+      ...(pagina.imagen && pagina.imagenAlt && { 'og:image:alt': pagina.imagenAlt }),
+      ...(pagina.articulo && { 'article:published_time': dia(pagina.articulo.publicado) }),
+      ...(pagina.articulo?.autor && { 'article:author': pagina.articulo.autor }),
     },
+    // Las demás etiquetas de la tarjeta se toman de Open Graph.
+    twitter: { 'twitter:card': pagina.imagen ? 'summary_large_image' : 'summary' },
   };
+}
+
+const dia = (fecha: Date) => fecha.toISOString().slice(0, 10);
+
+// Nombres de las secciones tal como aparecen en las migas de pan.
+const SECCIONES: Record<string, string> = {
+  areas: 'Áreas',
+  equipo: 'Equipo',
+  articulos: 'Artículos',
+};
+
+/** Nodos schema.org propios de la página: el sitio, sus migas y, si lo es, el artículo. */
+export function grafoDePagina(pagina: Pagina, sitio: Sitio): Record<string, unknown>[] {
+  const nodos: Record<string, unknown>[] = [
+    { '@type': 'WebSite', name: sitio.nombre, url: sitio.url, inLanguage: 'es-CL' },
+  ];
+  if (pagina.ruta === '/' || !pagina.titulo) return nodos;
+  const [seccion, detalle] = pagina.ruta.split('/').filter(Boolean);
+  const pasos = [
+    ['Inicio', '/'],
+    ...(detalle && SECCIONES[seccion!] ? [[SECCIONES[seccion!]!, `/${seccion}`]] : []),
+    [pagina.titulo, pagina.ruta],
+  ];
+  nodos.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: pasos.map(([nombre, ruta], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: nombre,
+      item: absoluta(ruta!, sitio.url),
+    })),
+  });
+  if (pagina.articulo) {
+    const { publicado, autor } = pagina.articulo;
+    nodos.push({
+      '@type': 'Article',
+      headline: pagina.titulo,
+      datePublished: dia(publicado),
+      ...(autor && { author: { '@type': 'Person', name: autor } }),
+      ...(pagina.imagen && { image: absoluta(pagina.imagen, sitio.url) }),
+      publisher: { '@type': 'Organization', name: sitio.nombre },
+      mainEntityOfPage: absoluta(pagina.ruta, sitio.url),
+    });
+  }
+  return nodos;
 }
 
 /** Títulos y descripciones que aparecen en más de una página. */
@@ -64,16 +133,27 @@ export function repetidos(paginas: Metadatos[]): string[] {
   ];
 }
 
+// Un dato pendiente no se publica.
 const definido = (valor: string) =>
   valor.trim() === '' || valor === '[Por definir]' ? undefined : valor;
 
-export function datosEstructurados(estudio: DatosEstudio, url: string): Record<string, unknown> {
-  const domicilio = definido(estudio.domicilio);
-  const datos = {
+/** Ficha schema.org del Estudio, que los buscadores usan para entender la página. */
+export function datosEstructurados(
+  estudio: DatosEstudio,
+  url: string,
+  maqueta: boolean,
+): Record<string, unknown> {
+  const base = {
     '@context': 'https://schema.org',
     '@type': 'LegalService',
     name: estudio.nombre,
     url,
+  };
+  // Los datos de la maqueta son ficticios y no se entregan a los buscadores como reales.
+  if (maqueta) return base;
+  const domicilio = definido(estudio.domicilio);
+  const datos = {
+    ...base,
     legalName: definido(estudio.razonSocial),
     taxID: definido(estudio.rut),
     address: domicilio && {

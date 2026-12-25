@@ -1,3 +1,5 @@
+// Pruebas de las utilidades de texto.
+
 import { describe, expect, it } from 'vitest';
 import { iniciales, sinTildes } from '../../src/lib/texto';
 

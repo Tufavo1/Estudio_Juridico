@@ -1,17 +1,14 @@
 ---
-titulo: 'Área no publicada'
-icono: 'file-text'
-resumen: 'Ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.'
-imagen: '../../assets/contenido/areas/area-no-publicada/imagen.webp'
+titulo: Recursos ante tribunales superiores
+resumen: Preparación y alegato de recursos ante tribunales superiores.
+imagen: ../../assets/contenido/areas/area-no-publicada/imagen.jpg
+icono: file-text
 orden: 4
 publicada: false
 ---
+Perfil de área pendiente de publicar. Describe la revisión de resoluciones y la preparación de recursos y alegatos.
 
-Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.
+## En qué podemos ayudar
 
-## Lorem ipsum
-
-Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.
-
-- Vestibulum id ligula porta felis.
-- Nullam quis risus eget urna mollis.
+- Revisión de la resolución y de sus fundamentos.
+- Preparación del recurso y del alegato.

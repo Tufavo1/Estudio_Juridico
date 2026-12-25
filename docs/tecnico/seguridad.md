@@ -1,40 +1,37 @@
 # Seguridad
 
-Fecha de la revisión: 2026-12-23. Se vuelve a revisar antes de publicar.
+Fecha de la revisión: 2026-12-24. Se vuelve a revisar antes de publicar.
 
 ## Dependencias con avisos
 
-`npm audit` informaba 27 avisos (12 moderados, 14 altos, 1 crítico). Quedan 20 (13 moderados y 7
-altos), sin críticos.
+`npm audit` informaba 27 avisos en la primera revisión y 20 al empezar el ciclo 09. Hoy informa
+**6** (5 altos y 1 moderado) y `npm audit --omit=dev`, que mira lo que usa el sitio, informa **0**.
 
 ### Corregidos con `overrides`
 
-Son dependencias de Newman, que solo se usa en las pruebas. Pasaron las pruebas del servicio.
+| Paquete                              | Versión forzada        | De dónde viene   |
+| ------------------------------------ | ---------------------- | ---------------- |
+| `handlebars`                         | 4.7.10                 | Newman           |
+| `node-forge`                         | 1.4.5                  | Newman           |
+| `lodash`                             | 4.18.1                 | Newman           |
+| `underscore`                         | 1.13.9                 | Newman           |
+| `flatted`                            | 3.4.4, en `uvm`        | Newman           |
+| `qs`, `uuid`, `jose`                 | 6.17.2, 11.1.1, 4.15.9 | Newman           |
+| `semver`                             | 7.8.6                  | Newman y otros   |
+| `css-select`, `css-what`, `domutils` | 7.0.0, 8.1.0, 4.1.2    | `astro` → `svgo` |
 
-| Paquete      | Versión forzada | Aviso más grave |
-| ------------ | --------------- | --------------- |
-| `handlebars` | 4.7.10          | Crítico         |
-| `node-forge` | 1.4.5           | Alto            |
-| `lodash`     | 4.18.1          | Alto            |
-| `underscore` | 1.13.9          | Alto            |
-| `flatted`    | 3.4.4, en `uvm` | Alto            |
+`css-select` 7 está fuera del rango que declara `svgo`. Lo cubre `tests/unit/svgo.test.ts`, y el
+optimizador de SVG de Astro no está activado. Los `overrides` se quitan cuando las dependencias
+directas traigan versiones corregidas.
 
-### Altos que quedan
+### Los que quedan
 
-| Paquete                                                              | De dónde viene                  | Llega al sitio publicado | Explotable aquí                                                    | Por qué no se fuerza                                                               |
-| -------------------------------------------------------------------- | ------------------------------- | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `domutils`, `css-select`                                             | `astro` → `svgo`                | No                       | No. El optimizador de SVG de Astro no está activado                | La versión corregida cambia de mayor y ninguna prueba ejercitaría ese código       |
-| `@faker-js/faker`                                                    | `newman` → `postman-collection` | No                       | No. Requiere una plantilla maliciosa y las colecciones son propias | `postman-collection` fija la versión 5, y la corregida es la 10, con otra interfaz |
-| `newman`, `postman-collection`, `postman-runtime`, `postman-sandbox` | Herramienta de pruebas          | No                       | No. Solo corre contra `127.0.0.1`                                  | Aparecen por los anteriores. La única corrección ofrecida es volver a Newman 4     |
+`@faker-js/faker` (alto) y `csv-parse` (moderado) y los paquetes de Newman que los incluyen. Solo
+se usan en las pruebas, contra `127.0.0.1` y con colecciones propias. No se fuerzan porque las
+versiones corregidas cambian la interfaz que Newman usa.
 
-Los moderados vienen de las mismas dos cadenas, `svgo` y Newman. `astro` y sus integraciones
-aparecen en la lista por `svgo`.
-
-No se debe ejecutar `npm audit fix --force`. Se comprobó el 2026-12-23: baja `astro` a 5.15.9,
-`@astrojs/cloudflare` a 13.1.1 (pide Astro 6) y `newman` a 4.6.1, y deja el árbol incoherente.
-Con las dependencias restauradas, `astro` 7.5.3, `@astrojs/cloudflare` 15.0.0, `@astrojs/react` 7.1.11
-y `newman` 6.2.3 son las últimas de su versión mayor, así que no hay actualización menor que cierre
-los avisos restantes.
+No se debe ejecutar `npm audit fix --force`. Se comprobó el 2026-12-23: bajaba `astro`,
+`@astrojs/cloudflare` y `newman` a versiones mayores anteriores y dejaba el árbol incoherente.
 
 ## Indexación y rastreadores
 
@@ -70,14 +67,103 @@ los avisos restantes.
 
 ## Claves
 
-`npm run secretos` revisa los archivos versionados y el historial. No reemplaza a `gitleaks`, que
+`npm run secretos` revisa los archivos versionados y el historial, incluidas las claves de Resend.
+La clave y el correo de destino son secretos del Worker y no están en el repositorio. No reemplaza a `gitleaks`, que
 no estaba instalado.
 
 ## Controles comprobados
 
-- Entradas hostiles al servicio de contacto y rutas con `../`: `tests/e2e/seguridad.test.mjs`.
-- La compilación no lleva mapas de código, rutas locales, comentarios propios, contenido oculto ni
-  metadatos en las imágenes: `tests/e2e/salida.test.mjs`.
+| Control                                                            | Prueba                                                                       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Solo POST, y el origen debe ser el mismo sitio                     | `tests/e2e/seguridad.test.mjs`, `tests/unit/contacto-servicio.test.ts`       |
+| Solo `application/json` y hasta 10 KB, leídos por partes           | `tests/unit/contacto-procesar.test.ts`, `tests/e2e/seguridad.test.mjs`       |
+| Campo trampa: se descarta sin enviar                               | `tests/unit/contacto-procesar.test.ts`, `tests/unit/contacto-resend.test.ts` |
+| Validación estricta, sin caracteres de control en nombre ni correo | `tests/unit/contacto-esquema.test.ts`, `tests/e2e/seguridad.test.mjs`        |
+| Tiempo máximo de 5 s para verificar y enviar                       | `tests/unit/contacto-procesar.test.ts`, `tests/unit/contacto-resend.test.ts` |
+| Los registros no llevan datos de la consulta                       | `tests/e2e/registros.test.mjs`                                               |
+| Destinatario y remitente fijos; correo solo en texto plano         | `tests/unit/contacto-resend.test.ts`                                         |
+| El mapa solo acepta direcciones de Google Maps                     | `tests/unit/contenido-esquemas.test.ts`                                      |
+| Encabezados en páginas, recursos y 404                             | `tests/e2e/seguridad-sitio.test.mjs`                                         |
+| Sin panel, muestra, configuración ni mapas de código               | `tests/e2e/seguridad-sitio.test.mjs`, `postman/humo.postman_collection.json` |
+| Compilación sin rutas locales, comentarios ni contenido oculto     | `tests/e2e/salida.test.mjs`                                                  |
+
+## Diagnóstico del ciclo 09
+
+Fecha: 2026-12-24. Autorizado por el propietario. Las superficies y los controles están en el
+[diagrama A3](diagramas/a3-datos-y-confianza.svg).
+
+**Alcance.** Solo instancias propias en `127.0.0.1`, en modo simulado: la compilación de
+producción en vista previa (puerto 4471) y un `astro dev` (4472). El servidor de desarrollo del
+propietario solo se identificó por su puerto. No se probó nada publicado, ni denegación de
+servicio ni fuerza bruta. No aplican hoy: autenticación, sesiones, SQL, carga de archivos, IDOR,
+Bootstrap ni cookies, porque el sitio no los tiene.
+
+### Herramientas
+
+| Herramienta | Versión y resumen de la imagen (sha256) | Qué se hizo                                                                                                              | Resultado                                       |
+| ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Nmap        | 7.92                                    | `-sT -sV` en 4471 y 4472; `-sT` en 4321; `ss`                                                                            | Escuchan solo en 127.0.0.1                      |
+| `npm audit` | npm del proyecto                        | Completo y `--omit=dev`                                                                                                  | 20 al empezar el ciclo, 6 hoy; 0 sin desarrollo |
+| Gitleaks    | 8.30.1, `c00b6bd0aeb3`                  | 120 commits y 540 archivos (sin `Documentacion/`)                                                                        | Sin hallazgos, igual que `npm run secretos`     |
+| Semgrep     | 1.189.0, `2408c330d17e`                 | `p/javascript`, `p/typescript`, `p/owasp-top-ten`; 107 reglas, 153 archivos; la carpeta `tests/` queda fuera por omisión | 0 hallazgos                                     |
+| ZAP         | 2.17.1, `d0fa70b1d435`                  | Pasivo en las dos instancias; activo en la vista previa, máximo 10 minutos, 2 hilos, con `/api/contacto`                 | Ver alertas                                     |
+
+Los informes en bruto quedan en `reports/seguridad/`, que no se versiona.
+
+### Alertas de ZAP
+
+| Alerta                                                    | Dónde                                 | Clasificación                         | Motivo                                                                        |
+| --------------------------------------------------------- | ------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| Sin fichas anti-CSRF (CWE-352)                            | `/contacto`                           | Falso positivo                        | No hay sesión ni cookies; el servicio exige el mismo origen y JSON            |
+| Sin CSP, `X-Frame-Options` y `nosniff` (CWE-693, 1021)    | Solo `astro dev`                      | Falso positivo                        | La vista previa de producción los envía; desarrollo escucha solo en 127.0.0.1 |
+| Correo en la URL (CWE-598), informativa                   | `/muestra`, solo desarrollo           | Confirmado, informativo, sin corregir | El formulario de ejemplo del catálogo no declara `method`; no se publica      |
+| Atributo controlable por el usuario (CWE-20), informativa | `/muestra`, `/contacto` en desarrollo | Falso positivo                        | Las páginas publicadas son estáticas y no reflejan parámetros                 |
+| Comentarios y aplicación moderna, informativas            | Solo desarrollo                       | Falso positivo                        | Código de Vite y del panel                                                    |
+
+El escaneo activo no informó fallos de inyección.
+
+### SEC-001: con el correo real no se verifica a la persona
+
+Severidad **media** una vez publicado con claves y sin Access; hoy no es explotable porque no hay
+nada publicado. Confirmado en el código (CWE-799, control insuficiente de la frecuencia de
+interacción, y CWE-804, verificación humana adivinable): con las dos claves y `maqueta: true` se usa
+el verificador simulado, cuyo pase viaja en el HTML, y el origen lo puede escribir cualquier
+programa. Demostrado contra un Resend falso: 120 solicitudes seguidas produjeron 120 envíos, más
+que la cuota diaria. No hay exposición de datos, y el destinatario y el remitente son fijos.
+Causa: la maqueta todavía no tiene Turnstile (requiere la cuenta del propietario). Ver
+[decisión 0004](decisiones/0004-correo-con-resend.md).
+
+### Límite de solicitudes
+
+No está implementado. Severidad **media** con el correo real activo (mismo abuso que SEC-001) y
+baja sin él. El plan gratuito de Cloudflare ofrece **una sola regla** de límite por zona, contando
+por IP, con ventana de 10 s y bloqueo de 10 s
+([documentación](https://developers.cloudflare.com/waf/rate-limiting-rules/), consultada el
+2026-12-24). Frena ráfagas, pero no protege la cuota diaria de 100 correos, y se comparte con el
+resto de `dinovance.cl`.
+
+### STRIDE
+
+| Amenaza                  | En este sitio                          | Control o estado                                                |
+| ------------------------ | -------------------------------------- | --------------------------------------------------------------- |
+| Suplantación             | Un programa imita al formulario        | Origen y campo trampa; verificación simulada (SEC-001)          |
+| Manipulación             | Entradas hostiles, contenido del panel | Validación estricta; el panel no se publica                     |
+| Repudio                  | No se puede probar quién escribió      | Registro sin datos personales, por decisión                     |
+| Divulgación              | Datos de la consulta, claves           | No se guarda ni se registra; secretos fuera del repositorio     |
+| Denegación de servicio   | Agotar cuota y bandeja                 | Pendiente: Access, Turnstile y límite. No se probó carga hostil |
+| Elevación de privilegios | Panel de edición                       | Solo existe en desarrollo                                       |
+
+### Riesgos pendientes del propietario
+
+- SEC-001 y el límite de solicitudes: activar Access antes de poner las claves.
+- Dependencias de Newman con avisos, solo en pruebas.
+- Informativo: el nombre admite los separadores Unicode U+2028 y U+2029, que no son saltos de línea
+  en el correo. No se probó contra Resend real.
+
+### Solo se puede evaluar publicado
+
+TLS y redirección a HTTPS, encabezados que agregue Cloudflare, Access, límite de solicitudes, envío
+real por Resend, registros de la plataforma y un nuevo escaneo pasivo sobre el subdominio.
 
 ## Respuestas que genera la infraestructura
 
@@ -101,15 +187,22 @@ Nunca se muestra un mensaje de éxito si el envío falló.
 ## Almacenamiento del navegador
 
 El sitio no instala cookies. La única excepción es la clave `preferencias-accesibilidad` de
-`localStorage`, que guarda las elecciones del panel de accesibilidad solo si la persona cambia algo,
-sin datos personales, y se borra con Restablecer. Lo comprueban `paginas.test.mjs` y
+`localStorage`, que guarda las elecciones del menú de accesibilidad solo si la persona cambia algo,
+sin datos personales, y se borra con "Volver a lo normal". Lo comprueban `paginas.test.mjs` y
 `preferencias.test.mjs`. El script que la aplica es un archivo de `public/`, permitido por
 `script-src 'self'`.
+
+El mapa y los videos se cargan solo al hacer clic. Desde el 2026-12-24 el recuadro no muestra el
+aviso de conexión, por decisión del propietario: la explicación queda en `/privacidad`, en "Cookies y
+almacenamiento" y "Contenido de terceros". Debe revisarlo quien revise el texto jurídico.
 
 ## Límites
 
 - Las pruebas dinámicas se hacen contra la vista previa local. `OPTIONS` lo responde esa vista
   previa antes de llegar al código del sitio, con encabezados CORS que en Cloudflare no pone el
   Worker. Se debe repetir la revisión sobre la vista previa publicada.
-- La integración continua está escrita y con sintaxis YAML válida, pero no se ha ejecutado.
-- Falta el límite de solicitudes, que se configura en Cloudflare.
+- La integración continua (flujo `Calidad`) corrió con éxito en un push a `main` (2026-12-23) y en
+  la solicitud del ciclo 08 (2026-12-24). No ha corrido sobre los cambios del ciclo 09.
+- Falta el límite de solicitudes, que se configura en Cloudflare. Con envío real, un robot puede
+  agotar la cuota diaria de correo; se mitiga con Cloudflare Access
+  ([decisión 0004](decisiones/0004-correo-con-resend.md)).

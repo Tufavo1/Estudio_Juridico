@@ -1,3 +1,5 @@
+// Pruebas del formulario de contacto en el navegador.
+
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { Browser, By, Key, logging, until } from 'selenium-webdriver';
@@ -29,13 +31,16 @@ const RED = {
     "Promise.resolve(new Response(JSON.stringify({ ok: false, errores: { general: 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.' } }), { status: 502 }))",
   rechazo:
     "Promise.resolve(new Response(JSON.stringify({ ok: false, errores: { general: 'No pudimos verificar tu envío. Intenta de nuevo.' } }), { status: 403 }))",
+  enviado: 'Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }))',
   rara: "Promise.resolve(new Response('<html>', { status: 500 }))",
+  caido: "Promise.resolve(new Response('<html>', { status: 503 }))",
   limite: "Promise.resolve(new Response('<html>', { status: 429 }))",
   larga: "Promise.resolve(new Response('', { status: 413 }))",
   lenta:
     "new Promise((_, no) => opciones.signal.addEventListener('abort', () => no(opciones.signal.reason)))",
 };
 
+// Los mismos casos en cada navegador.
 for (const navegador of NAVEGADORES) {
   describe(`Formulario en ${navegador}`, () => {
     let driver;
@@ -48,6 +53,7 @@ for (const navegador of NAVEGADORES) {
       await driver.get(PAGINA);
     });
 
+    // Ayudantes para pulsar, simular la red, completar y esperar el resultado.
     const el = (selector) => driver.findElement(By.css(selector));
     const js = (codigo, ...valores) => driver.executeScript(codigo, ...valores);
     const pulsar = async (selector) => {
@@ -120,7 +126,62 @@ for (const navegador of NAVEGADORES) {
           .map((p) => p.textContent).join(' ');`);
       assert.match(texto, /no crea una relación abogado-cliente/);
       assert.match(texto, /No incluyas detalles privados/);
-      assert.match(texto, /tu consulta se revisa, pero no llega al Estudio ni se guarda/);
+      // El aviso debe ser cierto con el envío activo y sin él.
+      assert.match(
+        texto.replace(/\s+/g, ' '),
+        /Si el envío está activo, la consulta la recibe Dinovance, que desarrolla el sitio, y no el Estudio/,
+      );
+    });
+
+    it('dice al empezar qué hay que completar, y el grupo de contacto lo conserva', async () => {
+      const [primero, leyenda, descripcion] = await js(`
+        const grupo = document.querySelector('#formulario-contacto fieldset');
+        const id = grupo.getAttribute('aria-describedby');
+        return [document.querySelector('#formulario-contacto p')?.textContent.trim(),
+          grupo.querySelector('legend').textContent.trim(),
+          id && document.getElementById(id).textContent.trim()];`);
+      const frase =
+        'Completa todos los campos. Para responderte basta con un correo o un teléfono.';
+      assert.equal(primero.replace(/\s+/g, ' '), frase);
+      assert.equal(descripcion.replace(/\s+/g, ' '), frase);
+      assert.equal(leyenda, 'Cómo responderte: correo o teléfono');
+    });
+
+    it('al corregir un campo se retira su error, sin mover el foco ni tocar los demás', async () => {
+      await pulsar('#enviar');
+      await resultado(/Revisa/);
+      const lineas = () =>
+        js(
+          "return [...document.querySelectorAll('#resultado-formulario li a')].map((a) => a.hash)",
+        );
+      const visible = (id) => el(`#campo-${id}-error`).isDisplayed();
+      const invalido = (id) => el(`#campo-${id}`).getAttribute('aria-invalid');
+      const antes = await lineas();
+      assert.ok(antes.includes('#campo-nombre') && antes.includes('#campo-correo'));
+
+      await el('#campo-nombre').sendKeys('Pe');
+      assert.equal(await visible('nombre'), false);
+      assert.equal(await invalido('nombre'), null);
+      assert.equal((await lineas()).includes('#campo-nombre'), false);
+      assert.equal(await enfocado(), 'campo-nombre');
+      assert.equal(await visible('mensaje'), true);
+      assert.equal(await invalido('mensaje'), 'true');
+      assert.doesNotMatch(
+        (await el('#campo-nombre').getAttribute('aria-describedby')) ?? '',
+        /-error/,
+      );
+
+      // El error del par se quita al escribir en cualquiera de los dos.
+      await el('#campo-telefono').sendKeys('9');
+      assert.equal(await visible('contacto'), false);
+      assert.equal(await invalido('correo'), null);
+      assert.equal(await invalido('telefono'), null);
+
+      await pulsar('#campo-tipo option[value="familia"]');
+      await el('#campo-mensaje').sendKeys('a');
+      await pulsar('#campo-consentimiento');
+      assert.deepEqual(await lineas(), []);
+      assert.equal(await (await el('#resultado-formulario')).getText(), '');
     });
 
     it('ayuda a escribir y esconde el campo trampa', async () => {
@@ -177,6 +238,15 @@ for (const navegador of NAVEGADORES) {
       await sinProblemas();
     });
 
+    it('un envío que sale de verdad no dice que sea una simulación', async () => {
+      await completar();
+      await simular('enviado');
+      await pulsar('#enviar');
+      const texto = await resultado(/Recibimos tu consulta/);
+      assert.doesNotMatch(texto, /simulación/);
+      assert.match(texto, /Te responderemos con los datos que dejaste/);
+    });
+
     it('PE-12 un envío válido confirma la simulación y limpia el formulario', async () => {
       await completar();
       await pulsar('#enviar');
@@ -211,6 +281,7 @@ for (const navegador of NAVEGADORES) {
       ['fallo', /No pudimos enviar tu consulta/],
       ['rechazo', /No pudimos verificar/],
       ['rara', /servicio no está disponible/],
+      ['caido', /servicio no está disponible/],
       ['limite', /demasiadas solicitudes/],
       ['larga', /demasiado largo/],
       ['lenta', /tardó demasiado/],
@@ -231,6 +302,17 @@ for (const navegador of NAVEGADORES) {
       });
     }
 
+    it('tras un 503 se puede reintentar sin escribir de nuevo', async () => {
+      await completar();
+      await simular('caido');
+      await pulsar('#enviar');
+      await resultado(/servicio no está disponible/);
+      await simular('enviado');
+      await pulsar('#enviar');
+      await resultado(/Recibimos tu consulta/);
+      assert.equal(await js('return window.envios'), 1);
+    });
+
     it('PE-27 la política de privacidad abre desde el formulario sin perder lo escrito', async () => {
       await el('#campo-nombre').sendKeys('Persona');
       const original = await driver.getWindowHandle();
@@ -245,6 +327,7 @@ for (const navegador of NAVEGADORES) {
     });
   });
 
+  // Sin JavaScript queda el aviso con la alternativa.
   describe(`Formulario sin JavaScript en ${navegador}`, () => {
     let driver;
     before(async () => {
@@ -263,6 +346,7 @@ for (const navegador of NAVEGADORES) {
   });
 }
 
+// El envío no viola la política de contenido (CSP).
 describe('Formulario y política de contenido', () => {
   let driver;
   before(async () => {

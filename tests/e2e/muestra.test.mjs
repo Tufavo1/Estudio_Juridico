@@ -1,18 +1,29 @@
+// Pruebas del catálogo de componentes, que solo existe en desarrollo.
+
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { By, Key, until } from 'selenium-webdriver';
 import { probarPagina } from '../helpers/comunes.mjs';
+import { crearCopia } from '../helpers/copia.mjs';
 import { abrirNavegador, fijarTamano, NAVEGADORES } from '../helpers/navegador.mjs';
 import { iniciarDesarrollo, URL_DESARROLLO } from '../helpers/servidor.mjs';
 
 const MUESTRA = `${URL_DESARROLLO}/muestra`;
 
+// Corre sobre una copia: cada vista previa que arranca en el repositorio reescribe
+// `src/generado`, y el servidor de desarrollo de esa misma carpeta recarga la página.
+let copia;
 let detener;
 before(async () => {
-  detener = await iniciarDesarrollo();
+  copia = crearCopia();
+  detener = await iniciarDesarrollo({ raiz: copia.raiz });
 });
-after(() => detener?.());
+after(() => {
+  detener?.();
+  copia?.eliminar();
+});
 
+// Las mismas comprobaciones en cada navegador.
 for (const navegador of NAVEGADORES) {
   describe(`Muestra de componentes en ${navegador}`, () => {
     let driver;
@@ -22,6 +33,29 @@ for (const navegador of NAVEGADORES) {
     after(() => driver?.quit());
 
     probarPagina(() => driver, MUESTRA);
+
+    it('explica para qué sirve y describe cada sección desde un índice', async () => {
+      await driver.get(MUESTRA);
+      assert.equal(
+        await driver.findElement(By.css('h1')).getText(),
+        'Catálogo de piezas del sitio',
+      );
+      const texto = await driver.findElement(By.css('main')).getText();
+      assert.match(texto, /No es una página para visitantes y no existe en el sitio publicado/);
+      const [destinos, secciones] = await driver.executeScript(`
+        const enlaces = [...document.querySelectorAll('nav[aria-label="Secciones del catálogo"] a')];
+        const secciones = [...document.querySelectorAll('main section')];
+        return [
+          enlaces.map((a) => a.hash.slice(1)),
+          secciones.map((s) => [s.getAttribute('aria-labelledby'), s.querySelector('h2 + p')?.textContent.trim() ?? '']),
+        ];`);
+      assert.ok(secciones.length >= 8);
+      assert.deepEqual(
+        destinos,
+        secciones.map(([id]) => id),
+      );
+      for (const [id, frase] of secciones) assert.ok(frase.length > 20, `${id}: sin explicación`);
+    });
 
     for (const [requisito, nombre, texto, origen] of [
       ['RF-12', 'el video', 'Ver video', 'https://www.youtube-nocookie.com/embed/'],
@@ -71,8 +105,11 @@ for (const navegador of NAVEGADORES) {
     it('RF-07 no muestra contenido oculto ni en borrador', async () => {
       await driver.get(MUESTRA);
       const fuente = await driver.getPageSource();
-      assert.doesNotMatch(fuente, /Socio C|socio-c|no publicada|en borrador/);
-      assert.match(fuente, /Socio A/);
+      assert.doesNotMatch(
+        fuente,
+        /Bruno Ejemplo Lagos|socio-c|Recursos ante tribunales superiores|Cómo es un juicio oral/,
+      );
+      assert.match(fuente, /Tomás Ejemplo Rivas/);
     });
   });
 }

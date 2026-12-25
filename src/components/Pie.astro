@@ -1,6 +1,9 @@
 ---
+// Pie de página con datos legales, áreas, contacto y enlaces legales.
+
 import { obtenerAjustes, obtenerContenido, obtenerWhatsapp } from '../datos';
 
+// Listas de rótulo y valor que se dibujan en cada columna.
 const ajustes = await obtenerAjustes();
 const { areas } = await obtenerContenido();
 const whatsapp = await obtenerWhatsapp();
@@ -9,9 +12,9 @@ const legales = [
   ['RUT', ajustes.rut],
   ['Domicilio', ajustes.domicilio],
 ];
+// El domicilio ya va con los datos legales y no se repite aquí.
 const contacto = [
   ['Horario', ajustes.horario],
-  ['Dirección', ajustes.domicilio],
   ['Correo', ajustes.correo],
 ];
 const legal = [
@@ -19,26 +22,31 @@ const legal = [
   ['Cookies', '/privacidad#cookies'],
   ['Aviso legal', '/aviso-legal'],
 ];
+// Se evalúa al compilar: las páginas son archivos.
+const anio = new Date().getFullYear();
 const enlace = 'min-h-toque flex items-center underline underline-offset-4';
 ---
 
-<footer class="sobre-inverso bg-superficie-inversa text-texto-inverso pt-seccion pb-flotante">
+{/* Cuatro columnas que se apilan cuando falta ancho, y la línea de derechos. */}
+<footer class="sobre-inverso bg-accion-activa text-texto-inverso pt-seccion pb-flotante">
   <div class="pagina grid grid-cols-1 gap-x-8 gap-y-10 @sm:grid-cols-2 @lg:grid-cols-4">
     <div>
-      <h2 class="etiqueta font-sans">Estudio</h2>
-      <p class="text-titulo-3 mt-3 font-serif">{ajustes.nombre}</p>
+      <p class="font-semibold">Estudio</p>
+      <p class="text-bajada mt-3 font-serif font-semibold">{ajustes.nombre}</p>
       <dl class="text-menor mt-4 grid gap-2">
         {legales.map(([rotulo, valor]) => (
           <div class="flex flex-wrap gap-x-2">
             <dt class="text-texto-inverso-suave">{rotulo}:</dt>
-            <dd>{valor}</dd>
+            <dd>
+              {rotulo === 'Domicilio' ? <address class="not-italic">{valor}</address> : valor}
+            </dd>
           </div>
         ))}
       </dl>
     </div>
     {areas.length > 0 && (
       <nav aria-label="Áreas de práctica en el pie">
-        <h2 class="etiqueta font-sans">Áreas</h2>
+        <p class="font-semibold">Áreas</p>
         <ul class="text-menor mt-3">
           {areas.map(({ id, data }) => (
             <li>
@@ -51,15 +59,19 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
       </nav>
     )}
     <div>
-      <h2 class="etiqueta font-sans">Contacto</h2>
+      <p class="font-semibold">Contacto</p>
       <dl class="text-menor mt-3 grid gap-2">
         {contacto.map(([rotulo, valor]) => (
           <div class="flex flex-wrap gap-x-2">
             <dt class="text-texto-inverso-suave">{rotulo}:</dt>
-            <dd>{valor}</dd>
+            {/* El correo es una sola palabra: con el texto ampliado debe poder partirse. */}
+            <dd class:list={[rotulo === 'Correo' && 'break-all']}>{valor}</dd>
           </div>
         ))}
       </dl>
+      <a href="/contacto" class={`${enlace} text-menor mt-2`}>
+        Formulario de contacto
+      </a>
       {whatsapp && (
         <a href={whatsapp.enlace} class={`${enlace} text-menor mt-2`}>
           Escríbenos por WhatsApp
@@ -67,7 +79,7 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
       )}
     </div>
     <nav aria-label="Información legal">
-      <h2 class="etiqueta font-sans">Legal</h2>
+      <p class="font-semibold">Legal</p>
       <ul class="text-menor mt-3">
         {legal.map(([texto, href]) => (
           <li>
@@ -77,9 +89,16 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        class={`a11y-boton ${enlace} text-menor cursor-pointer text-left`}
+        popovertarget="accesibilidad-panel"
+      >
+        Opciones de accesibilidad
+      </button>
     </nav>
   </div>
   <p class="pagina text-menor text-texto-inverso-suave mt-12">
-    © 2026 {ajustes.nombre}. Todos los derechos reservados. Sitio desarrollado por Dinovance
+    © {anio} Dinovance. Todos los derechos reservados. Sitio desarrollado por Dinovance
   </p>
 </footer>

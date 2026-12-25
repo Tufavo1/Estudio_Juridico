@@ -1,3 +1,5 @@
+// Colecciones de contenido de Astro: de qué archivos se lee cada una y con qué esquema se valida.
+
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { exigirCuerpo } from './lib/contenido/cuerpo';
@@ -18,6 +20,7 @@ const archivos = (carpeta: string, extension: 'md' | 'yaml') =>
     generateId: ({ entry }) => entry.replace(/\.\w+$/, ''),
   });
 
+// Las entradas publicadas deben tener texto y todas cumplir su esquema, o la compilación falla.
 export const collections = {
   areas: defineCollection({
     loader: exigirCuerpo(archivos('areas', 'md'), (d) => d['publicada'] === true),

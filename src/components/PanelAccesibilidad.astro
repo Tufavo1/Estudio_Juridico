@@ -1,174 +1,184 @@
 ---
-import cerrar from 'lucide-static/icons/x.svg?raw';
-import icono from 'lucide-static/icons/accessibility.svg?raw';
-import Boton from './Boton.astro';
+// Menú de accesibilidad: tamaño del texto, contraste y lectura fácil.
 
-// Opciones del panel. Los valores coinciden con src/lib/accesibilidad.ts.
-const tamanos = ['100', '125', '150', '175'];
+import marca from 'lucide-static/icons/check.svg?raw';
+
+// Menú corto y no modal: el cambio se ve en la página al instante. Los valores coinciden con
+// src/lib/accesibilidad.ts.
+// Opciones de tipo encendido o apagado que se dibujan como botones.
 const interruptores = [
-  { nombre: 'contraste', valor: 'alto', texto: 'Alto contraste' },
+  { id: 'contraste', texto: 'Más contraste', ayuda: 'Colores más marcados, para leer mejor.' },
   {
-    nombre: 'espaciado',
-    valor: 'lectura',
-    texto: 'Espaciado de lectura',
-    ayuda: 'Más espacio entre líneas, párrafos, palabras y letras.',
+    id: 'lectura',
+    texto: 'Lectura fácil',
+    ayuda: 'Más espacio, enlaces subrayados y sin movimiento.',
   },
-  { nombre: 'subrayado', valor: 'enlaces', texto: 'Subrayar enlaces' },
-  { nombre: 'animaciones', valor: 'detenidas', texto: 'Detener animaciones' },
-  { nombre: 'foco', valor: 'fuerte', texto: 'Foco más visible' },
 ];
+const control = 'min-h-toque border-borde-control rounded-control cursor-pointer border px-3';
 ---
 
+{/* El menú se abre con los botones de la barra y del pie (popovertarget). */}
 <aside aria-label="Preferencias de accesibilidad">
-  <button
-    type="button"
-    id="accesibilidad-abrir"
-    class="a11y-boton bg-superficie text-accion border-borde-control rounded-redondo shadow-flotante fixed bottom-4 left-4 z-40 size-11 items-center justify-center border"
-    aria-haspopup="dialog"
-    aria-expanded="false"
-    aria-controls="accesibilidad-panel"
+  <div
+    id="accesibilidad-panel"
+    popover
+    role="dialog"
+    aria-label="Accesibilidad"
+    class="a11y-panel bg-superficie text-texto border-borde rounded-panel shadow-flotante border"
   >
-    <span aria-hidden="true" set:html={icono} />
-    <span class="sr-only">Accesibilidad</span>
-  </button>
+    <div class="grid gap-4 p-3 @sm:p-4">
+      {/* Tamaño del texto en pasos, con el valor actual anunciado al cambiar. */}
+      <div role="group" aria-labelledby="accesibilidad-tamano-titulo" class="grid gap-2">
+        <p id="accesibilidad-tamano-titulo" class="font-medium">
+          Tamaño del texto
+        </p>
+        {/* En angosto la palabra va en su propia línea: junto a los botones se partiría. */}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            id="accesibilidad-achicar"
+            class:list={[control, 'min-w-11 whitespace-nowrap']}
+            aria-label="Achicar el texto"
+          >
+            A−
+          </button>
+          <output
+            id="accesibilidad-tamano"
+            aria-live="polite"
+            class="order-first w-full text-center @sm:order-none @sm:w-auto"
+          >
+            Normal
+          </output>
+          <button
+            type="button"
+            id="accesibilidad-agrandar"
+            class:list={[control, 'min-w-11 whitespace-nowrap']}
+            aria-label="Agrandar el texto"
+          >
+            A+
+          </button>
+        </div>
+      </div>
 
-  <dialog id="accesibilidad-panel" class="a11y-panel" aria-labelledby="accesibilidad-titulo">
-    <div class="grid gap-6 p-5">
-      <div class="flex items-center justify-between gap-4">
-        <h2 id="accesibilidad-titulo" class="text-titulo-3">
-          Accesibilidad
-        </h2>
+      {/* Contraste y lectura fácil, con su estado en aria-pressed. */}
+      {interruptores.map(({ id, texto, ayuda }) => (
         <button
           type="button"
-          id="accesibilidad-cerrar"
-          class="min-h-toque border-borde-control rounded-control flex items-center gap-2 border px-3"
+          id={`accesibilidad-${id}`}
+          class:list={[control, 'a11y-interruptor grid gap-1 py-2 text-left']}
+          aria-pressed="false"
+          aria-labelledby={`accesibilidad-${id}-titulo`}
+          aria-describedby={`accesibilidad-${id}-ayuda`}
         >
-          <span aria-hidden="true" set:html={cerrar} />
-          Cerrar
-        </button>
-      </div>
-
-      <fieldset class="grid gap-2">
-        <legend class="font-medium">Tamaño del texto</legend>
-        <div class="flex flex-wrap gap-x-5">
-          {tamanos.map((tamano) => (
-            <label class="min-h-toque flex items-center gap-2">
-              <input
-                type="radio"
-                name="texto"
-                value={tamano}
-                checked={tamano === '100'}
-                class="accent-accion size-5"
-              />
-              {tamano === '100' ? 'Normal' : `${tamano} %`}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset class="grid gap-1">
-        <legend class="font-medium">Lectura y navegación</legend>
-        {interruptores.map(({ nombre, valor, texto, ayuda }) => (
-          <div>
-            <label class="min-h-toque flex items-center gap-3">
-              <input
-                type="checkbox"
-                name={nombre}
-                value={valor}
-                class="accent-accion size-6 shrink-0"
-                aria-describedby={ayuda && `ayuda-${nombre}`}
-              />
+          <span class="flex flex-wrap items-center justify-between gap-x-3">
+            <span id={`accesibilidad-${id}-titulo`} class="font-medium">
               {texto}
-            </label>
-            {ayuda && (
-              <p id={`ayuda-${nombre}`} class="text-menor text-texto-suave pl-9">
-                {ayuda}
-              </p>
-            )}
-          </div>
-        ))}
-      </fieldset>
+            </span>
+            <span class="a11y-estado text-menor items-center gap-1" aria-hidden="true">
+              <span set:html={marca} />
+              Activado
+            </span>
+          </span>
+          <span id={`accesibilidad-${id}-ayuda`} class="text-menor text-texto-suave">
+            {ayuda}
+          </span>
+        </button>
+      ))}
 
-      <div>
-        <Boton variante="secundaria" tipo="button" id="accesibilidad-restablecer">
-          Restablecer
-        </Boton>
-        <p class="text-menor text-texto-suave mt-3">
-          Tus elecciones se guardan solo en este navegador, y solo si cambias algo. Restablecer las
-          borra.
-        </p>
-      </div>
+      {/* Restablecer, visible solo cuando hay algo que deshacer. */}
+      <button
+        type="button"
+        id="accesibilidad-restablecer"
+        class="min-h-toque text-accion cursor-pointer text-left underline"
+        hidden
+      >
+        Volver a lo normal
+      </button>
+      <p class="text-menor text-texto-suave">Se recuerda solo en este navegador.</p>
     </div>
-  </dialog>
+  </div>
 </aside>
 
 <script>
-  import { atraparFoco } from '../lib/dialogo';
-  import { CLAVE, normalizar, OPCIONES, serializar, type Preferencias } from '../lib/accesibilidad';
+  import { CLAVE, normalizar, OPCIONES, serializar } from '../lib/accesibilidad';
 
-  const abrir = document.querySelector<HTMLButtonElement>('#accesibilidad-abrir');
-  const panel = document.querySelector<HTMLDialogElement>('#accesibilidad-panel');
+  // Utilidades para leer los controles y los valores disponibles.
+  const elemento = (id: string) => document.querySelector<HTMLElement>(`#accesibilidad-${id}`)!;
+  const abrir = elemento('abrir');
+  const panel = elemento('panel');
+  const html = document.documentElement;
+  const nombres = Object.keys(OPCIONES) as (keyof typeof OPCIONES)[];
+  const tamanos = [undefined, ...OPCIONES.texto];
+  const palabras = ['Normal', 'Grande', 'Muy grande', 'Máximo'];
+  // «Lectura fácil» reúne estas cuatro preferencias.
+  const lectura = ['espaciado', 'subrayado', 'animaciones', 'foco'] as const;
 
-  if (abrir && panel && typeof panel.showModal === 'function') {
-    const html = document.documentElement;
-    const nombres = Object.keys(OPCIONES) as (keyof typeof OPCIONES)[];
+  // Lo que hay en <html> es la verdad: lo puso el script de public/ o este menú.
+  const actuales = () =>
+    normalizar(JSON.stringify(Object.fromEntries(nombres.map((n) => [n, html.dataset[n]]))));
+  const paso = () => tamanos.indexOf(actuales().texto);
+  const lecturaActiva = () => lectura.every((nombre) => actuales()[nombre] !== undefined);
 
-    // Lo que hay en <html> es la verdad: lo puso el script de public/ o este panel.
-    const actuales = () =>
-      normalizar(JSON.stringify(Object.fromEntries(nombres.map((n) => [n, html.dataset[n]]))));
-
-    const mostrar = () => {
-      const preferencias = actuales();
-      for (const control of panel.querySelectorAll<HTMLInputElement>('input')) {
-        control.checked =
-          control.type === 'radio'
-            ? control.value === (preferencias.texto ?? '100')
-            : preferencias[control.name as keyof Preferencias] === control.value;
-      }
-    };
-
-    // El almacenamiento puede no estar disponible: la preferencia vale igual en esta sesión.
-    const guardar = () => {
-      try {
-        const texto = serializar(actuales());
-        if (texto === null) localStorage.removeItem(CLAVE);
-        else localStorage.setItem(CLAVE, texto);
-      } catch {
-        // Sin almacenamiento no se conserva al recargar, pero nada se rompe.
-      }
-    };
-
-    panel.addEventListener('change', (evento) => {
-      const control = evento.target as HTMLInputElement;
-      const nombre = control.name as keyof typeof OPCIONES;
-      const activo = control.type === 'radio' ? control.value !== '100' : control.checked;
-      if (activo) html.dataset[nombre] = control.value;
-      else delete html.dataset[nombre];
-      guardar();
-    });
-
-    panel.querySelector('#accesibilidad-restablecer')?.addEventListener('click', () => {
-      for (const nombre of nombres) delete html.dataset[nombre];
-      guardar();
-      mostrar();
-    });
-
-    abrir.addEventListener('click', () => {
-      mostrar();
-      panel.showModal();
-      abrir.setAttribute('aria-expanded', 'true');
-      panel.querySelector<HTMLElement>('input')?.focus();
-    });
-    panel.querySelector('#accesibilidad-cerrar')?.addEventListener('click', () => panel.close());
-    // Un clic sobre el fondo, fuera del contenido, cierra.
-    panel.addEventListener('click', (evento) => {
-      if (evento.target === panel) panel.close();
-    });
-    atraparFoco(panel);
-    // Cubre Escape, el botón de cierre y el fondo.
-    panel.addEventListener('close', () => {
-      abrir.setAttribute('aria-expanded', 'false');
-      abrir.focus();
-    });
+  // Refleja en los controles las preferencias que están aplicadas.
+  function mostrar() {
+    const actual = paso();
+    elemento('tamano').textContent = palabras[actual]!;
+    // aria-disabled no quita el foco, a diferencia de disabled.
+    elemento('achicar').setAttribute('aria-disabled', String(actual === 0));
+    elemento('agrandar').setAttribute('aria-disabled', String(actual === tamanos.length - 1));
+    elemento('contraste').setAttribute('aria-pressed', String(actuales().contraste !== undefined));
+    elemento('lectura').setAttribute('aria-pressed', String(lecturaActiva()));
+    elemento('restablecer').hidden = serializar(actuales()) === null;
   }
+
+  // Aplica o quita una preferencia como atributo data-* de <html>.
+  function fijar(nombre: keyof typeof OPCIONES, valor: string | undefined) {
+    if (valor === undefined) delete html.dataset[nombre];
+    else html.dataset[nombre] = valor;
+  }
+
+  // El almacenamiento puede no estar disponible: la preferencia vale igual en esta sesión.
+  function guardar() {
+    try {
+      const texto = serializar(actuales());
+      if (texto === null) localStorage.removeItem(CLAVE);
+      else localStorage.setItem(CLAVE, texto);
+    } catch {
+      // Sin almacenamiento no se conserva al recargar, pero nada se rompe.
+    }
+    mostrar();
+  }
+
+  // Sube o baja un paso de tamaño sin salirse de los límites.
+  function cambiarTamano(salto: number) {
+    const destino = paso() + salto;
+    if (destino < 0 || destino >= tamanos.length) return;
+    fijar('texto', tamanos[destino]);
+    guardar();
+  }
+
+  // Respuesta a cada botón del menú.
+  elemento('achicar').addEventListener('click', () => cambiarTamano(-1));
+  elemento('agrandar').addEventListener('click', () => cambiarTamano(1));
+  elemento('contraste').addEventListener('click', () => {
+    fijar('contraste', actuales().contraste ? undefined : OPCIONES.contraste[0]);
+    guardar();
+  });
+  elemento('lectura').addEventListener('click', () => {
+    const activar = !lecturaActiva();
+    for (const nombre of lectura) fijar(nombre, activar ? OPCIONES[nombre][0] : undefined);
+    guardar();
+  });
+  elemento('restablecer').addEventListener('click', () => {
+    for (const nombre of nombres) fijar(nombre, undefined);
+    guardar();
+    // Este botón se oculta: el foco pasa al primer control que sigue siendo útil.
+    elemento('agrandar').focus();
+  });
+
+  // Al abrir se actualiza el estado y aria-expanded sigue a la apertura y el cierre.
+  panel.addEventListener('beforetoggle', mostrar);
+  panel.addEventListener('toggle', (evento) => {
+    abrir.setAttribute('aria-expanded', String((evento as ToggleEvent).newState === 'open'));
+  });
 </script>

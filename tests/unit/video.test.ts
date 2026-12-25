@@ -1,8 +1,11 @@
+// Pruebas del reconocimiento de enlaces de video.
+
 import { describe, expect, it } from 'vitest';
 import { analizarVideo } from '../../src/lib/video';
 
 const YOUTUBE = 'https://www.youtube-nocookie.com/embed/abcDEF_-123';
 
+// Formatos aceptados y rechazados.
 describe('analizarVideo', () => {
   it.each([
     'https://www.youtube.com/watch?v=abcDEF_-123&t=20',

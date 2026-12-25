@@ -1,3 +1,5 @@
+// Recorridos completos de una persona por el sitio.
+
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { By, until } from 'selenium-webdriver';
@@ -11,9 +13,11 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Lee dónde está la persona y el título de la página.
 const ruta = (driver) => driver.executeScript('return location.pathname + location.hash');
 const titulo = async (driver) => (await driver.findElement(By.css('h1')).getText()).trim();
 
+// Cada recorrido en cada navegador, con y sin JavaScript.
 for (const navegador of NAVEGADORES) {
   for (const sinJavaScript of [false, true]) {
     describe(`Recorridos en ${navegador} ${sinJavaScript ? 'sin' : 'con'} JavaScript`, () => {
@@ -29,13 +33,23 @@ for (const navegador of NAVEGADORES) {
         await elemento.click();
       };
 
+      // La página trae su propia consulta y el botón de la barra lleva a la de contacto.
+      const consultarDesdeLaPagina = async () => {
+        const propia = sinJavaScript ? '#sin-formulario' : '#formulario-contacto';
+        const formulario = await el(`#consulta ${propia}`);
+        // La sección aparece al llegar a ella con el desplazamiento.
+        await js('arguments[0].scrollIntoView({ block: "center" })', formulario);
+        await driver.wait(until.elementIsVisible(formulario), 3000);
+        await pulsar(await el('header .menu-accion a'));
+      };
+
       it('desde la portada se encuentra un área y se llega al formulario de contacto', async () => {
         await fijarTamano(driver, 1280);
         await driver.get(URL_BASE);
         await pulsar(await el('main a[href="/areas/familia"]'));
         assert.equal(await ruta(driver), '/areas/familia');
         assert.match(await titulo(driver), /familia/i);
-        await pulsar(await el('main a[href="/contacto#formulario"]'));
+        await consultarDesdeLaPagina();
         assert.equal(await ruta(driver), '/contacto#formulario');
         assert.match(await titulo(driver), /contacto/i);
         assert.equal(await el('#formulario').isDisplayed(), true);
@@ -55,7 +69,7 @@ for (const navegador of NAVEGADORES) {
         await pulsar(await el('main a[href="/equipo/socia-b"]'));
         assert.equal(await ruta(driver), '/equipo/socia-b');
         assert.ok((await titulo(driver)).length > 0);
-        await pulsar(await el('main a[href="/contacto#formulario"]'));
+        await consultarDesdeLaPagina();
         assert.equal(await ruta(driver), '/contacto#formulario');
       });
 
@@ -66,7 +80,13 @@ for (const navegador of NAVEGADORES) {
           await pulsar(await el('.menu-boton'));
           // El panel entra con una animación breve.
           await driver.wait(until.elementIsVisible(await el('#menu-principal')), 3000);
-          await driver.sleep(300);
+          await driver.wait(
+            () =>
+              driver.executeScript(
+                "return document.querySelector('dialog.menu-panel').getAnimations().length === 0",
+              ),
+            3000,
+          );
         }
         await pulsar(await el('header a[href="/articulos"]'));
         assert.equal(await ruta(driver), '/articulos');
@@ -110,10 +130,15 @@ for (const navegador of NAVEGADORES) {
           await js('localStorage.clear()');
           await driver.navigate().refresh();
           await pulsar(await el('#accesibilidad-abrir'));
-          await js('document.querySelector("input[name=texto][value=\\"150\\"]").click()');
-          await js('document.querySelector("input[name=contraste]").click()');
+          for (const id of ['agrandar', 'agrandar', 'contraste']) {
+            await pulsar(await el(`#accesibilidad-${id}`));
+          }
           await driver.actions().sendKeys('').perform();
-          await pulsar(await el('header a[href="/areas"]'));
+          // Con JavaScript, Áreas es un desplegable.
+          await pulsar(await el('header .areas-boton'));
+          const todas = await el('#submenu-areas a[href="/areas"]');
+          await driver.wait(until.elementIsVisible(todas), 3000);
+          await pulsar(todas);
           assert.equal(await ruta(driver), '/areas');
           assert.equal(await js('return document.documentElement.dataset.texto'), '150');
           assert.equal(await js('return document.documentElement.dataset.contraste'), 'alto');

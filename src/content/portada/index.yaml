@@ -1,34 +1,60 @@
-titulo: 'Lorem ipsum dolor sit amet, consectetur adipiscing'
-bajada: 'Texto de ejemplo. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.'
-nosotros: 'Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.'
-valores: ['Lorem ipsum', 'Dolor sit amet', 'Consectetur elit']
+titulo: Defensa penal y de familia, explicada con claridad
+bajada: >-
+  Somos un estudio de abogados litigantes. Revisamos tus antecedentes y te
+  decimos qué opciones tienes y qué riesgos trae cada una.
+imagenHero: ../../assets/contenido/portada/imagenHero-muestra.jpg
+enfoque:
+  x: 70
+  y: 45
+nosotros: >-
+  Somos un equipo de abogados litigantes. Trabajamos en defensa penal, penal
+  económico y familia. Escuchamos tu caso, revisamos los antecedentes y te
+  explicamos las opciones con sus riesgos.
+valores:
+  - Estrategia
+  - Protección
+  - Claridad
 entrevista:
-  {
-    'titulo': 'Entrevista de ejemplo a un socio',
-    'texto': 'Texto de ejemplo. Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.',
-    'imagen': '../../assets/contenido/portada/entrevista/imagen.webp',
-    'enlace': '/articulos/articulo-de-ejemplo-1',
-  }
+  titulo: 'Entrevista ficticia: cómo llegar preparado a una audiencia'
+  texto: >-
+    Una conversación de ejemplo sobre qué ordenar antes de ir a tribunales y
+    cómo tratar temas sensibles en familia.
+  imagen: ../../assets/contenido/portada/entrevista/imagen.jpg
+  enlace: /articulos/articulo-de-ejemplo-1
 preguntas:
-  [
-    {
-      'pregunta': '¿Pregunta de ejemplo 1: lorem ipsum dolor sit amet?',
-      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
-    },
-    {
-      'pregunta': '¿Pregunta de ejemplo 2: lorem ipsum dolor sit amet?',
-      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
-    },
-    {
-      'pregunta': '¿Pregunta de ejemplo 3: lorem ipsum dolor sit amet?',
-      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
-    },
-    {
-      'pregunta': '¿Pregunta de ejemplo 4: lorem ipsum dolor sit amet?',
-      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
-    },
-    {
-      'pregunta': '¿Pregunta de ejemplo 5: lorem ipsum dolor sit amet?',
-      'respuesta': 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.',
-    },
-  ]
+  - pregunta: ¿Qué hago si recibo una citación?
+    respuesta: >-
+      Léela con calma y anota la fecha, la hora y quién la envía. No la ignores.
+      Antes de declarar, conversa con un abogado para saber en qué calidad te
+      citan y cuáles son tus derechos.
+  - pregunta: ¿Qué llevo a la primera reunión?
+    respuesta: >-
+      Las citaciones, resoluciones o cartas que hayas recibido, contratos o
+      mensajes relacionados y una línea de tiempo breve con los hechos. Si no
+      tienes todo, lleva lo que puedas.
+  - pregunta: ¿Lo que cuento es confidencial?
+    respuesta: >-
+      La relación entre abogado y cliente está protegida por el secreto
+      profesional. El formulario del sitio no crea esa relación, así que no
+      escribas ahí detalles privados del caso.
+  - pregunta: ¿Atienden fuera de Santiago?
+    respuesta: >-
+      Depende del caso. Parte del trabajo puede hacerse a distancia. Cuéntanos
+      dónde está la causa y te diremos si podemos tomarla.
+  - pregunta: ¿Qué pasa después de escribir?
+    respuesta: >-
+      Revisamos tu consulta y te contactamos con los datos que dejaste. Si el
+      asunto está dentro de nuestras materias, coordinamos una reunión para
+      conocer los antecedentes.
+imagenNosotros: ../../assets/contenido/portada/imagenNosotros-muestra.jpg
+pasos:
+  - titulo: Nos escribes
+    texto: Cuéntanos en pocas líneas qué pasó, por el formulario o por WhatsApp.
+  - titulo: Revisamos los antecedentes
+    texto: Leemos las citaciones, resoluciones y documentos que tengas.
+  - titulo: Te explicamos opciones y riesgos
+    texto: 'En palabras simples, para que decidas con información.'
+despues:
+  - Revisamos tu consulta.
+  - Te contactamos con los datos que dejaste.
+  - 'Si es una de nuestras materias, coordinamos una reunión.'

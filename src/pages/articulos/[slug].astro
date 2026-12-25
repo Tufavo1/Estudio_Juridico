@@ -1,74 +1,151 @@
 ---
+// Página de cada artículo.
+
 import type { InferGetStaticPropsType } from 'astro';
-import { getImage, Image } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import Aviso from '../../components/Aviso.astro';
 import Base from '../../components/Base.astro';
-import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
+import Indice from '../../components/Indice.astro';
 import LlamadoAccion from '../../components/LlamadoAccion.astro';
+import Migas from '../../components/Migas.astro';
+import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
 import Video from '../../components/Video.astro';
 import { obtenerContenido } from '../../datos';
-import { formatearFecha } from '../../lib/presentacion';
+import { formatearFecha, minutosDeLectura } from '../../lib/presentacion';
 
+// Genera una página por artículo publicado, con el anterior, el siguiente y los relacionados.
 export async function getStaticPaths() {
   const { articulos } = await obtenerContenido();
-  return articulos.map((articulo) => ({ params: { slug: articulo.id }, props: { articulo } }));
+  return articulos.map((articulo, i) => {
+    // Los relacionados no repiten al anterior ni al siguiente, que ya tienen su enlace.
+    const vecinos = [articulo, articulos[i - 1], articulos[i + 1]].map((a) => a?.id);
+    const otros = articulos.filter((otro) => !vecinos.includes(otro.id));
+    const delArea = otros.filter((otro) => otro.area?.id === articulo.area?.id);
+    return {
+      params: { slug: articulo.id },
+      props: {
+        articulo,
+        // La lista va del más nuevo al más antiguo.
+        anterior: articulos[i + 1],
+        siguiente: articulos[i - 1],
+        relacionados: (delArea.length > 0 ? delArea : otros).slice(0, 2),
+      },
+    };
+  });
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 // El autor y el área vienen solo si son públicos. El cuerpo se lee de la entrada original.
-const { id, data, autor, area } = Astro.props.articulo;
+const { articulo, anterior, siguiente, relacionados } = Astro.props;
+const { id, data, autor, area } = articulo;
 const { titulo, resumen, fecha, imagen, video } = data;
-const { Content } = await render((await getEntry('articulos', id))!);
+const entrada = (await getEntry('articulos', id))!;
+const { Content, headings } = await render(entrada);
+const apartados = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, texto: h.text }));
+const conIndice = apartados.length >= 3;
+const minutos = minutosDeLectura(entrada.body ?? '');
 const compartida = await getImage({ src: imagen, width: 1200 });
 ---
 
+{/* Encabezado, foto, texto con índice, autor, anterior y siguiente, y relacionados. */}
 <Base
   titulo={titulo}
   descripcion={`${titulo}. ${resumen}`}
   ruta={`/articulos/${id}`}
   imagen={compartida.src}
+  imagenAlt={`Imagen que acompaña a «${titulo}»`}
+  articulo={{ publicado: fecha, autor: autor?.nombre }}
 >
-  <article>
-    <EncabezadoPagina titulo={titulo} padres={[{ texto: 'Artículos', href: '/articulos' }]}>
-      <p class="text-menor text-texto-suave mt-4 flex flex-wrap items-center gap-x-4">
-        <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
-        {autor && (
-          <a
-            href={`/equipo/${autor.id}`}
-            class="text-accion min-h-toque flex items-center underline"
-          >
-            {autor.nombre}
-          </a>
-        )}
+  <div class="avance" aria-hidden="true"></div>
+  <article class="pagina pt-4 pb-seccion">
+    <Migas
+      pasos={[
+        { texto: 'Inicio', href: '/' },
+        { texto: 'Artículos', href: '/articulos' },
+        { texto: titulo },
+      ]}
+    />
+    <div class="mt-4 grid grid-cols-1 gap-6 @lg:grid-cols-2 @lg:items-center @lg:gap-12">
+      <header class="min-w-0">
         {area && (
-          <a href={`/areas/${area.id}`} class="text-accion min-h-toque flex items-center underline">
+          <a href={`/areas/${area.id}`} class="indice-enlace">
             {area.titulo}
           </a>
         )}
-      </p>
-    </EncabezadoPagina>
-    <div class="pagina pt-8">
-      <Image
-        src={imagen}
-        alt=""
-        widths={[400, 800, 1200]}
-        sizes="(min-width: 56rem) 52rem, 100vw"
-        loading="eager"
-        class="rounded-panel max-w-titulo aspect-3/2 w-full object-cover"
-      />
-      <div class="prosa mt-10">
-        <Content />
+        <h1 class="text-titulo-interior">{titulo}</h1>
+        <p class="text-bajada mt-4">{resumen}</p>
+        <p class="text-menor text-texto-suave mt-4">
+          {autor && `${autor.nombre} · `}
+          <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
+          {` · ${minutos} min de lectura`}
+        </p>
+      </header>
+      <div class="foto-marco cabecera-foto">
+        <Picture
+          src={imagen}
+          alt=""
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 64rem) 38rem, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
-      <div class="max-w-texto mt-10 grid gap-6">
-        {video && <Video enlace={video} titulo={`Video: ${titulo}`} />}
-        <Aviso titulo="Información general">
-          Este artículo entrega información general y no constituye asesoría legal. Cada caso debe
-          revisarse por separado.
-        </Aviso>
+    </div>
+
+    <div class:list={['mt-10', conIndice && 'con-indice']}>
+      {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="fijo" />}
+      <div class="min-w-0">
+        {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="plegable" />}
+        <div class="prosa lectura mt-6">
+          <Content />
+        </div>
+        <div class="ancho-lectura mt-10 grid gap-6">
+          {video && <Video enlace={video} titulo={`Video: ${titulo}`} />}
+          <Aviso titulo="Información general">
+            Este artículo entrega información general y no constituye asesoría legal. Cada caso debe
+            revisarse por separado.
+          </Aviso>
+          {autor && (
+            <div class="border-borde border-t pt-4">
+              <p class="text-texto-suave">Escrito por</p>
+              <a href={`/equipo/${autor.id}`} class="indice-enlace">
+                {autor.nombre}
+              </a>
+            </div>
+          )}
+          {(anterior || siguiente) && (
+            <nav aria-label="Más artículos" class="grid gap-4 @sm:grid-cols-2">
+              {anterior && (
+                <a href={`/articulos/${anterior.id}`} class="border-borde border-t pt-3">
+                  <span class="text-texto-suave block">Anterior</span>
+                  <span class="text-accion underline">{anterior.data.titulo}</span>
+                </a>
+              )}
+              {siguiente && (
+                <a href={`/articulos/${siguiente.id}`} class="border-borde border-t pt-3">
+                  <span class="text-texto-suave block">Siguiente</span>
+                  <span class="text-accion underline">{siguiente.data.titulo}</span>
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
       </div>
     </div>
   </article>
+  {relacionados.length > 0 && (
+    <section id="relacionados" class="pagina">
+      <h2>Para seguir leyendo</h2>
+      <div class="mt-4">
+        {relacionados.map((otro) => (
+          <TarjetaArticulo {...otro} />
+        ))}
+      </div>
+    </section>
+  )}
   <LlamadoAccion titulo="¿Tienes una consulta sobre este tema?" />
 </Base>

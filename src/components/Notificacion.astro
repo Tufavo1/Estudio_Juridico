@@ -1,4 +1,6 @@
 ---
+// Mensaje flotante que cualquier script puede mostrar con el evento "notificar".
+
 import cerrar from 'lucide-static/icons/x.svg?raw';
 ---
 
@@ -18,6 +20,7 @@ import cerrar from 'lucide-static/icons/x.svg?raw';
 </div>
 
 <script>
+  // Escucha el evento, escribe el texto recibido y permite cerrarlo.
   const caja = document.querySelector<HTMLElement>('#notificacion');
 
   if (caja) {

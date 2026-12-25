@@ -1,3 +1,5 @@
+// Ayuda de accesibilidad para ventanas modales.
+
 /** Mantiene el foco dentro de un <dialog> modal: Tab en el último control vuelve al primero. */
 export function atraparFoco(dialogo: HTMLDialogElement): void {
   dialogo.addEventListener('keydown', (evento) => {

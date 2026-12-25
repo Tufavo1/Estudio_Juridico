@@ -1,4 +1,7 @@
+// Recorre todas las páginas compiladas en Chrome y Firefox.
+
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { Browser, By, Key, logging, until } from 'selenium-webdriver';
 import { probarPagina } from '../helpers/comunes.mjs';
@@ -18,10 +21,11 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Datos esperados y ayudantes de lectura de la página.
 const TITULOS = [
-  'Artículo de ejemplo 1: lorem ipsum dolor sit amet',
-  'Artículo de ejemplo 2: consectetur adipiscing elit',
-  'Artículo de ejemplo 3: integer posuere erat',
+  'Cómo prepararte para una audiencia de familia',
+  'Qué hacer si recibes una citación de la fiscalía',
+  'Qué es la investigación en delitos económicos',
 ];
 const rutas = [...rutasDelSitio(), '/no-existe'];
 const textos = (driver, selector) =>
@@ -36,6 +40,7 @@ const pulsar = async (driver, selector) => {
   await elemento.click();
 };
 
+// Comprobaciones generales y propias de cada página.
 for (const navegador of NAVEGADORES) {
   describe(`Sitio en ${navegador}`, () => {
     let driver;
@@ -74,15 +79,27 @@ for (const navegador of NAVEGADORES) {
       await fijarTamano(driver, 1280);
       for (const ruta of ['/areas', '/equipo', '/articulos', '/contacto']) {
         await driver.get(URL_BASE);
-        await pulsar(driver, `#menu-principal a[href="${ruta}"]`);
-        await driver.wait(until.urlIs(URL_BASE + ruta), 5000);
-        const actual = await driver.findElements(By.css('header [aria-current="page"]'));
+        // A contacto se llega con el botón, que apunta directo al formulario.
+        const destino = ruta === '/contacto' ? '/contacto#formulario' : ruta;
+        // Áreas es un desplegable: primero se abre y se elige «Ver todas las áreas».
+        if (ruta === '/areas') {
+          await pulsar(driver, 'header .areas-boton');
+          await pulsar(driver, '#submenu-areas a[href="/areas"]');
+        } else {
+          await pulsar(driver, `header a[href="${destino}"]`);
+        }
+        await driver.wait(until.urlIs(URL_BASE + destino), 5000);
+        const actual = await driver.findElements(
+          By.css('header [aria-current="page"]:not(.areas-titulo)'),
+        );
         assert.equal(actual.length, 1, ruta);
-        assert.equal(await actual[0].getAttribute('href'), URL_BASE + ruta);
+        assert.equal(await actual[0].getAttribute('href'), URL_BASE + destino);
       }
       await driver.get(`${URL_BASE}/areas/familia`);
+      // Dentro de un área queda marcado el botón del desplegable.
       const seccion = await driver.findElement(By.css('header [aria-current="true"]'));
-      assert.equal(await seccion.getAttribute('href'), `${URL_BASE}/areas`);
+      assert.match(await seccion.getAttribute('class'), /areas-boton/);
+      assert.equal((await seccion.getText()).trim(), 'Áreas');
     });
 
     it('PE-04 un área muestra su contenido, sus abogados, artículos y llamado a la acción', async () => {
@@ -93,39 +110,63 @@ for (const navegador of NAVEGADORES) {
         '/Áreas',
         '/Familia',
       ]);
-      assert.deepEqual(await textos(driver, '#abogados h3'), ['Socio A']);
+      assert.deepEqual(await textos(driver, '#abogados h3'), ['Elena Ejemplo Salas']);
       assert.deepEqual(await textos(driver, '#relacionados h3'), [
-        'Artículo de ejemplo 1: lorem ipsum dolor sit amet',
+        'Cómo prepararte para una audiencia de familia',
       ]);
-      assert.deepEqual(await textos(driver, '#accion a'), [
-        'Escríbenos por WhatsApp',
-        'Contáctanos',
-      ]);
+      assert.equal(await contar(driver, '#consulta #formulario-contacto'), 1);
+      assert.ok((await contar(driver, '#consulta a[href^="https://wa.me/"]')) >= 1);
+      assert.equal(
+        await driver.executeScript("return document.querySelector('#campo-tipo').value"),
+        'familia',
+      );
     });
 
     it('PE-06 el equipo lista solo perfiles visibles y cada perfil abre', async () => {
       await driver.get(`${URL_BASE}/equipo`);
-      assert.deepEqual(await textos(driver, 'main h2'), ['Socio A', 'Socia B']);
+      assert.deepEqual(await textos(driver, '.filas-equipo h2'), [
+        'Tomás Ejemplo Rivas',
+        'Elena Ejemplo Salas',
+      ]);
       await pulsar(driver, 'main a[href="/equipo/socio-a"]');
       await driver.wait(until.urlIs(`${URL_BASE}/equipo/socio-a`), 5000);
-      assert.deepEqual(await textos(driver, 'h1'), ['Socio A']);
-      assert.deepEqual(await textos(driver, '#areas-del-perfil a'), [
-        'Familia',
-        'Área por definir',
-      ]);
+      assert.deepEqual(await textos(driver, 'h1'), ['Tomás Ejemplo Rivas']);
+      assert.deepEqual(await textos(driver, '#areas-del-perfil a'), ['Penal', 'Penal económico']);
       assert.ok((await textos(driver, '#curriculum p')).length > 0);
     });
 
     it('PE-07 los artículos se listan por fecha y el detalle avisa que no es asesoría', async () => {
       await driver.get(`${URL_BASE}/articulos`);
-      assert.deepEqual(await textos(driver, 'main h2'), TITULOS);
+      assert.deepEqual(await textos(driver, '.lista-articulos h2'), TITULOS);
       await pulsar(driver, 'main a[href="/articulos/articulo-de-ejemplo-2"]');
       await driver.wait(until.urlIs(`${URL_BASE}/articulos/articulo-de-ejemplo-2`), 5000);
       const [principal] = await textos(driver, 'main');
       assert.match(principal, /1 de diciembre de 2026/);
-      assert.match(principal, /Socia B/);
+      assert.match(principal, /Elena Ejemplo Salas/);
       assert.match(principal, /Penal/);
       assert.match(principal, /no constituye asesoría legal/);
+    });
+
+    it('en un área, los artículos relacionados pesan menos que el título de la sección', async () => {
+      const tamanos = (selector) =>
+        driver.executeScript(
+          'return [...document.querySelectorAll(arguments[0])].map((e) => parseFloat(getComputedStyle(e).fontSize))',
+          selector,
+        );
+      for (const ancho of [375, 1280]) {
+        await fijarTamano(driver, ancho);
+        await driver.get(`${URL_BASE}/areas/familia`);
+        const [seccion] = await tamanos('#relacionados h2');
+        const [articulo] = await tamanos('#relacionados h3');
+        assert.ok(articulo < seccion, `${ancho}: ${articulo} no es menor que ${seccion}`);
+
+        await driver.get(`${URL_BASE}/articulos`);
+        const [destacado, ...otros] = await tamanos('main article h2');
+        assert.ok(
+          otros.every((otro) => otro < destacado),
+          `${ancho}: ${destacado} y ${otros}`,
+        );
+      }
     });
 
     it('PE-23 a PE-25 la portada muestra sus secciones en orden', async () => {
@@ -134,30 +175,27 @@ for (const navegador of NAVEGADORES) {
         await driver.executeScript(
           "return [...document.querySelectorAll('main > section')].map((s) => s.id)",
         ),
-        [
-          'inicio',
-          'nosotros',
-          'areas',
-          'equipo',
-          'entrevista',
-          'testimonios',
-          'articulos',
-          'preguntas',
-          'contacto',
-        ],
+        ['inicio', 'areas', 'como', 'equipo', 'articulos', 'preguntas', 'testimonios', 'consulta'],
       );
-      assert.equal(await contar(driver, '#nosotros li'), 3);
-      assert.deepEqual(await textos(driver, '#areas h3'), ['Familia', 'Penal', 'Área por definir']);
-      assert.equal(await contar(driver, '#entrevista img'), 1);
-      assert.equal(
-        await contar(driver, '#entrevista a[href="/articulos/articulo-de-ejemplo-1"]'),
-        1,
+      // Quiénes somos, los valores y los pasos salen del panel.
+      assert.equal(await contar(driver, '#como ul li'), 3);
+      assert.equal(await contar(driver, '#como ol li'), 3);
+      assert.deepEqual(await textos(driver, '#areas h3'), ['Penal', 'Penal económico', 'Familia']);
+      assert.ok(
+        (await textos(driver, '#articulos h3')).includes(
+          'Entrevista ficticia: cómo llegar preparado a una audiencia',
+        ),
       );
-      assert.equal(await contar(driver, '#testimonios figure'), 3);
-      assert.equal(await contar(driver, '#articulos article'), 3);
-      // El código QR está solo en la página de contacto.
+      assert.equal(await contar(driver, '#testimonios figure'), 1);
+      // Tres artículos y la entrevista.
+      assert.equal(await contar(driver, '#articulos article'), 4);
+      // El código QR y el mapa están solo en la página de contacto.
       assert.equal(await contar(driver, '[role="img"]'), 0);
-      assert.equal(await contar(driver, '#contacto [data-incrustar]'), 1);
+      assert.equal(await contar(driver, '[data-incrustar]'), 0);
+      await driver.get(`${URL_BASE}/contacto`);
+      assert.equal(await contar(driver, '[role="img"]'), 1);
+      assert.equal(await contar(driver, '#datos [data-incrustar]'), 1);
+      assert.equal(await contar(driver, '#datos address'), 1);
     });
 
     it('F4 todo el contenido queda dentro de un landmark, también el botón flotante', async () => {
@@ -206,32 +244,43 @@ for (const navegador of NAVEGADORES) {
         await contar(driver, '#inicio .hero-acciones a[href="/contacto#formulario"]'),
         1,
       );
-      const enHero = await driver.executeScript(
-        "return [...document.querySelectorAll('#inicio nav[aria-label=\"Áreas de práctica\"] a')].map((a) => a.getAttribute('href'))",
+      const enlaces = (selector) =>
+        driver.executeScript(
+          'return [...document.querySelectorAll(arguments[0])].map((a) => a.getAttribute("href"))',
+          selector,
+        );
+      const publicadas = await enlaces('#submenu-areas li:not(.areas-todas) a');
+      assert.equal(publicadas.length, 3);
+      assert.deepEqual(await enlaces('#areas a.area-enlace'), publicadas);
+      // Lo que sigue depende de si el panel tiene una fotografía de portada.
+      const conFoto = /^imagenHero:[ \t]*\S+\/\S+/m.test(
+        readFileSync('src/content/portada/index.yaml', 'utf8'),
       );
-      const enLista = await driver.executeScript(
-        "return [...document.querySelectorAll('#areas a[href^=\"/areas/\"]')].map((a) => a.getAttribute('href'))",
-      );
-      assert.equal(enHero.length, 3);
-      assert.deepEqual(enHero, [...new Set(enLista)]);
-      // Las áreas se ven en el primer pantallazo.
-      for (const a of await driver.findElements(
-        By.css('#inicio nav[aria-label="Áreas de práctica"] a'),
-      )) {
-        assert.equal(await a.isDisplayed(), true);
-        assert.ok((await a.getRect()).y + (await a.getRect()).height <= 800);
+      // Sin foto, las áreas asoman en el primer pantallazo.
+      if (!conFoto) {
+        const titulo = await driver.findElement(By.css('#areas h2')).getRect();
+        assert.ok(titulo.y + titulo.height <= 800);
       }
-      // Sin fotografía de portada no hay imagen rota ni hueco.
-      assert.equal(await contar(driver, '#inicio img'), 0);
+      // Sin fotografía no hay imagen rota ni hueco; con ella, la imagen carga.
+      const anchos = await driver.executeScript(
+        "return [...document.querySelectorAll('#inicio img')].map((i) => i.naturalWidth)",
+      );
+      assert.equal(anchos.length, conFoto ? 1 : 0);
+      assert.ok(anchos.every((ancho) => ancho > 0));
     });
 
-    it('F3 las áreas se listan numeradas y las personas sin foto muestran sus iniciales', async () => {
+    it('F3 cada área muestra foto y enlace, y cada persona tiene foto o iniciales', async () => {
       await driver.get(`${URL_BASE}/areas`);
-      assert.deepEqual(await textos(driver, 'main ol > li .numero-area'), ['01', '02', '03']);
-      assert.equal(await contar(driver, 'main img'), 0);
+      assert.equal(await contar(driver, 'main .bloque-area h2'), 3);
+      assert.equal(await contar(driver, 'main .bloque-area img'), 3);
+      assert.equal(await contar(driver, 'main .bloque-area a.area-enlace'), 3);
       await driver.get(`${URL_BASE}/equipo`);
       assert.equal(await contar(driver, 'main article .retrato'), 2);
-      assert.equal(await contar(driver, 'main article img'), 0);
+      // Cada retrato muestra una sola cosa: la foto subida o las iniciales.
+      const retratos = await driver.executeScript(
+        "return [...document.querySelectorAll('main article .retrato')].map((r) => r.querySelectorAll(':scope > picture, :scope > span').length)",
+      );
+      assert.deepEqual(retratos, [1, 1]);
     });
 
     it('PE-26 las preguntas abren y cierran con mouse y teclado', async () => {
@@ -258,6 +307,7 @@ for (const navegador of NAVEGADORES) {
   });
 }
 
+// Video y mapa cargan solo al pedirlos.
 describe('Terceros al hacer clic, con la política de contenido activa', () => {
   let driver;
   before(async () => {
@@ -283,6 +333,7 @@ describe('Terceros al hacer clic, con la política de contenido activa', () => {
         20000,
       );
       await driver.switchTo().defaultContent();
+      // No hay qué esperar: se comprueba que en ese plazo no aparece ninguna infracción.
       await driver.sleep(2000);
       const mensajes = await driver.manage().logs().get(logging.Type.BROWSER);
       assert.deepEqual(

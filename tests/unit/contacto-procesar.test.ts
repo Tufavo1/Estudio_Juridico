@@ -1,3 +1,5 @@
+// Pruebas del servicio de contacto sin red ni servidor.
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   LIMITE_CUERPO,
@@ -19,6 +21,7 @@ const valida = {
   sitio_web: '',
 };
 
+// Dependencias falsas que se pueden cambiar en cada caso.
 function dependencias(cambios: Partial<Dependencias> = {}) {
   return {
     tipos: ['familia'],
@@ -32,6 +35,7 @@ function dependencias(cambios: Partial<Dependencias> = {}) {
   };
 }
 
+// Construye una solicitud HTTP como la del formulario.
 function solicitud(
   cuerpo: BodyInit | null = JSON.stringify(valida),
   encabezados: Record<string, string> = {},
@@ -53,6 +57,7 @@ const json = (cambios: Record<string, unknown>) => JSON.stringify({ ...valida, .
 
 afterEach(() => vi.restoreAllMocks());
 
+// Comprobaciones, verificación, envío, registro y tiempos límite.
 describe('servicio de contacto', () => {
   it('PU-01 responde 200 y envía la consulta una sola vez', async () => {
     const deps = dependencias();

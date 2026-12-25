@@ -1,44 +1,96 @@
 ---
+// Plantilla común de todas las páginas: cabecera HTML con los metadatos, encabezado, contenido y
+// pie.
+
+import serif from '@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2?url';
+import sans from '@fontsource/figtree/files/figtree-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import { obtenerAjustes } from '../datos';
 import { SITIO } from '../lib/sitio';
-import { datosEstructurados, metadatos, serializarJsonLd, type Pagina } from '../lib/seo';
+import {
+  datosEstructurados,
+  grafoDePagina,
+  metadatos,
+  serializarJsonLd,
+  type Pagina,
+} from '../lib/seo';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Encabezado from './Encabezado.astro';
 import PanelAccesibilidad from './PanelAccesibilidad.astro';
 import Pie from './Pie.astro';
 import WhatsappFlotante from './WhatsappFlotante.astro';
 
-type Props = Pagina;
+// Cada página entrega su título, descripción y ruta, que alimentan los metadatos.
+type Props = Pagina & { sinIndice?: boolean };
 
+// Los metadatos y los datos estructurados (JSON-LD) se calculan al compilar.
 const ajustes = await obtenerAjustes();
 const url = SITIO.url;
-const meta = metadatos(Astro.props, { url, nombre: ajustes.nombre });
-const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
+const sitio = { url, nombre: ajustes.nombre };
+// Las páginas sin foto propia comparten la de la portada, recortada para redes al compilar.
+const [compartir] = Object.values(
+  import.meta.glob<ImageMetadata>('../generado/portada-compartir.jpg', {
+    eager: true,
+    import: 'default',
+  }),
+);
+const pagina = { ...Astro.props };
+if (!pagina.imagen && compartir) {
+  pagina.imagen = (await getImage({ src: compartir, width: 1200, format: 'jpg' })).src;
+  pagina.imagenAlt = `Fotografía de portada de ${ajustes.nombre}`;
+}
+const meta = metadatos(pagina, sitio);
+// Los datos de la maqueta son ficticios: a los buscadores solo se les entrega la ficha mínima.
+const estudio = datosEstructurados(ajustes, url, SITIO.maqueta);
+const jsonLd = serializarJsonLd(
+  SITIO.maqueta || Astro.props.sinIndice
+    ? estudio
+    : {
+        '@context': 'https://schema.org',
+        '@graph': [estudio, ...grafoDePagina(pagina, sitio)],
+      },
+);
 ---
 
 <!doctype html>
 <html lang="es-CL">
+  {/* Metadatos para buscadores y redes, precarga de fuentes y preferencias de accesibilidad. */}
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{meta.titulo}</title>
     <meta name="description" content={meta.descripcion} />
-    {SITIO.maqueta && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={meta.canonica} />
+    {(SITIO.maqueta || Astro.props.sinIndice) && <meta name="robots" content="noindex" />}
+    {!Astro.props.sinIndice && <link rel="canonical" href={meta.canonica} />}
     {Object.entries(meta.openGraph).map(([nombre, valor]) => (
       <meta property={nombre} content={valor} />
     ))}
-    <link rel="icon" href="data:," />
+    {Object.entries(meta.twitter).map(([nombre, valor]) => (
+      <meta name={nombre} content={valor} />
+    ))}
+    {/* Favicon provisional con las iniciales; no es un logo. */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* Sin precarga, el cambio de letra mueve el texto ya dibujado. */}
+    {[sans, serif].map((fuente) => (
+      <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
+    ))}
     <script is:inline src="/preferencias-accesibilidad.js"></script>
     <script is:inline type="application/ld+json" set:html={jsonLd} />
   </head>
   <body class="@container flex min-h-screen flex-col">
+    {/* Enlace para saltar al contenido: es lo primero que alcanza el teclado y solo se ve con
+        foco. */}
     <a
       href="#contenido"
       class="bg-accion text-accion-texto rounded-control sr-only z-50 px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
     >
       Saltar al contenido
     </a>
+    {/* Franja que avisa, mientras el sitio sea maqueta, que el contenido es de ejemplo. */}
     {SITIO.maqueta && (
       <aside aria-label="Aviso de maqueta" class="bg-superficie-suave border-borde border-b">
         <p class="pagina text-menor text-texto-suave py-1 text-center">
@@ -46,6 +98,7 @@ const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
         </p>
       </aside>
     )}
+    {/* Estructura visible: encabezado, contenido de la página, pie y botones flotantes. */}
     <Encabezado nombre={ajustes.nombre} />
     <main id="contenido" tabindex="-1" class="flex-1">
       <slot />
@@ -53,5 +106,21 @@ const jsonLd = serializarJsonLd(datosEstructurados(ajustes, url));
     <Pie />
     <WhatsappFlotante />
     <PanelAccesibilidad />
+    <script>
+      // El botón flotante de WhatsApp se guarda mientras se ven la portada o la consulta, que ya
+      // tienen el suyo. El margen descuenta la barra fija.
+      const visibles = new Set<Element>();
+      const observador = new IntersectionObserver(
+        (entradas) => {
+          for (const { target, isIntersecting } of entradas) {
+            if (isIntersecting) visibles.add(target);
+            else visibles.delete(target);
+          }
+          document.body.toggleAttribute('data-flotante', visibles.size === 0);
+        },
+        { rootMargin: '-82px 0px -1px 0px' },
+      );
+      document.querySelectorAll('#inicio, #consulta').forEach((zona) => observador.observe(zona));
+    </script>
   </body>
 </html>

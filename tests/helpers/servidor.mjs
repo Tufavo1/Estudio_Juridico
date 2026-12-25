@@ -1,11 +1,15 @@
+// Levanta y detiene los servidores de prueba.
+
 import { spawn } from 'node:child_process';
 import { setTimeout as esperar } from 'node:timers/promises';
 
 // `npm run verificar` da puertos distintos a cada grupo de pruebas que corre a la vez.
+// Puertos propios, para no chocar con el servidor de desarrollo habitual.
 const PUERTO = Number(process.env.PUERTO_PRUEBAS ?? 4329);
 export const URL_BASE = `http://127.0.0.1:${PUERTO}`;
 export const URL_DESARROLLO = `http://127.0.0.1:${PUERTO + 1}`;
 
+// Comprueba si ya hay un servidor contestando.
 const responde = (url) =>
   fetch(url).then(
     (respuesta) => respuesta.ok,

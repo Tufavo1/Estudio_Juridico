@@ -1,6 +1,8 @@
 ---
+// Con href se dibuja como enlace; sin href, como botón.
+// Botón único del sitio, con sus variantes de color y tamaño.
 interface Props {
-  variante?: 'primaria' | 'secundaria' | 'enlace' | 'inversa' | 'inversaSecundaria';
+  variante?: 'bronce' | 'primaria' | 'secundaria' | 'enlace' | 'inversa' | 'inversaSecundaria';
   href?: string;
   tipo?: 'button' | 'submit';
   id?: string;
@@ -13,6 +15,7 @@ interface Props {
   atributos?: Record<string, string>;
 }
 
+// Se elige el elemento HTML y las clases de cada variante.
 const {
   variante = 'primaria',
   href,
@@ -25,6 +28,9 @@ const {
 } = Astro.props;
 const Elemento = href ? 'a' : 'button';
 const estilos = {
+  // Acción principal sobre azul marino.
+  bronce:
+    'bg-acento-inverso text-accion-activa hover:bg-superficie border-acento-inverso rounded-control border',
   primaria:
     'bg-accion text-accion-texto hover:bg-accion-activa border-accion rounded-control border',
   secundaria: 'border-borde-control text-accion hover:bg-superficie-suave rounded-control border',
@@ -38,6 +44,7 @@ const estilos = {
 };
 ---
 
+{/* El alto mínimo asegura una zona cómoda para tocar en el teléfono. */}
 <Elemento
   id={id}
   href={href}

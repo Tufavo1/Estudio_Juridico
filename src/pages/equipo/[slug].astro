@@ -1,78 +1,90 @@
 ---
+// Perfil de cada persona del equipo.
+
 import type { InferGetStaticPropsType } from 'astro';
-import { getImage, Image } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../components/Base.astro';
-import Boton from '../../components/Boton.astro';
+import Consulta from '../../components/Consulta.astro';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
-import LlamadoAccion from '../../components/LlamadoAccion.astro';
+import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
 import { obtenerContenido } from '../../datos';
+import { SITIO } from '../../lib/sitio';
 import { areasDe } from '../../lib/contenido/filtros';
 import { iniciales } from '../../lib/texto';
 
+// Genera un perfil por persona visible, con sus áreas publicadas.
 export async function getStaticPaths() {
-  const { areas, equipo } = await obtenerContenido();
+  const { areas, equipo, articulos } = await obtenerContenido();
   return equipo.map((persona) => ({
     params: { slug: persona.id },
     props: {
       persona,
       areas: areasDe(areas, persona.data.areas),
+      escritos: articulos.filter((a) => a.autor?.id === persona.id),
     },
   }));
 }
 
+// Datos de la persona, currículum e imagen para compartir.
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { persona, areas } = Astro.props;
+const { persona, areas, escritos } = Astro.props;
 const { nombre, cargo, tituloProfesional, bioBreve, foto } = persona.data;
 const { Content } = await render(persona);
 const compartida = foto && (await getImage({ src: foto, width: 1200 }));
 ---
 
+{/* Retrato y áreas a un lado; presentación, currículum y artículos al otro. */}
 <Base
   titulo={nombre}
   descripcion={`${nombre}, ${cargo}. ${bioBreve}`}
   ruta={`/equipo/${persona.id}`}
-  {...(compartida && { imagen: compartida.src })}
+  {...(compartida && { imagen: compartida.src, imagenAlt: `Retrato de ${nombre}` })}
 >
-  <EncabezadoPagina titulo={nombre} padres={[{ texto: 'Equipo', href: '/equipo' }]} />
-  <div class="pagina grid grid-cols-1 gap-10 pt-10 @md:grid-cols-3">
-    <div>
-      {foto ? (
-        <Image
-          src={foto}
-          alt={`Fotografía de ${nombre}`}
-          widths={[320, 640]}
-          sizes="(min-width: 48rem) 20rem, 100vw"
-          loading="eager"
-          class="rounded-panel aspect-square w-full max-w-texto object-cover"
-        />
-      ) : (
-        <span
-          class="bg-superficie-suave border-borde text-titulo-1 text-accion rounded-panel flex aspect-square w-40 max-w-full items-center justify-center border font-serif @md:w-full"
-          aria-hidden="true"
-        >
-          {iniciales(nombre)}
-        </span>
-      )}
-      <p class="mt-4 font-medium">{cargo}</p>
-      <p class="text-menor text-texto-suave">Título profesional: {tituloProfesional}</p>
+  <EncabezadoPagina
+    titulo={nombre}
+    bajada={`${cargo}. ${tituloProfesional}`}
+    padres={[{ texto: 'Equipo', href: '/equipo' }]}
+  />
+  <div class="pagina pt-8 pb-seccion grid grid-cols-1 gap-10 @lg:grid-cols-3 @lg:gap-16">
+    <div class="min-w-0">
+      <div class="foto-marco bg-superficie-arena aspect-4/5 max-w-80">
+        {foto ? (
+          <Picture
+            src={foto}
+            alt={`Retrato ${SITIO.maqueta ? 'ficticio ' : ''}de ${nombre}`}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[320, 576]}
+            sizes="20rem"
+            loading="eager"
+          />
+        ) : (
+          <span
+            class="text-titulo-1 text-accion flex size-full items-center justify-center font-serif"
+            aria-hidden="true"
+          >
+            {iniciales(nombre)}
+          </span>
+        )}
+      </div>
       {areas.length > 0 && (
         <div id="areas-del-perfil" class="mt-6">
           <h2 class="text-titulo-3">Áreas en que trabaja</h2>
           <ul class="mt-1">
             {areas.map(({ id, data }) => (
               <li>
-                <Boton href={`/areas/${id}`} variante="enlace">
+                <a href={`/areas/${id}`} class="indice-enlace">
                   {data.titulo}
-                </Boton>
+                </a>
               </li>
             ))}
           </ul>
         </div>
       )}
     </div>
-    <div class="@md:col-span-2">
+    <div class="min-w-0 @lg:col-span-2">
       <p class="text-bajada max-w-texto">{bioBreve}</p>
       <section id="curriculum" class="mt-10">
         <h2>Currículum</h2>
@@ -80,7 +92,17 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
           <Content />
         </div>
       </section>
+      {escritos.length > 0 && (
+        <section id="escritos" class="mt-12">
+          <h2>Artículos que escribió</h2>
+          <div class="mt-4">
+            {escritos.map((articulo) => (
+              <TarjetaArticulo {...articulo} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   </div>
-  <LlamadoAccion titulo="¿Quieres hacer una consulta?" />
+  <Consulta titulo="¿Quieres hacer una consulta?" />
 </Base>

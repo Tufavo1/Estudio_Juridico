@@ -1,18 +1,48 @@
 ---
+// Encabezado de las páginas interiores: migas de pan, título, texto de presentación y, si la página
+// tiene una foto propia, la foto al lado.
+
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
 import Migas from './Migas.astro';
 
 interface Props {
   titulo: string;
   bajada?: string;
   padres?: { texto: string; href: string }[];
+  foto?: ImageMetadata | undefined;
 }
 
-const { titulo, bajada, padres = [] } = Astro.props;
+const { titulo, bajada, padres = [], foto } = Astro.props;
 ---
 
-<div class="pagina pt-6">
+{/* El slot permite añadir datos bajo el título, como la fecha de un artículo. */}
+<div class="pagina pt-4">
   <Migas pasos={[{ texto: 'Inicio', href: '/' }, ...padres, { texto: titulo }]} />
-  <h1 class="max-w-titulo mt-6">{titulo}</h1>
-  {bajada && <p class="text-bajada text-texto-suave max-w-texto mt-4">{bajada}</p>}
-  <slot />
+  <div
+    class:list={[
+      'mt-4 grid grid-cols-1 gap-6',
+      foto && '@lg:grid-cols-2 @lg:items-center @lg:gap-12',
+    ]}
+  >
+    <div class="min-w-0">
+      <h1 class="text-titulo-interior max-w-titulo">{titulo}</h1>
+      {bajada && <p class="text-bajada text-texto-suave max-w-texto mt-4">{bajada}</p>}
+      <slot />
+    </div>
+    {foto && (
+      <div class="foto-marco cabecera-foto">
+        <Picture
+          src={foto}
+          alt=""
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 64rem) 38rem, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    )}
+  </div>
 </div>

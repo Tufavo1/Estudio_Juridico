@@ -1,3 +1,5 @@
+// Pruebas de la portada, el encabezado y el menú.
+
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { Browser, By, Key, logging } from 'selenium-webdriver';
@@ -11,9 +13,40 @@ before(async () => {
 });
 after(() => detener?.());
 
+// Localizadores y esperas para el menú del teléfono.
 const boton = By.css('.menu-boton');
 const enlaceAreas = By.css('#menu-principal a[href="/areas"]');
+// El atributo lo actualiza el evento `close` del diálogo, que Chrome despacha un instante después.
+const esperarMarcaCerrada = (driver, menu) =>
+  driver.wait(
+    async () => (await menu.getAttribute('aria-expanded')) === 'false',
+    2000,
+    'el botón sigue marcado como abierto',
+  );
 
+/** Repite la medida hasta que dos lecturas seguidas coinciden y ya hubo desplazamiento. */
+async function quieto(driver, codigo, ...valores) {
+  let anterior = '';
+  return driver.wait(async () => {
+    const actual = await driver.executeScript(codigo, ...valores);
+    const igual = JSON.stringify(actual) === anterior;
+    anterior = JSON.stringify(actual);
+    return actual.desplazado && igual ? actual : false;
+  }, 5000);
+}
+
+/** El panel del menú entra con una animación: se espera a que termine. */
+const menuQuieto = (driver) =>
+  driver.wait(
+    () =>
+      driver.executeScript(`
+        const panel = document.querySelector('dialog.menu-panel');
+        return panel.open && panel.getAnimations({ subtree: true }).length === 0;`),
+    3000,
+    'el menú no terminó de abrir',
+  );
+
+// Comportamiento en cada navegador.
 for (const navegador of NAVEGADORES) {
   describe(`Portada compilada en ${navegador}`, () => {
     let driver;
@@ -57,7 +90,7 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await flotante.isDisplayed(), false);
 
       await driver.actions().sendKeys(Key.TAB, Key.ESCAPE).perform();
-      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+      await esperarMarcaCerrada(driver, menu);
       assert.equal(
         await driver.executeScript('return document.activeElement.className'),
         await menu.getAttribute('class'),
@@ -100,10 +133,11 @@ for (const navegador of NAVEGADORES) {
           ['/contacto#formulario', '#formulario h2'],
         ]) {
           await driver.get(URL_BASE + ruta);
-          await driver.sleep(400);
-          const medidas = await driver.executeScript(
+          const medidas = await quieto(
+            driver,
             `return { encabezado: document.querySelector('body > header').getBoundingClientRect().bottom,
-              titulo: document.querySelector(arguments[0]).getBoundingClientRect().top };`,
+              titulo: document.querySelector(arguments[0]).getBoundingClientRect().top,
+              desplazado: scrollY > 0 };`,
             destino,
           );
           assert.ok(
@@ -130,7 +164,7 @@ for (const navegador of NAVEGADORES) {
       const menu = await driver.findElement(boton);
       assert.equal((await medirDesborde(driver)).sobra, 0);
       await menu.click();
-      await driver.sleep(300);
+      await menuQuieto(driver);
       const dialogo = By.css('dialog.menu-panel');
       assert.equal(
         await driver.executeScript('return document.querySelector("dialog.menu-panel").open'),
@@ -153,7 +187,7 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await driver.findElement(dialogo).isDisplayed(), true);
       await driver.actions().sendKeys(Key.ESCAPE).perform();
       assert.equal(await driver.findElement(dialogo).isDisplayed(), false);
-      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+      await esperarMarcaCerrada(driver, menu);
       assert.equal(
         await driver.executeScript('return document.activeElement.className'),
         await menu.getAttribute('class'),
@@ -161,7 +195,7 @@ for (const navegador of NAVEGADORES) {
 
       // El botón de cierre y un clic en el fondo también cierran y devuelven el foco.
       await menu.click();
-      await driver.sleep(300);
+      await menuQuieto(driver);
       await driver.findElement(By.css('.menu-panel-cerrar')).click();
       assert.equal(await driver.findElement(dialogo).isDisplayed(), false);
       assert.equal(
@@ -169,7 +203,7 @@ for (const navegador of NAVEGADORES) {
         await menu.getAttribute('class'),
       );
       await menu.click();
-      await driver.sleep(300);
+      await menuQuieto(driver);
       await driver.actions().move({ x: 5, y: 300, origin: 'viewport' }).click().perform();
       assert.equal(await driver.findElement(dialogo).isDisplayed(), false);
       assert.equal(
@@ -178,14 +212,34 @@ for (const navegador of NAVEGADORES) {
       );
     });
 
-    it('RF-13 en pantalla ancha no hay botón y los enlaces se ven', async () => {
+    it('la consulta de la portada trae el formulario y los botones llevan a uno', async () => {
+      await fijarTamano(driver, 1280);
+      await driver.get(URL_BASE);
+      const contar = async (selector) => (await driver.findElements(By.css(selector))).length;
+      assert.equal(await contar('#consulta #formulario-contacto'), 1);
+      assert.ok((await contar('#consulta a[href^="https://wa.me/"]')) >= 1);
+      const botones = await driver.executeScript(`
+        return [...document.querySelectorAll('#inicio a[href="/contacto#formulario"]')]
+          .map((a) => a.textContent.trim());`);
+      assert.deepEqual(botones, ['Agenda tu consulta']);
+    });
+
+    it('RF-13 en pantalla ancha no hay botón de menú y los enlaces se ven', async () => {
       await fijarTamano(driver, 1280);
       await driver.get(URL_BASE);
       assert.equal(await driver.findElement(boton).isDisplayed(), false);
-      assert.equal(await driver.findElement(enlaceAreas).isDisplayed(), true);
+      for (const selector of ['header .areas-boton', 'header a[href="/equipo"]']) {
+        assert.equal(await driver.findElement(By.css(selector)).isDisplayed(), true, selector);
+      }
+      // La lista de áreas queda a un clic.
+      await driver.findElement(By.css('header .areas-boton')).click();
+      // La lista entra con una transición corta.
+      const todas = await driver.findElement(By.css('#submenu-areas a[href="/areas"]'));
+      await driver.wait(() => todas.isDisplayed(), 2000);
     });
   });
 
+  // Los enlaces siguen disponibles.
   describe(`Portada sin JavaScript en ${navegador}`, () => {
     let driver;
     before(async () => {
@@ -215,6 +269,37 @@ for (const navegador of NAVEGADORES) {
   });
 }
 
+// El diseño responde a consultas de contenedor, cuyos rem crecen con el texto ampliado. matchMedia
+// no se entera, así que el cierre del menú no puede depender de él.
+describe('Menú con el texto ampliado', () => {
+  let driver;
+  before(async () => {
+    driver = await abrirNavegador(Browser.CHROME);
+  });
+  after(() => driver?.quit());
+
+  it('el panel abierto se cierra al pasar al encabezado de escritorio', async () => {
+    await fijarTamano(driver, 1000);
+    await driver.get(URL_BASE);
+    await driver.executeScript(
+      `localStorage.setItem('preferencias-accesibilidad', '{"texto":"175"}')`,
+    );
+    await driver.navigate().refresh();
+    const menu = await driver.findElement(boton);
+    assert.equal(await menu.isDisplayed(), true);
+    await menu.click();
+    const abierto = () =>
+      driver.executeScript('return document.querySelector("dialog.menu-panel").open');
+    assert.equal(await abierto(), true);
+
+    await fijarTamano(driver, 1600);
+    assert.equal(await menu.isDisplayed(), false);
+    await driver.wait(async () => !(await abierto()), 2000, 'el panel sigue abierto');
+    await esperarMarcaCerrada(driver, menu);
+  });
+});
+
+// La política llega en la página y no se incumple.
 describe('Política de contenido en la compilación', () => {
   let driver;
   before(async () => {

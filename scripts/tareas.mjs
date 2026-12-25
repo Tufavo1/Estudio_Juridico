@@ -1,3 +1,5 @@
+// Utilidades para ejecutar tareas en paralelo durante la verificación.
+
 import { spawn } from 'node:child_process';
 
 /** La mitad de los hilos, con un tope: cada grupo abre un servidor y navegadores. */
@@ -32,6 +34,7 @@ const cerrarGrupo = (pid) => {
 
 export const detenerTodo = () => activos.forEach(cerrarGrupo);
 
+/** Lanza un comando y devuelve si terminó bien, su salida y cuánto tardó. */
 export function ejecutar({ nombre, comando, args, env = {} }) {
   const inicio = performance.now();
   return new Promise((listo) => {

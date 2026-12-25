@@ -1,68 +1,89 @@
 ---
+// Aviso legal. Es un texto de ejemplo pendiente de revisión por el Estudio.
+
 import Aviso from '../components/Aviso.astro';
 import Base from '../components/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
+import Indice from '../components/Indice.astro';
 import { obtenerAjustes } from '../datos';
 import { SITIO } from '../lib/sitio';
 
 const ajustes = await obtenerAjustes();
+
+// Apartados del índice, en el mismo orden que los títulos.
+const apartados = [
+  { id: 'quien-publica-este-sitio', texto: 'Quién publica este sitio' },
+  { id: 'informacion-general', texto: 'Información general' },
+  { id: 'formulario-de-contacto', texto: 'Formulario de contacto' },
+  { id: 'relacion-abogado-cliente', texto: 'Relación abogado-cliente' },
+  { id: 'propiedad-intelectual', texto: 'Propiedad intelectual' },
+  { id: 'enlaces-a-otros-sitios', texto: 'Enlaces a otros sitios' },
+  { id: 'legislacion-y-competencia', texto: 'Legislación y competencia' },
+];
 ---
 
+{/* Identificación del responsable, condiciones de uso y propiedad intelectual. */}
 <Base
   titulo="Aviso legal"
   descripcion="Identificación del Estudio y condiciones de uso de la información publicada en el sitio."
   ruta="/aviso-legal"
 >
   <EncabezadoPagina titulo="Aviso legal" />
-  <div class="pagina pt-8 pb-seccion">
-    <div class="max-w-texto">
-      <Aviso titulo="Texto de ejemplo, por revisar por el Estudio">
-        Este texto no está aprobado y no reemplaza la revisión legal.
-      </Aviso>
-    </div>
-    <div class="prosa mt-8">
-      <h2>Quién publica este sitio</h2>
-      <ul>
-        <li>Razón social: {ajustes.razonSocial}</li>
-        <li>RUT: {ajustes.rut}</li>
-        <li>Domicilio: {ajustes.domicilio}</li>
-        <li>Correo: {ajustes.correo}</li>
-      </ul>
+  <div class="pagina con-indice pt-8 pb-seccion">
+    <Indice titulo="En esta página" apartados={apartados} parte="fijo" />
+    <div class="min-w-0">
+      <Indice titulo="En esta página" apartados={apartados} parte="plegable" />
+      <div class="max-w-texto mt-4">
+        <Aviso titulo="Texto de ejemplo, por revisar por el Estudio">
+          Este texto no está aprobado y no reemplaza la revisión legal.
+        </Aviso>
+      </div>
+      <div class="prosa lectura mt-8">
+        <h2 id="quien-publica-este-sitio">Quién publica este sitio</h2>
+        <ul>
+          <li>Razón social: {ajustes.razonSocial}</li>
+          <li>RUT: {ajustes.rut}</li>
+          <li>Domicilio: {ajustes.domicilio}</li>
+          <li>
+            Correo: <span class="break-all">{ajustes.correo}</span>
+          </li>
+        </ul>
 
-      <h2>Información general</h2>
-      <p>
-        Los contenidos del sitio son informativos y no constituyen asesoría legal. Cada caso debe
-        revisarse por separado.
-      </p>
+        <h2 id="informacion-general">Información general</h2>
+        <p>
+          Los contenidos del sitio son informativos y no constituyen asesoría legal. Cada caso debe
+          revisarse por separado.
+        </p>
 
-      <h2>Formulario de contacto</h2>
-      <p>
-        El sitio tiene un formulario para hacer consultas. Los datos que pide y su uso se explican
-        en la <a href="/privacidad">política de privacidad</a>.
-        {SITIO.maqueta && ' En esta maqueta la consulta se revisa, pero no llega al Estudio.'}
-      </p>
+        <h2 id="formulario-de-contacto">Formulario de contacto</h2>
+        <p>
+          El sitio tiene un formulario para hacer consultas. Los datos que pide y su uso se explican
+          en la <a href="/privacidad">política de privacidad</a>.
+          {SITIO.maqueta && ' En esta maqueta la consulta se revisa, pero no llega al Estudio.'}
+        </p>
 
-      <h2>Relación abogado-cliente</h2>
-      <p>
-        Visitar el sitio, enviar el formulario o escribir un mensaje no crea una relación
-        abogado-cliente. Esa relación nace solo cuando el Estudio acepta el encargo. Condiciones:
-        [Por definir].
-      </p>
+        <h2 id="relacion-abogado-cliente">Relación abogado-cliente</h2>
+        <p>
+          Visitar el sitio, enviar el formulario o escribir un mensaje no crea una relación
+          abogado-cliente. Esa relación nace solo cuando el Estudio acepta el encargo. Condiciones:
+          [Por definir].
+        </p>
 
-      <h2>Propiedad intelectual</h2>
-      <p>
-        Los textos, imágenes y diseño del sitio están protegidos por la Ley 17.336. Titulares y
-        permisos de uso: [Por definir].
-      </p>
+        <h2 id="propiedad-intelectual">Propiedad intelectual</h2>
+        <p>
+          Los textos, imágenes y diseño del sitio están protegidos por la Ley 17.336. Titulares y
+          permisos de uso: [Por definir].
+        </p>
 
-      <h2>Enlaces a otros sitios</h2>
-      <p>
-        El sitio enlaza a servicios de terceros, que tienen sus propias condiciones y políticas de
-        privacidad.
-      </p>
+        <h2 id="enlaces-a-otros-sitios">Enlaces a otros sitios</h2>
+        <p>
+          El sitio enlaza a servicios de terceros, que tienen sus propias condiciones y políticas de
+          privacidad.
+        </p>
 
-      <h2>Legislación y competencia</h2>
-      <p>[Por definir]</p>
+        <h2 id="legislacion-y-competencia">Legislación y competencia</h2>
+        <p>[Por definir]</p>
+      </div>
     </div>
   </div>
 </Base>

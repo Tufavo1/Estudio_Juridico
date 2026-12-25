@@ -1,3 +1,5 @@
+// Pruebas de la animación de aparición y de la preferencia de movimiento reducido.
+
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { Browser } from 'selenium-webdriver';
@@ -17,6 +19,7 @@ after(async () => {
   detener?.();
 });
 
+// Simula la preferencia de movimiento y mide la opacidad de las secciones.
 const emular = (features) => driver.sendDevToolsCommand('Emulation.setEmulatedMedia', { features });
 const opacidades = () =>
   driver.executeScript(`
@@ -27,6 +30,7 @@ const opacidades = () =>
       animaciones: e.getAnimations().length,
     }));`);
 
+// El contenido se ve siempre, con o sin animación.
 describe('Aparición de secciones', () => {
   it('con movimiento normal las secciones bajo el pliegue entran animadas', async () => {
     await emular([]);
@@ -39,7 +43,7 @@ describe('Aparición de secciones', () => {
     );
     // Al llegar al final todo quedó visible.
     await driver.executeScript('window.scrollTo(0, document.body.scrollHeight)');
-    await driver.sleep(300);
+    await driver.wait(async () => (await opacidades()).every((s) => s.opacidad === 1), 3000);
     for (const s of await opacidades()) assert.equal(s.opacidad, 1, s.id);
   });
 

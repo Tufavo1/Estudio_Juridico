@@ -1,12 +1,16 @@
 ---
+// Invitación a escribir por WhatsApp con código QR y enlace.
+
 import { obtenerWhatsapp } from '../datos';
 import { enlaceCorto } from '../lib/presentacion';
 import { qrSvg } from '../lib/whatsapp';
 
+// El QR se genera como SVG al compilar. Sin un número válido no se muestra el bloque.
 const whatsapp = await obtenerWhatsapp();
 const qr = whatsapp && (await qrSvg(whatsapp.enlace));
 ---
 
+{/* A la izquierda el código para escanear y a la derecha el enlace para abrir el chat. */}
 {whatsapp && qr && (
   <div class="flex flex-col items-start gap-4 @sm:flex-row @sm:gap-6">
     <div

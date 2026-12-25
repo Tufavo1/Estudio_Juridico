@@ -1,57 +1,56 @@
 ---
+// Retrato de una persona del equipo, con su nombre, cargo y áreas. Sin foto muestra las iniciales.
+
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
+import { SITIO } from '../lib/sitio';
 import { iniciales } from '../lib/texto';
 
 interface Props {
-  nivel?: 'h2' | 'h3';
   id: string;
   nombre: string;
   cargo: string;
+  areas?: string;
   tituloProfesional: string;
+  bioBreve: string;
   foto?: ImageMetadata | undefined;
 }
 
-const { id, nombre, cargo, tituloProfesional, foto, nivel: Titulo = 'h3' } = Astro.props;
+const { id, nombre, cargo, areas, tituloProfesional, bioBreve, foto } = Astro.props;
 ---
 
-<article
-  class:list={[
-    'tarjeta',
-    !foto && 'flex flex-col gap-3 pb-4 @xs:flex-row @xs:items-center @xs:gap-4 @md:block @md:pb-0',
-  ]}
->
-  {/* Marco de retrato 4:5. Sin foto, monograma con las iniciales; en móvil, compacto junto al nombre. */}
-  <div
-    class:list={[
-      'retrato border-borde border-b-acento rounded-panel overflow-hidden border border-b-2',
-      foto ? 'aspect-4/5 w-full' : 'size-20 shrink-0 @md:aspect-4/5 @md:size-auto @md:w-full',
-    ]}
-  >
-    {foto ? (
-      <Image
-        src={foto}
-        alt=""
-        widths={[320, 640]}
-        sizes="(min-width: 64rem) 22rem, (min-width: 48rem) 50vw, 100vw"
-        class="size-full object-cover"
-      />
-    ) : (
-      <span
-        class="bg-superficie-suave text-titulo-2 @md:text-titulo-1 text-accion flex size-full items-center justify-center font-serif"
-        aria-hidden="true"
-      >
-        {iniciales(nombre)}
-      </span>
-    )}
+<div class="retrato foto-marco bg-superficie-arena aspect-4/5">
+  {foto ? (
+    <Picture
+      src={foto}
+      alt={`Retrato ${SITIO.maqueta ? 'ficticio ' : ''}de ${nombre}`}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[224, 320, 576]}
+      sizes="(min-width: 40rem) 18rem, 7rem"
+    />
+  ) : (
+    <span
+      class="text-titulo-2 text-accion flex size-full items-center justify-center font-serif"
+      aria-hidden="true"
+    >
+      {iniciales(nombre)}
+    </span>
+  )}
+</div>
+<div class="min-w-0">
+  <h3 class="mt-3">
+    <a href={`/equipo/${id}`} class="tarjeta-enlace hover:underline">
+      {nombre}
+    </a>
+  </h3>
+  <p>{[cargo, areas].filter(Boolean).join('. ')}</p>
+  <p class="text-texto-suave">{tituloProfesional}</p>
+  {/* La reseña y el enlace se ven cuando hay una o dos personas. */}
+  <div class="persona-mas">
+    <p class="persona-resena mt-3">{bioBreve}</p>
+    <a href={`/equipo/${id}`} class="area-enlace mt-2">
+      Ver perfil de {nombre}
+    </a>
   </div>
-  <div class="min-w-0">
-    <Titulo class:list={['text-titulo-3', foto ? 'mt-4' : '@md:mt-4']}>
-      <a href={`/equipo/${id}`} class="tarjeta-enlace">
-        {nombre}
-      </a>
-    </Titulo>
-    <p>{cargo}</p>
-    <p class="text-menor text-texto-suave">Título profesional: {tituloProfesional}</p>
-  </div>
-</article>
+</div>

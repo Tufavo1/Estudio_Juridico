@@ -1,7 +1,10 @@
+// Integración de Astro que revisa las imágenes antes de compilar.
+
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validarImagen } from '../lib/imagenes';
 
+// Carpeta donde el panel guarda las imágenes subidas.
 const CARPETA = 'src/assets/contenido';
 
 /** Devuelve un problema por cada imagen que no se puede publicar. */

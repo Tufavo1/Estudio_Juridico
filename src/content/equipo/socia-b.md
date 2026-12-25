@@ -1,18 +1,23 @@
 ---
-nombre: 'Socia B'
-tituloProfesional: '[Por definir]'
-cargo: 'Socia'
-bioBreve: 'Perfil de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit.'
-areas: ['penal']
+nombre: Elena Ejemplo Salas
+cargo: Socia
+tituloProfesional: Abogada (perfil ficticio)
+foto: ../../assets/contenido/equipo/socia-b/foto-muestra.jpg
+bioBreve: Abogada litigante en materias penales y de familia. Perfil ficticio.
+areas:
+  - penal
+  - familia
 orden: 2
 visible: true
 ---
+Este perfil es ficticio y sirve para mostrar cómo se verá el equipo.
 
-Texto de ejemplo. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum.
+## Enfoque
 
-## Lorem ipsum
+Escucha primero y ordena los antecedentes junto a la persona. Prefiere un lenguaje directo y sin tecnicismos.
 
-Sed posuere consectetur est at lobortis. Donec ullamcorper nulla non metus auctor fringilla. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor.
+## Materias
 
-- Vestibulum id ligula porta felis.
-- Nullam quis risus eget urna mollis.
+- Defensa penal y representación de víctimas.
+- Alimentos y cuidado de hijos.
+- Audiencias de familia.

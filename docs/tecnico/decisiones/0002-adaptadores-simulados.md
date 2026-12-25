@@ -2,6 +2,9 @@
 
 Fecha: 2026-12-23. Estado: Aceptada (líder técnico, 2026-12-23).
 
+Nota (2026-12-24): con claves configuradas el envío es real; ver la
+[decisión 0004](0004-correo-con-resend.md). La verificación sigue simulada.
+
 Condición: toda ruta de servidor nueva debe revisar el origen, porque el control de Astro está apagado.
 
 ## Contexto

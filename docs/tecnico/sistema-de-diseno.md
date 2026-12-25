@@ -5,9 +5,38 @@ paleta base (`--paleta-*`); los componentes usan solo nombres por función.
 
 ## Dirección
 
-Azul marino y blanco cálido, sobrio y editorial. Fraunces en titulares (con eje óptico) e Inter en
-textos. Aire amplio, filetes finos en vez de sombras, dorado como detalle y una acción principal por
-vista. El dorado nunca va en botones; el botón primario es marino.
+**Una conversación con tu abogado.** Todo parte de la consulta: alguien cuenta su problema, un
+profesional escucha, revisa los papeles y explica qué hacer. La fotografía muestra ese momento y el
+texto responde lo que se pregunta quien llega.
+
+1. Una sola serie de fotos: consulta real en apariencia, luz cálida, madera y gris oscuro. Sin
+   mazos, esposas ni balanzas en primer plano, ni escenas de angustia.
+2. La superficie azul marino se apoya sobre la fotografía. Se usa en la portada y en el cierre, no
+   en todas las secciones.
+3. Títulos con serifa de tamaño moderado y texto en sans clara.
+4. El bronce señala una sola cosa: la acción o el estado activo. Nunca adorna.
+
+Se descartaron tres propuestas con letras enormes y figuras: se distinguían por el efecto y no por
+los servicios, las personas y el contacto.
+
+## Letra
+
+Source Serif 4 en títulos (peso 600) y Figtree en texto e interfaz, ambas libres y servidas desde el
+sitio. Se precargan las dos. El título principal va de 34 a 54 px, el de las páginas interiores
+hasta 48 px y el texto de lectura llega a 18 px en columnas de unos 68 caracteres.
+
+## Paleta
+
+| Paleta base                 | Valor                | Uso principal                   |
+| --------------------------- | -------------------- | ------------------------------- |
+| `marino-900` y `marino-950` | `#14233f`, `#0d182d` | Botón principal, portada y pie  |
+| `marfil` y `arena`          | `#f7f4ed`, `#ebe5d9` | Fondos que separan secciones    |
+| `blanco` y `tinta`          | `#ffffff`, `#1d2430` | Fondo y texto                   |
+| `gris-700`                  | `#565e6b`            | Texto de apoyo                  |
+| `bronce-700` y `bronce-300` | `#8a6231`, `#d8b27a` | Acento sobre claro y sobre azul |
+
+Sobre claro, el botón principal es marino. **Sobre azul, el principal es bronce** (`bronce`) y el
+secundario va con borde claro (`inversaSecundaria`).
 
 ## Color
 
@@ -27,62 +56,53 @@ vista. El dorado nunca va en botones; el botón primario es marino.
 que ningún componente escriba colores, medidas sueltas ni estilos en línea. `borde` no se mide
 porque es decorativo. Un par nuevo de colores debe agregarse a la prueba.
 
-## Medidas
+## Medidas y composición
 
-| Grupo     | Nombres                                                         |
-| --------- | --------------------------------------------------------------- |
-| Texto     | `menor`, `cuerpo`, `bajada`, `titulo-3`, `titulo-2`, `titulo-1` |
-| Espaciado | `margen`, `seccion`, `toque` (44 px), `flotante`                |
-| Anchos    | `texto`, `titulo`, `pagina`                                     |
-| Radios    | `control`, `panel`, `redondo`                                   |
-| Sombra    | `flotante`                                                      |
+| Grupo     | Nombres                                                                            |
+| --------- | ---------------------------------------------------------------------------------- |
+| Texto     | `menor`, `cuerpo`, `bajada`, `lectura`, `titulo-3` a `titulo-1`, `titulo-interior` |
+| Espaciado | `margen`, `seccion`, `toque` (44 px), `flotante`                                   |
+| Anchos    | `texto`, `titulo`, `portada`, `pagina` (80 rem)                                    |
+| Radios    | `control`, `panel`, `redondo`                                                      |
+| Sombra    | `flotante`                                                                         |
 
-`titulo-1` llega a 4,5 rem en escritorio. `.etiqueta` es el rótulo de sección (0,75 rem, mayúsculas,
-espaciado de 0,12 em y color de acento; sobre fondo marino usa `acento-inverso`). `--spacing-seccion`
-llega a 7,5 rem.
+El diseño responde al ancho del contenedor, así que el texto ampliado reacomoda igual que una
+pantalla angosta. Las composiciones dependen de cuántas entradas hay:
 
-Las transiciones duran 150 ms y se anulan con la preferencia de movimiento reducido o con "Detener
-animaciones". El menú se pliega bajo 48 rem.
+- **Equipo** (inicio y área): con una o dos personas, cada una ocupa media grilla o más, con reseña y
+  enlace; con tres o más, retratos en fila.
+- **Áreas:** bloques que alternan el lado de la foto. Sin foto, texto a un lado y situaciones al
+  otro.
+- **Páginas interiores:** migas, título, bajada y foto propia si existe.
+- **Cierre:** bloque de llamado con «Agenda tu consulta» y WhatsApp, o la consulta completa en
+  inicio, área y perfil.
 
 ## Encabezado
 
-Fijo (`position: sticky`). Pasa de 80 a 64 px, con fondo sólido, filete y sombra suave, cuando un
-centinela sale de la vista (`IntersectionObserver`, sin escuchar el desplazamiento) y se marca con
-`data-compacto`. `scroll-padding-top` del `html` evita que anclas y foco queden bajo él. La marca
-es el nombre del sitio en Fraunces con un filete dorado; para usar un logo se reemplaza el
-contenido de ese enlace. Bajo 48 rem el menú es un panel lateral con `<dialog>`; sin JavaScript los
-enlaces quedan a la vista y el encabezado no se fija.
+Fijo (`position: sticky`). Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
+desplazamiento). En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
+Escape o clic fuera. El botón de accesibilidad vive en la barra. Bajo 48 rem el menú es un panel
+lateral con `<dialog>`. Sin JavaScript los enlaces quedan a la vista.
 
-## Panel de accesibilidad
+## Accesibilidad
 
-Botón flotante abajo a la izquierda (el de WhatsApp va a la derecha) que abre un `<dialog>` con:
-tamaño del texto (100, 125, 150 y 175 %), alto contraste, espaciado de lectura (valores de WCAG
-1.4.12), subrayado de enlaces, detener animaciones, foco más visible y restablecer. Cada opción es
-un atributo `data-*` de `<html>` y su efecto está en `global.css`; el alto contraste sobrescribe los
-tokens semánticos entre las marcas `contraste-alto`. Se guarda en `localStorage` bajo una sola
-clave, `preferencias-accesibilidad`, solo cuando la persona cambia algo. `public/preferencias-accesibilidad.js`
-la aplica antes del primer pintado y repite las reglas de `src/lib/accesibilidad.ts`; una prueba
-comprueba que coinciden. Sin JavaScript el botón no aparece.
+El botón de la barra abre un menú no modal (`popover`) con tres controles: tamaño del texto (100,
+125, 150 y 175 %), «Más contraste» y «Lectura fácil». Se guarda en `localStorage` solo cuando la
+persona cambia algo. `public/preferencias-accesibilidad.js` aplica lo guardado antes del primer
+pintado y repite las reglas de `src/lib/accesibilidad.ts`; una prueba comprueba que coinciden.
 
 ## Movimiento
 
-Las secciones de la portada entran con `animation-timeline: view()` (opacidad y 12 px de
-desplazamiento), solo con soporte, sin movimiento reducido y sin "Detener animaciones". No hay
-nada continuo ni efectos de paralaje. Los botones y enlaces cambian de color con una transición
-corta y la flecha de las áreas se corre 4 px.
+Las secciones aparecen al llegar a ellas y las fotos se acercan un 3 % al pasar el cursor. El
+artículo muestra una línea de avance. Todo es CSS, y se anula con movimiento reducido o «Lectura
+fácil». No hay movimiento continuo ni efectos que sigan al cursor.
 
 ## Componentes
 
-Están en `src/components` y se ven en `/muestra` durante el desarrollo: `Base`, `Encabezado`,
-`Pie`, `Boton`, `BloqueWhatsapp`, `WhatsappFlotante`, `PanelAccesibilidad`, `PaginaError`, `TarjetaArea`, `TarjetaPersona`,
-`TarjetaArticulo`, `Testimonio`, `Preguntas`, `Video`, `Mapa`, `CargaAlClic`, `Campo`, `Aviso`,
-`Notificacion`, `Migas`, `EncabezadoPagina`, `ListadoArticulos`, `LlamadoAccion`, `DatosContacto` y
-`FormularioContacto`.
-
-`TarjetaArea` es una fila numerada de lista editorial. `.tarjeta` y `.tarjeta-enlace` son la base común de
-tarjetas y filas: filete superior y enlace que cubre todo el bloque. `Aviso` lleva un icono según su
-tipo.
-
-Sobre fondos oscuros se usan las variantes `inversa` e `inversaSecundaria` de `Boton`.
+Están en `src/components` y se ven en `/muestra` durante el desarrollo. `ListaEquipo` y
+`TarjetaPersona` arman el equipo del inicio y de cada área; `FilaPersona`, el de `/equipo`;
+`BloqueArea`, la lista de áreas; `Consulta`, el formulario con lo que pasa después; `LlamadoAccion`,
+el bloque de cierre; `Indice`, el índice de artículos y textos legales. `.tarjeta-enlace` es la base
+de las tarjetas con enlace que cubre todo el bloque.
 
 El texto visible trata de tú, en tono neutro.
