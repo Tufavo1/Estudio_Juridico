@@ -4,11 +4,11 @@ import { textoPrimeraConsulta } from '../lib/presentacion';
 import BloqueWhatsapp from './BloqueWhatsapp.astro';
 
 interface Props {
-  // En contacto el QR va antes que los datos.
-  qrPrimero?: boolean;
+  // El código QR de WhatsApp se muestra solo en la página de contacto, antes de los datos.
+  conQr?: boolean;
 }
 
-const { qrPrimero = false } = Astro.props;
+const { conQr = false } = Astro.props;
 const ajustes = await obtenerAjustes();
 const primeraConsulta = textoPrimeraConsulta(ajustes.primeraConsulta);
 const datos = [
@@ -20,7 +20,7 @@ const datos = [
 
 <div class="min-w-0">
   {primeraConsulta && <p class="mb-6 font-medium">{primeraConsulta}</p>}
-  {qrPrimero && (
+  {conQr && (
     <div class="mb-8">
       <BloqueWhatsapp />
     </div>
@@ -33,9 +33,4 @@ const datos = [
       </div>
     ))}
   </dl>
-  {!qrPrimero && (
-    <div class="mt-8">
-      <BloqueWhatsapp />
-    </div>
-  )}
 </div>

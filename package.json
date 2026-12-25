@@ -20,7 +20,7 @@
     "test:api": "node tests/api/run.mjs",
     "secretos": "node scripts/buscar-secretos.mjs",
     "verificar": "node scripts/verificar.mjs",
-    "auditoria": "npm audit --audit-level=high || echo \"Auditoría informativa: revisar docs/seguridad.md\""
+    "auditoria": "npm audit --audit-level=high || echo \"Auditoría informativa: revisar docs/tecnico/seguridad.md\""
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

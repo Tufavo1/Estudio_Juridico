@@ -33,7 +33,8 @@ export function crearCopia() {
   mkdirSync(join(raiz, 'node_modules'));
   for (const nombre of readdirSync('node_modules')) {
     if (nombre.startsWith('.') && nombre !== '.bin') continue;
-    symlinkSync(resolve('node_modules', nombre), join(raiz, 'node_modules', nombre));
+    // `junction` evita el permiso de enlaces simbólicos de Windows y en otros sistemas se ignora.
+    symlinkSync(resolve('node_modules', nombre), join(raiz, 'node_modules', nombre), 'junction');
   }
   // El servidor de desarrollo solo entrega archivos de rutas permitidas, y los enlaces salen de la
   // copia.
@@ -51,6 +52,6 @@ export function crearCopia() {
         cwd: raiz,
         stdio: 'pipe',
       }),
-    eliminar: () => rmSync(raiz, { recursive: true, force: true }),
+    eliminar: () => rmSync(raiz, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }),
   };
 }

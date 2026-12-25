@@ -30,7 +30,7 @@ npm run preview
 
 Con `npm run dev`, el panel está en `http://127.0.0.1:4321/keystatic`. Guarda archivos en
 `src/content` y no pide inicio de sesión, por eso solo existe en desarrollo. No se debe usar
-`--host`, porque dejaría el panel abierto a la red. Ver [la guía del panel](docs/guia-panel.md).
+`--host`, porque dejaría el panel abierto a la red. Ver [la guía del panel](docs/estudio/guia-panel.md).
 
 La muestra de componentes está en `/muestra`, también solo en desarrollo.
 
@@ -43,6 +43,7 @@ npm run verificar
 Corre formato, estilo, tipos, pruebas unitarias con cobertura, búsqueda de claves y auditoría,
 compila, y luego corre las pruebas en navegador y del servicio. Las partes independientes corren a
 la vez. En un equipo de 16 hilos tarda cerca de un minuto. Termina con error si algo falla.
+Funciona igual en Windows y en Linux. `.gitattributes` fija los finales de línea en LF.
 
 | Comando                 | Qué hace                                              |
 | ----------------------- | ----------------------------------------------------- |
@@ -82,13 +83,16 @@ Mediciones que se corren a mano, después de `npm run build`:
 
 ## Documentación
 
-- [Arquitectura](docs/arquitectura.md) y [decisiones](docs/decisiones)
-- [Guía del panel](docs/guia-panel.md)
-- [Publicación](docs/publicacion.md)
-- [Pendientes](docs/pendientes.md)
-- [Pruebas](docs/pruebas.md), [seguridad](docs/seguridad.md) y
-  [sistema de diseño](docs/sistema-de-diseno.md)
-- [Informe final](docs/informe-final.md) y [ciclos de trabajo](docs/ciclos)
+El índice está en [docs/README.md](docs/README.md). Separa dos públicos:
+
+- **Para el Estudio:** [guía del panel](docs/estudio/guia-panel.md),
+  [qué necesitamos del Estudio](docs/estudio/que-necesitamos-del-estudio.md),
+  [probar la maqueta](docs/estudio/probar-la-maqueta.md) y
+  [accesibilidad](docs/estudio/accesibilidad.md).
+- **Para el equipo técnico:** [arquitectura](docs/tecnico/arquitectura.md),
+  [publicación](docs/tecnico/publicacion.md), [pruebas](docs/tecnico/pruebas.md),
+  [seguridad](docs/tecnico/seguridad.md), [pendientes](docs/tecnico/pendientes-tecnicos.md),
+  [decisiones](docs/tecnico/decisiones) y [ciclos de trabajo](docs/tecnico/ciclos).
 
 ## Maqueta y producción
 

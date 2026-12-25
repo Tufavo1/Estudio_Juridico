@@ -2,6 +2,7 @@
 import { estadoEnlace } from '../lib/presentacion';
 import cerrar from 'lucide-static/icons/x.svg?raw';
 import menu from 'lucide-static/icons/menu.svg?raw';
+import Boton from './Boton.astro';
 
 interface Props {
   nombre: string;
@@ -15,56 +16,96 @@ const enlaces = [
 ];
 ---
 
-<header class="border-borde border-b">
-  <div class="pagina flex flex-wrap items-center justify-between gap-x-8">
-    <a href="/" class="text-titulo-3 min-h-toque flex items-center py-4 font-serif">
-      {Astro.props.nombre}
+{/* Marca el punto desde el cual el encabezado pasa a su estado compacto. */}
+<div id="encabezado-centinela" class="-mb-px h-px" aria-hidden="true"></div>
+<header class="encabezado bg-superficie sticky top-0 z-30 border-b border-transparent">
+  <div class="encabezado-fila pagina flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+    {/* Para usar un logo, reemplazar el contenido de este enlace conservando el nombre accesible. */}
+    <a href="/" class="min-h-toque flex flex-col justify-center py-2 font-serif">
+      <span class="text-titulo-3">{Astro.props.nombre}</span>
+      <span class="bg-acento mt-1 h-0.5 w-8" aria-hidden="true"></span>
     </a>
     <button
       type="button"
       class="menu-boton min-h-toque border-borde-control rounded-control items-center gap-2 border px-3"
       aria-expanded="false"
-      aria-controls="menu-principal"
+      aria-controls="menu-panel"
     >
-      <span class="menu-abrir" aria-hidden="true" set:html={menu} />
-      <span class="menu-cerrar" aria-hidden="true" hidden set:html={cerrar} />
+      <span aria-hidden="true" set:html={menu} />
       Menú
     </button>
-    <nav aria-label="Principal" class="w-full md:w-auto">
-      <ul id="menu-principal" class="menu-lista flex flex-col pb-3 md:flex-row md:gap-8 md:pb-0">
-        {enlaces.map(({ href, texto }) => (
-          <li class="border-borde border-t md:border-0">
-            <a
-              href={href}
-              class="hover:text-accion min-h-toque flex items-center hover:underline"
-              aria-current={estadoEnlace(Astro.url.pathname, href)}
-            >
-              {texto}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <dialog id="menu-panel" class="menu-panel" aria-label="Menú">
+      <div class="menu-panel-cuerpo">
+        <button
+          type="button"
+          class="menu-panel-cerrar min-h-toque border-borde-control rounded-control items-center gap-2 border px-3"
+        >
+          <span aria-hidden="true" set:html={cerrar} />
+          Cerrar
+        </button>
+        <nav aria-label="Principal">
+          <ul id="menu-principal" class="menu-lista flex flex-col @md:flex-row @md:gap-8">
+            {enlaces.map(({ href, texto }) => (
+              <li class="border-borde border-t @md:border-0">
+                <a
+                  href={href}
+                  class="hover:text-accion min-h-toque flex items-center transition-colors hover:underline"
+                  aria-current={estadoEnlace(Astro.url.pathname, href)}
+                >
+                  {texto}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="menu-accion">
+          <Boton href="/contacto#formulario" compacto>
+            Agenda tu consulta
+          </Boton>
+        </div>
+      </div>
+    </dialog>
   </div>
 </header>
 
 <script>
+  import { atraparFoco } from '../lib/dialogo';
+
+  const encabezado = document.querySelector<HTMLElement>('body > header');
+  const centinela = document.querySelector('#encabezado-centinela');
+
+  // Sin escuchar el desplazamiento: el observador avisa cuando el centinela sale de la vista.
+  if (encabezado && centinela && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entrada]) => {
+      encabezado.toggleAttribute('data-compacto', !entrada?.isIntersecting);
+    }).observe(centinela);
+  }
+
   const boton = document.querySelector<HTMLButtonElement>('.menu-boton');
-  const lista = document.querySelector('#menu-principal');
+  const panel = document.querySelector<HTMLDialogElement>('#menu-panel');
 
-  if (boton && lista) {
-    const abrir = (abierto: boolean) => {
-      boton.setAttribute('aria-expanded', String(abierto));
-      lista.toggleAttribute('data-abierto', abierto);
-      boton.querySelector('.menu-abrir')?.toggleAttribute('hidden', abierto);
-      boton.querySelector('.menu-cerrar')?.toggleAttribute('hidden', !abierto);
-    };
+  if (boton && panel && typeof panel.showModal === 'function') {
+    const cerrarPanel = () => panel.open && panel.close();
 
-    boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
-    document.addEventListener('keydown', (evento) => {
-      if (evento.key !== 'Escape' || boton.getAttribute('aria-expanded') !== 'true') return;
-      abrir(false);
+    boton.addEventListener('click', () => {
+      panel.showModal();
+      boton.setAttribute('aria-expanded', 'true');
+      panel.querySelector<HTMLElement>('nav a')?.focus();
+    });
+    panel.querySelector('.menu-panel-cerrar')?.addEventListener('click', cerrarPanel);
+    // Un clic fuera del cuerpo, sobre el fondo, cierra.
+    panel.addEventListener('click', (evento) => {
+      if (evento.target === panel) cerrarPanel();
+    });
+    atraparFoco(panel);
+    // Cubre Escape, el botón de cierre y el fondo.
+    panel.addEventListener('close', () => {
+      boton.setAttribute('aria-expanded', 'false');
       boton.focus();
+    });
+    // Al ensanchar la ventana el panel pasa a ser la barra de escritorio.
+    matchMedia('(min-width: 48rem)').addEventListener('change', (evento) => {
+      if (evento.matches) cerrarPanel();
     });
   }
 </script>

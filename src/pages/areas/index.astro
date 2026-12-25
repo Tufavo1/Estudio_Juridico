@@ -11,18 +11,22 @@ const bajada = 'Materias en las que el Estudio presta asesoría y representació
 
 <Base titulo="Áreas de práctica" descripcion={bajada} ruta="/areas">
   <EncabezadoPagina titulo="Áreas" bajada={bajada} />
-  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-8 md:grid-cols-3">
+  <div class="pagina pt-10 pb-seccion">
     {areas.length === 0 && (
       <Aviso titulo="Áreas por definir">Todavía no hay áreas publicadas.</Aviso>
     )}
-    {areas.map(({ id, data }) => (
-      <TarjetaArea
-        id={id}
-        titulo={data.titulo}
-        resumen={data.resumen}
-        imagen={data.imagen}
-        nivel="h2"
-      />
-    ))}
+    {areas.length > 0 && (
+      <ol class="border-borde max-w-titulo border-b">
+        {areas.map(({ id, data }, i) => (
+          <TarjetaArea
+            id={id}
+            titulo={data.titulo}
+            resumen={data.resumen}
+            posicion={i}
+            nivel="h2"
+          />
+        ))}
+      </ol>
+    )}
   </div>
 </Base>

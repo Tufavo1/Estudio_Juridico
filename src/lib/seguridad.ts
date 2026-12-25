@@ -1,4 +1,5 @@
 import type { AstroUserConfig } from 'astro';
+import { SITIO } from './sitio.ts';
 
 type PoliticaCsp = Extract<NonNullable<NonNullable<AstroUserConfig['security']>['csp']>, object>;
 
@@ -35,13 +36,16 @@ export function politicaCsp(): PoliticaCsp {
 /**
  * Encabezados HTTP. La CSP de aquí solo lleva `frame-ancestors`, que no funciona en meta.
  * El navegador aplica ambas políticas, así que no se repiten directivas.
+ * Mientras el sitio sea una maqueta, `X-Robots-Tag` pide no indexar también lo que no es HTML
+ * (mapa del sitio, JSON). Al publicar se quita de aquí y de public/_headers.
  */
-export function encabezadosSeguridad(): Record<string, string> {
+export function encabezadosSeguridad(maqueta: boolean = SITIO.maqueta): Record<string, string> {
   return {
     'Content-Security-Policy': "frame-ancestors 'none'",
     'Strict-Transport-Security': 'max-age=31536000',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    ...(maqueta ? { 'X-Robots-Tag': 'noindex' } : {}),
   };
 }

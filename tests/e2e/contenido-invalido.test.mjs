@@ -28,12 +28,12 @@ describe('Contenido que no se puede publicar', () => {
       const grande = Buffer.concat([readFileSync(imagen(copia)), Buffer.alloc(PESO_MAXIMO_IMAGEN)]);
       writeFileSync(imagen(copia), grande);
     });
-    assert.match(informe, /familia\/imagen\.webp: La imagen no puede pesar más de 5 MB\./);
+    assert.match(informe, /familia[\\/]imagen\.webp: La imagen no puede pesar más de 5 MB\./);
   });
 
   it('rechaza un archivo que no es JPG, PNG ni WebP, aunque se llame así', () => {
     const informe = fallo((copia) => writeFileSync(imagen(copia), '<svg></svg>'));
-    assert.match(informe, /familia\/imagen\.webp: Usa una imagen JPG, PNG o WebP\./);
+    assert.match(informe, /familia[\\/]imagen\.webp: Usa una imagen JPG, PNG o WebP\./);
   });
 
   it('explica la entrevista incompleta', () => {

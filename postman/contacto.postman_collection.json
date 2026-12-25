@@ -514,6 +514,326 @@
         "url": "{{baseUrl}}/api/no-existe",
         "header": []
       }
+    },
+    {
+      "name": "PA-16 correo con formato inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en correo\", () => pm.expect(pm.response.json().errores).to.have.property(\"correo\"));",
+              "pm.test(\"no repite lo recibido\", () => pm.expect(pm.response.text()).to.not.include(\"<script\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Persona de prueba\",\"correo\":\"no-es-correo\",\"telefono\":\"\",\"tipo\":\"familia\",\"mensaje\":\"Consulta de prueba para el servicio.\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-17 teléfono con formato inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en telefono\", () => pm.expect(pm.response.json().errores).to.have.property(\"telefono\"));",
+              "pm.test(\"no repite lo recibido\", () => pm.expect(pm.response.text()).to.not.include(\"<script\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Persona de prueba\",\"correo\":\"\",\"telefono\":\"abc\",\"tipo\":\"familia\",\"mensaje\":\"Consulta de prueba para el servicio.\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-18 tipo de consulta desconocido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en tipo\", () => pm.expect(pm.response.json().errores).to.have.property(\"tipo\"));",
+              "pm.test(\"no repite lo recibido\", () => pm.expect(pm.response.text()).to.not.include(\"<script\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Persona de prueba\",\"correo\":\"persona@example.com\",\"telefono\":\"\",\"tipo\":\"inexistente\",\"mensaje\":\"Consulta de prueba para el servicio.\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-19 nombre demasiado largo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en nombre\", () => pm.expect(pm.response.json().errores).to.have.property(\"nombre\"));",
+              "pm.test(\"no repite lo recibido\", () => pm.expect(pm.response.text()).to.not.include(\"<script\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"correo\":\"persona@example.com\",\"telefono\":\"\",\"tipo\":\"familia\",\"mensaje\":\"Consulta de prueba para el servicio.\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-20 mensaje demasiado corto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en mensaje\", () => pm.expect(pm.response.json().errores).to.have.property(\"mensaje\"));",
+              "pm.test(\"no repite lo recibido\", () => pm.expect(pm.response.text()).to.not.include(\"<script\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Persona de prueba\",\"correo\":\"persona@example.com\",\"telefono\":\"\",\"tipo\":\"familia\",\"mensaje\":\"corto\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-21 nombre con intento de inyección",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"marca el error en nombre\", () => pm.expect(pm.response.json().errores).to.have.property(\"nombre\"));",
+              "pm.test(\"no repite lo recibido\", () => pm.expect(pm.response.text()).to.not.include(\"<script\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Ana\\r\\nBcc: otra@example.com\",\"correo\":\"persona@example.com\",\"telefono\":\"\",\"tipo\":\"familia\",\"mensaje\":\"Consulta de prueba para el servicio.\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-22 PUT no permitido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"indica POST\", () => pm.response.to.have.header(\"Allow\", \"POST\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\":\"Persona de prueba\",\"correo\":\"persona@example.com\",\"telefono\":\"\",\"tipo\":\"familia\",\"mensaje\":\"Consulta de prueba para el servicio.\",\"consentimiento\":true,\"turnstileToken\":\"pase-simulado\",\"sitio_web\":\"\"}"
+        }
+      }
+    },
+    {
+      "name": "PA-23 DELETE no permitido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"responde 405\", () => pm.response.to.have.status(405));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/contacto",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{baseUrl}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PA-24 el panel de administración no existe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"responde 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"sin rastro del panel\", () => pm.expect(pm.response.text().toLowerCase()).to.not.include(\"keystatic\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/keystatic/tree"
+      }
+    },
+    {
+      "name": "PA-25 robots.txt: formato, tipo y bloqueo de IA",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"texto plano utf-8\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"text/plain; charset=utf-8\"));",
+              "pm.test(\"Sitemap con URL absoluta\", () => pm.expect(pm.response.text()).to.match(/^Sitemap: https?:\\/\\/\\S+\\/sitemap-index\\.xml$/m));",
+              "pm.test(\"bloquea a GPTBot y ClaudeBot\", () => pm.expect(pm.response.text()).to.match(/User-agent: GPTBot[\\s\\S]*?Disallow: \\//).and.match(/User-agent: ClaudeBot[\\s\\S]*?Disallow: \\//));",
+              "pm.test(\"no bloquea a los buscadores\", () => pm.expect(pm.response.text()).to.not.match(/User-agent: (Googlebot|Bingbot)/i));",
+              "pm.test(\"no anuncia rutas internas\", () => pm.expect(pm.response.text()).to.not.match(/keystatic|\\/api/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/robots.txt"
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Toda respuesta del sitio, de cualquier estado, lleva los encabezados de seguridad.",
+          "pm.test(\"encabezados de seguridad presentes\", () => {",
+          "  [\"Content-Security-Policy\", \"Strict-Transport-Security\", \"X-Content-Type-Options\", \"Referrer-Policy\", \"Permissions-Policy\"].forEach((n) => pm.expect(pm.response.headers.has(n), n).to.eql(true));",
+          "  pm.expect(pm.response.headers.get(\"X-Content-Type-Options\")).to.eql(\"nosniff\");",
+          "});",
+          "pm.test(\"sin cookies\", () => pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.eql(false));"
+        ]
+      }
     }
   ]
 }

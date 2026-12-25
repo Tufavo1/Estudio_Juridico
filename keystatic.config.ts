@@ -171,6 +171,7 @@ export default config({
       schema: {
         titulo: obligatorio('Título principal'),
         bajada: obligatorio('Bajada', { multiline: true }),
+        imagenHero: imagen('Imagen de portada (opcional)', 'portada', false),
         nosotros: obligatorio('Nosotros', { multiline: true }),
         valores: fields.array(obligatorio('Valor'), {
           label: 'Valores',

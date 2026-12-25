@@ -1,0 +1,174 @@
+---
+import cerrar from 'lucide-static/icons/x.svg?raw';
+import icono from 'lucide-static/icons/accessibility.svg?raw';
+import Boton from './Boton.astro';
+
+// Opciones del panel. Los valores coinciden con src/lib/accesibilidad.ts.
+const tamanos = ['100', '125', '150', '175'];
+const interruptores = [
+  { nombre: 'contraste', valor: 'alto', texto: 'Alto contraste' },
+  {
+    nombre: 'espaciado',
+    valor: 'lectura',
+    texto: 'Espaciado de lectura',
+    ayuda: 'Más espacio entre líneas, párrafos, palabras y letras.',
+  },
+  { nombre: 'subrayado', valor: 'enlaces', texto: 'Subrayar enlaces' },
+  { nombre: 'animaciones', valor: 'detenidas', texto: 'Detener animaciones' },
+  { nombre: 'foco', valor: 'fuerte', texto: 'Foco más visible' },
+];
+---
+
+<aside aria-label="Preferencias de accesibilidad">
+  <button
+    type="button"
+    id="accesibilidad-abrir"
+    class="a11y-boton bg-superficie text-accion border-borde-control rounded-redondo shadow-flotante fixed bottom-4 left-4 z-40 size-11 items-center justify-center border"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="accesibilidad-panel"
+  >
+    <span aria-hidden="true" set:html={icono} />
+    <span class="sr-only">Accesibilidad</span>
+  </button>
+
+  <dialog id="accesibilidad-panel" class="a11y-panel" aria-labelledby="accesibilidad-titulo">
+    <div class="grid gap-6 p-5">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="accesibilidad-titulo" class="text-titulo-3">
+          Accesibilidad
+        </h2>
+        <button
+          type="button"
+          id="accesibilidad-cerrar"
+          class="min-h-toque border-borde-control rounded-control flex items-center gap-2 border px-3"
+        >
+          <span aria-hidden="true" set:html={cerrar} />
+          Cerrar
+        </button>
+      </div>
+
+      <fieldset class="grid gap-2">
+        <legend class="font-medium">Tamaño del texto</legend>
+        <div class="flex flex-wrap gap-x-5">
+          {tamanos.map((tamano) => (
+            <label class="min-h-toque flex items-center gap-2">
+              <input
+                type="radio"
+                name="texto"
+                value={tamano}
+                checked={tamano === '100'}
+                class="accent-accion size-5"
+              />
+              {tamano === '100' ? 'Normal' : `${tamano} %`}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="grid gap-1">
+        <legend class="font-medium">Lectura y navegación</legend>
+        {interruptores.map(({ nombre, valor, texto, ayuda }) => (
+          <div>
+            <label class="min-h-toque flex items-center gap-3">
+              <input
+                type="checkbox"
+                name={nombre}
+                value={valor}
+                class="accent-accion size-6 shrink-0"
+                aria-describedby={ayuda && `ayuda-${nombre}`}
+              />
+              {texto}
+            </label>
+            {ayuda && (
+              <p id={`ayuda-${nombre}`} class="text-menor text-texto-suave pl-9">
+                {ayuda}
+              </p>
+            )}
+          </div>
+        ))}
+      </fieldset>
+
+      <div>
+        <Boton variante="secundaria" tipo="button" id="accesibilidad-restablecer">
+          Restablecer
+        </Boton>
+        <p class="text-menor text-texto-suave mt-3">
+          Tus elecciones se guardan solo en este navegador, y solo si cambias algo. Restablecer las
+          borra.
+        </p>
+      </div>
+    </div>
+  </dialog>
+</aside>
+
+<script>
+  import { atraparFoco } from '../lib/dialogo';
+  import { CLAVE, normalizar, OPCIONES, serializar, type Preferencias } from '../lib/accesibilidad';
+
+  const abrir = document.querySelector<HTMLButtonElement>('#accesibilidad-abrir');
+  const panel = document.querySelector<HTMLDialogElement>('#accesibilidad-panel');
+
+  if (abrir && panel && typeof panel.showModal === 'function') {
+    const html = document.documentElement;
+    const nombres = Object.keys(OPCIONES) as (keyof typeof OPCIONES)[];
+
+    // Lo que hay en <html> es la verdad: lo puso el script de public/ o este panel.
+    const actuales = () =>
+      normalizar(JSON.stringify(Object.fromEntries(nombres.map((n) => [n, html.dataset[n]]))));
+
+    const mostrar = () => {
+      const preferencias = actuales();
+      for (const control of panel.querySelectorAll<HTMLInputElement>('input')) {
+        control.checked =
+          control.type === 'radio'
+            ? control.value === (preferencias.texto ?? '100')
+            : preferencias[control.name as keyof Preferencias] === control.value;
+      }
+    };
+
+    // El almacenamiento puede no estar disponible: la preferencia vale igual en esta sesión.
+    const guardar = () => {
+      try {
+        const texto = serializar(actuales());
+        if (texto === null) localStorage.removeItem(CLAVE);
+        else localStorage.setItem(CLAVE, texto);
+      } catch {
+        // Sin almacenamiento no se conserva al recargar, pero nada se rompe.
+      }
+    };
+
+    panel.addEventListener('change', (evento) => {
+      const control = evento.target as HTMLInputElement;
+      const nombre = control.name as keyof typeof OPCIONES;
+      const activo = control.type === 'radio' ? control.value !== '100' : control.checked;
+      if (activo) html.dataset[nombre] = control.value;
+      else delete html.dataset[nombre];
+      guardar();
+    });
+
+    panel.querySelector('#accesibilidad-restablecer')?.addEventListener('click', () => {
+      for (const nombre of nombres) delete html.dataset[nombre];
+      guardar();
+      mostrar();
+    });
+
+    abrir.addEventListener('click', () => {
+      mostrar();
+      panel.showModal();
+      abrir.setAttribute('aria-expanded', 'true');
+      panel.querySelector<HTMLElement>('input')?.focus();
+    });
+    panel.querySelector('#accesibilidad-cerrar')?.addEventListener('click', () => panel.close());
+    // Un clic sobre el fondo, fuera del contenido, cierra.
+    panel.addEventListener('click', (evento) => {
+      if (evento.target === panel) panel.close();
+    });
+    atraparFoco(panel);
+    // Cubre Escape, el botón de cierre y el fondo.
+    panel.addEventListener('close', () => {
+      abrir.setAttribute('aria-expanded', 'false');
+      abrir.focus();
+    });
+  }
+</script>

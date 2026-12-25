@@ -1,7 +1,17 @@
 import type { Errores } from './esquema';
 
 export type Envio =
-  | { estado: 'exito' | 'sin_conexion' | 'tiempo' | 'inesperado' }
+  | {
+      estado:
+        | 'exito'
+        | 'sin_conexion'
+        | 'tiempo'
+        | 'inesperado'
+        | 'demasiado_larga'
+        | 'tipo_no_admitido'
+        | 'limite'
+        | 'no_disponible';
+    }
   | { estado: 'validacion'; errores: Errores }
   | { estado: 'rechazado' | 'fallo'; mensaje: string | undefined };
 
@@ -14,7 +24,7 @@ export async function enviarConsulta(
 ): Promise<Envio> {
   const senal = AbortSignal.timeout(limiteMs);
   let respuesta: Response;
-  let cuerpo: Cuerpo;
+  let cuerpo: Cuerpo | null;
   try {
     respuesta = await pedir('/api/contacto', {
       method: 'POST',
@@ -22,19 +32,30 @@ export async function enviarConsulta(
       body: JSON.stringify(datos),
       signal: senal,
     });
-    cuerpo = ((await respuesta.json()) ?? {}) as Cuerpo;
+    // La infraestructura (proxy, CDN) puede responder con HTML: eso no es un error del formulario.
+    cuerpo = await respuesta
+      .json()
+      .then((valor) => (valor ?? {}) as Cuerpo)
+      .catch(() => null);
   } catch (error) {
     if (senal.aborted) return { estado: 'tiempo' };
     // Por nombre: el error puede venir de otro contexto de ejecución.
     return { estado: (error as Error).name === 'TypeError' ? 'sin_conexion' : 'inesperado' };
   }
 
-  if (respuesta.status === 200 && cuerpo.ok === true) return { estado: 'exito' };
-  if (respuesta.status === 400 && cuerpo.errores) {
-    return { estado: 'validacion', errores: cuerpo.errores };
+  // Estos códigos los puede generar la infraestructura sin pasar por el servicio.
+  const { status } = respuesta;
+  if (status === 413) return { estado: 'demasiado_larga' };
+  if (status === 415) return { estado: 'tipo_no_admitido' };
+  if (status === 429) return { estado: 'limite' };
+  if (cuerpo === null) return { estado: 'no_disponible' };
+
+  if (status === 200 && cuerpo.ok === true) return { estado: 'exito' };
+  if (status === 400 && cuerpo.errores) return { estado: 'validacion', errores: cuerpo.errores };
+  if (status === 403) return { estado: 'rechazado', mensaje: cuerpo.errores?.['general'] };
+  if (status === 502 && cuerpo.errores?.['general']) {
+    return { estado: 'fallo', mensaje: cuerpo.errores['general'] };
   }
-  if (respuesta.status === 403)
-    return { estado: 'rechazado', mensaje: cuerpo.errores?.['general'] };
-  if (respuesta.status === 502) return { estado: 'fallo', mensaje: cuerpo.errores?.['general'] };
+  if ([500, 502, 503, 504].includes(status)) return { estado: 'no_disponible' };
   return { estado: 'inesperado' };
 }

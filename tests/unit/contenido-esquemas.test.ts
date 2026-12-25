@@ -134,6 +134,14 @@ describe('esquemas de contenido', () => {
     expect(esquemaAjustes.parse(sinConsulta).primeraConsulta).toBeUndefined();
   });
 
+  it('la imagen de portada es opcional: vacía no se muestra y con ruta se conserva', () => {
+    expect(esquemaPortada.parse({ ...portada, imagenHero: null }).imagenHero).toBeUndefined();
+    expect(esquemaPortada.parse({ ...portada, imagenHero: '' }).imagenHero).toBeUndefined();
+    expect(esquemaPortada.parse(portada).imagenHero).toBeUndefined();
+    const conImagen = esquemaPortada.parse({ ...portada, imagenHero: '/imagenes/hero.webp' });
+    expect(conImagen.imagenHero).toBe('/imagenes/hero.webp');
+  });
+
   it('explica qué falta en una entrevista a medias', () => {
     const aMedias = { titulo: 'Entrevista', texto: '', imagen: null, enlace: '' };
     const { error } = esquemaPortada.safeParse({ ...portada, entrevista: aMedias });

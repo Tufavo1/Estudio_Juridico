@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/fraunces/opsz.css';
 
 /*
  * Único lugar con valores visuales. Para cambiar la marca se edita la paleta base; los
@@ -11,11 +11,12 @@
   --paleta-marino-900: #0f1f3a;
   --paleta-marino-700: #1e3a66;
   --paleta-marino-200: #c5cfe0;
-  --paleta-gris-50: #f6f7f9;
-  --paleta-gris-200: #dbdee5;
+  --paleta-crema-50: #faf8f4;
+  --paleta-crema-200: #e6e1d6;
   --paleta-gris-500: #6b7385;
   --paleta-gris-700: #475063;
   --paleta-oro-700: #7d5f27;
+  --paleta-oro-300: #c9a96a;
   --paleta-azul-500: #1d5fd1;
   --paleta-rojo-700: #9f2229;
   --paleta-rojo-50: #fbeeee;
@@ -26,18 +27,20 @@
 @theme {
   --color-*: initial;
   --color-superficie: var(--paleta-blanco);
-  --color-superficie-suave: var(--paleta-gris-50);
+  --color-superficie-suave: var(--paleta-crema-50);
   --color-superficie-inversa: var(--paleta-marino-900);
   --color-texto: var(--paleta-marino-900);
   --color-texto-suave: var(--paleta-gris-700);
   --color-texto-inverso: var(--paleta-blanco);
   --color-texto-inverso-suave: var(--paleta-marino-200);
-  --color-borde: var(--paleta-gris-200);
+  --color-borde: var(--paleta-crema-200);
   --color-borde-control: var(--paleta-gris-500);
   --color-accion: var(--paleta-marino-700);
   --color-accion-activa: var(--paleta-marino-900);
   --color-accion-texto: var(--paleta-blanco);
   --color-acento: var(--paleta-oro-700);
+  /* Filetes y etiquetas sobre fondo marino. Nunca en botones. */
+  --color-acento-inverso: var(--paleta-oro-300);
   --color-foco: var(--paleta-azul-500);
   --color-foco-inverso: var(--paleta-blanco);
   --color-error: var(--paleta-rojo-700);
@@ -55,20 +58,36 @@
   --text-cuerpo--line-height: 1.65;
   --text-bajada: 1.125rem;
   --text-bajada--line-height: 1.65;
-  --text-titulo-3: 1.25rem;
+  --text-titulo-3: clamp(1rem, 0.6rem + 2.4cqi, 1.25rem);
   --text-titulo-3--line-height: 1.35;
-  --text-titulo-2: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  /* Con cqi el titular se ajusta al ancho disponible aunque el texto esté ampliado. */
+  --text-titulo-2: clamp(1.25rem, 0.9rem + 2.2cqi, 2.125rem);
   --text-titulo-2--line-height: 1.2;
-  --text-titulo-1: clamp(2rem, 1.4rem + 3vw, 3.5rem);
-  --text-titulo-1--line-height: 1.12;
+  --text-titulo-1: clamp(1.5rem, 0.5rem + 7cqi, 4.5rem);
+  --text-titulo-1--line-height: 1.08;
+  --text-etiqueta: 0.75rem;
+  --text-etiqueta--line-height: 1.4;
+  --tracking-etiqueta: 0.12em;
 
   --spacing: 0.25rem;
   --spacing-margen: 1.25rem;
-  --spacing-seccion: clamp(3rem, 2rem + 5vw, 6rem);
+  --spacing-seccion: clamp(3.5rem, 2.25rem + 6vw, 7.5rem);
   --spacing-toque: 2.75rem;
   --spacing-flotante: 6rem;
+  /* Alto del encabezado, en reposo y compacto. Lo usa también scroll-padding-top. */
+  --encabezado-alto: 5rem;
+  --encabezado-alto-compacto: 4rem;
 
   --container-*: initial;
+  /*
+   * Puntos de quiebre de las rejillas. Son de contenedor (clases @xs, @sm, @md, @lg) y no de
+   * pantalla: con el texto ampliado, el espacio útil se mide en rem, y así las rejillas pasan a
+   * una columna cuando falta ancho en vez de partir las palabras.
+   */
+  --container-xs: 18rem;
+  --container-sm: 40rem;
+  --container-md: 48rem;
+  --container-lg: 64rem;
   --container-texto: 40rem;
   --container-titulo: 52rem;
   --container-pagina: 72rem;
@@ -80,6 +99,7 @@
 
   --shadow-*: initial;
   --shadow-flotante: 0 0.25rem 1rem rgb(15 31 58 / 0.28);
+  --shadow-encabezado: 0 0.25rem 0.75rem rgb(15 31 58 / 0.06);
 
   --default-transition-duration: 150ms;
 }
@@ -88,6 +108,8 @@
   html {
     /* Evita que el botón flotante tape el elemento que recibe el foco. */
     scroll-padding-bottom: var(--spacing-flotante);
+    /* Las anclas y el foco no quedan bajo el encabezado fijo (WCAG 2.4.11). */
+    scroll-padding-top: calc(var(--encabezado-alto-compacto) + 1rem);
   }
 
   body {
@@ -105,10 +127,13 @@
   h3 {
     font-family: var(--font-serif);
     font-weight: 500;
+    font-optical-sizing: auto;
     text-wrap: balance;
   }
 
   h1 {
+    font-weight: 400;
+    letter-spacing: -0.015em;
     font-size: var(--text-titulo-1);
     line-height: var(--text-titulo-1--line-height);
   }
@@ -138,7 +163,7 @@
     width: 100%;
     max-width: var(--container-pagina);
     margin-inline: auto;
-    padding-inline: var(--spacing-margen);
+    padding-inline: min(var(--spacing-margen), 6cqi);
   }
 
   /* Texto escrito en el panel o en las páginas legales. */
@@ -176,6 +201,50 @@
     }
   }
 
+  /* Etiqueta de sección: pequeña, en versalitas y con el acento. */
+  .etiqueta {
+    color: var(--color-acento);
+    font-size: var(--text-etiqueta);
+    line-height: var(--text-etiqueta--line-height);
+    font-weight: 600;
+    letter-spacing: var(--tracking-etiqueta);
+    text-transform: uppercase;
+  }
+
+  .sobre-inverso .etiqueta {
+    color: var(--color-acento-inverso);
+  }
+
+  /*
+   * Base común de tarjetas y filas editoriales: filete superior y un enlace que cubre todo el
+   * bloque. El enlace lleva `tarjeta-enlace`.
+   */
+  .tarjeta {
+    position: relative;
+    border-top: 1px solid var(--color-borde);
+    padding-top: 1rem;
+  }
+
+  .tarjeta-enlace::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .tarjeta-enlace:hover {
+    color: var(--color-accion);
+    text-decoration: underline;
+  }
+
+  /* Flecha de las filas: se corre un poco al pasar el cursor. */
+  .tarjeta-flecha {
+    transition: transform 150ms ease;
+  }
+
+  .tarjeta:hover .tarjeta-flecha {
+    transform: translateX(0.25rem);
+  }
+
   header nav a[aria-current] {
     color: var(--color-accion);
     font-weight: 600;
@@ -186,20 +255,153 @@
 
 /*
  * Fuera de las capas para que ganen a las clases de utilidad.
- * El menú se pliega solo en pantallas angostas y si hay JavaScript. Sin él, los enlaces quedan
- * a la vista.
+ * Encabezado: alto en reposo y compacto, con la transición anulada por movimiento reducido.
  */
-.menu-boton {
+.encabezado-fila {
+  /* El filete inferior de 1px completa la altura. */
+  min-height: calc(var(--encabezado-alto) - 1px);
+  transition: min-height 200ms ease;
+}
+
+.encabezado {
+  transition:
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.encabezado[data-compacto] {
+  border-color: var(--color-borde);
+  box-shadow: var(--shadow-encabezado);
+
+  & .encabezado-fila {
+    min-height: calc(var(--encabezado-alto-compacto) - 1px);
+  }
+}
+
+/*
+ * El panel del menú es un <dialog>. Por defecto (escritorio, o móvil sin JavaScript) se comporta
+ * como parte del encabezado: sus hijos quedan en la fila o a la vista, sin cajas propias.
+ */
+.menu-boton,
+.menu-panel-cerrar {
   display: none;
 }
 
-@media (width < 48rem) and (scripting: enabled) {
-  .menu-boton {
-    display: inline-flex;
-  }
+.menu-panel {
+  display: contents;
+}
 
-  .menu-lista:not([data-abierto]) {
-    display: none;
+.menu-panel-cuerpo {
+  display: contents;
+}
+
+.menu-accion {
+  display: block;
+}
+
+@container (width >= 48rem) {
+  .menu-panel nav {
+    margin-left: auto;
+  }
+}
+
+/* Móvil sin JavaScript: los enlaces quedan a la vista bajo la marca y el encabezado no se fija. */
+@media (width < 48rem) and (scripting: none) {
+  html {
+    scroll-padding-top: 0;
+  }
+}
+
+@media (scripting: none) {
+  @container (width < 48rem) {
+    .encabezado-fila {
+      flex-wrap: wrap;
+    }
+
+    .menu-panel {
+      display: block;
+      position: static;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+    }
+
+    .menu-accion {
+      padding-block: 0.75rem;
+    }
+
+    .encabezado {
+      position: static;
+    }
+  }
+}
+
+/* Móvil con JavaScript: panel lateral con <dialog> modal. */
+@media (scripting: enabled) {
+  @container (width < 48rem) {
+    .menu-boton,
+    .menu-panel[open] .menu-panel-cerrar {
+      display: inline-flex;
+    }
+
+    .menu-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      display: none;
+      width: min(20rem, 100vw - 2.5rem);
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      background: var(--color-superficie);
+      color: var(--color-texto);
+      border: 0;
+      border-left: 1px solid var(--color-borde);
+      box-shadow: var(--shadow-flotante);
+    }
+
+    .menu-panel[open] {
+      display: block;
+      animation: panel-entra 200ms ease-out;
+    }
+
+    .menu-panel::backdrop {
+      background: rgb(15 31 58 / 0.55);
+    }
+
+    .menu-panel-cuerpo {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem var(--spacing-margen) 1.5rem;
+    }
+
+    .menu-panel-cerrar {
+      align-self: flex-end;
+    }
+
+    .menu-accion > a {
+      width: 100%;
+    }
+  }
+}
+
+/* Con el panel abierto la página de atrás no se desplaza. */
+html:has(.menu-panel[open]) {
+  overflow: hidden;
+}
+
+@keyframes panel-entra {
+  from {
+    transform: translateX(100%);
   }
 }
 
@@ -212,12 +414,18 @@
   cursor: progress;
 }
 
-/* El botón flotante se aparta al escribir o con el menú abierto, para no tapar nada. */
-body:has(:is(input, select, textarea):focus) #whatsapp-flotante,
-body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
+/*
+ * El botón flotante se aparta al escribir, con el menú abierto o mientras el teclado recorre el
+ * contenido, para no tapar nada. Firefox no desplaza un control que ya se ve en parte, aunque
+ * quede bajo el botón.
+ */
+body:has(main :is(input, select, textarea):focus) :is(#whatsapp-flotante, #accesibilidad-abrir),
+body:has(main :focus-visible) :is(#whatsapp-flotante, #accesibilidad-abrir),
+body:has(.menu-panel[open]) :is(#whatsapp-flotante, #accesibilidad-abrir) {
   visibility: hidden;
 }
 
+/* Con movimiento reducido, o con "Detener animaciones" del panel de accesibilidad. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -225,6 +433,18 @@ body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+html[data-animaciones='detenidas'] {
+  & *,
+  & *::before,
+  & *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -241,5 +461,185 @@ body:has(.menu-lista[data-abierto]) #whatsapp-flotante {
 @media (scripting: none) {
   #formulario-contacto {
     display: none;
+  }
+}
+
+/*
+ * Aparición de las secciones al entrar en pantalla, solo con CSS. Sin soporte de
+ * animation-timeline, con movimiento reducido o con "Detener animaciones" el contenido se ve
+ * siempre, en su sitio y con opacidad 1.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-animaciones='detenidas']) .aparece {
+      animation: aparece linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 8rem;
+    }
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Errores de campo y envío: el icono acompaña al texto, así no dependen solo del color. */
+.error-campo::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.375rem;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Envío en curso: aro que gira junto al texto "Enviando…". */
+button[aria-busy='true']::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * Panel de accesibilidad. Cada preferencia es un atributo data-* de <html> que pone
+ * public/preferencias-accesibilidad.js antes del primer pintado o el panel al cambiarla.
+ * El botón solo existe con JavaScript.
+ */
+.a11y-boton {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  .a11y-boton {
+    display: flex;
+  }
+}
+
+.a11y-panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(22rem, 100vw - 2.5rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 0;
+  border-right: 1px solid var(--color-borde);
+  box-shadow: var(--shadow-flotante);
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &[open] {
+    animation: panel-entra-izquierda 200ms ease-out;
+  }
+
+  &::backdrop {
+    background: rgb(15 31 58 / 0.55);
+  }
+}
+
+@keyframes panel-entra-izquierda {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+html:has(.a11y-panel[open]) {
+  overflow: hidden;
+}
+
+/* Tamaño del texto: todo el sitio está en rem, así que escala el tamaño raíz. */
+html[data-texto='125'] {
+  font-size: 125%;
+}
+
+html[data-texto='150'] {
+  font-size: 150%;
+}
+
+html[data-texto='175'] {
+  font-size: 175%;
+}
+
+/* Espaciado de lectura: los valores mínimos de WCAG 1.4.12. */
+html[data-espaciado='lectura'] {
+  & body,
+  & body * {
+    line-height: 1.5 !important;
+    letter-spacing: 0.12em !important;
+    word-spacing: 0.16em !important;
+  }
+
+  & p {
+    margin-bottom: 2em !important;
+  }
+}
+
+html[data-subrayado='enlaces'] a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.2em;
+}
+
+html[data-foco='fuerte'] :focus-visible {
+  outline: 5px solid var(--color-foco);
+  outline-offset: 3px;
+}
+
+html[data-foco='fuerte'] .sobre-inverso :focus-visible {
+  outline-color: var(--color-foco-inverso);
+}
+
+/* contraste-alto:inicio */
+html[data-contraste='alto'] {
+  --color-superficie: #ffffff;
+  --color-superficie-suave: #ffffff;
+  --color-superficie-inversa: #000000;
+  --color-texto: #000000;
+  --color-texto-suave: #1f2430;
+  --color-texto-inverso: #ffffff;
+  --color-texto-inverso-suave: #ffffff;
+  --color-borde: #000000;
+  --color-borde-control: #000000;
+  --color-accion: #0a2a80;
+  --color-accion-activa: #000000;
+  --color-accion-texto: #ffffff;
+  --color-acento: #5a4210;
+  --color-acento-inverso: #ffe08a;
+  --color-foco: #0033cc;
+  --color-foco-inverso: #ffffff;
+  --color-error: #8a0b12;
+  --color-error-superficie: #ffffff;
+  --color-exito: #0b4d22;
+  --color-exito-superficie: #ffffff;
+}
+/* contraste-alto:fin */
+
+html[data-contraste='alto'] {
+  & a:not([class*='bg-']) {
+    text-decoration: underline;
   }
 }

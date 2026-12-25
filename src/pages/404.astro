@@ -1,24 +1,11 @@
 ---
-import Base from '../components/Base.astro';
-import Boton from '../components/Boton.astro';
+import PaginaError from '../components/PaginaError.astro';
 ---
 
-<Base
-  titulo="Página no encontrada"
+<PaginaError
+  codigo={404}
+  titulo="No encontramos esta página"
+  tituloPagina="Página no encontrada"
   descripcion="La dirección que buscas no existe en el sitio del Estudio."
-  ruta="/404"
->
-  <div class="pagina py-seccion">
-    <p class="text-titulo-3 text-acento font-serif">Error 404</p>
-    <h1 class="mt-2">No encontramos esta página</h1>
-    <p class="text-bajada text-texto-suave max-w-texto mt-4">
-      Puede que la dirección esté mal escrita o que la página ya no exista.
-    </p>
-    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <Boton href="/">Ir al inicio</Boton>
-      <Boton href="/contacto" variante="secundaria">
-        Ir a contacto
-      </Boton>
-    </div>
-  </div>
-</Base>
+  bajada="Puede que la dirección esté mal escrita o que la página ya no exista."
+/>

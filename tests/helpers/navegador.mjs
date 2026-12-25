@@ -48,15 +48,34 @@ export async function fijarTamano(driver, ancho, alto = 800) {
 /** Incumplimientos graves o críticos según axe-core. */
 export async function revisarAccesibilidad(driver) {
   await driver.executeScript(AXE);
+  // La aparición de secciones deja el contenido translúcido mientras entra: axe se mide ya visible.
+  await driver.executeScript(
+    "window.__animaciones = document.documentElement.dataset.animaciones; document.documentElement.dataset.animaciones = 'detenidas';",
+  );
   const resultado = await driver.executeAsyncScript(`
     const listo = arguments[arguments.length - 1];
     axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })
       .then((r) => listo(r.violations), (e) => listo(String(e)));
   `);
+  await driver.executeScript(`
+    if (window.__animaciones === undefined) delete document.documentElement.dataset.animaciones;
+    else document.documentElement.dataset.animaciones = window.__animaciones;`);
   if (typeof resultado === 'string') throw new Error(resultado);
   return resultado
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+}
+
+/** Contenido fuera de un landmark, según la regla `region` de axe-core. */
+export async function revisarLandmarks(driver) {
+  await driver.executeScript(AXE);
+  const resultado = await driver.executeAsyncScript(`
+    const listo = arguments[arguments.length - 1];
+    axe.run(document, { runOnly: ['region'] })
+      .then((r) => listo(r.violations), (e) => listo(String(e)));
+  `);
+  if (typeof resultado === 'string') throw new Error(resultado);
+  return resultado.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
 export const medirDesborde = (driver) =>

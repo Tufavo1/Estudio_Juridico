@@ -9,7 +9,13 @@ describe('encabezados de seguridad', () => {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+      'X-Robots-Tag': 'noindex',
     });
+  });
+
+  it('PU-22 X-Robots-Tag solo existe mientras el sitio sea una maqueta', () => {
+    expect(encabezadosSeguridad(true)['X-Robots-Tag']).toBe('noindex');
+    expect(encabezadosSeguridad(false)).not.toHaveProperty('X-Robots-Tag');
   });
 
   it('PU-21 la política de la página permite solo los orígenes previstos', () => {

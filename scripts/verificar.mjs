@@ -27,7 +27,14 @@ for (const [senal, codigo] of [
   });
 }
 
-const npm = (script) => ({ nombre: script, comando: 'npm', args: ['run', '--silent', script] });
+// Con `npm run`, npm informa dónde está su script y se ejecuta con el mismo Node. Así no depende
+// de `npm.cmd`, que en Windows no se puede lanzar sin shell.
+const npmCli = process.env.npm_execpath;
+const npm = (script) => ({
+  nombre: script,
+  comando: npmCli ? process.execPath : 'npm',
+  args: [...(npmCli ? [npmCli] : []), 'run', '--silent', script],
+});
 
 const pruebas = readdirSync('tests/e2e')
   .filter((archivo) => archivo.endsWith('.test.mjs'))
