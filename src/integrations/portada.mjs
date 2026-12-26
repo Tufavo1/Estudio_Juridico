@@ -9,7 +9,10 @@ export default function portada() {
   return {
     name: 'foto-de-portada',
     hooks: {
-      'astro:config:setup': () => prepararPortada(),
+      // La vista previa sirve lo ya compilado. Rehacer la foto ahí recargaba a un servidor de
+      // desarrollo abierto en la misma carpeta.
+      'astro:config:setup': ({ command }) =>
+        command === 'preview' ? undefined : prepararPortada(),
       'astro:server:setup': ({ server, logger }) => {
         const yaml = resolve(PORTADA_YAML);
         server.watcher.add(yaml);

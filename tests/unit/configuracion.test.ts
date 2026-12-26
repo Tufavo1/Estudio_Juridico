@@ -7,7 +7,7 @@ import config from '../../astro.config.mjs';
 import worker from '../../cloudflare.config';
 import segunEntorno from '../../src/integrations/entorno.mjs';
 import { SITIO } from '../../src/lib/sitio';
-import { encabezadosSeguridad, politicaCsp } from '../../src/lib/seguridad';
+import { CACHE, encabezadosSeguridad, politicaCsp } from '../../src/lib/seguridad';
 
 // Ejecuta la integración como lo haría Astro y devuelve lo que agregó.
 async function configurar(command: 'dev' | 'build' | 'preview') {
@@ -48,9 +48,13 @@ describe('entornos', () => {
 // Política de contenido y opciones de seguridad.
 describe('configuración de seguridad', () => {
   it('PU-21 public/_headers coincide con los encabezados definidos', () => {
-    const esperado = `/*\n${Object.entries(encabezadosSeguridad())
-      .map(([nombre, valor]) => `  ${nombre}: ${valor}\n`)
-      .join('')}`;
+    const bloque = (ruta: string, lineas: [string, string][]) =>
+      `${ruta}\n${lineas.map(([nombre, valor]) => `  ${nombre}: ${valor}\n`).join('')}`;
+    // Los archivos con huella quitan la caché de las páginas antes de poner la suya: si no,
+    // Cloudflare junta las dos en un solo encabezado.
+    const esperado =
+      bloque('/*', [...Object.entries(encabezadosSeguridad()), ['Cache-Control', CACHE.paginas]]) +
+      `/_astro/*\n  ! Cache-Control\n  Cache-Control: ${CACHE.conHuella}\n`;
     expect(readFileSync('public/_headers', 'utf8')).toBe(esperado);
   });
 

@@ -1,0 +1,130 @@
+---
+// Aviso inferior para aceptar, rechazar o aceptar solo rendimiento y análisis. No es modal: la
+// página se puede usar sin decidir, y mientras tanto nada opcional se carga.
+
+import Boton from './Boton.astro';
+
+// Los tres botones se dibujan igual, para que ninguna opción pese más que otra.
+const opciones = [
+  ['todas', 'Aceptar todas'],
+  ['analisis', 'Solo rendimiento y análisis'],
+  ['rechazadas', 'Rechazar'],
+];
+---
+
+{/* Sale oculto y lo muestra el script cuando falta una elección: sin JavaScript no aparece. */}
+<div
+  id="aviso-cookies"
+  role="region"
+  aria-labelledby="aviso-cookies-titulo"
+  tabindex="-1"
+  class="aviso-cookies bg-superficie border-borde-control shadow-flotante fixed inset-x-0 bottom-0 z-40 border-t"
+  hidden
+>
+  <div class="pagina flex flex-col gap-3 py-2 @lg:flex-row @lg:items-center @lg:gap-8">
+    <div class="text-menor min-w-0 @lg:flex-1">
+      {/* El enlace comparte la línea del título para que el aviso ocupe poco en el teléfono. */}
+      <div class="flex flex-wrap items-center justify-between gap-x-4">
+        <p id="aviso-cookies-titulo" class="font-semibold">
+          Cookies
+        </p>
+        <a href="/privacidad#cookies" class="min-h-toque inline-flex items-center underline">
+          Política de privacidad
+        </a>
+      </div>
+      <p>
+        Elige si permites medir el rendimiento y mostrar videos y mapas externos. Puedes cambiarlo
+        al pie de la página.
+      </p>
+      <p id="aviso-cookies-actual" hidden>
+        Elección actual: <strong></strong>.
+      </p>
+    </div>
+    {/* Con ancho propio las tres columnas salen iguales en todos los navegadores. */}
+    <div class="grid gap-2 @sm:grid-cols-3 @lg:flex-1">
+      {opciones.map(([eleccion, texto]) => (
+        <Boton variante="secundaria" compacto atributos={{ 'data-eleccion': eleccion! }}>
+          {texto}
+        </Boton>
+      ))}
+    </div>
+    {/* Solo al reabrir: cierra y deja la elección como estaba. */}
+    <Boton variante="enlace" id="aviso-cookies-cerrar">
+      Cerrar
+    </Boton>
+  </div>
+</div>
+
+<script>
+  import {
+    categoriasDe,
+    CLAVE,
+    eleccionDe,
+    eleccionGuardada,
+    serializar,
+    type Eleccion,
+  } from '../lib/consentimiento';
+
+  const html = document.documentElement;
+  const aviso = document.querySelector<HTMLElement>('#aviso-cookies')!;
+  const actual = aviso.querySelector<HTMLElement>('#aviso-cookies-actual')!;
+  const cerrar = aviso.querySelector<HTMLElement>('#aviso-cookies-cerrar')!;
+  const botones = [...aviso.querySelectorAll<HTMLButtonElement>('[data-eleccion]')];
+  // Se conserva en memoria: con el almacenamiento bloqueado la elección vale en esta página.
+  let permitido = eleccionGuardada();
+  let abiertoPor: HTMLElement | null = null;
+
+  // El alto del aviso se reserva al final de la página y al desplazar hasta un elemento. Solo
+  // mientras está a la vista, para no tocar la etiqueta html en las demás visitas.
+  new ResizeObserver(() => {
+    if (!aviso.hidden) html.style.setProperty('--aviso-alto', `${aviso.offsetHeight}px`);
+  }).observe(aviso);
+
+  function mostrar() {
+    const elegida = permitido && eleccionDe(permitido);
+    actual.hidden = cerrar.hidden = !elegida;
+    actual.querySelector('strong')!.textContent =
+      botones.find((b) => b.dataset['eleccion'] === elegida)?.textContent?.trim() ?? '';
+    aviso.hidden = false;
+    html.dataset['aviso'] = '';
+  }
+
+  function ocultar() {
+    aviso.hidden = true;
+    delete html.dataset['aviso'];
+    // Quien lo reabrió vuelve a donde estaba.
+    abiertoPor?.focus({ preventScroll: true });
+    abiertoPor = null;
+  }
+
+  for (const boton of botones) {
+    boton.addEventListener('click', () => {
+      permitido = categoriasDe(boton.dataset['eleccion'] as Eleccion);
+      try {
+        localStorage.setItem(CLAVE, serializar(permitido, new Date()));
+      } catch {
+        // Sin almacenamiento se volverá a preguntar en la página siguiente.
+      }
+      ocultar();
+      document.dispatchEvent(new CustomEvent('consentimiento', { detail: permitido }));
+    });
+  }
+  cerrar.addEventListener('click', ocultar);
+
+  document.querySelector<HTMLElement>('#cookies-preferencias')?.addEventListener('click', (e) => {
+    abiertoPor = e.currentTarget as HTMLElement;
+    mostrar();
+    aviso.focus({ preventScroll: true });
+  });
+
+  // El aviso no debe tapar lo que se está recorriendo con el teclado.
+  document.addEventListener('focusin', ({ target }) => {
+    if (aviso.hidden || !(target instanceof HTMLElement) || aviso.contains(target)) return;
+    if (!target.matches(':focus-visible')) return;
+    if (target.getBoundingClientRect().bottom > aviso.getBoundingClientRect().top) {
+      target.scrollIntoView({ block: 'center' });
+    }
+  });
+
+  if (!permitido) mostrar();
+</script>

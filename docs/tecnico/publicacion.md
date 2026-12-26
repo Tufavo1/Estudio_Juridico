@@ -1,39 +1,39 @@
 # Publicación de la maqueta
 
-Estos pasos los ejecuta solo el propietario. Nada de esto se ha ejecutado.
+Estos pasos los ejecuta solo el propietario. La maqueta está publicada en
+<https://mockup-estudio-juridico.dinovance.cl> desde el 2026-12-25, protegida con Access y con envío
+real por Resend.
 
-**Antes de empezar.** El orden es: subir e integrar, publicar sin claves, activar el código de un
-solo uso, proteger con Access, crear la clave, publicar con claves y probar. El panel no se publica.
+**Orden usado.** Proteger con Access **antes** de publicar; después publicar, crear la clave,
+publicar con claves y probar. El panel no se publica.
 
-Las marcas **[No comprobado]** señalan lo que no se pudo probar sin una cuenta.
+Las marcas **[No comprobado]** señalan lo que todavía no se probó.
 
 ## 1. Subir la rama
 
-El repositorio debe ser privado. Revísalo en GitHub antes de subir. Hoy la rama `feat/ciclo-08`
-tiene una solicitud de integración abierta hacia `main`, y los cambios de `feat/ciclo-09` están sin
-subir.
+El repositorio debe ser privado. Con los cambios del ciclo 10 sin commit sobre `main`:
 
 ```sh
-git checkout feat/ciclo-09
+git checkout -b feat/ciclo-10
 npm ci
 npm run verificar
-git add -A -- . ':(exclude)Documentacion'
-git commit -m "feat: ciclo 09, rediseño del sitio, maqueta ficticia y envío de correo"
-git push -u origin feat/ciclo-09
+git add -A -- . ':(exclude)Documentacion' ':(exclude)src/assets/contenido/articulos/articulo-de-ejemplo-1/imagen.jpg'
+git commit -m "feat: ciclo 10, aviso de cookies y páginas sin modificaciones de terceros"
+git push -u origin feat/ciclo-10
 ```
+
+La imagen excluida es un original sin uso que no está en el repositorio; agrégala solo si la quieres
+guardar.
 
 ## 2. Solicitud de integración a `main`
 
-Integra primero la solicitud del ciclo 08. Después, con la herramienta `gh` o desde la página del
-repositorio:
+Con la herramienta `gh` o desde la página del repositorio:
 
 ```sh
-gh pr create --base main --head feat/ciclo-09 --title "Ciclo 09" --body "Ver docs/tecnico/ciclos/ciclo-09.md."
+gh pr create --base main --head feat/ciclo-10 --title "Ciclo 10" --body "Ver docs/tecnico/ciclos/ciclo-10.md."
 ```
 
-La integración continua corre en la solicitud. Espera a que termine bien antes de integrar. El flujo
-`Calidad` ya corrió dos veces con éxito: en un push a `main` (2026-12-23) y en la solicitud del
-ciclo 08 (2026-12-24).
+La integración continua corre en la solicitud. Espera a que termine bien antes de integrar.
 
 ## 3. Proteger `main`
 
@@ -47,9 +47,51 @@ nombre `main`:
 GitHub indica que una cuenta personal gratuita no puede proteger ramas de repositorios privados.
 Se necesita GitHub Pro o una organización con plan que lo permita.
 
-## 4. Publicar sin claves
+## 4. Activar el código de un solo uso
 
-Publica primero sin claves: el formulario responde que es una simulación y no envía nada.
+En una organización nueva de Zero Trust no viene activo. En **Zero Trust**, **Integrations**,
+**Identity providers**, **Add new identity provider**, elige **One-time PIN**.
+
+Zero Trust es gratis hasta 50 usuarios y en la cuenta usada ya estaba activo, con el plan Free. La
+documentación de Cloudflare indica que al activarlo se pide un medio de pago.
+
+## 5. Proteger con Access
+
+Es obligatorio y va antes de la primera publicación: con el correo real no hay verificación humana ni límite
+de solicitudes ([decisión 0004](decisiones/0004-correo-con-resend.md)).
+
+Para invitar correos concretos:
+
+1. En **Zero Trust**, **Access controls**, **Applications**, **Create new application**,
+   **Self-hosted and private**, **Add public hostname**.
+2. Escribe el nombre `mockup-estudio-juridico.dinovance.cl`.
+3. Agrega una política **Allow** con los correos de las personas invitadas. No permitas un dominio
+   público como `gmail.com`: dejaría entrar a cualquiera con un correo de ese dominio.
+
+Existe otro camino: en **Workers & Pages**, el Worker, pestaña **Access**, **Protect this Worker
+behind Access**, **All traffic**, **Apply Access**. Protege el Worker completo, incluidos sus dominios
+propios, pero esa pantalla solo ofrece permitir la cuenta de Cloudflare o un dominio de correo
+completo, así que no sirve para invitar correos sueltos. Si existen ambas protecciones, la del nombre
+de host se aplica primero.
+
+Después del paso 6, **comprueba en una ventana privada** que se pide el acceso, que un correo invitado recibe el código y
+entra, y que sin un correo autorizado no se ve el sitio ni se puede enviar el formulario. No sigas si
+algo de esto falla.
+
+Para retirar el acceso: quita los correos de la política, o borra el Worker. Mantén `maqueta: true`,
+que conserva `noindex` y el aviso de maqueta. Qué pedir a quienes prueban está en
+[probar la maqueta](../estudio/probar-la-maqueta.md).
+
+En la aplicación, en **Cookie settings**, activa **HTTP Only** y deja **SameSite** en **Lax**. El
+propietario aplicó `HTTP Only` el 2026-12-25 y se comprobó en la cookie; `SameSite` no se pudo
+comprobar.
+
+El acceso con código por correo se comprobó el 2026-12-25, con cuatro personas invitadas.
+
+## 6. Iniciar sesión y publicar
+
+Sin claves, el formulario responde que es una simulación y no envía nada. Compila siempre antes de
+publicar: `--prebuilt` sube lo último que se compiló en la carpeta.
 
 ```sh
 npm ci
@@ -66,15 +108,15 @@ de Cloudflare donde está `dinovance.cl`.
 
 El dominio propio crea solo el registro DNS y el certificado. Falla si ya existe un registro CNAME
 con ese nombre; el 2026-12-24 el subdominio no resolvía. El certificado queda en registros públicos:
-el nombre del subdominio no es secreto y no sirve como protección. Hasta completar el paso 6,
+el nombre del subdominio no es secreto y no sirve como protección. Sin el paso 5,
 cualquiera que conozca la dirección puede ver la maqueta.
 
 Plan gratuito: 100.000 solicitudes al día y 10 ms de CPU por solicitud en Workers. Las solicitudes a
 archivos estáticos son gratis e ilimitadas.
 
 Comprobado en este equipo, con `cf` 1.3.0 y sin ninguna sesión: `cf build` y
-`cf deploy --prebuilt --dry-run` terminaron sin error. **[No comprobado]** El inicio de sesión y la
-publicación real.
+`cf deploy --prebuilt --dry-run` terminaron sin error. El 2026-12-25 se comprobaron el inicio de
+sesión, la publicación, el dominio y el certificado.
 
 ### Alternativa: publicación automática desde GitHub
 
@@ -92,42 +134,6 @@ La versión de Node sale de `.nvmrc`. Cloudflare reemplaza por defecto los coman
 `wrangler`, por eso hay que escribirlos. **[No comprobado]** Toda esta opción. La documentación
 revisada de Workers Builds describe un archivo de configuración de `wrangler`, y este proyecto usa
 `cloudflare.config.ts`. Si la compilación falla por eso, usa los comandos de arriba.
-
-## 5. Activar el código de un solo uso
-
-En una organización nueva de Zero Trust no viene activo. En **Zero Trust**, **Integrations**,
-**Identity providers**, **Add new identity provider**, elige **One-time PIN**.
-
-Zero Trust es gratis hasta 50 usuarios. **[No comprobado]** Si pide un medio de pago al activarlo.
-
-## 6. Proteger con Access y comprobarlo
-
-Es obligatorio antes de publicar con claves: con el correo real no hay verificación humana ni límite
-de solicitudes ([decisión 0004](decisiones/0004-correo-con-resend.md)).
-
-Para invitar correos concretos:
-
-1. En **Zero Trust**, **Access controls**, **Applications**, **Create new application**,
-   **Self-hosted and private**, **Add public hostname**.
-2. Escribe el nombre `mockup-estudio-juridico.dinovance.cl`.
-3. Agrega una política **Allow** con los correos de las personas invitadas. No permitas un dominio
-   público como `gmail.com`: dejaría entrar a cualquiera con un correo de ese dominio.
-
-Existe otro camino: en **Workers & Pages**, el Worker, pestaña **Access**, **Protect this Worker
-behind Access**, **All traffic**, **Apply Access**. Protege el Worker completo, incluidos sus dominios
-propios, pero esa pantalla solo ofrece permitir la cuenta de Cloudflare o un dominio de correo
-completo, así que no sirve para invitar correos sueltos. Si existen ambas protecciones, la del nombre
-de host se aplica primero.
-
-**Comprueba en una ventana privada** que se pide el acceso, que un correo invitado recibe el código y
-entra, y que sin un correo autorizado no se ve el sitio ni se puede enviar el formulario. No sigas si
-algo de esto falla.
-
-Para retirar el acceso: quita los correos de la política, o borra el Worker. Mantén `maqueta: true`,
-que conserva `noindex` y el aviso de maqueta. Qué pedir a quienes prueban está en
-[probar la maqueta](../estudio/probar-la-maqueta.md).
-
-**[No comprobado]** La activación de Access y el ingreso con código.
 
 ## 7. Crear la clave de Resend
 
@@ -149,7 +155,7 @@ permitiría usar otro remitente y otros destinatarios.
 
 ## 8. Publicar con las claves
 
-Solo después de comprobar el paso 6.
+Solo después de comprobar el paso 5.
 
 ```sh
 npm run build
@@ -174,9 +180,18 @@ responder que no pudo enviar (502). También sirve borrar el secreto `RESEND_API
 - Abre la dirección en un teléfono Android y en un iPhone.
 - Comprueba que `/keystatic` y `/muestra` responden 404.
 - Comprueba que `http://` redirige a `https://`.
-- Repite la comprobación en ventana privada del paso 6.
+- Repite la comprobación en ventana privada del paso 5.
 
-**[No comprobado]** La cuenta de Resend, el envío real y la publicación.
+El envío real con Resend se comprobó el 2026-12-25.
+
+Después de publicar el ciclo 10, comprueba además:
+
+- Las páginas ya no piden `static.cloudflareinsights.com` ni muestran ese error en la consola.
+  **[No comprobado]**
+- Las páginas siguen llegando comprimidas (`content-encoding` en la respuesta). **[No comprobado]**
+
+No actives la instalación automática de Web Analytics para este sitio: cargaría su script sin
+permiso de la visita.
 
 Antes de pasar a producción: dominio del Estudio en `SITIO.url` y en `cloudflare.config.ts`,
 `maqueta` en `false` y sin `X-Robots-Tag` en `public/_headers` (ver

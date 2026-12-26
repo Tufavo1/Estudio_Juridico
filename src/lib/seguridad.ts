@@ -37,6 +37,16 @@ export function politicaCsp(): PoliticaCsp {
 }
 
 /**
+ * Caché de lo que sirve public/_headers. `no-transform` impide que Cloudflare modifique las
+ * páginas: en la zona del dominio insertaba por su cuenta un script de medición, sin permiso de la
+ * visita. Los archivos con huella en el nombre no cambian nunca.
+ */
+export const CACHE = {
+  paginas: 'public, max-age=0, must-revalidate, no-transform',
+  conHuella: 'public, max-age=31536000, immutable',
+};
+
+/**
  * Encabezados HTTP. La CSP de aquí solo lleva `frame-ancestors`, que no funciona en meta.
  * El navegador aplica ambas políticas, así que no se repiten directivas.
  * Mientras el sitio sea una maqueta, `X-Robots-Tag` pide no indexar también lo que no es HTML

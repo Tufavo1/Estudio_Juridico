@@ -16,6 +16,7 @@ import {
 } from '../lib/seo';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import AvisoCookies from './AvisoCookies.astro';
 import Encabezado from './Encabezado.astro';
 import PanelAccesibilidad from './PanelAccesibilidad.astro';
 import Pie from './Pie.astro';
@@ -90,6 +91,8 @@ const jsonLd = serializarJsonLd(
     >
       Saltar al contenido
     </a>
+    {/* Va al principio para alcanzarlo pronto con el teclado, aunque se dibuje abajo. */}
+    <AvisoCookies />
     {/* Franja que avisa, mientras el sitio sea maqueta, que el contenido es de ejemplo. */}
     {SITIO.maqueta && (
       <aside aria-label="Aviso de maqueta" class="bg-superficie-suave border-borde border-b">

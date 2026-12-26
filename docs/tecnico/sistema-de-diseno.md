@@ -91,6 +91,13 @@ El botón de la barra abre un menú no modal (`popover`) con tres controles: tam
 persona cambia algo. `public/preferencias-accesibilidad.js` aplica lo guardado antes del primer
 pintado y repite las reglas de `src/lib/accesibilidad.ts`; una prueba comprueba que coinciden.
 
+## Aviso de cookies
+
+Franja inferior a todo el ancho, con los colores del sistema y sin velo ni ilustraciones. Los tres
+botones usan la misma variante `secundaria` y el mismo ancho, para que ninguna opción pese más. No
+pasa del 70 % del alto de la pantalla y, mientras está abierto, se reserva su alto al final de la
+página y se guarda el botón flotante de WhatsApp.
+
 ## Movimiento
 
 Las secciones aparecen al llegar a ellas y las fotos se acercan un 3 % al pasar el cursor. El

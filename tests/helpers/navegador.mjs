@@ -6,6 +6,7 @@ import { capturarAlFallar } from './capturas-fallos.mjs';
 import { Browser, Builder, logging } from 'selenium-webdriver';
 import BrowsingContext from 'selenium-webdriver/bidi/browsingContext.js';
 import chrome from 'selenium-webdriver/chrome.js';
+import ScriptManager from 'selenium-webdriver/bidi/scriptManager.js';
 import firefox from 'selenium-webdriver/firefox.js';
 
 // Navegadores y anchos de pantalla que se prueban.
@@ -15,8 +16,38 @@ export const ANCHOS = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 // axe-core es la biblioteca que revisa la accesibilidad dentro de la página.
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
-/** Abre Chrome o Firefox sin ventana, con o sin JavaScript. */
-export async function abrirNavegador(navegador, { sinJavaScript = false } = {}) {
+export const CLAVE_ELECCION = 'consentimiento-cookies';
+
+// Deja guardado «Rechazar» antes de que corra la página, solo si no hay nada: así el aviso de
+// cookies no se cruza en las pruebas de otras cosas. Las del aviso lo abren sin esto.
+const ELECCION = `() => {
+  if (location.hostname !== '127.0.0.1') return;
+  try {
+    if (localStorage.getItem('consentimiento-cookies') !== null) return;
+    localStorage.setItem('consentimiento-cookies', JSON.stringify({
+      version: 1, categorias: { analisis: false, externo: false }, fecha: new Date().toISOString(),
+    }));
+  } catch {
+    // Sin almacenamiento el aviso se muestra, como a cualquier visita.
+  }
+}`;
+
+async function dejarEleccion(driver, navegador) {
+  if (navegador === Browser.CHROME) {
+    await driver.sendDevToolsCommand('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(${ELECCION})()`,
+    });
+    return;
+  }
+  const guiones = await ScriptManager(await driver.getWindowHandle(), driver);
+  await guiones.addPreloadScript(ELECCION);
+}
+
+/**
+ * Abre Chrome o Firefox sin ventana, con o sin JavaScript. Salvo `conAviso`, la visita llega con
+ * las cookies opcionales rechazadas.
+ */
+export async function abrirNavegador(navegador, { sinJavaScript = false, conAviso = false } = {}) {
   const registros = new logging.Preferences();
   registros.setLevel(logging.Type.BROWSER, logging.Level.ALL);
   const opcionesChrome = new chrome.Options().addArguments('--headless=new');
@@ -31,7 +62,9 @@ export async function abrirNavegador(navegador, { sinJavaScript = false } = {}) 
     .setChromeOptions(opcionesChrome)
     .setFirefoxOptions(opcionesFirefox);
   if (navegador === Browser.CHROME) constructor.setLoggingPrefs(registros);
-  return capturarAlFallar(await constructor.build(), navegador);
+  const driver = await constructor.build();
+  if (!conAviso && !sinJavaScript) await dejarEleccion(driver, navegador);
+  return capturarAlFallar(driver, navegador);
 }
 
 /** Fija el tamaño visible. La ventana no se puede achicar tanto, así que se emula. */

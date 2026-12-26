@@ -5,6 +5,7 @@ import { after, before, describe, it } from 'node:test';
 import { By, Key } from 'selenium-webdriver';
 import {
   abrirNavegador,
+  CLAVE_ELECCION,
   fijarTamano,
   medirDesborde,
   NAVEGADORES,
@@ -81,7 +82,8 @@ for (const navegador of NAVEGADORES) {
     const dato = (nombre) =>
       js('return document.documentElement.dataset[arguments[0]] ?? null', nombre);
     const guardado = () =>
-      js(`return { claves: Object.keys(localStorage),
+      // La elección de cookies la deja el navegador de prueba y no es de este menú.
+      js(`return { claves: Object.keys(localStorage).filter((k) => k !== '${CLAVE_ELECCION}'),
         valor: localStorage.getItem('${CLAVE}'), sesion: sessionStorage.length,
         cookies: document.cookie };`);
     const abierto = () =>
