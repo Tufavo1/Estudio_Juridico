@@ -1,4 +1,4 @@
-# Integración continua: ejecuta la verificación completa en GitHub Actions.
+# Integración continua: ejecuta la verificación completa en GitHub Actions, repartida en trabajos.
 
 name: Calidad
 
@@ -17,11 +17,12 @@ concurrency:
   group: calidad-${{ github.ref }}
   cancel-in-progress: true
 
-# Pasos: descargar el código, preparar Node, instalar, verificar y guardar capturas si algo falla.
+# Las revisiones de código y las pruebas en navegador corren a la vez, para no pasar del tiempo
+# máximo. Cada trabajo descarga el código, prepara Node, instala y corre su porción.
 jobs:
-  verificar:
+  codigo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,13 +35,49 @@ jobs:
           cache: npm
       - name: Instalar
         run: npm ci
-      - name: Formato, estilo, tipos, pruebas, compilación, claves y auditoría
-        run: npm run verificar
+      - name: Formato, estilo, tipos, pruebas unitarias, claves y auditoría
+        run: npm run verificar -- codigo
+
+  # Las pruebas en navegador van en tres partes. Una que falla no cancela las otras.
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar
+        run: npm ci
+      - name: Compilación y pruebas en navegador
+        run: npm run verificar -- navegador ${{ matrix.parte }}/3
       - name: Guardar las capturas de las pruebas que fallaron
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: capturas-fallos
+          name: capturas-fallos-${{ matrix.parte }}
           path: reports/fallos
           retention-days: 7
           if-no-files-found: ignore
+
+  # Resultado único de todo el flujo. Corre siempre, porque un trabajo omitido se daría por bueno.
+  verificar:
+    needs: [codigo, navegador]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Comprobar que todos los trabajos terminaron bien
+        env:
+          CODIGO: ${{ needs.codigo.result }}
+          NAVEGADOR: ${{ needs.navegador.result }}
+        run: |
+          echo "codigo: $CODIGO, navegador: $NAVEGADOR"
+          test "$CODIGO" = success && test "$NAVEGADOR" = success
