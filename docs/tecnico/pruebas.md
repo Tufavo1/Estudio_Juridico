@@ -5,6 +5,13 @@ carga se corren aparte. La carpeta `reports/` no se versiona: se genera en cada 
 
 Resumen de 88 casos: aprobado 70, no aplica en la maqueta 7, parcial 6, pendiente de una persona 5.
 
+**Cómo se verifica.** `npm run verificar` corre todo. La integración continua hace lo mismo en
+trabajos paralelos: `npm run verificar -- codigo` (formato, estilo, tipos, cobertura, claves y
+auditoría) y `npm run verificar -- navegador i/3` (compila y corre una de las tres partes de las
+pruebas en navegador; la última incluye las del servicio). El trabajo `verificar` falla si
+cualquiera de ellos no termina bien. Las partes se equilibran con las duraciones anotadas en
+`scripts/verificar.mjs`.
+
 ## Unitarias
 
 | Caso  | Qué pide                                                                                   | Estado   | Evidencia                                                                                                     |

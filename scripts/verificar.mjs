@@ -1,15 +1,93 @@
 // Verificación completa. Uso: npm run verificar
-// Con `e2e` como argumento corre solo las pruebas en navegador, sobre la compilación existente.
+// Con argumentos corre solo una porción, y así la integración continua la reparte en trabajos:
+//   codigo         revisiones de código y pruebas unitarias
+//   navegador i/N  compila y corre la parte i de las N en que se dividen las pruebas en navegador
+//   e2e            solo las pruebas en navegador, sobre la compilación existente
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { concurrencia, contarPruebas, detenerTodo, ejecutar, enParalelo } from './tareas.mjs';
+import {
+  concurrencia,
+  contarPruebas,
+  detenerTodo,
+  ejecutar,
+  enParalelo,
+  repartir,
+} from './tareas.mjs';
 
 // Cuántas tareas corren a la vez y desde qué puerto.
 const LIMITE = concurrencia(availableParallelism());
 const PRIMER_PUERTO = 4329;
-// Van primero las más largas, para que no queden solas al final. Las demás se agregan solas.
-const LARGAS = ['limites', 'formulario', 'paginas', 'accesibilidad', 'contenido-invalido', 'panel'];
+// Segundos que tarda cada archivo largo en la integración continua, de mayor a menor. Sirven para
+// correr primero los más largos y repartirlos parejo. Los que no figuran se agregan solos al final.
+const LARGAS = {
+  rediseno: 226,
+  'pantalla-publicacion': 143,
+  paginas: 92,
+  limites: 88,
+  formulario: 73,
+  'origen-d1': 66,
+  muestra: 61,
+  'pantalla-layout': 59,
+  'referencias-d1': 53,
+  'pantalla-accesibilidad': 52,
+  paleta: 50,
+  indexacion: 47,
+  'error-servidor': 46,
+  accesibilidad: 45,
+  'panel-a-sitio': 44,
+  preferencias: 42,
+  avif: 41,
+  panel: 40,
+  'pantalla-ux': 37,
+  turnstile: 31,
+  'pantalla-navegacion': 31,
+};
+// Peso supuesto para un archivo que no figura en la lista.
+const CORTA = 20;
+
+// Con `npm run`, npm informa dónde está su script y se ejecuta con el mismo Node. Así no depende
+// de `npm.cmd`, que en Windows no se puede lanzar sin shell.
+const npmCli = process.env.npm_execpath;
+// Describe la ejecución de un script de package.json.
+const npm = (script) => ({
+  nombre: script,
+  comando: npmCli ? process.execPath : 'npm',
+  args: [...(npmCli ? [npmCli] : []), 'run', '--silent', script],
+});
+
+// Un archivo de pruebas en navegador es un grupo. Quedan ordenados por duración.
+const peso = (nombre) => LARGAS[nombre] ?? CORTA;
+const archivos = readdirSync('tests/e2e')
+  .filter((archivo) => archivo.endsWith('.test.mjs'))
+  .map((archivo) => archivo.replace('.test.mjs', ''))
+  .sort((a, b) => peso(b) - peso(a));
+const grupo = (nombre) => ({
+  nombre: `e2e ${nombre}`,
+  comando: process.execPath,
+  args: ['--test', '--test-reporter=tap', `tests/e2e/${nombre}.test.mjs`],
+});
+
+// Etapas: revisiones de código, compilación y pruebas sobre lo compilado.
+const codigo = ['format:check', 'lint', 'check', 'test:coverage', 'secretos', 'auditoria'].map(npm);
+// Las pruebas del servicio van una sola vez, en la última parte.
+const navegadorEnParte = (parte) => {
+  const nombres = repartir(archivos, parte, peso);
+  const [numero, total] = parte.split('/');
+  const api = numero === total ? [npm('test:api')] : [];
+  return [[npm('build')], [...nombres.map(grupo), ...api]];
+};
+const [modo, parte] = process.argv.slice(2);
+const modos = {
+  todo: () => [codigo, ...navegadorEnParte('1/1')],
+  codigo: () => [codigo],
+  navegador: () => navegadorEnParte(parte),
+  e2e: () => [archivos.map(grupo)],
+};
+if (!Object.hasOwn(modos, modo ?? 'todo')) {
+  throw new Error(`Argumento no válido: "${modo}". Se admite codigo, navegador i/N o e2e.`);
+}
+const etapas = modos[modo ?? 'todo']();
 
 // Las pruebas trabajan en una carpeta temporal propia, que se borra al salir aunque se interrumpan.
 const temporal = mkdtempSync(join(tmpdir(), 'verificar-'));
@@ -27,39 +105,6 @@ for (const [senal, codigo] of [
     process.exit(codigo);
   });
 }
-
-// Con `npm run`, npm informa dónde está su script y se ejecuta con el mismo Node. Así no depende
-// de `npm.cmd`, que en Windows no se puede lanzar sin shell.
-const npmCli = process.env.npm_execpath;
-// Describe la ejecución de un script de package.json.
-const npm = (script) => ({
-  nombre: script,
-  comando: npmCli ? process.execPath : 'npm',
-  args: [...(npmCli ? [npmCli] : []), 'run', '--silent', script],
-});
-
-// Un grupo por cada archivo de pruebas en navegador, ordenado por duración.
-const pruebas = readdirSync('tests/e2e')
-  .filter((archivo) => archivo.endsWith('.test.mjs'))
-  .map((archivo) => archivo.replace('.test.mjs', ''));
-const posicion = (nombre) => (LARGAS.indexOf(nombre) + 1 || LARGAS.length + 1) - 1;
-const grupos = pruebas
-  .sort((a, b) => posicion(a) - posicion(b))
-  .map((nombre) => ({
-    nombre: `e2e ${nombre}`,
-    comando: process.execPath,
-    args: ['--test', '--test-reporter=tap', `tests/e2e/${nombre}.test.mjs`],
-  }));
-
-// Etapas: revisiones de código, compilación y pruebas sobre lo compilado.
-const soloNavegador = process.argv[2] === 'e2e';
-const etapas = soloNavegador
-  ? [grupos]
-  : [
-      ['format:check', 'lint', 'check', 'test:coverage', 'secretos', 'auditoria'].map(npm),
-      [npm('build')],
-      [...grupos, npm('test:api')],
-    ];
 
 /** De lo que salió bien basta el resumen. De lo que falló se muestra todo. */
 function resumen({ nombre, ok, salida }) {

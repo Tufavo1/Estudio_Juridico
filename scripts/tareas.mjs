@@ -21,6 +21,32 @@ export async function enParalelo(tareas, limite, correr) {
   return resultados;
 }
 
+/**
+ * Devuelve la parte `i/N` de una lista. Cada elemento, del más pesado al más liviano, va a la parte
+ * con menos carga. Así las partes duran parecido y conservan el orden de la lista.
+ *
+ * @param {string[]} lista
+ * @param {string} parte Por ejemplo, "2/3".
+ * @param {(elemento: string) => number} [peso]
+ * @returns {string[]}
+ */
+export function repartir(lista, parte, peso = () => 1) {
+  const [, numero, total] = (/^(\d+)\/(\d+)$/.exec(parte) ?? []).map(Number);
+  if (!(numero >= 1 && numero <= total)) {
+    throw new Error(`Parte no válida: "${parte}". Se espera i/N, con i entre 1 y N.`);
+  }
+  if (lista.length < total) {
+    throw new Error(`Hay ${lista.length} grupos para ${total} partes: alguna quedaría sin grupos.`);
+  }
+  const partes = Array.from({ length: total }, () => ({ carga: 0, elementos: new Set() }));
+  for (const elemento of [...lista].sort((a, b) => peso(b) - peso(a))) {
+    const libre = partes.reduce((menor, otra) => (otra.carga < menor.carga ? otra : menor));
+    libre.carga += peso(elemento);
+    libre.elementos.add(elemento);
+  }
+  return lista.filter((elemento) => partes[numero - 1].elementos.has(elemento));
+}
+
 const activos = new Set();
 
 // Cada tarea encabeza su propio grupo de procesos, así se cierran también sus hijos.
