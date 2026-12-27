@@ -26,13 +26,18 @@ npm run build
 npm run preview
 ```
 
+La muestra de componentes está en `/muestra`, solo en desarrollo.
+
 ## Abrir el panel
 
-Con `npm run dev`, el panel está en `http://127.0.0.1:4321/keystatic`. Guarda archivos en
-`src/content` y no pide inicio de sesión, por eso solo existe en desarrollo. No se debe usar
-`--host`, porque dejaría el panel abierto a la red. Ver [la guía del panel](docs/estudio/guia-panel.md).
+```sh
+npm run panel
+```
 
-La muestra de componentes está en `/muestra`, también solo en desarrollo.
+Compila, levanta sitio y panel en `http://127.0.0.1:8788/entrar` y deja elegir un rol de prueba,
+sin cuenta de Cloudflare. Mientras carga la base, la página pide esperar. Lo que se guarda queda en `.panel-local/` y no cambia `src/content`. En
+línea el panel vivirá en `/admin`, detrás de Cloudflare Access, y todavía no está publicado
+([publicación](docs/tecnico/publicacion.md)).
 
 ## Verificar
 
@@ -42,22 +47,22 @@ npm run verificar
 
 Corre formato, estilo, tipos, pruebas unitarias con cobertura, búsqueda de claves y auditoría,
 compila, y luego corre las pruebas en navegador y del servicio. Las partes independientes corren a
-la vez. En un equipo de 16 hilos tarda cerca de un minuto. Termina con error si algo falla.
+la vez. En un equipo de 16 hilos tarda cerca de siete minutos. Termina con error si algo falla.
 Funciona igual en Windows y en Linux. `.gitattributes` fija los finales de línea en LF.
 
-| Comando                 | Qué hace                                              |
-| ----------------------- | ----------------------------------------------------- |
-| `npm run build`         | Compila el sitio en `.cloudflare/output`              |
-| `npm run check`         | Revisa tipos                                          |
-| `npm run lint`          | Revisa el código                                      |
-| `npm run format`        | Aplica el formato                                     |
-| `npm run format:check`  | Comprueba el formato                                  |
-| `npm test`              | Pruebas unitarias                                     |
-| `npm run test:coverage` | Pruebas unitarias con cobertura                       |
-| `npm run test:e2e`      | Pruebas en navegador. Requiere `npm run build`        |
-| `npm run test:api`      | Pruebas de rutas con Newman. Requiere `npm run build` |
-| `npm run secretos`      | Busca claves en los archivos y en el historial        |
-| `npm run auditoria`     | Informa las vulnerabilidades altas y críticas         |
+| Comando                 | Qué hace                                                       |
+| ----------------------- | -------------------------------------------------------------- |
+| `npm run build`         | Compila el sitio en `.cloudflare/output`                       |
+| `npm run check`         | Revisa tipos                                                   |
+| `npm run lint`          | Revisa el código                                               |
+| `npm run format`        | Aplica el formato                                              |
+| `npm run format:check`  | Comprueba el formato                                           |
+| `npm test`              | Pruebas unitarias                                              |
+| `npm run test:coverage` | Pruebas unitarias con cobertura                                |
+| `npm run test:e2e`      | Pruebas en navegador. Requiere `npm run build`                 |
+| `npm run test:api`      | Pruebas de rutas con las colecciones. Requiere `npm run build` |
+| `npm run secretos`      | Busca claves en los archivos y en el historial                 |
+| `npm run auditoria`     | Informa las vulnerabilidades altas y críticas                  |
 
 Mediciones que se corren a mano, después de `npm run build`:
 
@@ -77,11 +82,12 @@ Mediciones que se corren a mano, después de `npm run build`:
 | `src/pages`        | Páginas y rutas del servidor                    |
 | `src/components`   | Componentes. La muestra está en `src/dev`       |
 | `src/lib`          | Lógica sin interfaz, con pruebas unitarias      |
-| `src/content`      | Contenido que edita el panel                    |
+| `src/content`      | Datos iniciales del contenido                   |
 | `src/assets`       | Imágenes                                        |
 | `src/styles`       | `global.css`, con los colores y las tipografías |
 | `src/integrations` | Diferencias entre desarrollo y compilación      |
-| `scripts`          | Verificación y búsqueda de claves               |
+| `migrations`       | Tablas de la base D1                            |
+| `scripts`          | Panel local, carga de datos y verificación      |
 | `tests`, `postman` | Pruebas                                         |
 | `docs`             | Documentación                                   |
 
@@ -95,12 +101,14 @@ El índice está en [docs/README.md](docs/README.md). Separa dos públicos:
   [accesibilidad](docs/estudio/accesibilidad.md).
 - **Para el equipo técnico:** [arquitectura](docs/tecnico/arquitectura.md),
   [publicación](docs/tecnico/publicacion.md), [pruebas](docs/tecnico/pruebas.md),
-  [seguridad](docs/tecnico/seguridad.md), [UX/UI](docs/tecnico/ux-ui.md), [pendientes](docs/tecnico/pendientes-tecnicos.md),
+  [seguridad](docs/tecnico/seguridad.md), [API del panel](docs/tecnico/api-panel.md), [UX/UI](docs/tecnico/ux-ui.md), [pendientes](docs/tecnico/pendientes-tecnicos.md),
   [decisiones](docs/tecnico/decisiones) y [ciclos de trabajo](docs/tecnico/ciclos).
 
 ## Maqueta y producción
 
 `src/lib/sitio.ts` reúne la dirección del sitio y la marca `maqueta`. Con `maqueta: true` todas
 las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Con `maqueta: false`
-el formulario responde que no pudo enviar (502) hasta que exista la verificación real. El envío
-de correo se configura según [publicación](docs/tecnico/publicacion.md#recibir-los-correos-del-formulario).
+no hay simulación: el formulario solo envía con Resend y Turnstile configurados, y si falta algo
+responde que no pudo (502). Antes de desplegar, configura
+[Turnstile](docs/tecnico/publicacion.md#antes-de-todo-turnstile). El envío de correo se configura
+según [publicación](docs/tecnico/publicacion.md#recibir-los-correos-del-formulario).

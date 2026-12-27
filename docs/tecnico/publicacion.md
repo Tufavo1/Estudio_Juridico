@@ -1,128 +1,159 @@
-# Publicación de la maqueta
+# Publicación
 
 Estos pasos los ejecuta solo el propietario. La maqueta está publicada en
-<https://mockup-estudio-juridico.dinovance.cl> desde el 2026-12-25, protegida con Access y con envío
-real por Resend.
+<https://mockup-estudio-juridico.dinovance.cl> desde el 2026-12-25, con Access sobre todo el sitio y
+envío real por Resend. **El panel todavía no está publicado.**
 
-**Orden usado.** Proteger con Access **antes** de publicar; después publicar, crear la clave,
-publicar con claves y probar. El panel no se publica.
+> **ANTES DE DESPLEGAR ESTA VERSIÓN: CONFIGURA TURNSTILE.** La maqueta publicada envía correo real.
+> Sin `TURNSTILE_SECRETO` en el Worker y `PUBLIC_TURNSTILE_CLAVE_SITIO` al compilar, el formulario
+> **deja de enviar**: responde 502 y ofrece WhatsApp. El registro lo anota como `sin_turnstile`. Vale
+> para cualquier despliegue de esta versión, publique o no el panel.
 
-Las marcas **[No comprobado]** señalan lo que todavía no se probó.
+Todo cabe en los planes gratuitos. Lo marcado **[Comprobar en la cuenta]** no se pudo probar sin
+ella.
 
-## 1. Subir la rama
+**Cuándo.** Haz los pasos del panel cuando apruebes la pantalla probándola con `npm run panel`. Desde
+que el sitio se compila desde la base, cambiar archivos en `src/content` ya no lo actualiza.
 
-El repositorio debe ser privado. Con los cambios del ciclo 10 sin commit sobre `main`:
+## Publicar el panel, en orden
 
-```sh
-git checkout -b feat/ciclo-10
-npm ci
-npm run verificar
-git add -A -- . ':(exclude)Documentacion' ':(exclude)src/assets/contenido/articulos/articulo-de-ejemplo-1/imagen.jpg'
-git commit -m "feat: ciclo 10, aviso de cookies y páginas sin modificaciones de terceros"
-git push -u origin feat/ciclo-10
-```
+Antes: la cuenta de Cloudflare donde está `dinovance.cl`, el repositorio privado en GitHub y este
+proyecto con `npm ci` hecho.
 
-La imagen excluida es un original sin uso que no está en el repositorio; agrégala solo si la quieres
-guardar.
+### Antes de todo: Turnstile
 
-## 2. Solicitud de integración a `main`
+El motivo está en la [decisión 0007](decisiones/0007-verificacion-con-turnstile.md).
 
-Con la herramienta `gh` o desde la página del repositorio:
+1. En Cloudflare, **Turnstile**, **Add widget**: dominio `mockup-estudio-juridico.dinovance.cl`,
+   modo **Managed**, sin pre-clearance. Guarda la clave de sitio y el secreto.
+2. En el Worker `estudio-sitio-web`, **Settings**, **Variables and Secrets**, agrega
+   `TURNSTILE_SECRETO` como **Secret**. La versión publicada hoy lo ignora.
+3. Define `PUBLIC_TURNSTILE_CLAVE_SITIO` en **todas** las compilaciones que se publiquen: como
+   variable de Workers Builds (paso 7) y delante de `npm run build` o `npm run publicar` si compilas
+   a mano. La clave de sitio es pública.
 
-```sh
-gh pr create --base main --head feat/ciclo-10 --title "Ciclo 10" --body "Ver docs/tecnico/ciclos/ciclo-10.md."
-```
+No definas esa variable al correr `npm run verificar`: las pruebas esperan el modo simulado.
 
-La integración continua corre en la solicitud. Espera a que termine bien antes de integrar.
+**Bien si:** después de desplegar, una consulta inventada llega al correo.
+**[Comprobar en la cuenta]** el widget real, sus cookies y la política de contenido.
 
-## 3. Proteger `main`
+### 0. Subir los cambios
 
-En el repositorio: **Settings**, **Branches**, **Add classic branch protection rule**, con el
-nombre `main`:
+Los comandos de Git están en la guía `respaldos/COMANDOS-INTEGRACION.md`, que tiene el propietario
+fuera del repositorio. Reemplaza el historial de comandos que figuraba aquí.
 
-- **Require a pull request before merging**.
-- **Require status checks to pass before merging**, con el control `verificar`. Aparece en la
-  lista después de que la integración continua haya corrido una vez.
+**Bien si:** `npm run verificar` termina con `Todo correcto.`, la solicitud queda integrada en `main`
+y la copia local está al día.
 
-GitHub indica que una cuenta personal gratuita no puede proteger ramas de repositorios privados.
-Se necesita GitHub Pro o una organización con plan que lo permita.
-
-## 4. Activar el código de un solo uso
-
-En una organización nueva de Zero Trust no viene activo. En **Zero Trust**, **Integrations**,
-**Identity providers**, **Add new identity provider**, elige **One-time PIN**.
-
-Zero Trust es gratis hasta 50 usuarios y en la cuenta usada ya estaba activo, con el plan Free. La
-documentación de Cloudflare indica que al activarlo se pide un medio de pago.
-
-## 5. Proteger con Access
-
-Es obligatorio y va antes de la primera publicación: con el correo real no hay verificación humana ni límite
-de solicitudes ([decisión 0004](decisiones/0004-correo-con-resend.md)).
-
-Para invitar correos concretos:
-
-1. En **Zero Trust**, **Access controls**, **Applications**, **Create new application**,
-   **Self-hosted and private**, **Add public hostname**.
-2. Escribe el nombre `mockup-estudio-juridico.dinovance.cl`.
-3. Agrega una política **Allow** con los correos de las personas invitadas. No permitas un dominio
-   público como `gmail.com`: dejaría entrar a cualquiera con un correo de ese dominio.
-
-Existe otro camino: en **Workers & Pages**, el Worker, pestaña **Access**, **Protect this Worker
-behind Access**, **All traffic**, **Apply Access**. Protege el Worker completo, incluidos sus dominios
-propios, pero esa pantalla solo ofrece permitir la cuenta de Cloudflare o un dominio de correo
-completo, así que no sirve para invitar correos sueltos. Si existen ambas protecciones, la del nombre
-de host se aplica primero.
-
-Después del paso 6, **comprueba en una ventana privada** que se pide el acceso, que un correo invitado recibe el código y
-entra, y que sin un correo autorizado no se ve el sitio ni se puede enviar el formulario. No sigas si
-algo de esto falla.
-
-Para retirar el acceso: quita los correos de la política, o borra el Worker. Mantén `maqueta: true`,
-que conserva `noindex` y el aviso de maqueta. Qué pedir a quienes prueban está en
-[probar la maqueta](../estudio/probar-la-maqueta.md).
-
-En la aplicación, en **Cookie settings**, activa **HTTP Only** y deja **SameSite** en **Lax**. El
-propietario aplicó `HTTP Only` el 2026-12-25 y se comprobó en la cookie; `SameSite` no se pudo
-comprobar.
-
-El acceso con código por correo se comprobó el 2026-12-25, con cuatro personas invitadas.
-
-## 6. Iniciar sesión y publicar
-
-Sin claves, el formulario responde que es una simulación y no envía nada. Compila siempre antes de
-publicar: `--prebuilt` sube lo último que se compiló en la carpeta.
+### 1. Crear la base
 
 ```sh
-npm ci
-npm run build
 npx cf auth login
+npx cf d1 create --name estudio-contenido
+```
+
+**Bien si:** muestra el identificador de la base (ID). Guárdalo. Los comandos siguientes usan el ID,
+no el nombre.
+
+### 2. Aplicar las migraciones
+
+```sh
+npx cf d1 migrations apply ID_DE_LA_BASE --dir migrations
+npx cf d1 migrations list ID_DE_LA_BASE --dir migrations
+```
+
+**Bien si:** el primero muestra los cinco archivos `0001` a `0005` con ✅ y el segundo devuelve
+`[]`. Probado con `--local`. **[Comprobar en la cuenta]**
+
+### 3. Cargar los datos iniciales
+
+En **My Profile**, **API Tokens**, crea un token personalizado con el permiso de cuenta **D1**,
+**Edit**. El ID de la cuenta aparece en la portada de Workers & Pages.
+
+```sh
+read -rsp 'Token de D1: ' D1_TOKEN && export D1_TOKEN
+CLOUDFLARE_ACCOUNT_ID=ID_DE_LA_CUENTA D1_BASE_ID=ID_DE_LA_BASE node scripts/sembrar.mjs
+unset D1_TOKEN
+```
+
+Borra ese token al terminar. Borradores y ocultos se cargan como tales, y repetirlo no pisa lo
+editado. Una imagen de más de 400 KB detiene la carga y se indica cuál.
+
+**Bien si:** termina con `Listo:` y la cantidad de entradas e imágenes. **[Comprobar en la cuenta]**
+
+### 4. Proteger `/admin` con Access
+
+El sitio ya tiene una aplicación de Access para todo el dominio. Crea **otra**, solo para el panel:
+
+1. **Zero Trust**, **Access controls**, **Applications**, **Create new application**,
+   **Self-hosted and private**.
+2. Agrega dos direcciones públicas del mismo dominio: ruta `admin` y ruta `api/admin`.
+3. Política **Allow** con los correos del equipo, uno por uno. Ingreso con **One-time PIN**.
+4. En **Cookie settings** activa **HTTP Only**, deja **SameSite** en **Lax** y deja apagado
+   **Cookie Path Attribute**.
+5. Anota el dominio del equipo, la etiqueta **AUD** de **esta** aplicación y el ID de su política.
+
+La ruta más específica manda y **no hereda** los correos de la aplicación del dominio
+([rutas de aplicación](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)).
+Así, una persona invitada a probar la maqueta no entra a `/admin` si no está también en esta
+política. Cada aplicación tiene su propia AUD
+([validar el token](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)).
+La documentación no dice en forma expresa cuál recibe el Worker cuando dos se superponen. Por la
+regla anterior debe ser la del panel: compruébalo entrando. Si con todo bien configurado `/admin`
+responde 404, revisa primero `ACCESS_AUD`.
+
+**Bien si:** en una ventana privada `/admin` pide el código, un correo ajeno no pasa y el resto del
+sitio sigue pidiendo acceso como antes. **[Comprobar en la cuenta]**
+
+### 5. Guardar los secretos
+
+En **Workers & Pages**, el Worker `estudio-sitio-web`, **Settings**, **Variables and Secrets**, con
+tipo **Secret**. Van como secreto aunque no lo sean: al publicar se borran las variables puestas en
+la consola.
+
+| Nombre          | Valor                                       |
+| --------------- | ------------------------------------------- |
+| `ACCESS_EQUIPO` | `https://TU-EQUIPO.cloudflareaccess.com`    |
+| `ACCESS_AUD`    | AUD de la aplicación del panel (paso 4)     |
+| `ADMIN_INICIAL` | correo de la primera persona administradora |
+
+`TURNSTILE_SECRETO` ya quedó guardado en el paso de Turnstile. Debe seguir en la lista.
+
+`ADMIN_INICIAL` solo sirve con la lista de usuarios vacía y se puede borrar después del primer
+ingreso. Opcional, para que el panel agregue y quite correos de la política: `ACCESS_API_TOKEN`
+(permiso de cuenta **Access: Policies Write**), `ACCESS_CUENTA_ID` y `ACCESS_POLITICA_ID`. Lee antes
+el riesgo en [seguridad](seguridad.md). Sin ellos, cada correo nuevo se agrega a mano.
+
+**Bien si:** la lista muestra los nombres con el valor oculto y siguen ahí `RESEND_API_KEY` y
+`CORREO_DESTINO`. Sin `ACCESS_EQUIPO` y `ACCESS_AUD` el panel responde 404.
+
+### 6. Primera publicación
+
+Crea un token de cuenta **D1**, **Read**, y compila desde la base:
+
+```sh
+read -rsp 'Token de D1 de solo leer: ' D1_TOKEN && export D1_TOKEN
+PUBLIC_TURNSTILE_CLAVE_SITIO=CLAVE_DE_SITIO \
+  CLOUDFLARE_ACCOUNT_ID=ID_DE_LA_CUENTA D1_BASE_ID=ID_DE_LA_BASE npm run publicar
+unset D1_TOKEN
 npx cf deploy --prebuilt --dry-run
 npx cf deploy --prebuilt
 ```
 
-El último comando publica el Worker `estudio-sitio-web` en
-`https://mockup-estudio-juridico.dinovance.cl`. `cloudflare.config.ts` desactiva la dirección
-`workers.dev` y las URL de vista previa, así que no queda otra entrada. Inicia sesión con la cuenta
-de Cloudflare donde está `dinovance.cl`.
+`npm run publicar` solo compila. El último comando es el que publica. Los secretos ya guardados se
+conservan.
 
-El dominio propio crea solo el registro DNS y el certificado. Falla si ya existe un registro CNAME
-con ese nombre; el 2026-12-24 el subdominio no resolvía. El certificado queda en registros públicos:
-el nombre del subdominio no es secreto y no sirve como protección. Sin el paso 5,
-cualquiera que conozca la dirección puede ver la maqueta.
+En esta primera compilación todavía no hay nada aprobado, así que sale el contenido tal como está en
+la base. Revísalo antes y, apenas publiques, abre `/admin`: ahí queda registrado qué versión está en
+línea y desde entonces solo sale lo aprobado.
 
-Plan gratuito: 100.000 solicitudes al día y 10 ms de CPU por solicitud en Workers. Las solicitudes a
-archivos estáticos son gratis e ilimitadas.
+**Bien si:** la compilación termina con `Compilación lista.`, el sitio se ve igual que antes,
+`/version.json` responde y `/admin` abre el panel con tu correo como administrador.
+**[Comprobar en la cuenta]** que el formulario siga enviando.
 
-Comprobado en este equipo, con `cf` 1.3.0 y sin ninguna sesión: `cf build` y
-`cf deploy --prebuilt --dry-run` terminaron sin error. El 2026-12-25 se comprobaron el inicio de
-sesión, la publicación, el dominio y el certificado.
+### 7. Conectar Workers Builds y el deploy hook
 
-### Alternativa: publicación automática desde GitHub
-
-En Cloudflare: **Workers & Pages**, **Create application**, **GitHub**, y elegir el repositorio.
-El nombre del Worker debe ser `estudio-sitio-web`, igual que en `cloudflare.config.ts`. En
-**Settings**, **Build**:
+En el Worker, **Settings**, **Builds**, **Connect**, elige el repositorio.
 
 | Campo              | Valor                      |
 | ------------------ | -------------------------- |
@@ -130,79 +161,46 @@ El nombre del Worker debe ser `estudio-sitio-web`, igual que en `cloudflare.conf
 | Build command      | `npm run build`            |
 | Deploy command     | `npx cf deploy --prebuilt` |
 
-La versión de Node sale de `.nvmrc`. Cloudflare reemplaza por defecto los comandos por los de
-`wrangler`, por eso hay que escribirlos. **[No comprobado]** Toda esta opción. La documentación
-revisada de Workers Builds describe un archivo de configuración de `wrangler`, y este proyecto usa
-`cloudflare.config.ts`. Si la compilación falla por eso, usa los comandos de arriba.
+Reúne antes todos los valores de la tabla de abajo y no integres nada en `main` hasta haberlos
+guardado. Desactiva las compilaciones de otras ramas. En **Build variables and secrets**:
 
-## 7. Crear la clave de Resend
+| Nombre                         | Valor                  | Tipo     |
+| ------------------------------ | ---------------------- | -------- |
+| `ORIGEN_CONTENIDO`             | `d1`                   | variable |
+| `CLOUDFLARE_ACCOUNT_ID`        | ID de la cuenta        | variable |
+| `D1_BASE_ID`                   | ID de la base          | variable |
+| `D1_TOKEN`                     | token **D1**, **Read** | secreto  |
+| `PUBLIC_TURNSTILE_CLAVE_SITIO` | clave de sitio         | variable |
 
-Sirve el plan gratuito y no hace falta configurar DNS.
+El token que Workers Builds usa por defecto no incluye D1. La versión de Node sale de `.nvmrc`.
+Las claves del Worker no van aquí. Si falta `ORIGEN_CONTENIDO` o la clave de sitio, la compilación
+se detiene.
 
-1. Crea la cuenta en Resend **con el mismo correo que recibirá las consultas**: el remitente
-   `onboarding@resend.dev` solo entrega a la dirección de la cuenta.
-2. En **API Keys**, crea una clave con el permiso **Sending access**.
-3. En la raíz del proyecto, crea `.env.cloudflare` con dos líneas. Git lo ignora y no debe
-   compartirse:
+Luego, en **Deploy Hooks**, crea uno para `main` y guárdalo en el Worker como secreto
+`DEPLOY_HOOK`, igual que en el paso 5. Es una clave: quien la tenga puede lanzar compilaciones.
 
-   ```sh
-   RESEND_API_KEY=la-clave-creada
-   CORREO_DESTINO=el-correo-de-la-cuenta
-   ```
+**Bien si:** al pulsar **Publicar** en el panel aparece una compilación en **Builds**, termina en
+verde y `/version.json` sube de número. La documentación no dice en qué planes están los deploy
+hooks. **[Comprobar en la cuenta]**
 
-El plan gratuito admite 100 correos al día y 3.000 al mes. Verificar `dinovance.cl` en Resend
-permitiría usar otro remitente y otros destinatarios.
+### 8. Comprobar
 
-## 8. Publicar con las claves
+| Revisión                                  | Bien si                               |
+| ----------------------------------------- | ------------------------------------- |
+| Cambiar un texto en el panel y publicar   | Se ve en el sitio a los pocos minutos |
+| `/keystatic` y `/muestra`                 | Responden 404                         |
+| `/admin` en ventana privada               | Pide el código                        |
+| Enviar el formulario con datos inventados | Verifica, dice que se recibió y llega |
+| Permitir el análisis y navegar            | El panel muestra esas visitas         |
+| Descargar un respaldo desde el panel      | Se guarda un archivo                  |
+| `content-encoding` en una página          | Sigue llegando comprimida             |
 
-Solo después de comprobar el paso 5.
+El navegador donde usaste el panel no se cuenta: prueba las visitas desde otro.
 
-```sh
-npm run build
-npx cf deploy --prebuilt --dry-run --secrets-file .env.cloudflare
-npx cf deploy --prebuilt --secrets-file .env.cloudflare
-```
+### 9. Volver atrás
 
-No está documentado si los secretos se conservan al publicar sin el archivo. Usa siempre
-`--secrets-file` en cada publicación mientras el correo esté activo. Con una sola de las dos
-variables el servicio falla (502) en vez de simular. La publicación automática desde GitHub no lee
-este archivo.
-
-Comprobado en este equipo: la simulación de publicación acepta el archivo y no muestra los valores.
-
-**Cortar el envío rápido:** en Resend, **API Keys**, revoca la clave. El formulario pasará a
-responder que no pudo enviar (502). También sirve borrar el secreto `RESEND_API_KEY` del Worker.
-
-## 9. Prueba real
-
-- Envía una consulta de prueba, sin datos reales. Debe decir "Recibimos tu consulta" y llegar al
-  correo (revisa también el correo no deseado).
-- Abre la dirección en un teléfono Android y en un iPhone.
-- Comprueba que `/keystatic` y `/muestra` responden 404.
-- Comprueba que `http://` redirige a `https://`.
-- Repite la comprobación en ventana privada del paso 5.
-
-El envío real con Resend se comprobó el 2026-12-25.
-
-Después de publicar el ciclo 10, comprueba además:
-
-- Las páginas ya no piden `static.cloudflareinsights.com` ni muestran ese error en la consola.
-  **[No comprobado]**
-- Las páginas siguen llegando comprimidas (`content-encoding` en la respuesta). **[No comprobado]**
-
-No actives la instalación automática de Web Analytics para este sitio: cargaría su script sin
-permiso de la visita.
-
-Antes de pasar a producción: dominio del Estudio en `SITIO.url` y en `cloudflare.config.ts`,
-`maqueta` en `false` y sin `X-Robots-Tag` en `public/_headers` (ver
-[pendientes técnicos](pendientes-tecnicos.md)). Después, abre `/robots.txt` y `/sitemap-0.xml`.
-
-## Volver atrás
-
-En Cloudflare: **Workers & Pages**, el Worker, **Deployments**, menú de la versión anterior,
-**Rollback**.
-
-Por comandos:
+**El código:** en el Worker, **Deployments**, menú de la versión anterior, **Rollback**. O por
+comandos:
 
 ```sh
 npx cf workers versions list --worker estudio-sitio-web
@@ -210,23 +208,171 @@ npx cf workers deployments create --worker estudio-sitio-web --strategy percenta
   --versions '[{"version_id":"ID_DE_LA_VERSION","percentage":100}]'
 ```
 
-**[No comprobado]** Los dos comandos se revisaron en la ayuda local, sin ejecutarlos.
+**Bien si:** **Deployments** muestra esa versión con el 100 %. **[Comprobar en la cuenta]**
 
-Para deshacer un cambio en GitHub, se revierte la solicitud de integración con el botón **Revert**
-y se integra la solicitud nueva.
+El Rollback devuelve el sitio y el código del panel, no la base. El panel muestra que el sitio está
+en una versión anterior y solo quien administra puede volver a publicar. Antes de hacerlo, si el
+problema era el código, corrígelo en `main`: la compilación usa siempre esa rama.
+
+**Cuidado con el formulario:** la versión publicada antes del ciclo 12 envía correo real sin
+verificar que escribe una persona. Vuelve a ella solo mientras Access cubra todo el dominio, o
+revoca antes la clave de Resend.
+
+**El contenido:** en el panel, historial de la entrada o restaurar un respaldo, y volver a publicar.
+Es una publicación nueva, con número mayor. No sirve el Rollback para esto.
+D1 además permite volver a un minuto de los últimos 7 días en el plan gratuito con
+`npx cf d1 time-travel`.
+
+**En GitHub:** botón **Revert** de la solicitud integrada y nueva solicitud.
+
+**Si Workers Builds falla:** publica a mano con los comandos del paso 6.
+
+## Qué versión se compila
+
+Toda compilación desde la base, la pida el deploy hook, un cambio en `main` o `npm run publicar`,
+entrega la última versión aprobada en el panel: la mayor entre la que está en línea y las solicitudes
+de publicación no fallidas. Lo guardado después, y los borradores, no salen. `/version.json` dice
+cuál es. Los datos del estudio los aprueba solo quien administra. Para leer basta el token **D1**,
+**Read**: la compilación solo consulta. Que ese permiso admita las consultas por la API queda
+**[Comprobar en la cuenta]**.
+
+## Estados de una publicación
+
+El panel solo afirma lo que puede comprobar: compara lo aprobado con `/version.json` del sitio.
+
+| En el historial  | Qué significa                                       |
+| ---------------- | --------------------------------------------------- |
+| Pedida           | Cloudflare aceptó la solicitud o aún no contesta    |
+| En línea         | El sitio ya muestra esa versión                     |
+| No se pudo pedir | Cloudflare rechazó la solicitud o no respondió      |
+| Sin confirmar    | Pasaron 10 minutos y el sitio no muestra la versión |
+
+Si el deploy hook no responde a tiempo la solicitud queda `fallida` y hay que volver a publicar,
+aunque Cloudflare hubiera alcanzado a recibirla. El reintento es inmediato. Si Cloudflare tenía una
+compilación en cola, entrega la misma y el historial lo dice. Admite 10 solicitudes por minuto por
+Worker. El plan gratuito compila de a una, con 3.000 minutos al mes y 20 minutos como máximo por
+compilación.
+
+### Si queda Sin confirmar
+
+1. En Cloudflare, el Worker, **Builds**: busca la compilación con el identificador del historial.
+2. En cola o en curso: esperar. El panel la confirma solo cuando el sitio muestre la versión.
+3. Con error: corregir lo que diga el registro y volver a publicar desde el panel.
+4. En verde y el sitio sigue igual: revisar que las variables de compilación incluyan
+   `ORIGEN_CONTENIDO=d1` y que el Deploy command sea el del paso 7.
+
+### Si el sitio muestra una versión anterior
+
+Ocurre tras un Rollback o si se publicó una compilación hecha desde archivos, que lleva la versión 0.
+El panel no cambia nada por sí solo. Publicar de nuevo, solo por quien administra y con confirmación,
+compila el contenido aprobado con el código actual de `main`. Los cambios sin publicar también salen.
+Si `/version.json` no se puede leer, el panel dice que no pudo comprobarlo. Dice lo mismo si el
+sitio muestra un número mayor que el de la base, como al restaurar una copia antigua de D1: no
+afirma que está al día.
+
+### Saber si la compilación falló
+
+No está implementado, porque el panel tendría que recibir más permisos que los actuales. Requiere que
+el propietario lo autorice:
+
+- Consultar la API de Workers Builds. Exige un token propio de usuario con permiso de **edición** de
+  Workers Builds, porque no hay uno documentado de solo lectura.
+- Recibir los avisos de compilación con Event Subscriptions y Queues, que agrega un recurso y un
+  consumidor en la cuenta.
+
+## Regla de límite de la zona, opcional
+
+En `dinovance.cl`, **Security**, **WAF**, **Rate limiting rules**: si la ruta es `/api/contacto` o
+`/api/visita`, contar por IP, 5 solicitudes en 10 segundos, bloquear 10 segundos. El plan gratuito
+permite una sola regla para toda la zona
+([documentación](https://developers.cloudflare.com/waf/rate-limiting-rules/)).
+**[Comprobar en la cuenta]**
+
+## Ensayo sin cuenta
+
+`npm run panel` levanta sitio y panel en este equipo con los tres roles
+([api-panel](api-panel.md)). Para ensayar las migraciones:
+
+```sh
+base=$(mktemp -d)
+npx cf d1 migrations apply 11111111-2222-4333-8444-555555555555 --local --persist-to "$base/cf" --dir migrations
+```
+
+El ensayo completo, con carga y compilación desde la base, está en `tests/e2e/origen-d1.test.mjs`.
+
+## Armar la maqueta desde cero
+
+Ya está hecho en la maqueta actual. Sirve para repetirlo en otra cuenta o dominio.
+
+### Proteger `main`
+
+**Settings**, **Branches**, regla para `main`: exigir solicitud y el control `verificar`. Una cuenta
+personal gratuita de GitHub no protege ramas de repositorios privados.
+
+### Proteger todo el sitio con Access
+
+Va **antes** de la primera publicación. La versión publicada hoy envía correo real sin verificar
+personas ([decisión 0004](decisiones/0004-correo-con-resend.md)). Desde esta versión el correo real
+exige Turnstile ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Mantén Access
+mientras sea maqueta.
+
+1. En **Zero Trust**, **Integrations**, **Identity providers**, agrega **One-time PIN**. Zero Trust
+   es gratis hasta 50 usuarios, y al activarlo puede pedir un medio de pago.
+2. Aplicación **Self-hosted and private** con el dominio completo y una política **Allow** con los
+   correos invitados. No permitas un dominio público como `gmail.com`.
+
+**Bien si:** en ventana privada se pide el acceso y un correo no autorizado no ve nada. Qué pedir a
+quienes prueban está en [probar la maqueta](../estudio/probar-la-maqueta.md).
+
+### Publicar por primera vez
+
+Con las claves de correo puestas, antes hace falta [Turnstile](#antes-de-todo-turnstile).
+
+```sh
+npm ci
+PUBLIC_TURNSTILE_CLAVE_SITIO=CLAVE_DE_SITIO npm run build
+npx cf auth login
+npx cf deploy --prebuilt --dry-run
+npx cf deploy --prebuilt
+```
+
+`--prebuilt` sube lo último que se compiló. `cloudflare.config.ts` desactiva `workers.dev` y las
+vistas previas. El dominio propio crea el registro DNS y el certificado.
+
+### Recibir los correos del formulario
+
+1. Crea la cuenta en Resend **con el correo que recibirá las consultas**: el remitente
+   `onboarding@resend.dev` solo entrega a esa dirección.
+2. En **API Keys**, crea una clave con permiso **Sending access**.
+3. En la raíz, crea `.env.cloudflare`, que Git ignora:
+
+   ```sh
+   RESEND_API_KEY=la-clave-creada
+   CORREO_DESTINO=el-correo-de-la-cuenta
+   TURNSTILE_SECRETO=el-secreto-del-widget
+   ```
+
+4. Publica con las claves:
+
+   ```sh
+   PUBLIC_TURNSTILE_CLAVE_SITIO=CLAVE_DE_SITIO npm run build
+   npx cf deploy --prebuilt --dry-run --secrets-file .env.cloudflare
+   npx cf deploy --prebuilt --secrets-file .env.cloudflare
+   ```
+
+**Bien si:** la consulta de prueba llega al correo. El plan gratuito admite 100 al día y 3.000 al
+mes. Para cortar el envío rápido, revoca la clave en Resend.
+
+## Antes de pasar a producción
+
+Dominio del Estudio en `SITIO.url`, en `cloudflare.config.ts` y en el widget de Turnstile, `maqueta` en `false` y sin
+`X-Robots-Tag` en `public/_headers` ([pendientes](pendientes-tecnicos.md)). La aplicación de Access
+de todo el dominio se quita y la del panel se mantiene. No actives Web Analytics automático: carga
+su script sin permiso de la visita.
 
 ## Fuentes
 
-- <https://developers.cloudflare.com/cf/projects/>
-- <https://developers.cloudflare.com/workers/previews/>
-- <https://developers.cloudflare.com/workers/configuration/cloudflare-access/>
-- <https://developers.cloudflare.com/cloudflare-one/identity/one-time-pin/>
-- <https://developers.cloudflare.com/changelog/2025-10-03-one-click-access-for-workers>
-- <https://www.cloudflare.com/plans/zero-trust-services/>
-- <https://resend.com/docs/api-reference/emails/send-email>
-- <https://resend.com/pricing>
 - <https://developers.cloudflare.com/workers/ci-cd/builds/>
-- <https://developers.cloudflare.com/workers/ci-cd/builds/configuration/>
-- <https://developers.cloudflare.com/workers/ci-cd/builds/build-image/>
-- <https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/>
-- <https://docs.github.com/en/get-started/learning-about-github/githubs-plans>
+- <https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/>
+- <https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/>
+- <https://developers.cloudflare.com/d1/reference/time-travel/>

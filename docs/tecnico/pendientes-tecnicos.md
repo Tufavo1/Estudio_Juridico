@@ -6,12 +6,16 @@ Está en [lo que necesitamos del Estudio](../estudio/que-necesitamos-del-estudio
 
 ## Falta para producción
 
-- Verificación con Turnstile: claves, adaptador y componente en la página.
+- **Activar Turnstile antes del próximo despliegue**, o el formulario deja de enviar
+  ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Con la cuenta real comprobar el
+  widget, sus cookies, la política de contenido y completar ese punto en la privacidad. Los pasos
+  están en [publicación](publicacion.md).
 - Correo al Estudio: hoy el envío real llega a Dinovance por Resend
   ([decisión 0004](decisiones/0004-correo-con-resend.md)). Falta el dominio verificado y la
   dirección del Estudio.
-- Límite de solicitudes en Cloudflare.
-- Panel con GitHub e inicio de sesión, incluido en la publicación.
+- Regla de límite de la zona en Cloudflare
+  ([publicación](publicacion.md#regla-de-límite-de-la-zona-opcional)).
+- Publicación del panel propio ([publicación](publicacion.md)).
 - Decidir los registros de la plataforma, que pueden guardar la dirección IP.
 - Antes de pasar a producción, obligatorio y en este orden: (1) reemplazar **todos** los datos
   ficticios (datos legales, correo, domicilio, horario, personas, textos, artículos, testimonios e
@@ -34,22 +38,30 @@ Está en [lo que necesitamos del Estudio](../estudio/que-necesitamos-del-estudio
 ## Qué funciona de punta a punta en local y qué solo se prueba en producción
 
 Comprobado en local (vista previa, Chrome y Firefox, con y sin JavaScript): navegación, formulario
-con envío simulado (y el real con un servicio falso) y sus errores, menú de accesibilidad, aviso de cookies, encabezados de seguridad, ausencia de
+con envío simulado (y el real y Turnstile con servicios falsos) y sus errores, menú de accesibilidad, aviso de cookies, encabezados de seguridad, ausencia de
 cookies propias, robots.txt, mapa del sitio y `noindex`, recorridos completos (`recorridos.test.mjs`).
 
 Solo se puede comprobar publicado: entrega real del correo, verificación real de Turnstile,
 límite de solicitudes de Cloudflare y bloqueo de bots de IA del panel, cookies y encabezados que
-añada Cloudflare, Cloudflare Access para el panel (decisión 0003), el comportamiento de
+añada Cloudflare, Cloudflare Access para el panel, el comportamiento de
 `_headers` en redirecciones, Lighthouse sobre el dominio real y el SEO sin `noindex`.
+
+## Panel, pendiente
+
+- Probar el ingreso real con Access, la salida, el 401 y la revocación. Nada de esto está probado.
+- Medir la CPU en Cloudflare. El margen al restaurar y al publicar en frío es estrecho
+  ([12.15](ciclos/ciclo-12.md)).
+- El panel no sabe si una compilación falló. Requiere autorizar más permisos
+  ([publicación](publicacion.md#saber-si-la-compilación-falló)).
+- Un editor puede crear entradas sin tope ([seguridad](seguridad.md)). Riesgo bajo.
 
 ## Solo las ejecuta el propietario
 
-- Administrador en producción: Cloudflare Access delante de `/keystatic` y Keystatic en modo
-  GitHub. Ver [`decisiones/0003-administracion-en-produccion.md`](decisiones/0003-administracion-en-produccion.md)
-  y la [guía del panel](../estudio/guia-panel.md). No está implementado.
+- Publicar el panel siguiendo [publicación](publicacion.md): base, Access para `/admin`, secretos y
+  Workers Builds.
 - Comprobar publicado, después de desplegar el ciclo 10: que Cloudflare ya no inserte su script y
   que las páginas sigan llegando comprimidas ([seguridad](seguridad.md)).
-- Antes de abrir la maqueta al público: resolver SEC-001.
+- Antes de abrir la maqueta al público: activar Turnstile y comprobar SEC-001 publicado.
 
 ## Requiere una persona
 

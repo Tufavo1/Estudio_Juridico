@@ -1,5 +1,27 @@
 # Cambios
 
+## Sin publicar (ciclo 12)
+
+- Publicar aprueba una versión, los datos del estudio los publica quien administra y hay historial.
+- Las imágenes pasan por una papelera antes de borrarse.
+- Página de ingreso, cierre de sesión y avisos de sesión vencida.
+- Panel rediseñado: barra plegable, uso del ancho y resumen en dos zonas.
+- El formulario con correo real exige Turnstile. **Hay que configurarlo antes de desplegar.**
+- Newman se reemplaza por un ejecutor propio y `npm audit` queda sin avisos.
+- Corregido: lo escrito mientras se guardaba una entrada se daba por guardado.
+- Corregido: el alta de usuarios aceptaba correos no válidos.
+- Auditoría de uso del panel: foco que no queda tapado, errores junto a su campo, aviso al descargar
+  con la sesión vencida y texto ampliado sin desborde.
+
+## Sin publicar (ciclo 11)
+
+- Panel de administración propio: usuarios y roles, editor con vista previa, historial, papelera,
+  imágenes, publicación, métricas, reportes y respaldo. Funciona en el teléfono y con teclado.
+  Todavía no está publicado. [Guía](docs/estudio/guia-panel.md).
+- Se retira Keystatic.
+- Métricas propias solo con permiso y tope de envíos del formulario.
+- Corregido: el menú móvil se cerraba al abrirse en Chrome entre 768 y 782 px.
+
 ## Sin publicar (ciclo 09)
 
 - Contenido ficticio completo en lugar del texto de relleno.
