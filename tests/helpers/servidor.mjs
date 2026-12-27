@@ -63,7 +63,7 @@ export const iniciarVistaPrevia = (opciones) => iniciar('preview', URL_BASE, opc
 export async function iniciarDesarrollo(opciones) {
   const detener = await iniciar('dev', URL_DESARROLLO, opciones);
   // La primera visita hace que Vite prepare dependencias y recargue.
-  for (const ruta of ['/muestra', '/keystatic']) await fetch(URL_DESARROLLO + ruta);
+  await fetch(`${URL_DESARROLLO}/muestra`);
   await esperar(1500);
   return detener;
 }

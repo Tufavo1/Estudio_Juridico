@@ -17,18 +17,18 @@ async function configurar(command: 'dev' | 'build' | 'preview') {
   await gancho?.({ command, injectRoute, updateConfig } as never);
   return {
     rutas: injectRoute.mock.calls.map(([ruta]) => ruta.pattern as string),
-    integraciones: (updateConfig.mock.calls[0]?.[0].integrations as AstroIntegration[]).map(
+    integraciones: ((updateConfig.mock.calls[0]?.[0].integrations ?? []) as AstroIntegration[]).map(
       (i) => i.name,
     ),
   };
 }
 
-// El panel solo existe en desarrollo.
+// La muestra de componentes solo existe en desarrollo.
 describe('entornos', () => {
-  it('RNF-12 la muestra de componentes y el panel existen solo en desarrollo', async () => {
+  it('RNF-12 la muestra existe solo en desarrollo, sin panel ni integraciones extra', async () => {
     const dev = await configurar('dev');
     expect(dev.rutas).toEqual(['/muestra']);
-    expect(dev.integraciones).toContain('keystatic');
+    expect(dev.integraciones).toEqual([]);
 
     for (const comando of ['build', 'preview'] as const) {
       const publicado = await configurar(comando);
