@@ -6,9 +6,11 @@ import type { EntornoAcceso } from './acceso';
 import type { Base } from './base';
 import * as contenido from './contenido';
 import { leerJson, Rechazo, responder, type Cuerpo } from './http';
+import * as imagenes from './imagenes';
 import { puede, PERMISOS, RESERVADAS, type Permiso } from './permisos';
 import type { EntornoPolitica } from './politica';
 import * as publicacion from './publicacion';
+import * as respaldo from './respaldo';
 import * as usuarios from './usuarios';
 
 export type EntornoPanel = EntornoAcceso &
@@ -39,22 +41,32 @@ type Ruta = {
   patron: RegExp;
   permiso: Permiso;
   accion: (c: Contexto) => Response | Promise<Response>;
+  // Qué se espera en el cuerpo. Sin indicar, JSON en todo lo que no sea GET.
+  binario?: boolean;
   // Tamaño máximo del JSON, si no es el común.
   limite?: number;
 };
 
-// Tamaño máximo de una solicitud JSON.
+// Tamaño máximo de una solicitud JSON. Restaurar una imagen la trae codificada.
 const LIMITE_JSON = 220 * 1024;
+const LIMITE_IMAGEN = 1_100_000;
 
 const COLECCION = '(areas|equipo|articulos|testimonios|portada|ajustes)';
 const SLUG = '([\\w-]{1,90})';
 const ENTRADA = `/api/admin/contenido/${COLECCION}/${SLUG}`;
 
-const ruta = (metodo: string, patron: string, permiso: Permiso, accion: Ruta['accion']): Ruta => ({
+const ruta = (
+  metodo: string,
+  patron: string,
+  permiso: Permiso,
+  accion: Ruta['accion'],
+  binario?: boolean,
+): Ruta => ({
   metodo,
   patron: new RegExp(`^${patron}$`),
   permiso,
   accion,
+  ...(binario && { binario }),
 });
 
 const de = (c: Contexto) => [c.p[0] as Coleccion, c.p[1]!] as const;
@@ -114,6 +126,36 @@ export const RUTAS: Ruta[] = [
   ruta('GET', '/api/admin/publicaciones', 'ver', (c) =>
     publicacion.historialPublicaciones(c.bd, c.env, c.url, c.usuario),
   ),
+  ruta('GET', '/api/admin/imagenes', 'ver', (c) => imagenes.listarImagenes(c.bd)),
+  ruta('GET', '/api/admin/imagenes/archivo', 'ver', (c) =>
+    imagenes.servir(c.bd, c.url.searchParams),
+  ),
+  ruta(
+    'POST',
+    '/api/admin/imagenes',
+    'editar',
+    (c) => imagenes.subir(c.bd, c.usuario, c.solicitud, c.tipo, c.url.searchParams),
+    true,
+  ),
+  ruta(
+    'POST',
+    '/api/admin/imagenes/miniatura',
+    'editar',
+    (c) => imagenes.subirMiniatura(c.bd, c.solicitud, c.tipo, c.url.searchParams),
+    true,
+  ),
+  ruta('PATCH', '/api/admin/imagenes', 'editar', (c) =>
+    imagenes.describirImagen(c.bd, c.usuario, c.cuerpo),
+  ),
+  ruta('POST', '/api/admin/imagenes/papelera', 'editar', (c) =>
+    imagenes.mandarAPapelera(c.bd, c.usuario, c.cuerpo),
+  ),
+  ruta('POST', '/api/admin/imagenes/restaurar', 'editar', (c) =>
+    imagenes.sacarDePapelera(c.bd, c.usuario, c.cuerpo),
+  ),
+  ruta('DELETE', '/api/admin/imagenes', 'administrar', (c) =>
+    imagenes.borrarImagen(c.bd, c.usuario, c.cuerpo),
+  ),
   ruta('GET', '/api/admin/usuarios', 'administrar', (c) => usuarios.listarUsuarios(c.bd)),
   ruta('POST', '/api/admin/usuarios', 'administrar', (c) =>
     usuarios.crearUsuario(c.bd, c.env, c.pedir, c.usuario, c.cuerpo),
@@ -127,6 +169,22 @@ export const RUTAS: Ruta[] = [
   ruta('GET', '/api/admin/actividad', 'administrar', (c) =>
     usuarios.listarActividad(c.bd, c.url.searchParams.get('antes')),
   ),
+  ruta('GET', '/api/admin/respaldo', 'administrar', (c) => respaldo.indice(c.bd)),
+  ruta('GET', `/api/admin/respaldo/entrada/${COLECCION}/${SLUG}`, 'administrar', (c) =>
+    respaldo.copiarEntrada(c.bd, ...de(c)),
+  ),
+  ruta('GET', '/api/admin/respaldo/imagen', 'administrar', (c) =>
+    respaldo.copiarImagen(c.bd, c.url.searchParams),
+  ),
+  ruta('POST', '/api/admin/respaldo/restaurar/entrada', 'administrar', (c) =>
+    respaldo.restaurarEntrada(c.bd, c.usuario, c.cuerpo),
+  ),
+  {
+    ...ruta('POST', '/api/admin/respaldo/restaurar/imagen', 'administrar', (c) =>
+      respaldo.restaurarImagen(c.bd, c.usuario, c.cuerpo),
+    ),
+    limite: LIMITE_IMAGEN,
+  },
 ];
 
 const SIN_ACCESO =
@@ -142,7 +200,7 @@ function permisoDe({ metodo, permiso }: Ruta, direccion: string): Permiso {
 }
 
 /** Los cambios solo valen si los pide la propia pantalla del panel. */
-function comprobarOrigen(solicitud: Request, url: URL) {
+function comprobarOrigen(solicitud: Request, url: URL, ruta: Ruta) {
   const cabecera = (nombre: string) => solicitud.headers.get(nombre);
   if (
     cabecera('origin') !== url.origin ||
@@ -152,7 +210,8 @@ function comprobarOrigen(solicitud: Request, url: URL) {
     throw new Rechazo(403, 'La solicitud no viene del panel. Recarga la página.');
   }
   const tipo = cabecera('content-type')?.split(';')[0]?.trim().toLowerCase() ?? '';
-  if (tipo !== 'application/json') throw new Rechazo(415, 'El formato no es válido.');
+  const vale = ruta.binario ? imagenes.esTipoImagen(tipo) : tipo === 'application/json';
+  if (!vale) throw new Rechazo(415, 'El formato no es válido.');
   return tipo;
 }
 
@@ -177,7 +236,7 @@ async function resolver(
   if (!puede(usuario.rol, permisoDe(elegida, direccion))) {
     return responder(403, { mensaje: 'Tu rol no permite esta acción.' });
   }
-  const tipo = elegida.metodo === 'GET' ? '' : comprobarOrigen(solicitud, url);
+  const tipo = elegida.metodo === 'GET' ? '' : comprobarOrigen(solicitud, url, elegida);
   const cuerpo =
     tipo === 'application/json' ? await leerJson(solicitud, elegida.limite ?? LIMITE_JSON) : {};
   const p = elegida.patron.exec(direccion)!.slice(1);
