@@ -536,6 +536,31 @@ h1:focus {
 .vista[data-tipo='formulario'] .acciones-editor {
   max-width: 44rem;
 }
+/* Con la previa al lado la pantalla se ensancha. Los campos mantienen su ancho. */
+.vista[data-tipo='formulario'][data-lado] {
+  max-width: 94rem;
+}
+.vista[data-lado] .editor-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 2rem;
+}
+/* Sin el margen amplio del final, la previa no sube por debajo de la barra superior. */
+main:has(> .vista[data-lado]) {
+  padding-bottom: 1rem;
+}
+/* Queda a la vista bajo la barra superior y se recorre por dentro. */
+.previa-lado {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+}
+.previa-lado .previa {
+  max-width: 48rem;
+  margin-bottom: 0;
+}
 .boton[download] {
   margin-top: 1rem;
 }

@@ -36,7 +36,8 @@ cuenta.
 1. Entra a **Artículos** y pulsa **Nuevo artículo**.
 2. Llena el título, el resumen y el texto. Bajo cada campo dice para qué sirve.
 3. La barra del texto pone títulos, negrita, cursiva, listas, citas y enlaces.
-4. Mira cómo quedará con **Vista previa**.
+4. Mira cómo quedará con **Vista previa**. En una pantalla grande aparece sola al lado y cambia
+   mientras escribes.
 5. Pulsa **Guardar borrador** si le falta. Cuando esté listo, pulsa **Guardar y dejar listo para
    publicar**.
 
