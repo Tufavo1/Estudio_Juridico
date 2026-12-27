@@ -226,3 +226,19 @@ describe('política de Access', () => {
     expect(enviados[0]!.include).toEqual(politica.include);
   });
 });
+
+describe('actividad', () => {
+  it('anota un ingreso por persona y día, y los cambios sin contenido', async () => {
+    await panel.pedir('editor', 'GET', '/api/admin/sesion');
+    await panel.pedir('editor', 'GET', '/api/admin/sesion');
+    await panel.pedir('editor', 'POST', '/api/admin/contenido/areas', {
+      json: { datos: { titulo: 'Texto reservado' }, estado: 'borrador' },
+    });
+    const r = await panel.pedir('administrador', 'GET', '/api/admin/actividad');
+    const propias = r.datos.actividad.filter(
+      (a: { correo: string }) => a.correo === CUENTAS.editor,
+    );
+    expect(propias.map((a: { accion: string }) => a.accion).sort()).toEqual(['crear', 'ingreso']);
+    expect(r.texto).not.toContain('Texto reservado');
+  });
+});
