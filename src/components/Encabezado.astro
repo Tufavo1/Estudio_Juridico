@@ -6,6 +6,7 @@ import cerrar from 'lucide-static/icons/x.svg?raw';
 import menu from 'lucide-static/icons/menu.svg?raw';
 import abajo from 'lucide-static/icons/chevron-down.svg?raw';
 import accesibilidad from 'lucide-static/icons/accessibility.svg?raw';
+import ingresar from 'lucide-static/icons/log-in.svg?raw';
 import { obtenerContenido, obtenerWhatsapp } from '../datos';
 import Boton from './Boton.astro';
 
@@ -123,6 +124,15 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
             Escríbenos por WhatsApp
           </a>
         )}
+        {/* Entrada del estudio a su panel, aparte de las acciones para visitas. */}
+        <a
+          href="/ingresar"
+          rel="nofollow"
+          data-astro-prefetch="false"
+          class="menu-ingresar min-h-toque border-borde text-texto-suave items-center justify-center gap-2 border-t underline"
+        >
+          Ingresar
+        </a>
       </div>
     </dialog>
     <button
@@ -135,6 +145,16 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
       <span aria-hidden="true" set:html={accesibilidad} />
       <span class="sr-only">Accesibilidad</span>
     </button>
+    {/* Discreto: solo el ícono mientras falte ancho, para no competir con la consulta. */}
+    <a
+      href="/ingresar"
+      rel="nofollow"
+      data-astro-prefetch="false"
+      class="ingresar min-h-toque min-w-toque text-texto-suave hover:text-accion shrink-0 items-center justify-center gap-1.5 text-menor hover:underline"
+    >
+      <span aria-hidden="true" set:html={ingresar} />
+      <span class="ingresar-texto">Ingresar</span>
+    </a>
   </div>
 </header>
 
