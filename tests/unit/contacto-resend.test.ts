@@ -4,11 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PASE_SIMULADO } from '../../src/lib/contacto/adaptadores-simulados';
 import { crearEnvioResend } from '../../src/lib/contacto/resend';
 import { atenderContacto, type Servicio } from '../../src/lib/contacto/servicio';
+import { SITIO } from '../../src/lib/sitio';
 
 // Valores falsos: ninguna prueba usa claves reales ni llega a la red.
 const CLAVE = 'clave-falsa-de-prueba';
 const DESTINO = 'destino@example.com';
 const SECRETO = 'dato-privado';
+const VERIFICACION = 'secreto-falso-de-turnstile';
+const TOKEN = 'token-falso-de-prueba';
 
 const consulta = {
   nombre: 'Persona de prueba',
@@ -19,8 +22,16 @@ const consulta = {
 };
 
 // Fetch falso y atajos para enviar y leer lo que se pidió.
+// Atiende también la verificación, que siempre aprueba.
 const red = (estado = 200) =>
-  vi.fn<typeof fetch>(async () => new Response('{"message":"detalle"}', { status: estado }));
+  vi.fn<typeof fetch>(async (direccion) =>
+    String(direccion).includes('/siteverify')
+      ? Response.json({ success: true, hostname: HOSTNAME, action: 'contacto' })
+      : new Response('{"message":"detalle"}', { status: estado }),
+  );
+const HOSTNAME = new URL(SITIO.url).hostname;
+const correos = (pedir: ReturnType<typeof red>) =>
+  pedir.mock.calls.filter(([direccion]) => String(direccion) === 'https://api.resend.com/emails');
 
 const enviar = async (
   pedir: typeof fetch,
@@ -29,7 +40,7 @@ const enviar = async (
 ) => crearEnvioResend({ clave: CLAVE, destino: DESTINO, pedir })(datos, senal);
 
 const peticion = (pedir: ReturnType<typeof red>) => {
-  const [direccion, opciones] = pedir.mock.calls[0]!;
+  const [direccion, opciones] = correos(pedir)[0]!;
   return {
     direccion,
     opciones: opciones!,
@@ -132,14 +143,15 @@ const solicitud = (cambios: Record<string, unknown> = {}) =>
       tipo: 'familia',
       mensaje: `Consulta con ${SECRETO} dentro.`,
       consentimiento: true,
-      turnstileToken: PASE_SIMULADO,
+      turnstileToken: TOKEN,
       ...cambios,
     }),
   });
 
 const servicio = (cambios: Partial<Servicio> = {}): Servicio => ({
   maqueta: true,
-  claves: { RESEND_API_KEY: CLAVE, CORREO_DESTINO: DESTINO },
+  claveSitio: 'clave-publica-falsa',
+  claves: { RESEND_API_KEY: CLAVE, CORREO_DESTINO: DESTINO, TURNSTILE_SECRETO: VERIFICACION },
   leerOpciones: async () => ({ tipos: ['familia'], whatsapp: null }),
   registrar: vi.fn(),
   ...cambios,
@@ -187,12 +199,15 @@ describe('elección del envío', () => {
     const respuesta = await atenderContacto(solicitud(), servicio({ pedir }));
     expect(respuesta.status).toBe(200);
     expect(await respuesta.json()).toEqual({ ok: true });
-    expect(pedir).toHaveBeenCalledTimes(1);
+    expect(correos(pedir)).toHaveLength(1);
   });
 
   it('sin claves en la maqueta lo simula y lo dice', async () => {
     const pedir = red();
-    const respuesta = await atenderContacto(solicitud(), servicio({ claves: {}, pedir }));
+    const respuesta = await atenderContacto(
+      solicitud({ turnstileToken: PASE_SIMULADO }),
+      servicio({ claves: {}, claveSitio: '', pedir }),
+    );
     expect(await respuesta.json()).toEqual({ ok: true, simulado: true });
     expect(pedir).not.toHaveBeenCalled();
   });
@@ -209,7 +224,11 @@ describe('elección del envío', () => {
 
   it('fuera de la maqueta no hay verificación y no envía', async () => {
     const pedir = red();
-    const respuesta = await atenderContacto(solicitud(), servicio({ maqueta: false, pedir }));
+    const claves = { RESEND_API_KEY: CLAVE, CORREO_DESTINO: DESTINO };
+    const respuesta = await atenderContacto(
+      solicitud({ turnstileToken: PASE_SIMULADO }),
+      servicio({ maqueta: false, claves, claveSitio: '', pedir }),
+    );
     expect(respuesta.status).toBe(502);
     expect(pedir).not.toHaveBeenCalled();
   });
@@ -225,14 +244,17 @@ describe('elección del envío', () => {
       );
       expect(respuesta.status).toBe(502);
       const visto = (await respuesta.text()) + JSON.stringify(registrar.mock.calls);
-      expect(visto).not.toMatch(new RegExp(`${CLAVE}|${DESTINO}|${SECRETO}|detalle`));
+      expect(visto).not.toMatch(
+        new RegExp(`${CLAVE}|${DESTINO}|${SECRETO}|${VERIFICACION}|${TOKEN}|detalle`),
+      );
       for (const espia of consola) expect(espia).not.toHaveBeenCalled();
     },
   );
 
   it('si Resend no responde a tiempo se aborta y responde 502', async () => {
     let senal: AbortSignal | undefined;
-    const pedir = vi.fn<typeof fetch>((_, opciones) => {
+    const pedir = vi.fn<typeof fetch>((direccion, opciones) => {
+      if (String(direccion).includes('/siteverify')) return red()(direccion, opciones);
       senal = opciones!.signal!;
       return new Promise<Response>(() => {});
     });
@@ -243,7 +265,7 @@ describe('elección del envío', () => {
 
   it.each([
     ['real', {}, { ok: true }],
-    ['simulado', { claves: {} }, { ok: true, simulado: true }],
+    ['simulado', { claves: {}, claveSitio: '' }, { ok: true, simulado: true }],
   ])('el campo trampa no envía y responde como un éxito %s', async (_modo, cambios, cuerpo) => {
     const pedir = red();
     const respuesta = await atenderContacto(

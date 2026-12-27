@@ -1,7 +1,7 @@
 // Seguro que impide publicar el sitio real con datos de ejemplo.
 
 import { describe, expect, it } from 'vitest';
-import { marcasDeEjemplo, problemasDePublicacion } from '../../src/lib/produccion';
+import { faltaClaveSitio, marcasDeEjemplo, problemasDePublicacion } from '../../src/lib/produccion';
 
 const limpio = { ruta: 'src/content/ajustes/index.yaml', texto: 'nombre: Estudio Pérez' };
 const conNoindex = '/*\n  X-Robots-Tag: noindex\n';
@@ -22,6 +22,14 @@ describe('marcas de ejemplo', () => {
 
   it('no marca el uso corriente de «por ejemplo»', () => {
     expect(marcasDeEjemplo('Escribe lo que pasó, por ejemplo una citación.')).toEqual([]);
+  });
+});
+
+describe('clave de sitio de Turnstile', () => {
+  it('en Workers Builds es obligatoria, porque sin ella el formulario no envía', () => {
+    expect(faltaClaveSitio({ WORKERS_CI: '1' })).toMatch(/PUBLIC_TURNSTILE_CLAVE_SITIO/);
+    expect(faltaClaveSitio({ WORKERS_CI: '1', PUBLIC_TURNSTILE_CLAVE_SITIO: 'x' })).toBeNull();
+    expect(faltaClaveSitio({})).toBeNull();
   });
 });
 
