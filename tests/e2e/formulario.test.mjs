@@ -35,6 +35,7 @@ const RED = {
   rara: "Promise.resolve(new Response('<html>', { status: 500 }))",
   caido: "Promise.resolve(new Response('<html>', { status: 503 }))",
   limite: "Promise.resolve(new Response('<html>', { status: 429 }))",
+  cupo: "Promise.resolve(Response.json({ ok: false, errores: { general: 'Recibimos muchas consultas. Escríbenos por WhatsApp.' } }, { status: 429 }))",
   larga: "Promise.resolve(new Response('', { status: 413 }))",
   lenta:
     "new Promise((_, no) => opciones.signal.addEventListener('abort', () => no(opciones.signal.reason)))",
@@ -283,6 +284,7 @@ for (const navegador of NAVEGADORES) {
       ['rara', /servicio no está disponible/],
       ['caido', /servicio no está disponible/],
       ['limite', /demasiadas solicitudes/],
+      ['cupo', /Recibimos muchas consultas/],
       ['larga', /demasiado largo/],
       ['lenta', /tardó demasiado/],
     ]) {

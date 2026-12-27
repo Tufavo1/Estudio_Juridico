@@ -102,3 +102,17 @@ describe('envío desde el formulario', () => {
     expect(await enviar(pedir as typeof fetch, 20)).toEqual({ estado: 'tiempo' });
   });
 });
+
+describe('límite del servidor', () => {
+  it('muestra el mensaje que trae un 429 del propio servicio', async () => {
+    const pedir = async () =>
+      Response.json(
+        { ok: false, errores: { general: 'Escríbenos por WhatsApp.' } },
+        { status: 429 },
+      );
+    expect(await enviar(pedir as typeof fetch)).toEqual({
+      estado: 'limite',
+      mensaje: 'Escríbenos por WhatsApp.',
+    });
+  });
+});

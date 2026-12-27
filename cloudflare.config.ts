@@ -1,6 +1,10 @@
 // Publicación en Cloudflare Workers: nombre, dominio y entrega de los archivos.
 
-import { defineConfig } from 'cf/config';
+import { bindings, defineConfig } from 'cf/config';
+
+// La base del panel se declara solo si se conoce su identificador. Sin él no se crea ninguna y el
+// panel queda cerrado.
+const base = process.env['D1_BASE_ID'];
 
 export default defineConfig({
   worker: {
@@ -11,7 +15,10 @@ export default defineConfig({
     domains: ['mockup-estudio-juridico.dinovance.cl'],
     workersDev: false,
     previewUrls: false,
+    // Entrada propia: resuelve el contacto y el panel antes de cargar Astro.
+    entrypoint: './src/worker.ts',
+    env: { BD: base ? bindings.d1({ id: base }) : undefined },
     // Entrega 404.html con código 404 en las direcciones que no existen.
-    assets: { notFoundHandling: '404-page', runWorkerFirst: ['/api/*'] },
+    assets: { notFoundHandling: '404-page', runWorkerFirst: ['/api/*', '/admin', '/admin/*'] },
   },
 });
