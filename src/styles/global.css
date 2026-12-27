@@ -100,7 +100,6 @@
   --text-bajada: 1.125rem;
   --text-bajada--line-height: 1.65;
   --text-titulo-3: min(clamp(1.375rem, 1.25rem + 0.4cqi, 1.5rem), 8cqi);
-  --text-titulo-3--line-height: 1.3;
   --text-marca: clamp(1.375rem, 0.5rem + 1.5cqi, 1.5rem);
   --text-marca--line-height: 1.25;
   --text-destacado: 1.75rem;
@@ -143,6 +142,8 @@
   --container-portada: 31rem;
   --container-titulo: 52rem;
   --container-pagina: 80rem;
+  /* Las composiciones con fotografía pueden crecer más que las columnas de lectura. */
+  --container-institucional: 150rem;
 
   /* Esquinas, sombras y duración de las transiciones. */
   --radius-*: initial;
@@ -220,6 +221,23 @@
     max-width: var(--container-pagina);
     margin-inline: auto;
     padding-inline: min(var(--spacing-margen), 6cqi);
+  }
+
+  /*
+   * Ancho amplio de la cabecera, el pie, la portada y los listados. Hasta 80 rem el margen es el de
+   * cualquier página y desde ahí crece de a poco hasta 3 rem.
+   */
+  .institucional {
+    max-width: var(--container-institucional);
+    padding-inline: min(6cqi, clamp(var(--spacing-margen), 5cqi - 2.75rem, 3rem));
+
+    /*
+     * En pantallas muy anchas los párrafos conservan una línea cómoda. El formulario y los que
+     * tienen alineación propia siguen el ancho de su bloque.
+     */
+    & p:not(:where(#formulario p, .text-right, .text-center)) {
+      max-width: var(--container-texto);
+    }
   }
 
   /* Texto escrito en el panel o en las páginas legales. */
@@ -514,8 +532,33 @@ body:has(.menu-panel[open]) #whatsapp-flotante {
  * Mientras está abierto se reserva su alto y el botón flotante se guarda, para no tapar nada.
  */
 .aviso-cookies {
+  padding-bottom: env(safe-area-inset-bottom);
   max-height: 70dvh;
   overflow-y: auto;
+}
+
+/* Una marca de varias líneas debe desplazarse con el contenido al ampliar el texto. */
+@container (width < 18rem) {
+  .encabezado {
+    position: relative;
+  }
+}
+
+/* En Contacto móvil se lee al comienzo sin tapar campos. Al reabrir desde el pie queda a mano. */
+@container (width < 48rem) {
+  .aviso-cookies[data-contacto]:not([data-reabierto]) {
+    position: static;
+  }
+}
+
+/* En móvil se mantienen juntas las dos decisiones principales. */
+@container (20rem <= width < 40rem) {
+  .cookies-opciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cookies-opciones > button:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 html[data-aviso] {
@@ -902,7 +945,8 @@ html[data-contraste='alto'] {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 38rem;
+    /* Conserva más encuadre vertical en monitores anchos. */
+    min-height: clamp(38rem, 35cqi, 56rem);
   }
 
   .portada-foto {
@@ -1217,29 +1261,14 @@ html[data-contraste='alto'] {
   }
 }
 
-/* Formulario del inicio: el mismo, con menos aire y correo y teléfono en paralelo. */
+/* El formulario comparte medidas en Contacto y en los módulos de consulta. */
 .consulta {
   & #formulario-contacto {
     margin-top: 0.75rem;
     padding: 0;
     border: 0;
     background: transparent;
-    gap: 1rem;
-  }
-
-  & fieldset {
-    align-items: start;
     gap: 0.75rem 1rem;
-  }
-
-  /* La ayuda pasa bajo el control, así los dos campos quedan a la misma altura. */
-  & fieldset > div {
-    display: flex;
-    flex-direction: column;
-  }
-
-  & #campo-telefono-ayuda {
-    order: 1;
   }
 
   & textarea {
@@ -1259,16 +1288,22 @@ html[data-contraste='alto'] {
 
   /* La zona de resultado, vacía, no suma separación sobre el botón. */
   & #resultado-formulario:not(:has([data-caja]:not([hidden]))) {
-    margin-top: -1rem;
+    margin-top: -0.75rem;
   }
 }
 
-@container (width >= 48rem) {
-  .consulta fieldset {
-    grid-template-columns: 1fr 1fr;
+/* Con espacio para dos controles en la tarjeta solo se emparejan área y nombre. */
+@container (width >= 64rem) {
+  .consulta #formulario-contacto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    & > p {
+    & > * {
       grid-column: 1 / -1;
+    }
+
+    & > div:has(:is(#campo-tipo, #campo-nombre)) {
+      min-width: 0;
+      grid-column: auto;
     }
   }
 }
@@ -1291,10 +1326,6 @@ html[data-contraste='alto'] {
     --spacing-seccion: 1.75rem;
     font-size: 1rem;
     line-height: 1.5;
-  }
-
-  .area-principal .foto-marco {
-    aspect-ratio: 2 / 1;
   }
 
   .portada-texto p.text-bajada {
@@ -1335,6 +1366,16 @@ html[data-contraste='alto'] {
     & .areas-primeras,
     & .areas-secundarias {
       gap: 1.5rem;
+    }
+
+    /* Los ejemplos se leen en cada área y el resumen de cada artículo en su página. */
+    & #areas article ul,
+    & #articulos article.border-t .resumen {
+      display: none;
+    }
+
+    & #areas .area-principal .foto-marco {
+      aspect-ratio: 9 / 4;
     }
 
     & #articulos article.border-t {
@@ -1717,5 +1758,447 @@ html[data-contraste='alto'] {
 @container (width >= 300px) {
   .hueco-verificacion {
     min-height: 65px;
+  }
+}
+
+/*
+ * Escritorio ancho. La cabecera, la portada y los listados usan todo el ancho, así que cada bloque
+ * reparte sus piezas para no dejar huecos a la derecha.
+ */
+@container (width >= 80rem) {
+  /* Con tres personas, retrato a un lado y datos al otro, a todo el ancho. */
+  .institucional .equipo:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+
+    & li {
+      display: flex;
+      align-items: flex-start;
+
+      & .foto-marco {
+        flex: 0 0 min(16rem, 45%);
+      }
+
+      & > div:last-child {
+        flex: 1 1 8rem;
+      }
+
+      & h3 {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* La foto principal de áreas crece con el ancho para no quedar en una franja. */
+  .institucional .areas:not([data-cantidad='1']) .area-principal .foto-marco {
+    flex-basis: clamp(22rem, 22cqi, 32rem);
+  }
+
+  /* El artículo destacado toma un tercio y los demás van en columnas a su lado. */
+  .institucional .articulos-portada {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .institucional .articulos-otros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    align-content: start;
+    column-gap: 2rem;
+  }
+
+  /* Las preguntas se leen en dos columnas. */
+  #preguntas .preguntas-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 3rem;
+  }
+
+  /* El formulario se queda en 48 rem y la explicación ocupa el resto. */
+  .consulta > .institucional {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 48rem);
+
+    & > * {
+      grid-column: auto;
+    }
+  }
+
+  /* En el listado el texto mantiene su medida y la foto toma el resto, alternando el lado. */
+  .institucional .bloque-area:has(.foto-marco) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+  }
+
+  .institucional .bloques-area > .bloque-area:nth-child(even):has(.foto-marco) {
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+  }
+
+  /* El artículo más reciente va en una columna y los anteriores en la otra. */
+  .institucional .lista-articulos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 3rem;
+
+    & > :only-child {
+      grid-column: 1 / -1;
+    }
+
+    & .articulo-principal {
+      grid-template-columns: minmax(0, 1fr);
+
+      & .foto-marco {
+        width: 100%;
+        max-height: 28rem;
+      }
+    }
+
+    /* Las filas ganan foto para acompañar el alto del destacado. */
+    & .articulo-fila .foto-marco {
+      flex-basis: 20rem;
+    }
+  }
+
+  /* En la portada la foto del destacado es más baja y empareja las columnas de texto. */
+  .institucional .articulos-portada .foto-marco {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+@container (width >= 96rem) {
+  /* Desde cuatro personas, la misma composición cuando caben cuatro columnas. */
+  .institucional .equipo:has(> li:nth-child(4)) {
+    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+
+    & li {
+      display: flex;
+      align-items: flex-start;
+
+      & .foto-marco {
+        flex: 0 0 min(16rem, 45%);
+      }
+
+      & > div:last-child {
+        flex: 1 1 8rem;
+      }
+
+      & h3 {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* Foto, presentación y pasos en tres columnas parejas. */
+  .institucional.como-rejilla.con-foto {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+    & .foto-columna {
+      min-height: 24rem;
+    }
+  }
+
+  .institucional .consulta-detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 3rem;
+  }
+
+  /* Las áreas pasan a columnas con la foto arriba. */
+  .institucional .bloques-area {
+    grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
+    column-gap: 2rem;
+
+    &:has(> :nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .institucional .bloques-area > .bloque-area:nth-child(n):has(.foto-marco) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+
+    & .foto-marco {
+      order: 0;
+      aspect-ratio: 3 / 2;
+    }
+
+    & > div:last-child {
+      align-self: start;
+    }
+  }
+
+  .institucional .filas-equipo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
+    column-gap: 3rem;
+
+    & .fila-persona .retrato {
+      flex-basis: min(16rem, 40%);
+    }
+  }
+}
+
+@container (width >= 64rem) {
+  /* Sin foto, la presentación y los pasos se reparten el ancho. */
+  .como-rejilla:not(.con-foto) .nosotros-texto {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+}
+
+@container (width >= 96rem) {
+  .como-rejilla.con-foto .nosotros-texto {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 3rem;
+  }
+}
+
+/*
+ * Tableta: dos columnas donde cada una conserva un ancho cómodo. Las medidas son en rem del
+ * contenedor, así con el texto ampliado todo vuelve a una columna.
+ */
+@container (44rem <= width < 64rem) {
+  .areas:not([data-cantidad='1']) .area-principal:has(.foto-marco) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.5rem;
+
+    & .foto-marco {
+      position: relative;
+      aspect-ratio: auto;
+
+      & img {
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+
+  /* Foto y presentación comparten fila y los pasos van debajo a todo el ancho. */
+  .como-rejilla.con-foto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+
+    & .foto-columna {
+      aspect-ratio: 4 / 3;
+    }
+
+    & .nosotros-texto {
+      display: contents;
+    }
+
+    & .pasos {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+  }
+
+  .articulos-portada {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* Antes del formulario, los pasos y los datos van lado a lado. */
+  .consulta[data-resumida] .consulta-detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 1.5rem;
+  }
+}
+
+/* La versión breve de la consulta es solo para el teléfono. */
+.consulta-breve {
+  display: none;
+}
+
+/*
+ * Portada en el teléfono. La consulta queda en dos enlaces, porque hay una página dedicada, y cada
+ * sección muestra lo necesario para decidir a dónde entrar.
+ */
+@container (width < 40rem) {
+  /* La portada aprieta un poco las secciones para llegar antes a cada entrada. */
+  main:has(.consulta[data-resumida]) {
+    --spacing-seccion: 1.5rem;
+  }
+
+  /* Los dos botones de la consulta quedan justo encima, así que el pie no los repite. */
+  body:has(.consulta[data-resumida]) footer .pie-consulta {
+    display: none;
+  }
+
+  .consulta[data-resumida] {
+    & .consulta-breve {
+      display: block;
+    }
+
+    & .consulta-detalle,
+    & .consulta-formulario {
+      display: none;
+    }
+  }
+
+  /* El nombre enlazado cubre la tarjeta, así que la reseña y «Ver perfil» sobran aquí. */
+  #equipo .equipo {
+    gap: 0.75rem;
+
+    & :is(.persona-mas, .persona-titulo) {
+      display: none;
+    }
+
+    & .foto-marco {
+      flex: 0 0 min(5.5rem, 30%);
+    }
+
+    & h3 {
+      margin-top: 0;
+    }
+  }
+
+  #articulos article.border-t {
+    padding-block: 0.75rem;
+
+    & :is(.resumen, .meta-extra) {
+      display: none;
+    }
+
+    & p {
+      margin-top: 0.25rem;
+    }
+  }
+
+  /* Pasos numerados en círculo, sin filetes, para no parecer otra lista de enlaces. */
+  #como .pasos {
+    margin-top: 1rem;
+    counter-reset: paso;
+
+    & li {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      align-content: start;
+      column-gap: 0.75rem;
+      border: 0;
+      padding-block: 0.375rem;
+      counter-increment: paso;
+
+      &::before {
+        content: counter(paso);
+        grid-row: 1 / span 2;
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border: 2px solid var(--color-acento);
+        border-radius: var(--radius-redondo);
+        font-weight: 600;
+      }
+    }
+
+    & h3 {
+      font-size: var(--text-bajada);
+    }
+
+    & p {
+      grid-column: 2;
+      margin-top: 0;
+    }
+  }
+
+  #testimonios blockquote {
+    font-size: var(--text-bajada);
+  }
+}
+
+/* Con el texto muy ampliado el número va sobre el paso, para que las palabras tengan ancho. */
+@container (width < 18rem) {
+  #como .pasos li {
+    grid-template-columns: minmax(0, 1fr);
+
+    &::before {
+      grid-row: auto;
+    }
+
+    & p {
+      grid-column: 1;
+    }
+  }
+}
+
+/*
+ * Ventana baja, como un teléfono acostado. El encabezado se va con la página para no quitar alto y
+ * las anclas quedan arriba.
+ */
+@media (height <= 30rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .encabezado {
+    position: relative;
+  }
+
+  /* El estado compacto no cambia nada, así la página no salta al desplazarse. */
+  .encabezado[data-compacto] {
+    margin-bottom: 0;
+    border-color: transparent;
+    box-shadow: none;
+
+    & .encabezado-fila {
+      min-height: calc(var(--encabezado-alto) - 1px);
+    }
+  }
+
+  /* En una ventana angosta y baja no cabe la cara completa, así que la foto se quita. */
+  @container (width < 40rem) {
+    .portada > picture {
+      display: none;
+    }
+  }
+
+  /* Acostado, el texto va a la izquierda y la foto a la derecha con el alto del bloque. */
+  @container (40rem <= width < 64rem) {
+    .portada {
+      display: grid;
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+
+      /* Botones más angostos para que cada uno quede en una línea. */
+      & .hero-acciones a {
+        padding-inline: 0.75rem;
+      }
+
+      & > picture {
+        display: block;
+        position: relative;
+        order: 2;
+      }
+
+      & h1 {
+        font-size: 1.75rem;
+      }
+    }
+
+    .portada-foto {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      max-height: none;
+      aspect-ratio: auto;
+    }
+
+    .portada-texto {
+      padding-block: 0.75rem 1rem;
+    }
+  }
+
+  .indice-fijo {
+    top: 1rem;
+  }
+
+  .aviso-salida {
+    scroll-margin-top: 1rem;
   }
 }

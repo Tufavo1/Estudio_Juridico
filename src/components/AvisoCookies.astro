@@ -2,26 +2,28 @@
 // Aviso inferior para aceptar, rechazar o aceptar solo rendimiento y análisis. No es modal: la
 // página se puede usar sin decidir, y mientras tanto nada opcional se carga.
 
+import { estadoEnlace } from '../lib/presentacion';
 import Boton from './Boton.astro';
 
 // Los tres botones se dibujan igual, para que ninguna opción pese más que otra.
 const opciones = [
   ['todas', 'Aceptar todas'],
-  ['analisis', 'Solo rendimiento y análisis'],
   ['rechazadas', 'Rechazar'],
+  ['analisis', 'Solo rendimiento y análisis'],
 ];
 ---
 
-{/* Sale oculto y lo muestra el script cuando falta una elección: sin JavaScript no aparece. */}
+{/* Sale oculto y lo muestran los scripts cuando falta una elección: sin JavaScript no aparece. */}
 <div
   id="aviso-cookies"
+  data-contacto={estadoEnlace(Astro.url.pathname, '/contacto')}
   role="region"
   aria-labelledby="aviso-cookies-titulo"
   tabindex="-1"
   class="aviso-cookies bg-superficie border-borde-control shadow-flotante fixed inset-x-0 bottom-0 z-40 border-t"
   hidden
 >
-  <div class="pagina flex flex-col gap-3 py-2 @lg:flex-row @lg:items-center @lg:gap-8">
+  <div class="pagina flex flex-col gap-1 py-2 @lg:flex-row @lg:items-center @lg:gap-8">
     <div class="text-menor min-w-0 @lg:flex-1">
       {/* El enlace comparte la línea del título para que el aviso ocupe poco en el teléfono. */}
       <div class="flex flex-wrap items-center justify-between gap-x-4">
@@ -33,15 +35,15 @@ const opciones = [
         </a>
       </div>
       <p>
-        Elige si permites contar tu visita sin identificarte y mostrar videos y mapas externos.
-        Puedes cambiarlo al pie de la página.
+        ¿Permites contar visitas anónimas y mostrar mapas y videos externos? Cambia tu elección al
+        pie.
       </p>
       <p id="aviso-cookies-actual" hidden>
         Elección actual: <strong></strong>.
       </p>
     </div>
-    {/* Con ancho propio las tres columnas salen iguales en todos los navegadores. */}
-    <div class="grid gap-2 @sm:grid-cols-3 @lg:flex-1">
+    {/* Aceptar y rechazar comparten la primera fila móvil y conservan el orden de tabulación. */}
+    <div class="cookies-opciones grid gap-2 @sm:grid-cols-3 @lg:flex-1">
       {opciones.map(([eleccion, texto]) => (
         <Boton variante="secundaria" compacto atributos={{ 'data-eleccion': eleccion! }}>
           {texto}
@@ -49,11 +51,13 @@ const opciones = [
       ))}
     </div>
     {/* Solo al reabrir: cierra y deja la elección como estaba. */}
-    <Boton variante="enlace" id="aviso-cookies-cerrar">
+    <Boton variante="enlace" id="aviso-cookies-cerrar" atributos={{ hidden: '' }}>
       Cerrar
     </Boton>
   </div>
 </div>
+{/* Corre apenas se lee el aviso, antes de dibujar lo que sigue. */}
+<script is:inline src="/aviso-cookies.js"></script>
 
 <script>
   import {
@@ -77,11 +81,15 @@ const opciones = [
   // El alto del aviso se reserva al final de la página y al desplazar hasta un elemento. Solo
   // mientras está a la vista, para no tocar la etiqueta html en las demás visitas.
   new ResizeObserver(() => {
-    if (!aviso.hidden) html.style.setProperty('--aviso-alto', `${aviso.offsetHeight}px`);
+    if (!aviso.hidden) {
+      const fijo = getComputedStyle(aviso).position === 'fixed';
+      html.style.setProperty('--aviso-alto', fijo ? `${aviso.offsetHeight}px` : '0px');
+    }
   }).observe(aviso);
 
   function mostrar() {
     const elegida = permitido && eleccionDe(permitido);
+    aviso.toggleAttribute('data-reabierto', !!abiertoPor);
     actual.hidden = cerrar.hidden = !elegida;
     actual.querySelector('strong')!.textContent =
       botones.find((b) => b.dataset['eleccion'] === elegida)?.textContent?.trim() ?? '';
@@ -120,7 +128,7 @@ const opciones = [
   // El aviso no debe tapar lo que se está recorriendo con el teclado.
   document.addEventListener('focusin', ({ target }) => {
     if (aviso.hidden || !(target instanceof HTMLElement) || aviso.contains(target)) return;
-    if (!target.matches(':focus-visible')) return;
+    if (!target.matches(':focus-visible') || getComputedStyle(aviso).position !== 'fixed') return;
     if (target.getBoundingClientRect().bottom > aviso.getBoundingClientRect().top) {
       target.scrollIntoView({ block: 'center' });
     }

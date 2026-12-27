@@ -3,13 +3,16 @@
 
 import icono from 'lucide-static/icons/message-circle.svg?raw';
 import { obtenerWhatsapp } from '../datos';
+import { estadoEnlace } from '../lib/presentacion';
 
+// En Contacto ya hay un enlace directo antes del formulario.
+const enContacto = !!estadoEnlace(Astro.url.pathname, '/contacto');
 const whatsapp = await obtenerWhatsapp();
 ---
 
 {/* Solo existe si hay un número válido. El texto oculto le da nombre accesible. */}
 {whatsapp && (
-  <aside aria-label="Contacto por WhatsApp">
+  <aside class:list={[enContacto && 'invisible']} aria-label="Contacto por WhatsApp">
     <a
       id="whatsapp-flotante"
       href={whatsapp.enlace}

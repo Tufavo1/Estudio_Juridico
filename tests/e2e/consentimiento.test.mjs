@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { Browser, By, Key, logging } from 'selenium-webdriver';
+import ScriptManager from 'selenium-webdriver/bidi/scriptManager.js';
 import {
   abrirNavegador,
   fijarTamano,
@@ -17,8 +18,8 @@ const CLAVE = 'consentimiento-cookies';
 const CON_VIDEO = '/articulos/articulo-de-ejemplo-2';
 const BOTONES = {
   todas: 'Aceptar todas',
-  analisis: 'Solo rendimiento y análisis',
   rechazadas: 'Rechazar',
+  analisis: 'Solo rendimiento y análisis',
 };
 // Lo pedido a otros sitios, incluidos los marcos.
 const AJENAS = `return performance.getEntriesByType('resource').map((r) => r.name)
@@ -85,6 +86,119 @@ for (const navegador of NAVEGADORES) {
         );
       }
     });
+
+    // El aviso y la navegación dejan espacio para consultar incluso al ampliar el texto.
+    it('reserva espacio para la consulta móvil sin duplicar WhatsApp', async () => {
+      await fijarTamano(driver, 390, 800);
+      await primeraVisita('/contacto');
+      const alto = await js('return document.querySelector("#aviso-cookies").offsetHeight');
+      await (await boton('rechazadas')).click();
+      const flotante = await driver.findElement(By.id('whatsapp-flotante'));
+      const repetido = await flotante.isDisplayed();
+      const enlace = await flotante.getAttribute('href');
+      assert.ok(
+        await js(
+          'return [...document.querySelectorAll("main a")].some(a=>a.href===arguments[0] && a.offsetHeight)',
+          enlace,
+        ),
+      );
+      await js("document.documentElement.style.fontSize='175%'");
+
+      const fijo = await js('return getComputedStyle(document.querySelector("header")).position');
+      assert.deepEqual(
+        { alto: alto <= 250, repetido, fijo },
+        { alto: true, repetido: false, fijo: 'relative' },
+        JSON.stringify({ alto, repetido, fijo }),
+      );
+    });
+
+    // En Contacto el aviso no se superpone al formulario mientras se lee sin decidir.
+    it('mantiene el aviso fuera de los campos al desplazarse en Contacto', async () => {
+      await fijarTamano(driver, 390, 800);
+      await primeraVisita('/contacto');
+      for (const y of [0, 250, 500, 750, 1000]) {
+        const cubiertos = await js(
+          `
+          scrollTo({top: arguments[0], behavior: 'instant'});
+          const aviso = document.querySelector('#aviso-cookies').getBoundingClientRect();
+          return [...document.querySelectorAll('#formulario-contacto input, #formulario-contacto select, #formulario-contacto textarea, #enviar')]
+            .filter(c => {
+              const r = c.getBoundingClientRect();
+              return r.height && r.bottom > aviso.top && r.top < aviso.bottom;
+            }).map(c=>c.id);`,
+          y,
+        );
+        assert.deepEqual(cubiertos, [], String(y));
+      }
+    });
+
+    it('en la primera visita ya está cuando se dibuja el contenido, así nada se mueve', async () => {
+      await fijarTamano(driver, 390, 800);
+      // Anota cómo está el aviso cuando el lector del documento llega al contenido principal.
+      const vigia = `() => {
+        new MutationObserver((_, observador) => {
+          if (!document.querySelector('main')) return;
+          observador.disconnect();
+          window.avisoAlLlegar = ['#aviso-cookies', '#aviso-cookies-cerrar']
+            .map((s) => !document.querySelector(s).hidden);
+        }).observe(document, { childList: true, subtree: true });
+      }`;
+      if (navegador === Browser.CHROME) {
+        await driver.sendDevToolsCommand('Page.addScriptToEvaluateOnNewDocument', {
+          source: `(${vigia})()`,
+        });
+      } else {
+        const guiones = await ScriptManager(await driver.getWindowHandle(), driver);
+        await guiones.addPreloadScript(vigia);
+      }
+      for (const ruta of ['/', '/contacto']) {
+        await primeraVisita(ruta);
+        assert.deepEqual(await js('return window.avisoAlLlegar'), [true, false], ruta);
+        assert.equal(await js('return localStorage.length'), 0);
+      }
+    });
+
+    if (navegador === Browser.CHROME) {
+      it('en la primera visita con conexión lenta el contenido no salta', async () => {
+        await fijarTamano(driver, 390, 800);
+        const emular = (orden, datos) => driver.sendDevToolsCommand(orden, datos);
+        const red = (latency, bajada) =>
+          emular('Network.emulateNetworkConditions', {
+            offline: false,
+            latency,
+            downloadThroughput: bajada,
+            uploadThroughput: bajada,
+          });
+        await emular('Network.enable', {});
+        try {
+          for (const ruta of ['/', '/contacto']) {
+            await ir(ruta);
+            await js('localStorage.clear()');
+            await emular('Network.setCacheDisabled', { cacheDisabled: true });
+            await red(150, 200_000);
+            await emular('Emulation.setCPUThrottlingRate', { rate: 4 });
+            await ir(ruta);
+            // La suma de los saltos que informa el navegador desde la carga.
+            const salto = await driver.executeAsyncScript(`
+              const listo = arguments[arguments.length - 1];
+              let total = 0;
+              new PerformanceObserver((lista) => {
+                for (const e of lista.getEntries()) if (!e.hadRecentInput) total += e.value;
+              }).observe({ type: 'layout-shift', buffered: true });
+              setTimeout(() => listo(total), 1500);`);
+            console.log('salto', ruta, salto);
+            assert.equal(await visible(), true, ruta);
+            assert.ok(salto < 0.01, `${ruta}: ${salto}`);
+            await emular('Emulation.setCPUThrottlingRate', { rate: 1 });
+            await red(0, -1);
+          }
+        } finally {
+          await emular('Emulation.setCPUThrottlingRate', { rate: 1 });
+          await red(0, -1);
+          await emular('Network.setCacheDisabled', { cacheDisabled: false });
+        }
+      });
+    }
 
     it('Escape y seguir navegando no deciden nada', async () => {
       await primeraVisita('/');
@@ -181,7 +295,14 @@ for (const navegador of NAVEGADORES) {
         'Política de privacidad',
         ...Object.values(BOTONES),
       ]);
-      await driver.actions().sendKeys(Key.ENTER).perform();
+      // Desde la opción parcial se vuelve a Rechazar con el teclado.
+      await driver
+        .actions()
+        .keyDown(Key.SHIFT)
+        .sendKeys(Key.TAB)
+        .keyUp(Key.SHIFT)
+        .sendKeys(Key.ENTER)
+        .perform();
       assert.equal(await visible(), false);
       assert.deepEqual((await guardado()).categorias, { analisis: false, externo: false });
     });
@@ -228,8 +349,12 @@ for (const navegador of NAVEGADORES) {
       const tapado = `
         const a = document.activeElement, aviso = document.querySelector('#aviso-cookies');
         if (a === document.body || aviso.contains(a)) return null;
-        const r = a.getBoundingClientRect(), t = aviso.getBoundingClientRect().top;
-        return r.top >= t - 1 ? a.outerHTML.slice(0, 80) : null;`;
+        const r = a.getBoundingClientRect(), b = aviso.getBoundingClientRect();
+        // Si está en el flujo, el enlace de salto se dibuja por encima del aviso.
+        const tapado = getComputedStyle(aviso).position === 'fixed'
+          ? r.top >= b.top - 1
+          : aviso.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        return tapado ? a.outerHTML.slice(0, 80) : null;`;
       for (const ruta of ['/', '/contacto']) {
         await primeraVisita(ruta);
         let enfocados = 0;

@@ -12,6 +12,14 @@ interface Props {
 const { articulos, nivel = 'h3' } = Astro.props;
 ---
 
-{articulos.map((articulo, i) => (
-  <TarjetaArticulo {...articulo} destacado={i === 0} nivel={nivel} />
+{articulos.slice(0, 1).map((articulo) => (
+  <TarjetaArticulo {...articulo} destacado nivel={nivel} />
 ))}
+{/* Los anteriores van juntos para poder ponerlos al lado del destacado. */}
+{articulos.length > 1 && (
+  <div class="min-w-0">
+    {articulos.slice(1).map((articulo) => (
+      <TarjetaArticulo {...articulo} nivel={nivel} />
+    ))}
+  </div>
+)}

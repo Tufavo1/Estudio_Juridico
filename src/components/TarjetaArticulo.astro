@@ -29,8 +29,12 @@ const meta = [area?.titulo, autor?.nombre].filter(Boolean);
         alt=""
         formats={['avif']}
         fallbackFormat="webp"
-        widths={destacado ? [480, 800, 1200] : [240, 416, 640]}
-        sizes={destacado ? '(min-width: 48rem) 44rem, 100vw' : '(min-width: 40rem) 13rem, 100vw'}
+        widths={destacado ? [480, 800, 1200, 1600] : [240, 416, 640]}
+        sizes={
+          destacado
+            ? '(min-width: 80rem) 50vw, (min-width: 48rem) 58vw, 100vw'
+            : '(min-width: 40rem) 13rem, 6rem'
+        }
         loading={destacado ? 'eager' : 'lazy'}
       />
     </div>

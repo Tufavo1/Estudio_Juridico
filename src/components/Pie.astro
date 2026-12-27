@@ -29,7 +29,7 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
 
 {/* Cuatro columnas que se apilan cuando falta ancho, y la línea de derechos. */}
 <footer class="sobre-inverso bg-accion-activa text-texto-inverso pt-seccion pb-flotante">
-  <div class="pagina grid grid-cols-1 gap-x-8 gap-y-10 @sm:grid-cols-2 @lg:grid-cols-4">
+  <div class="pagina institucional grid grid-cols-1 gap-x-8 gap-y-10 @sm:grid-cols-2 @lg:grid-cols-4">
     <div>
       <p class="font-semibold">Estudio</p>
       <p class="text-bajada mt-3 font-serif font-semibold">{ajustes.nombre}</p>
@@ -69,11 +69,11 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
           </div>
         ))}
       </dl>
-      <a href="/contacto" class={`${enlace} text-menor mt-2`}>
+      <a href="/contacto" class={`pie-consulta ${enlace} text-menor mt-2`}>
         Formulario de contacto
       </a>
       {whatsapp && (
-        <a href={whatsapp.enlace} class={`${enlace} text-menor mt-2`}>
+        <a href={whatsapp.enlace} class={`pie-consulta ${enlace} text-menor mt-2`}>
           Escríbenos por WhatsApp
         </a>
       )}
@@ -105,7 +105,7 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
       </button>
     </nav>
   </div>
-  <p class="pagina text-menor text-texto-inverso-suave mt-12">
+  <p class="pagina institucional text-menor text-texto-inverso-suave mt-12">
     © {anio} Dinovance. Todos los derechos reservados. Sitio desarrollado por Dinovance
   </p>
 </footer>

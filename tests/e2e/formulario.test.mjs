@@ -89,16 +89,69 @@ for (const navegador of NAVEGADORES) {
       }
     };
 
+    it('alterna medios sin enviar el oculto y orienta antes de escribir el mensaje', async () => {
+      assert.equal(await el('#campo-telefono').isDisplayed(), false);
+      await el('#campo-correo').sendKeys('prueba@ejemplo', Key.TAB);
+      assert.match(await el('#campo-correo-error').getText(), /correo válido/);
+      await pulsar('#medio-telefono');
+      assert.equal(await el('#campo-correo').isDisplayed(), false);
+      assert.equal(await el('#campo-telefono').isDisplayed(), true);
+      assert.equal(
+        await js(
+          "return new FormData(document.querySelector('form#formulario-contacto')).has('correo')",
+        ),
+        false,
+      );
+      await pulsar('#medio-correo');
+      assert.equal(await el('#campo-correo').getAttribute('value'), 'prueba@ejemplo');
+      assert.ok(
+        await js(`return [...document.querySelectorAll('#formulario-contacto p')].some(p =>
+        p.textContent.includes('No incluyas detalles privados') && p.compareDocumentPosition(document.querySelector('#campo-mensaje')) & 4)`),
+      );
+    });
+
+    it('acepta solo el celular y vuelve al correo después de la simulación', async () => {
+      await completar();
+      await pulsar('#medio-telefono');
+      // Número ficticio para el servicio local simulado.
+      await el('#campo-telefono').sendKeys('9 1234', Key.TAB);
+      assert.match(await el('#campo-telefono-error').getText(), /celular chileno/);
+      await el('#campo-telefono').sendKeys(Key.END, ' 5678');
+      assert.equal(await el('#campo-telefono-error').isDisplayed(), false);
+      await pulsar('#enviar');
+      await resultado(/simulación/);
+      assert.equal(await el('#medio-correo').isSelected(), true);
+      assert.equal(await el('#campo-telefono').isEnabled(), false);
+      assert.equal(await el('#campo-correo').isEnabled(), true);
+    });
+
+    it('si falta el celular seleccionado, enfoca el campo visible y enlaza su error', async () => {
+      await pulsar('#campo-tipo option[value="familia"]');
+      await el('#campo-nombre').sendKeys('Persona ficticia');
+      await pulsar('#medio-telefono');
+      await pulsar('#enviar');
+      await resultado(/Revisa/);
+      assert.equal(await enfocado(), 'campo-telefono');
+      assert.equal(
+        await js("return document.querySelector('#resultado-formulario li a').hash"),
+        '#campo-telefono',
+      );
+      assert.match(
+        await el('#campo-telefono').getAttribute('aria-describedby'),
+        /campo-contacto-error/,
+      );
+    });
+
     it('en el teléfono, WhatsApp y el formulario son lo primero', async () => {
       await fijarTamano(driver, 375, 667);
       await driver.get(PAGINA);
-      const [whatsapp, nombre, datos] = await js(`
+      const [whatsapp, tipo, datos] = await js(`
         const caja = (s) => document.querySelector(s).getBoundingClientRect();
-        return [caja('main a[href^="https://wa.me/"]'), caja('#campo-nombre'), caja('#datos')]
+        return [caja('main a[href^="https://wa.me/"]'), caja('#campo-tipo'), caja('#datos')]
           .map((c) => ({ arriba: c.top, abajo: c.bottom }));`);
       assert.ok(whatsapp.abajo <= 667, `WhatsApp termina en ${whatsapp.abajo}`);
-      assert.ok(nombre.abajo <= 667, `el primer campo termina en ${nombre.abajo}`);
-      assert.ok(datos.arriba > nombre.abajo);
+      assert.ok(tipo.abajo <= 667, `el primer campo termina en ${tipo.abajo}`);
+      assert.ok(datos.arriba > tipo.abajo);
       assert.match(await el('main h1 + p').getText(), /formulario/);
     });
 
@@ -173,6 +226,7 @@ for (const navegador of NAVEGADORES) {
       );
 
       // El error del par se quita al escribir en cualquiera de los dos.
+      await pulsar('#medio-telefono');
       await el('#campo-telefono').sendKeys('9');
       assert.equal(await visible('contacto'), false);
       assert.equal(await invalido('correo'), null);
@@ -212,7 +266,7 @@ for (const navegador of NAVEGADORES) {
       await pulsar('#enviar');
       const resumen = await resultado(/Revisa/);
       assert.match(resumen, /nombre/);
-      assert.equal(await enfocado(), 'campo-nombre');
+      assert.equal(await enfocado(), 'campo-tipo');
       for (const campo of ['nombre', 'tipo', 'mensaje', 'consentimiento']) {
         const control = await el(`#campo-${campo}`);
         const error = await el(`#campo-${campo}-error`);
@@ -225,9 +279,9 @@ for (const navegador of NAVEGADORES) {
         "return [...document.querySelectorAll('#resultado-formulario li a')].map((a) => a.hash)",
       );
       assert.deepEqual(orden, [
+        '#campo-tipo',
         '#campo-nombre',
         '#campo-correo',
-        '#campo-tipo',
         '#campo-mensaje',
         '#campo-consentimiento',
       ]);

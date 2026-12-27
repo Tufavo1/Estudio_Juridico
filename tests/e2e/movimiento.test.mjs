@@ -79,3 +79,18 @@ describe('Aparición de secciones', () => {
     await driver.executeScript('localStorage.clear()');
   });
 });
+
+// Al cargar o cambiar de ancho, un botón que anima su relleno o interlineado mueve la página.
+describe('Transiciones de los botones', () => {
+  it('cambian de color y posición sin animar el tamaño', async () => {
+    await driver.get(URL_BASE);
+    const propiedades = await driver.executeScript(`
+      return [...document.querySelectorAll('.hero-acciones a, header .menu-accion a, #enviar')]
+        .flatMap((b) => getComputedStyle(b).transitionProperty.split(', '));`);
+    assert.ok(propiedades.includes('background-color') && propiedades.includes('outline-color'));
+    assert.deepEqual(
+      propiedades.filter((p) => /^(all|line-height|padding|height|width|font)/.test(p)),
+      [],
+    );
+  });
+});
