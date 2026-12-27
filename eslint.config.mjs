@@ -13,6 +13,7 @@ export default defineConfig(
     '.astro/',
     '.cloudflare/',
     '.wrangler/',
+    '.panel-local/',
     'coverage/',
     'reports/',
     'Documentacion/',
@@ -21,4 +22,6 @@ export default defineConfig(
   tseslint.configs.recommended,
   astro.configs.recommended,
   { languageOptions: { globals: globals.node } },
+  // La pantalla del panel corre en el navegador.
+  { files: ['src/panel/**'], languageOptions: { globals: globals.browser } },
 );
