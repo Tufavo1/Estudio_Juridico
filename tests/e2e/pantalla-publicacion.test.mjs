@@ -75,13 +75,21 @@ enCadaNavegador(
       );
     const pausa = (ms) => new Promise((listo) => setTimeout(listo, ms));
     let primera;
+    // El aviso de la pantalla sale al responder el envío, pero el seguimiento empieza recién cuando
+    // la barra consulta y muestra el estado. Si antes se oculta la pestaña o termina la compilación,
+    // la pantalla no lo nota. Se comprueba que la barra no lo decía ya, para que la espera valga.
+    const enviarYSeguir = async (enviar) => {
+      assert.doesNotMatch(await s.texto('#barra-publicacion'), /Publicando/);
+      await enviar();
+      await s.ver('.avance', 'Publicando');
+      await s.ver('#barra-publicacion', 'Publicando');
+    };
 
     it('publica, se pone al día sola sin mover el foco y deja el identificador', async () => {
       await editarFamilia('Primer cambio ficticio.');
       await s.abrir('administrador', 'publicar');
       const antes = llamadas;
-      await s.pulsar('Publicar ahora');
-      await s.ver('.avance', 'Publicando');
+      await enviarYSeguir(() => s.pulsar('Publicar ahora'));
       await s.ver('table[data-historial] tbody tr:first-child', 'Pedida');
       assert.equal(llamadas, antes + 1);
       await js("document.querySelector('#menu').focus()");
@@ -124,12 +132,9 @@ enCadaNavegador(
       await editarFamilia('Segundo cambio ficticio.');
       await s.abrir('administrador', 'publicar');
       await contar();
-      await s.pulsar('Publicar ahora');
-      await s.ver('.avance', 'Publicando');
-      // Después del aviso, publicar consulta dos veces: la pantalla y luego la barra. La barra solo
-      // cambia cuando ambas respondieron y ya sigue la publicación. Ocultar antes contaría la
-      // segunda como hecha con la pestaña oculta.
-      await s.ver('#barra-publicacion', 'Publicando');
+      // Publicar consulta dos veces, la pantalla y la barra. Ocultar entre ambas contaría la segunda
+      // como hecha con la pestaña oculta.
+      await enviarYSeguir(() => s.pulsar('Publicar ahora'));
       const ocultar = (oculta) =>
         js(
           `Object.defineProperty(document, 'hidden', { configurable: true, get: () => arguments[0] });
@@ -163,9 +168,10 @@ enCadaNavegador(
       await s.pulsar('Volver a publicar');
       await s.enDialogo('Cancelar');
       assert.equal(llamadas, antes);
-      await s.pulsar('Volver a publicar');
-      await s.enDialogo('Volver a publicar');
-      await s.ver('.avance', 'Publicando');
+      await enviarYSeguir(async () => {
+        await s.pulsar('Volver a publicar');
+        await s.enDialogo('Volver a publicar');
+      });
       assert.equal(llamadas, antes + 1);
       const { publicada } = await situacion();
       sitio(publicada);
