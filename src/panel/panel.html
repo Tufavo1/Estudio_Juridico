@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Panel del estudio</title>
+    <link rel="stylesheet" href="/admin/panel.css" />
+  </head>
+  <body class="panel">
+    <a class="saltar" href="#principal">Saltar al contenido</a>
+    <nav id="menu-lateral" aria-label="Secciones">
+      <div class="cabecera">
+        <p class="marca">Panel del estudio</p>
+        <button id="cajon-cerrar" class="cajon-cerrar" type="button">
+          <span class="para-lectores">Cerrar menú</span>
+        </button>
+      </div>
+      <div id="secciones"></div>
+      <span id="rotulo" aria-hidden="true" hidden></span>
+    </nav>
+    <dialog id="cajon" class="cajon" aria-label="Menú"></dialog>
+    <div class="columna">
+      <header class="barra">
+        <div class="barra-fila">
+          <button id="menu" type="button" aria-expanded="false" aria-controls="menu-lateral">
+            <span class="para-lectores">Menú</span>
+          </button>
+          <p class="ubicacion"></p>
+          <span id="simulado" class="insignia" hidden>Ingreso simulado</span>
+          <section id="barra-publicacion" aria-label="Publicación"></section>
+          <div id="cuenta" class="cuenta">
+            <button
+              id="cuenta-boton"
+              type="button"
+              aria-expanded="false"
+              aria-controls="cuenta-menu"
+            >
+              <span class="para-lectores">Cuenta </span>
+              <span id="sesion">Cargando</span>
+            </button>
+            <div id="cuenta-menu" hidden></div>
+          </div>
+        </div>
+        <p id="conexion" role="status" hidden>
+          Sin conexión. Lo que escribas se mantiene, pero todavía no se puede guardar.
+        </p>
+      </header>
+      <main id="principal" tabindex="-1" data-lista="no">
+        <p>Cargando</p>
+      </main>
+    </div>
+    <aside class="mensajes" aria-label="Avisos">
+      <div id="errores" role="alert"></div>
+      <div id="avisos" role="status"></div>
+    </aside>
+    <noscript><p>Para usar el panel necesitas activar JavaScript.</p></noscript>
+    <script src="/admin/panel.js" type="module"></script>
+  </body>
+</html>
