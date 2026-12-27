@@ -2,21 +2,41 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { createReader } from '@keystatic/core/reader';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import panel from '../../keystatic.config';
+import { leerIniciales } from '../../src/lib/d1/semilla';
 import { validarImagen } from '../../src/lib/imagenes';
 
-const lector = createReader(process.cwd(), panel);
-// Lee el contenido como lo hace el panel y localiza las imágenes.
+// Los campos que estas pruebas miran.
+type Campos = Record<
+  'titulo' | 'nombre' | 'autor' | 'area' | 'video' | 'texto' | 'razonSocial' | 'rut',
+  string
+> &
+  Record<'domicilio' | 'correo' | 'whatsapp', string> & {
+    preguntas: unknown[];
+    valores: unknown[];
+    entrevista: { titulo: string };
+    primeraConsulta: { modalidad: string };
+  };
+
+// Lee el contenido igual que la carga de los datos iniciales.
+const { entradas } = leerIniciales('src');
+const de = (coleccion: string) =>
+  entradas
+    .filter((e) => e.coleccion === coleccion)
+    .map(({ slug, estado, orden, datos }) => ({
+      slug,
+      estado,
+      orden,
+      entry: datos as Campos,
+    }));
 const leer = async () => ({
-  areas: await lector.collections.areas.all(),
-  equipo: await lector.collections.equipo.all(),
-  articulos: await lector.collections.articulos.all(),
-  testimonios: await lector.collections.testimonios.all(),
-  portada: await lector.singletons.portada.readOrThrow(),
-  ajustes: await lector.singletons.ajustes.readOrThrow(),
+  areas: de('areas'),
+  equipo: de('equipo'),
+  articulos: de('articulos'),
+  testimonios: de('testimonios'),
+  portada: de('portada')[0]!.entry,
+  ajustes: de('ajustes')[0]!.entry,
 });
 
 const imagenes = () =>
@@ -29,16 +49,16 @@ describe('datos de demostración', () => {
   it('RF-03 hay áreas de Penal, Penal económico y Familia, en ese orden, y una sin publicar', async () => {
     const { areas } = await leer();
     const publicadas = areas
-      .filter((a) => a.entry.publicada)
-      .sort((a, b) => a.entry.orden! - b.entry.orden!)
+      .filter((a) => a.estado === 'publicado')
+      .sort((a, b) => a.orden - b.orden)
       .map((a) => a.entry.titulo);
     expect(publicadas).toEqual(['Penal', 'Penal económico', 'Familia']);
-    expect(areas.filter((a) => !a.entry.publicada)).toHaveLength(1);
+    expect(areas.filter((a) => a.estado !== 'publicado')).toHaveLength(1);
   });
 
   it('RF-07 dos perfiles ficticios son visibles y el tercero está oculto', async () => {
     const { equipo } = await leer();
-    const visibles = equipo.map((p) => [p.entry.nombre, p.entry.visible]).sort();
+    const visibles = equipo.map((p) => [p.entry['nombre'], p.estado === 'publicado']).sort();
     expect(visibles).toEqual([
       ['Bruno Ejemplo Lagos', false],
       ['Elena Ejemplo Salas', true],
@@ -48,15 +68,15 @@ describe('datos de demostración', () => {
 
   it('RF-32 hay tres artículos publicados, un borrador y un video', async () => {
     const { articulos } = await leer();
-    expect(articulos.filter((a) => a.entry.estado === 'publicado')).toHaveLength(3);
-    expect(articulos.filter((a) => a.entry.estado === 'borrador')).toHaveLength(1);
-    expect(articulos.some((a) => a.entry.video && a.entry.estado === 'publicado')).toBe(true);
+    expect(articulos.filter((a) => a.estado === 'publicado')).toHaveLength(3);
+    expect(articulos.filter((a) => a.estado === 'borrador')).toHaveLength(1);
+    expect(articulos.some((a) => a.entry['video'] && a.estado === 'publicado')).toBe(true);
   });
 
   it('RF-33 hay tres testimonios de ejemplo visibles y uno oculto', async () => {
     const { testimonios } = await leer();
-    expect(testimonios.filter((t) => t.entry.visible)).toHaveLength(3);
-    expect(testimonios.filter((t) => !t.entry.visible)).toHaveLength(1);
+    expect(testimonios.filter((t) => t.estado === 'publicado')).toHaveLength(3);
+    expect(testimonios.filter((t) => t.estado !== 'publicado')).toHaveLength(1);
     for (const { entry } of testimonios) {
       expect(entry.autor).toContain('Cliente de ejemplo');
       expect(entry.texto).toContain('no es un testimonio real');
