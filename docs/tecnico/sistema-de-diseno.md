@@ -112,4 +112,33 @@ Están en `src/components` y se ven en `/muestra` durante el desarrollo. `ListaE
 el bloque de cierre; `Indice`, el índice de artículos y textos legales. `.tarjeta-enlace` es la base
 de las tarjetas con enlace que cubre todo el bloque.
 
+## Pantalla del panel
+
+Usa la paleta y las letras del sitio. `src/panel/panel.css` repite sus valores, porque la pantalla
+se compila aparte: un cambio de marca se hace en los dos archivos. El botón lleno señala la acción
+principal. Las tablas pasan a fichas en pantallas angostas, y los estados se dicen con texto en una
+insignia, no solo con color. Las confirmaciones usan `<dialog>` y los avisos una zona que los
+lectores de pantalla anuncian. TypeScript sin framework, sin fuentes ni código de terceros. Los
+iconos son de `lucide-static` y se incorporan al compilar.
+
+### Marco
+
+- **Barra lateral.** Marino, fija y con su propio desplazamiento. Desde 60 rem mide 15 rem, o 4.5 rem
+  compacta con iconos. Sin una elección guardada parte compacta entre 60 y 80 rem. La elección queda
+  en `localStorage` con la clave `panel-menu`. En compacta cada enlace conserva su nombre y muestra
+  un rótulo al pasar el cursor o recibir foco, que se cierra con Escape.
+- **Teléfono.** Bajo 60 rem la misma navegación entra en un `<dialog>` sobre el contenido. Se cierra
+  con Escape, al tocar fuera y al navegar, y el foco vuelve al botón.
+- **Barra superior.** Una sola y fija: botón del menú, grupo y pantalla, estado de publicación y menú
+  de cuenta. En el teléfono la publicación pasa a un segundo renglón.
+- **Movimiento.** La barra y el panel se deslizan en 180 ms, solo sin movimiento reducido.
+
+### Ancho
+
+Cada pantalla declara su tipo en `.vista`. Las de `datos` (resumen, listas, imágenes, usuarios,
+actividad, reportes y publicar) usan todo el ancho. Las de `formulario` (editor, cuenta, respaldo y
+ajustes) llegan a 68 rem. En las tablas el texto principal es la columna flexible y las demás tienen
+su medida, con las acciones al final. El resumen pasa a dos zonas desde 75 rem y los reportes ponen
+tres clasificaciones por renglón desde 100 rem. El gráfico se vuelve a dibujar al cambiar de ancho.
+
 El texto visible trata de tú, en tono neutro.
