@@ -1,9 +1,9 @@
 # Trazabilidad de pruebas
 
-Actualizado: 2026-12-25. Casos del plan de pruebas. Ejecución local con `npm run verificar`; Lighthouse y
+Actualizado el 27 de diciembre de 2026. Casos del plan de pruebas. Ejecución local con `npm run verificar`; Lighthouse y
 carga se corren aparte. La carpeta `reports/` no se versiona: se genera en cada equipo.
 
-Resumen de 88 casos: aprobado 70, no aplica en la maqueta 7, parcial 6, pendiente de una persona 5.
+Resumen histórico del 25 de diciembre de 2026, sobre 88 casos: aprobado 70, no aplica en la maqueta 7, parcial 6, pendiente de una persona 5.
 
 **Cómo se verifica.** `npm run verificar` corre todo. La integración continua hace lo mismo en
 trabajos paralelos: `npm run verificar -- codigo` (formato, estilo, tipos, cobertura, claves y
@@ -75,7 +75,7 @@ abajo, son históricas.
 | PE-12 | Un envío válido muestra la confirmación                                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`. Envío simulado; el mensaje de envío real, con respuesta falsa                                                                             |
 | PE-13 | El aviso de no relación de abogado y cliente es visible                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                                            |
 | PE-14 | El pie de página muestra razón social, RUT, domicilio, correo y crédito de Dinovance                                                                    | Aprobado                | `tests/e2e/salida.test.mjs`. Datos legales ficticios; derechos a nombre de Dinovance por decisión del propietario (RF-27)                                                  |
-| PE-15 | El botón flotante de WhatsApp está en todas las páginas                                                                                                 | Aprobado                | `tests/e2e/salida.test.mjs`, `tests/helpers/comunes.mjs`, en `paginas` y `portada`                                                                                         |
+| PE-15 | El marcado del botón flotante está en todas las páginas. En Contacto se oculta y se usa el enlace directo                                               | Aprobado                | `tests/e2e/salida.test.mjs`, `tests/helpers/comunes.mjs`, en `paginas` y `portada`                                                                                         |
 | PE-16 | No hay desplazamiento horizontal en 320, 375, 768, 1280 y 1920 píxeles                                                                                  | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; contenidos límite en `tests/e2e/limites.test.mjs`                                                                   |
 | PE-17 | axe-core no encuentra errores graves ni críticos en ninguna página                                                                                      | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; `tests/e2e/limites.test.mjs`                                                                                        |
 | PE-18 | El sitio se recorre solo con teclado, con enlace para saltar al contenido y foco visible                                                                | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; foco no tapado en `tests/e2e/accesibilidad.test.mjs`                                                                |
@@ -163,7 +163,7 @@ repetida aislada, pasa.
 | Hero, lista de áreas, monogramas, imagen de portada opcional                              | `tests/e2e/paginas.test.mjs`, `tests/e2e/limites.test.mjs`, `tests/unit/contenido-esquemas.test.ts` |
 | Pie con enlaces legales, `#cookies` y sin almacenamiento (ampliación de PE-19)            | `tests/e2e/paginas.test.mjs`                                                                        |
 | Sin contenido fuera de landmarks (regla `region`)                                         | `tests/e2e/paginas.test.mjs`                                                                        |
-| QR de WhatsApp solo en contacto (PE-15)                                                   | `tests/e2e/salida.test.mjs`                                                                         |
+| Marcado del QR solo en Contacto (PE-15)                                                   | `tests/e2e/salida.test.mjs`                                                                         |
 | Mensajes del formulario por código de respuesta                                           | `tests/unit/contacto-cliente.test.ts`, `tests/e2e/formulario.test.mjs`                              |
 | Página 500 con el enlace real a WhatsApp                                                  | `tests/e2e/error-servidor.test.mjs`                                                                 |
 | Panel de accesibilidad: teclado, opciones, persistencia, restablecer, 175 % a 320 px, axe | `tests/e2e/preferencias.test.mjs`, `tests/unit/accesibilidad.test.ts`                               |
@@ -311,3 +311,22 @@ hook falso. Solo admite direcciones de `127.0.0.1`.
 **CPU del panel.** `npm run build && node tests/cpu-panel.mjs [repeticiones]` mide las rutas más
 pesadas con el Worker compilado. Sirve para comparar en un mismo equipo y no reemplaza las métricas
 de Cloudflare. Queda fuera de `verificar`. Cifras en [12.15](ciclos/ciclo-12.md).
+
+## Regresiones de la experiencia adaptativa
+
+Estos casos amplían el plan histórico. Los resultados por etapa y las limitaciones están en el
+[registro de la revisión](ciclos/ciclo-ux-adaptativa.md). Las pruebas están en `tests/e2e/`.
+
+| Recorrido         | Comprobación                                                                                                                                             | Archivo                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Portada           | Mismo borde izquierdo en portada, listados, marca y pie. Topes de alto a 320, 390 y 768 px. Sin desborde                                                 | `ancho-portada.test.mjs`                     |
+| Consulta          | Alternancia de medio, valores conservados, error contextual, orden de los avisos y foco                                                                  | `formulario.test.mjs`, `recorridos.test.mjs` |
+| Inicio y Contacto | En Contacto y en una ficha de área, posición de radios, área y nombre. Enlace de WhatsApp accesible a 390 y 1440 px y QR visible solo en la vista amplia | `contacto-adaptable.test.mjs`                |
+| Primera visita    | Espacio del aviso, desplazamiento en Contacto, acceso directo sin duplicar el flotante, elecciones y reapertura                                          | `consentimiento.test.mjs`                    |
+| Biblioteca        | Datos ficticios, cambio de 12 a 4 fichas, navegación desde el pie, foco en el estado, búsqueda, borrador y axe                                           | `biblioteca.test.mjs`                        |
+| Pantalla baja     | Encabezado que se desplaza, anclas a la vista, título y botones en la primera pantalla y foto sin cortes                                                 | `horizontal.test.mjs`                        |
+| Editor amplio     | Formulario y vista previa a la vez, foco y cursor intactos, HTML como texto y cambio de ancho sin perder lo escrito                                      | `editor-amplio.test.mjs`                     |
+
+PE-15 comprueba la presencia en el HTML. La visibilidad se comprueba en navegador. Para medir
+la biblioteca se usa la base temporal de la prueba del panel. El cambio de página ocurre en el
+navegador y no acredita una reducción del volumen de metadatos devuelto por la API.
