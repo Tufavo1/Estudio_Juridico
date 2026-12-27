@@ -40,7 +40,8 @@ export default function segunEntorno() {
           adapter,
           integrations: [
             adapter,
-            sitemap(),
+            // La entrada al panel no es contenido para buscadores.
+            sitemap({ filter: (pagina) => !pagina.endsWith('/ingresar') }),
             seguroProduccion(),
             revisionDeImagenes(),
             pesoImagenes(),

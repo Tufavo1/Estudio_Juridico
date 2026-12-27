@@ -2,6 +2,7 @@ dist/
 .astro/
 .cloudflare/
 .wrangler/
+.panel-local/
 coverage/
 reports/
 package-lock.json
