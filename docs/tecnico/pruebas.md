@@ -1,6 +1,6 @@
 # Trazabilidad de pruebas
 
-Fecha: 2026-12-24. Casos del plan de pruebas. Ejecución local con `npm run verificar`; Lighthouse y
+Actualizado: 2026-12-25. Casos del plan de pruebas. Ejecución local con `npm run verificar`; Lighthouse y
 carga se corren aparte. La carpeta `reports/` no se versiona: se genera en cada equipo.
 
 Resumen de 88 casos: aprobado 70, no aplica en la maqueta 7, parcial 6, pendiente de una persona 5.
@@ -11,6 +11,21 @@ auditoría) y `npm run verificar -- navegador i/3` (compila y corre una de las t
 pruebas en navegador; la última incluye las del servicio). El trabajo `verificar` falla si
 cualquiera de ellos no termina bien. Las partes se equilibran con las duraciones anotadas en
 `scripts/verificar.mjs`.
+
+## Cantidades actuales
+
+| Conjunto                 | Archivos | Pruebas                             |
+| ------------------------ | -------- | ----------------------------------- |
+| Unitarias (`tests/unit`) | 65       | 1.318                               |
+| Navegador (`tests/e2e`)  | 46       | 796                                 |
+| Servicio (colecciones)   | 2        | 32 solicitudes y 122 comprobaciones |
+
+Total de `npm run verificar`: 406 segundos, sin fallos ni avisos de npm. La regresión
+visual del sitio, aparte, dio 8 vistas sin diferencias.
+
+Las colecciones de `postman/` las corre `tests/api/ejecutor.mjs` (`npm run test:api`). Reemplazó a
+Newman en el subciclo 12.11, sin cambiar las colecciones. Las cifras de secciones por ciclo, más
+abajo, son históricas.
 
 ## Unitarias
 
@@ -44,37 +59,37 @@ cualquiera de ellos no termina bien. Las partes se equilibran con las duraciones
 
 ## Navegador
 
-| Caso  | Qué pide                                                                                                                                                | Estado                  | Evidencia                                                                                                                                                    |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| PE-01 | La portada carga con un solo título principal y los botones de WhatsApp y Contacto visibles sin desplazarse                                             | Aprobado                | `tests/e2e/portada.test.mjs`                                                                                                                                 |
-| PE-02 | El menú de escritorio lleva a cada página                                                                                                               | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-03 | El menú móvil abre y cierra con su botón y con Esc, y actualiza aria-expanded                                                                           | Aprobado                | `tests/e2e/portada.test.mjs`                                                                                                                                 |
-| PE-04 | La página de un área responde y muestra su llamado a la acción                                                                                          | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-05 | Un área inexistente responde 404 con enlaces de ayuda                                                                                                   | Aprobado                | `tests/e2e/paginas.test.mjs`, `tests/e2e/salida.test.mjs`                                                                                                    |
-| PE-06 | El equipo muestra solo abogados visibles y el perfil abre                                                                                               | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-07 | El listado y el detalle de artículos funcionan                                                                                                          | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-08 | El video no crea su iframe hasta el clic                                                                                                                | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-09 | El mapa no crea su iframe hasta el clic                                                                                                                 | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-10 | La casilla de privacidad viene desmarcada y bloquea el envío                                                                                            | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                              |
-| PE-11 | Los errores del formulario aparecen junto a cada campo                                                                                                  | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                              |
-| PE-12 | Un envío válido muestra la confirmación                                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`. Envío simulado; el mensaje de envío real, con respuesta falsa                                                               |
-| PE-13 | El aviso de no relación de abogado y cliente es visible                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                              |
-| PE-14 | El pie de página muestra razón social, RUT, domicilio, correo y crédito de Dinovance                                                                    | Aprobado                | `tests/e2e/salida.test.mjs`. Datos legales ficticios; derechos a nombre de Dinovance por decisión del propietario (RF-27)                                    |
-| PE-15 | El botón flotante de WhatsApp está en todas las páginas                                                                                                 | Aprobado                | `tests/e2e/salida.test.mjs`, `tests/helpers/comunes.mjs`, en `paginas` y `portada`                                                                           |
-| PE-16 | No hay desplazamiento horizontal en 320, 375, 768, 1280 y 1920 píxeles                                                                                  | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; contenidos límite en `tests/e2e/limites.test.mjs`                                                     |
-| PE-17 | axe-core no encuentra errores graves ni críticos en ninguna página                                                                                      | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; `tests/e2e/limites.test.mjs`                                                                          |
-| PE-18 | El sitio se recorre solo con teclado, con enlace para saltar al contenido y foco visible                                                                | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; foco no tapado en `tests/e2e/accesibilidad.test.mjs`                                                  |
-| PE-19 | No se crean cookies al navegar                                                                                                                          | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-20 | No hay solicitudes a dominios de terceros al cargar las páginas                                                                                         | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-21 | Con zoom al 200% no se pierde contenido                                                                                                                 | Aprobado                | `tests/e2e/paginas.test.mjs`; texto al 200 % en `tests/e2e/accesibilidad.test.mjs`                                                                           |
-| PE-22 | Las pruebas pasan en Chrome y Firefox                                                                                                                   | Aprobado                | Páginas, formulario, menú de accesibilidad y horizontal en Chrome y Firefox. Panel, accesibilidad ampliada, límites, paleta y seguridad no corren en Firefox |
-| PE-23 | La portada muestra la sección Nosotros con la presentación y los valores cargados                                                                       | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-24 | Las tarjetas de áreas muestran solo las publicadas, con nombre y resumen, en el orden definido                                                          | Aprobado                | `tests/unit/contenido-filtros.test.ts`, `tests/e2e/paginas.test.mjs`, `tests/e2e/salida.test.mjs`                                                            |
-| PE-25 | La sección de la entrevista se ve cuando tiene contenido y no aparece cuando está vacía                                                                 | Aprobado                | `tests/e2e/paginas.test.mjs`, `tests/e2e/limites.test.mjs`                                                                                                   |
-| PE-26 | Cada pregunta frecuente se abre y se cierra con mouse y con teclado                                                                                     | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                 |
-| PE-27 | La política de privacidad y el aviso legal abren desde el pie de página, y la política también desde el formulario                                      | Aprobado                | `tests/e2e/formulario.test.mjs`, `tests/e2e/salida.test.mjs`                                                                                                 |
-| PE-28 | Sin sesión, /keystatic lleva al inicio de sesión de GitHub y no permite guardar                                                                         | No aplica en la maqueta | El panel solo existe en desarrollo, sin inicio de sesión. Se prueba con el almacenamiento en GitHub                                                          |
-| PE-29 | Prueba condicionada, se activa solo si el estudio ofrece primera consulta: el aviso de gratis o pagada y su valor se ve junto a los botones de contacto | No aplica en la maqueta | El Estudio no ha definido la primera consulta. El texto está probado en `tests/unit/presentacion.test.ts`                                                    |
+| Caso  | Qué pide                                                                                                                                                | Estado                  | Evidencia                                                                                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PE-01 | La portada carga con un solo título principal y los botones de WhatsApp y Contacto visibles sin desplazarse                                             | Aprobado                | `tests/e2e/portada.test.mjs`                                                                                                                                               |
+| PE-02 | El menú de escritorio lleva a cada página                                                                                                               | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-03 | El menú móvil abre y cierra con su botón y con Esc, y actualiza aria-expanded                                                                           | Aprobado                | `tests/e2e/portada.test.mjs`                                                                                                                                               |
+| PE-04 | La página de un área responde y muestra su llamado a la acción                                                                                          | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-05 | Un área inexistente responde 404 con enlaces de ayuda                                                                                                   | Aprobado                | `tests/e2e/paginas.test.mjs`, `tests/e2e/salida.test.mjs`                                                                                                                  |
+| PE-06 | El equipo muestra solo abogados visibles y el perfil abre                                                                                               | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-07 | El listado y el detalle de artículos funcionan                                                                                                          | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-08 | El video no crea su iframe hasta el clic                                                                                                                | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-09 | El mapa no crea su iframe hasta el clic                                                                                                                 | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-10 | La casilla de privacidad viene desmarcada y bloquea el envío                                                                                            | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                                            |
+| PE-11 | Los errores del formulario aparecen junto a cada campo                                                                                                  | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                                            |
+| PE-12 | Un envío válido muestra la confirmación                                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`. Envío simulado; el mensaje de envío real, con respuesta falsa                                                                             |
+| PE-13 | El aviso de no relación de abogado y cliente es visible                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                                            |
+| PE-14 | El pie de página muestra razón social, RUT, domicilio, correo y crédito de Dinovance                                                                    | Aprobado                | `tests/e2e/salida.test.mjs`. Datos legales ficticios; derechos a nombre de Dinovance por decisión del propietario (RF-27)                                                  |
+| PE-15 | El botón flotante de WhatsApp está en todas las páginas                                                                                                 | Aprobado                | `tests/e2e/salida.test.mjs`, `tests/helpers/comunes.mjs`, en `paginas` y `portada`                                                                                         |
+| PE-16 | No hay desplazamiento horizontal en 320, 375, 768, 1280 y 1920 píxeles                                                                                  | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; contenidos límite en `tests/e2e/limites.test.mjs`                                                                   |
+| PE-17 | axe-core no encuentra errores graves ni críticos en ninguna página                                                                                      | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; `tests/e2e/limites.test.mjs`                                                                                        |
+| PE-18 | El sitio se recorre solo con teclado, con enlace para saltar al contenido y foco visible                                                                | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; foco no tapado en `tests/e2e/accesibilidad.test.mjs`                                                                |
+| PE-19 | No se crean cookies al navegar                                                                                                                          | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-20 | No hay solicitudes a dominios de terceros al cargar las páginas                                                                                         | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-21 | Con zoom al 200% no se pierde contenido                                                                                                                 | Aprobado                | `tests/e2e/paginas.test.mjs`; texto al 200 % en `tests/e2e/accesibilidad.test.mjs`                                                                                         |
+| PE-22 | Las pruebas pasan en Chrome y Firefox                                                                                                                   | Aprobado                | Páginas, formulario, menú de accesibilidad, horizontal y pantallas del panel en Chrome y Firefox. Accesibilidad ampliada, límites, paleta y seguridad no corren en Firefox |
+| PE-23 | La portada muestra la sección Nosotros con la presentación y los valores cargados                                                                       | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-24 | Las tarjetas de áreas muestran solo las publicadas, con nombre y resumen, en el orden definido                                                          | Aprobado                | `tests/unit/contenido-filtros.test.ts`, `tests/e2e/paginas.test.mjs`, `tests/e2e/salida.test.mjs`                                                                          |
+| PE-25 | La sección de la entrevista se ve cuando tiene contenido y no aparece cuando está vacía                                                                 | Aprobado                | `tests/e2e/paginas.test.mjs`, `tests/e2e/limites.test.mjs`                                                                                                                 |
+| PE-26 | Cada pregunta frecuente se abre y se cierra con mouse y con teclado                                                                                     | Aprobado                | `tests/e2e/paginas.test.mjs`                                                                                                                                               |
+| PE-27 | La política de privacidad y el aviso legal abren desde el pie de página, y la política también desde el formulario                                      | Aprobado                | `tests/e2e/formulario.test.mjs`, `tests/e2e/salida.test.mjs`                                                                                                               |
+| PE-28 | Sin sesión, /admin no entrega nada y no permite guardar                                                                                                 | Aprobado en local       | Sin sesión `/admin` responde 404 (`e2e/panel-compilado`). El ingreso de Access se comprueba publicado                                                                      |
+| PE-29 | Prueba condicionada, se activa solo si el estudio ofrece primera consulta: el aviso de gratis o pagada y su valor se ve junto a los botones de contacto | No aplica en la maqueta | El Estudio no ha definido la primera consulta. El texto está probado en `tests/unit/presentacion.test.ts`                                                                  |
 
 ## Servicio
 
@@ -102,7 +117,7 @@ cualquiera de ellos no termina bien. Las partes se equilibran con las duraciones
 | ------ | --------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PNF-01 | Lighthouse móvil con 90 puntos o más en las cuatro categorías                                       | Parcial                  | `node tests/lighthouse.mjs` (deja `reports/mediciones/lighthouse.json`, sin versionar), medido en los ciclos 6 y 9: 100 en rendimiento, accesibilidad y buenas prácticas. SEO 66 a 69 por el noindex de la maqueta; 100 en una compilación temporal sin maqueta. Falta medir en la vista previa publicada |
 | PNF-02 | LCP menor a 2,5 segundos en 4G simulada                                                             | Aprobado                 | LCP de 0,9 a 1,4 s en la simulación móvil de Lighthouse, en local                                                                                                                                                                                                                                         |
-| PNF-03 | Un cambio guardado en el panel se ve en menos de 2 minutos                                          | No aplica en la maqueta  | Requiere el panel con GitHub y la publicación                                                                                                                                                                                                                                                             |
+| PNF-03 | Un cambio guardado en el panel se ve en menos de 2 minutos                                          | Pendiente de Cloudflare  | Requiere el panel publicado y Workers Builds                                                                                                                                                                                                                                                              |
 | PNF-04 | Una publicación fallida no reemplaza la versión en línea                                            | No aplica en la maqueta  | Requiere Cloudflare. En local, el contenido inválido detiene la compilación                                                                                                                                                                                                                               |
 | PNF-05 | Vuelta a la versión anterior en Cloudflare en menos de 5 minutos                                    | No aplica en la maqueta  | Requiere Cloudflare                                                                                                                                                                                                                                                                                       |
 | PNF-06 | Recuperación de un texto desde el historial de GitHub                                               | No aplica en la maqueta  | Requiere el repositorio en GitHub                                                                                                                                                                                                                                                                         |
@@ -111,7 +126,7 @@ cualquiera de ellos no termina bien. Las partes se equilibran con las duraciones
 | PNF-09 | Cambio de paleta en un solo archivo                                                                 | Aprobado                 | `tests/e2e/paleta.test.mjs` y `reports/pruebas/paleta-alternativa-*.png`. Las imágenes de ejemplo conservan sus colores porque son contenido                                                                                                                                                              |
 | PNF-10 | Búsqueda automática de claves en el repositorio                                                     | Aprobado                 | `npm run secretos` y `tests/unit/secretos.test.ts`                                                                                                                                                                                                                                                        |
 | PNF-11 | Revisión manual: WhatsApp o contacto a un clic desde cada página, menú arriba y contacto al final   | Parcial                  | Automatizado: botón de WhatsApp en todas las páginas y menú arriba. Falta la revisión manual                                                                                                                                                                                                              |
-| PNF-12 | Revisión manual: informe de cobertura de 80% o más y pruebas de navegador y del servicio ejecutadas | Parcial                  | Cobertura de líneas 100 % y ramas 98,67 %; pruebas ejecutadas. Falta la revisión manual                                                                                                                                                                                                                   |
+| PNF-12 | Revisión manual: informe de cobertura de 80% o más y pruebas de navegador y del servicio ejecutadas | Parcial                  | Cobertura de líneas 100 % y ramas 98,67 %, cifra anterior al panel; pruebas ejecutadas. Falta la revisión manual                                                                                                                                                                                          |
 | PNF-13 | Revisión manual: TypeScript en modo estricto, código por capas y documentación al día               | Parcial                  | `npm run check` sin errores, TypeScript estricto y documentos al día. Falta la revisión manual                                                                                                                                                                                                            |
 | PNF-14 | Revisión manual: HTTP redirige a HTTPS y la respuesta incluye HSTS                                  | Parcial                  | HSTS presente en las respuestas locales. La redirección a HTTPS se revisa publicado                                                                                                                                                                                                                       |
 | PNF-15 | Revisión manual: permisos de GitHub y verificación en dos pasos obligatoria en las cuentas          | Pendiente de una persona | Permisos y verificación en dos pasos en las cuentas                                                                                                                                                                                                                                                       |
@@ -170,7 +185,7 @@ detiene para medir el contenido ya visible.
 | `robots.txt` (agentes de IA bloqueados, buscadores permitidos, formato)                                                                                       | `tests/unit/robots.test.ts`                                    |
 | `robots.txt` servido, mapa del sitio, `noindex` y `X-Robots-Tag` con maqueta y sin ella                                                                       | `tests/e2e/indexacion.test.mjs`                                |
 | Recorridos completos con y sin JavaScript en Chrome y Firefox                                                                                                 | `tests/e2e/recorridos.test.mjs`                                |
-| API: 27 solicitudes y 116 aserciones (campos, 405, 413, 415, 403, trampa, encabezados y cookies en cada respuesta)                                            | `postman/contacto.postman_collection.json`, `npm run test:api` |
+| API, colección de contacto: 27 solicitudes y 116 aserciones (campos, 405, 413, 415, 403, trampa, encabezados y cookies en cada respuesta)                     | `postman/contacto.postman_collection.json`, `npm run test:api` |
 | Carga con JMeter (ejecutada en el ciclo 9)                                                                                                                    | `tests/carga/plan.jmx`                                         |
 
 ## Carga con JMeter
@@ -180,8 +195,15 @@ previa en un puerto propio, corre `tests/carga/plan.jmx` sin interfaz y resume e
 usuario visita la portada, áreas, un artículo y contacto, y envía una consulta simulada, con 300 ms
 entre pasos. Por defecto: 600 usuarios, 20 s de subida y 60 s.
 
-Ciclo 9 (AMD Ryzen 7 5800X, JMeter 5.6.3, Java 21): 49.121 solicitudes en 60 s (820 por segundo),
-**0 errores**, p50 339 ms, p95 502 ms y p99 583 ms, con los 600 usuarios activos a la vez.
+Ambas corridas son del ciclo 9, en un AMD Ryzen 7 5800X con JMeter 5.6.3 y Java 21, 600 usuarios
+durante 60 s y sin errores ([registro](ciclos/ciclo-09.md)). No se repitió después.
+
+| Corrida                             | Solicitudes | p95    | Estado      |
+| ----------------------------------- | ----------- | ------ | ----------- |
+| Primera, antes del rediseño         | 49.121      | 502 ms | Histórica   |
+| Después del rediseño del 2026-12-24 | 49.400      | 511 ms | **Vigente** |
+
+La primera dio además 820 solicitudes por segundo, p50 339 ms y p99 583 ms.
 
 Mide este computador con el servidor local y el generador a la vez: no dice cuánto aguanta el
 sitio en Cloudflare. Contra una dirección publicada hay que usar `-Jformulario=false`, porque cada
@@ -205,7 +227,7 @@ Totales en el [registro del ciclo](ciclos/ciclo-09.md). Pruebas nuevas:
 | Pie, año, subdominio y compilación sin claves ni correos   | `tests/e2e/salida.test.mjs`, `tests/unit/configuracion.test.ts`       |
 | Datos ficticios fuera de los buscadores                    | `tests/unit/seo.test.ts`                                              |
 | `svgo` con `css-select` 7                                  | `tests/unit/svgo.test.ts`                                             |
-| Panel en español, con grupos y nombres reales              | `tests/e2e/panel.test.mjs`                                            |
+| Panel anterior (retirado en el ciclo 11)                   | ver [paridad](ciclos/ciclo-11.md)                                     |
 | Catálogo de piezas                                         | `tests/e2e/muestra.test.mjs`                                          |
 
 Segunda tanda del ciclo:
@@ -239,3 +261,53 @@ Las pruebas de indexación pasan a identificarse como RNF-04 (antes PU-22, que e
 | Un solo acceso a contacto en el menú (RF-13), enlace en el pie, página actual | `tests/e2e/contacto-terceros.test.mjs` |
 | Sin aviso de conexión ni solicitudes a terceros antes del clic (RF-12, RF-22) | `tests/e2e/contacto-terceros.test.mjs` |
 | Separación y nombres vigentes en la política de privacidad                    | `tests/e2e/contacto-terceros.test.mjs` |
+
+## Ciclo 11
+
+| Tema                                          | Evidencia                                                       |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| Ingreso, roles y usuarios                     | `tests/unit/panel-{acceso,permisos,usuarios}.test.ts`           |
+| Contenido, publicación e imágenes             | `tests/unit/panel-{contenido,publicacion,imagenes}.test.ts`     |
+| Lo que se hace en el panel llega al sitio     | `tests/e2e/panel-a-sitio.test.mjs`                              |
+| Pantalla: edición, listas, imágenes, usuarios | `tests/e2e/pantalla-{editor,listas,imagenes,usuarios}.test.mjs` |
+| Pantalla: reportes, diseño y accesibilidad    | `tests/e2e/pantalla-{reportes,diseno,accesibilidad}.test.mjs`   |
+| Arranque del panel local                      | `tests/e2e/panel-espera.test.mjs`                               |
+| El panel y la compilación aceptan lo mismo    | `tests/unit/contenido-panel.test.ts`                            |
+| Worker compilado y panel local                | `tests/e2e/panel-{compilado,local}.test.mjs`                    |
+| Métricas, reportes y respaldo                 | `tests/unit/{metricas,panel-reportes,panel-respaldo}.test.ts`   |
+| Restaurar en una base vacía da el mismo sitio | `tests/e2e/respaldo-d1.test.mjs`                                |
+| No queda Keystatic y sus rutas no responden   | `tests/unit/sin-keystatic.test.ts`, `e2e/seguridad-sitio`       |
+
+## Protección del formulario (subciclo 12.12)
+
+Todo con servicios falsos, sin red. `tests/e2e/turnstile.test.mjs` compila una copia con una clave
+de sitio de mentira, ejecuta el Worker compilado en Miniflare, que intercepta la verificación y el
+correo, y reemplaza en el navegador el script de Cloudflare. El widget real no se prueba.
+
+| Tema                                                          | Evidencia                               |
+| ------------------------------------------------------------- | --------------------------------------- |
+| Adaptador: token válido, rechazado, otro sitio, fallos de red | `tests/unit/contacto-turnstile.test.ts` |
+| Modos del servicio y correo real sin Turnstile                | `tests/unit/contacto-servicio.test.ts`  |
+| Reintento sin duplicar el correo                              | `tests/unit/contacto-resend.test.ts`    |
+| Carga diferida, token por envío, vencido y script bloqueado   | `tests/e2e/turnstile.test.mjs`          |
+
+## Ciclo 12
+
+Suites nuevas. Las pruebas vistas fallar y sus resultados están en el
+[registro del ciclo](ciclos/ciclo-12.md).
+
+| Tema                               | Evidencia                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| Aprobación al publicar y papelera  | `tests/unit/panel-{aprobacion,papelera}.test.ts`                                           |
+| Sesión, salida y cuenta sin acceso | `tests/unit/panel-sesion.test.ts`, `tests/e2e/pantalla-sesion.test.mjs`                    |
+| Ancho y marco del panel            | `tests/e2e/pantalla-{layout,navegacion}.test.mjs`                                          |
+| Publicación efectiva e historial   | `tests/unit/panel-publicacion-efectiva.test.ts`, `tests/e2e/pantalla-publicacion.test.mjs` |
+| Turnstile                          | `tests/unit/contacto-turnstile.test.ts`, `tests/e2e/turnstile.test.mjs`                    |
+| Ejecutor de las colecciones        | `tests/unit/ejecutor-api.test.ts`                                                          |
+
+**Deploy hook en pruebas.** `PANEL_GANCHO` activa **Publicar** en el panel local contra un deploy
+hook falso. Solo admite direcciones de `127.0.0.1`.
+
+**CPU del panel.** `npm run build && node tests/cpu-panel.mjs [repeticiones]` mide las rutas más
+pesadas con el Worker compilado. Sirve para comparar en un mismo equipo y no reemplaza las métricas
+de Cloudflare. Queda fuera de `verificar`. Cifras en [12.15](ciclos/ciclo-12.md).

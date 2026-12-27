@@ -1,6 +1,7 @@
 # 0001. Stack y panel de edición
 
-Fecha: 2026-12-22. Estado: Aceptada.
+Fecha: 2026-12-22. Estado: Vigente salvo el panel, reemplazado por la
+[decisión 0006](0006-panel-propio.md).
 
 ## Contexto
 

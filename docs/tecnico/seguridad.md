@@ -1,37 +1,36 @@
 # Seguridad
 
-Fecha de la revisión: 2026-12-24. Se vuelve a revisar antes de publicar.
+Fecha de la revisión: 2026-12-25. El diagnóstico del sitio es del 2026-12-24 y las pruebas del
+panel del 2026-12-25. Se vuelve a revisar antes de publicar.
 
 ## Dependencias con avisos
 
-`npm audit` informaba 27 avisos en la primera revisión y 20 al empezar el ciclo 09. Hoy informa
-**6** (5 altos y 1 moderado) y `npm audit --omit=dev`, que mira lo que usa el sitio, informa **0**.
+`npm audit` informaba 27 avisos en la primera revisión, 20 al empezar el ciclo 09 y 6 hasta el
+ciclo 11 (5 altos y 1 moderado). Desde el 2026-12-25 informa **0**, con y sin las dependencias de
+desarrollo.
+
+### Cómo se cerraron los seis últimos
+
+Venían todos de Newman, que ejecutaba las colecciones de Postman: `@faker-js/faker` (ejecución de
+código en `helpers.fake`), `csv-parse` (reemplazo de prototipo) y los paquetes que los incluyen. No
+llegaban al sitio, pero sí se instalaban en los equipos de desarrollo y en la integración continua.
+La única corrección que ofrecía npm era bajar a Newman 4.6.1. Se reemplazó por
+`tests/api/ejecutor.mjs`, con las mismas colecciones sin cambios: 32 solicitudes y 122
+comprobaciones, igual que antes. Salieron 124 paquetes y ocho `overrides` que solo existían por él.
 
 ### Corregidos con `overrides`
 
-| Paquete                              | Versión forzada        | De dónde viene   |
-| ------------------------------------ | ---------------------- | ---------------- |
-| `handlebars`                         | 4.7.10                 | Newman           |
-| `node-forge`                         | 1.4.5                  | Newman           |
-| `lodash`                             | 4.18.1                 | Newman           |
-| `underscore`                         | 1.13.9                 | Newman           |
-| `flatted`                            | 3.4.4, en `uvm`        | Newman           |
-| `qs`, `uuid`, `jose`                 | 6.17.2, 11.1.1, 4.15.9 | Newman           |
-| `semver`                             | 7.8.6                  | Newman y otros   |
-| `css-select`, `css-what`, `domutils` | 7.0.0, 8.1.0, 4.1.2    | `astro` → `svgo` |
+| Paquete                              | Versión forzada     | De dónde viene      |
+| ------------------------------------ | ------------------- | ------------------- |
+| `semver`                             | 7.8.6               | Varias herramientas |
+| `css-select`, `css-what`, `domutils` | 7.0.0, 8.1.0, 4.1.2 | `astro` → `svgo`    |
 
 `css-select` 7 está fuera del rango que declara `svgo`. Lo cubre `tests/unit/svgo.test.ts`, y el
 optimizador de SVG de Astro no está activado. Los `overrides` se quitan cuando las dependencias
 directas traigan versiones corregidas.
 
-### Los que quedan
-
-`@faker-js/faker` (alto) y `csv-parse` (moderado) y los paquetes de Newman que los incluyen. Solo
-se usan en las pruebas, contra `127.0.0.1` y con colecciones propias. No se fuerzan porque las
-versiones corregidas cambian la interfaz que Newman usa.
-
 No se debe ejecutar `npm audit fix --force`. Se comprobó el 2026-12-23: bajaba `astro`,
-`@astrojs/cloudflare` y `newman` a versiones mayores anteriores y dejaba el árbol incoherente.
+`@astrojs/cloudflare` y `newman`, que entonces se usaba, a versiones mayores anteriores y dejaba el árbol incoherente.
 
 ## Indexación y rastreadores
 
@@ -68,8 +67,8 @@ No se debe ejecutar `npm audit fix --force`. Se comprobó el 2026-12-23: bajaba 
 ## Claves
 
 `npm run secretos` revisa los archivos versionados y el historial, incluidas las claves de Resend.
-La clave y el correo de destino son secretos del Worker y no están en el repositorio. No reemplaza a `gitleaks`, que
-no estaba instalado.
+La clave y el correo de destino son secretos del Worker y no están en el repositorio. No reemplaza
+a Gitleaks, que se corre aparte.
 
 ## Controles comprobados
 
@@ -88,6 +87,9 @@ no estaba instalado.
 | Compilación sin rutas locales, comentarios ni contenido oculto     | `tests/e2e/salida.test.mjs`                                                  |
 
 ## Diagnóstico del ciclo 09
+
+Registro histórico, anterior al panel. Las pruebas del panel están
+[más abajo](#panel-pruebas-de-seguridad-subciclo-1210).
 
 Fecha: 2026-12-24. Autorizado por el propietario. Las superficies y los controles están en el
 [diagrama A3](diagramas/a3-datos-y-confianza.svg).
@@ -124,39 +126,57 @@ El escaneo activo no informó fallos de inyección.
 
 ### SEC-001: con el correo real no se verifica a la persona
 
-Severidad **media** una vez publicado con claves y sin Access; hoy no es explotable porque no hay
-nada publicado. Confirmado en el código (CWE-799, control insuficiente de la frecuencia de
-interacción, y CWE-804, verificación humana adivinable): con las dos claves y `maqueta: true` se usa
-el verificador simulado, cuyo pase viaja en el HTML, y el origen lo puede escribir cualquier
-programa. Demostrado contra un Resend falso: 120 solicitudes seguidas produjeron 120 envíos, más
-que la cuota diaria. No hay exposición de datos, y el destinatario y el remitente son fijos.
-Causa: la maqueta todavía no tiene Turnstile (requiere la cuenta del propietario). Ver
-[decisión 0004](decisiones/0004-correo-con-resend.md).
+**Estado (2026-12-25): corregido en el código, pendiente de activar en la cuenta.** La versión
+publicada sigue siendo la anterior.
+
+Severidad **media** si se publica con claves y sin Access. Confirmado en el código (CWE-799 y
+CWE-804): con las dos claves de Resend y `maqueta: true` se usaba el verificador simulado, cuyo pase
+viaja en el HTML, y el origen lo puede escribir cualquier programa. Demostrado contra un Resend
+falso: 120 solicitudes seguidas produjeron 120 envíos, más que la cuota diaria. No había exposición
+de datos, y el destinatario y el remitente son fijos.
+
+Corrección: el correo real exige Turnstile verificado en el servidor
+([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Pruebas:
+`tests/unit/contacto-turnstile.test.ts`, `tests/unit/contacto-servicio.test.ts` y
+`tests/e2e/turnstile.test.mjs`, todas con servicios falsos.
+
+**Atención al desplegar:** sin `PUBLIC_TURNSTILE_CLAVE_SITIO` al compilar y `TURNSTILE_SECRETO` en
+el Worker, el formulario deja de enviar y ofrece WhatsApp. El registro lo anota como
+`sin_turnstile`. Configurar antes de desplegar.
 
 ### Límite de solicitudes
 
-No está implementado. Severidad **media** con el correo real activo (mismo abuso que SEC-001) y
-baja sin él. El plan gratuito de Cloudflare ofrece **una sola regla** de límite por zona, contando
-por IP, con ventana de 10 s y bloqueo de 10 s
+El formulario tiene un tope general de 20 envíos por hora y 80 por día, contado en D1 de forma
+atómica, solo para solicitudes válidas y antes de llamar a Resend. No guarda IP. Al pasarlo
+responde 429 y ofrece WhatsApp. Funciona solo con la base configurada, y si la base falla el envío
+sigue.
+
+Protege la cuota diaria de correo, **no impide que alguien agote el tope** y deje sin formulario al
+resto durante esa hora o ese día. Turnstile lo encarece, pero no lo elimina.
+
+El plan gratuito de Cloudflare ofrece además **una sola regla** de límite por zona, contando por IP,
+con ventana de 10 s y bloqueo de 10 s
 ([documentación](https://developers.cloudflare.com/waf/rate-limiting-rules/), consultada el
-2026-12-24). Frena ráfagas, pero no protege la cuota diaria de 100 correos, y se comparte con el
-resto de `dinovance.cl`.
+2026-12-25). Frena ráfagas y se comparte con el resto de `dinovance.cl`. Los pasos están en
+[publicación](publicacion.md).
 
 ### STRIDE
 
-| Amenaza                  | En este sitio                          | Control o estado                                                |
-| ------------------------ | -------------------------------------- | --------------------------------------------------------------- |
-| Suplantación             | Un programa imita al formulario        | Origen y campo trampa; verificación simulada (SEC-001)          |
-| Manipulación             | Entradas hostiles, contenido del panel | Validación estricta; el panel no se publica                     |
-| Repudio                  | No se puede probar quién escribió      | Registro sin datos personales, por decisión                     |
-| Divulgación              | Datos de la consulta, claves           | No se guarda ni se registra; secretos fuera del repositorio     |
-| Denegación de servicio   | Agotar cuota y bandeja                 | Pendiente: Access, Turnstile y límite. No se probó carga hostil |
-| Elevación de privilegios | Panel de edición                       | Solo existe en desarrollo                                       |
+| Amenaza                  | En este sitio                          | Control o estado                                            |
+| ------------------------ | -------------------------------------- | ----------------------------------------------------------- |
+| Suplantación             | Un programa imita al formulario        | Origen, campo trampa y Turnstile (por activar, SEC-001)     |
+| Manipulación             | Entradas hostiles, contenido del panel | Validación estricta; el panel todavía no está publicado     |
+| Repudio                  | No se puede probar quién escribió      | Registro sin datos personales, por decisión                 |
+| Divulgación              | Datos de la consulta, claves           | No se guarda ni se registra; secretos fuera del repositorio |
+| Denegación de servicio   | Agotar cuota y bandeja                 | Tope de envíos y Turnstile por activar; falta la regla      |
+| Elevación de privilegios | Panel de edición                       | Ver el modelo de amenazas del panel                         |
 
 ### Riesgos pendientes del propietario
 
-- SEC-001 y el límite de solicitudes: activar Access antes de poner las claves.
-- Dependencias de Newman con avisos, solo en pruebas.
+- SEC-001: activar Turnstile antes de desplegar y mantener Access hasta entonces.
+- Turnstile puede aceptar repeticiones casi simultáneas de un token, y quien lo resuelva puede
+  agotar el tope de envíos. Si la base falla, el tope no se aplica.
+- Regla de límite de la zona, pendiente.
 - Informativo: el nombre admite los separadores Unicode U+2028 y U+2029, que no son saltos de línea
   en el correo. No se probó contra Resend real.
 
@@ -164,6 +184,135 @@ resto de `dinovance.cl`.
 
 TLS y redirección a HTTPS, encabezados que agregue Cloudflare, Access, límite de solicitudes, envío
 real por Resend, registros de la plataforma y un nuevo escaneo pasivo sobre el subdominio.
+
+## Panel: modelo de amenazas (ciclo 11)
+
+Servidor del panel en `src/lib/panel`. Contrato en [api-panel](api-panel.md). Diagramas:
+[arquitectura](diagramas/a5-arquitectura-panel.svg),
+[ingreso y permisos](diagramas/a6-ingreso-y-permisos.svg) y
+[guardar y publicar](diagramas/a7-guardar-y-publicar.svg).
+
+Al retirar Keystatic no hubo excepciones de la política de contenido que quitar: nunca se publicó.
+
+Se protege el contenido del sitio, la lista de usuarios, la dirección de publicación, el token de
+Access y la base. Entra por el mismo dominio, detrás de Cloudflare Access, y el Worker vuelve a
+comprobarlo todo por su cuenta.
+
+| Amenaza                    | Control                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Suplantación               | Token de Access con RS256, emisor, aplicación, vigencia y clave del equipo. Sin configuración, 404                  |
+| Claves falsas              | Se releen como máximo una vez por minuto                                                                            |
+| Pedidos desde otro sitio   | Cambios con Origin exacto, Sec-Fetch-Site, cabecera propia y tipo de contenido                                      |
+| Inyección SQL              | Solo consultas con parámetros. La búsqueda no usa comodines                                                         |
+| Código guardado            | La API responde JSON con nosniff. La pantalla usa texto y una política sin excepciones. El sitio limpia al compilar |
+| Archivo disfrazado         | Se revisa el contenido y las medidas, SVG no entra y se sirve con su tipo real                                      |
+| Datos en las fotos         | Se rechazan datos de cámara en JPEG, PNG y WebP                                                                     |
+| Cuerpos gigantes           | Límite por ruta contando los bytes recibidos                                                                        |
+| Pisar cambios              | Revisión esperada en cada edición                                                                                   |
+| Escalar permisos           | Una sola tabla de permisos, rol leído en cada solicitud, lo no declarado no existe                                  |
+| Quedar sin administrador   | La condición va dentro de la misma sentencia                                                                        |
+| Publicar lo reservado      | Los datos del estudio los aprueba solo quien administra, con la condición en la sentencia que registra              |
+| Publicar sin aprobación    | La compilación lee la versión aprobada, no el estado actual de la base                                              |
+| Borrado irreversible       | Las imágenes pasan por una papelera y el borrado definitivo es solo de quien administra                             |
+| Fuga de la publicación     | La dirección es un secreto y no sale en respuestas, registros ni errores                                            |
+| Repudio                    | Registro de ingresos y cambios, sin contenido, 12 meses                                                             |
+| Ingreso de desarrollo      | Entrada aparte, solo responde en el propio equipo, y una prueba revisa que no esté en lo publicado                  |
+| Otra aplicación de Access  | El Worker exige la AUD de la aplicación del panel: un token de la del dominio no sirve                              |
+| Sesión olvidada abierta    | Cerrar sesión está en el menú de cuenta. La pantalla y la API responden con `no-store` y el botón atrás recarga     |
+| Sesión vencida al escribir | Ante 401, redirección o una página en vez de datos se avisa sin borrar lo escrito                                   |
+| Redirección abierta        | La salida local solo acepta direcciones del mismo origen                                                            |
+
+Riesgos que quedan:
+
+- Antes de la primera aprobación la compilación lee el estado actual. Es el caso de instalación, que
+  compila el propietario.
+- El historial guarda 30 versiones por entrada: quien edita puede desplazar las antiguas guardando
+  muchas veces. La descripción de una imagen y el orden no tienen historial.
+- Restaurar una imagen desde un respaldo, que es de quien administra, cambia sus archivos sin pasar
+  por una aprobación.
+- El token para sincronizar Access usa el permiso de cuenta **Access: Policies Write**, el menor que
+  admite la [documentación](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/policies/methods/update/)
+  (consultada el 2026-12-25). Alcanza a todas las políticas de la cuenta: quien lo robe puede abrir
+  o cerrar otras aplicaciones. Es opcional. Sin él los correos se agregan a mano.
+- Dos cambios de usuarios a la vez pueden dejar la política de Access con uno solo aplicado. La tabla
+  de usuarios manda igual.
+- `/api/admin` no tiene límite propio y queda detrás de Access. El binding de límite de Workers no
+  dice en su documentación que esté en el plan gratuito
+  ([binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/),
+  [precios](https://developers.cloudflare.com/workers/platform/pricing/), consultadas el 2026-12-25),
+  así que no se usa.
+- Una sesión de Access robada vale hasta que vence. Suspender al usuario la corta de inmediato.
+- Cerrar sesión revoca la sesión de Access en todas sus aplicaciones y borra la cookie de esta. La
+  [documentación](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/)
+  indica que los tokens ya emitidos tardan de 20 a 30 segundos en dejar de aceptarse, así que la
+  revocación no es instantánea.
+- El ingreso, el retorno de la salida, el 401 y la revocación solo se pueden comprobar en Cloudflare
+  real. Siguen pendientes.
+- Los datos de cámara dentro de un AVIF no se revisan.
+- Un correo autorizado que queda `pendiente` se activa solo al entrar con un token válido. Por eso
+  quitarlo de la lista o suspenderlo es la forma de retirar el acceso.
+
+### Visitas y respaldo
+
+| Amenaza                       | Control                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| Cifras infladas por programas | Origen propio, solo páginas existentes, robots evidentes fuera y 5.000 sucesos por día |
+| Agotar la cuota de D1         | 100 valores distintos por tipo y día, cuerpo de 1 KB, borrado a los 13 meses           |
+| Identificar a quien visita    | No se guarda ni registra IP, agente ni identificador. Solo sumas por día               |
+| Fórmulas en el CSV            | Las celdas que empiezan como fórmula llevan una comilla delante                        |
+| Copia de respaldo manipulada  | Solo quien administra, con las mismas reglas de contenido e imagen que al guardar      |
+
+Las cifras son aproximadas: cualquiera puede escribir un origen y sumar visitas hasta el tope, y un
+robot que se presente como navegador se cuenta. El tope de sucesos no evita las 100.000 solicitudes
+diarias del plan gratuito.
+
+## Panel: publicación efectiva (subciclo 12.14)
+
+- Del deploy hook solo se guarda el identificador de la compilación (`build_uuid`), si tiene forma
+  de UUID, o un motivo de una lista cerrada (`sin_respuesta` o `rechazada`). No se guarda la
+  respuesta ni el error, que podrían llevar la dirección secreta.
+- Quién pidió cada publicación solo lo ve administración.
+- Lo reservado cuenta como aprobado solo cuando el deploy hook contestó.
+- Volver a publicar tras un Rollback es solo de administración, con confirmación.
+- Si el sitio muestra un número mayor que el de la base, el estado es `sin_verificar`.
+
+## Panel: pruebas de seguridad (subciclo 12.10)
+
+Fecha: 2026-12-25. Sobre una instancia local aislada (`127.0.0.1:8799`), con base propia y sin claves
+de correo ni deploy hook. No se probó nada publicado. El ingreso es el simulado, así que no evalúa
+Access.
+
+| Herramienta | Qué se hizo                                                                            | Resultado                                              |
+| ----------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Nmap 7.92   | Puerto del panel                                                                       | Solo ese puerto. Cerrado desde la IP de red del equipo |
+| OWASP ZAP   | Imagen oficial, 34 peticiones: páginas, API de lectura y de cambios, con origen válido | Ver abajo                                              |
+| Semgrep     | Versión final del ciclo: 164 reglas, 287 archivos. Antes, en el 12.4: 263 archivos     | 0 hallazgos                                            |
+| Gitleaks    | Versión final del ciclo y la del 12.4                                                  | Un falso positivo en el manifiesto que genera Astro    |
+
+Cobertura de ZAP:
+
+- Pasada 1, con administrador, editor y anónimo: el escaneo activo se cortó a los 8 minutos. Es
+  **parcial**.
+- Pasada 2, con administrador: completa en 2 min 38 s.
+- Pasada 3, con editor y anónimo a la vez, sobre la versión con Turnstile y publicación efectiva y
+  una base nueva: completas en 9 min 45 s y 11 min 53 s. Sin avisos distintos. Después, la base pasó
+  `integrity_check`, no había usuarios nuevos y los datos del estudio seguían en su revisión inicial.
+
+| Hallazgo                                                 | Clasificación  | Evidencia                                                                                                                                                                             | Acción                                     |
+| -------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Path Traversal (alto, confianza baja) en la salida local | Falso positivo | `/cdn-cgi/access/logout` es la salida simulada de `src/dev/panel-local.ts`. Responde 303 siempre al mismo origen con `//example.com`, `/\example.com`, `javascript:` y salto de línea | Ninguna. No existe en lo publicado         |
+| Format String (medio) en la misma ruta                   | Falso positivo | El mismo                                                                                                                                                                              | Ninguna                                    |
+| Sin anti-clickjacking, `nosniff` y CSP sin directiva     | Falso positivo | El panel local no aplica `public/_headers` a las páginas estáticas. Sobre la compilación lo cubren `tests/e2e/seguridad*`                                                             | Ninguna                                    |
+| Anti-CSRF                                                | Falso positivo | El formulario comprueba origen y tipo de contenido y no usa sesión                                                                                                                    | Ninguna                                    |
+| Cookie Poisoning                                         | Falso positivo | Solo `/entrar`, que es local                                                                                                                                                          | Ninguna                                    |
+| Resto                                                    | Informativo    |                                                                                                                                                                                       | Ninguna                                    |
+| Alta de usuarios con correo no válido (CWE-20, bajo)     | **Defecto**    | Aceptaba `https://sitio.example/?nueva@estudio.example`. ZAP no lo marcó: se vio en los datos que dejó                                                                                | Corregido con `z.email()` en `usuarios.ts` |
+
+La prueba de la corrección está en `tests/unit/panel-usuarios.test.ts` y se vio fallar (201 en vez de
+422). Después del ataque la base pasó `integrity_check` y `foreign_key_check`.
+
+**Riesgo observado, bajo.** Un editor puede crear entradas sin tope: el escaneo dejó cerca de 2.000
+borradores. Requiere una cuenta autorizada y queda en Actividad.
 
 ## Respuestas que genera la infraestructura
 
@@ -186,17 +335,20 @@ Nunca se muestra un mensaje de éxito si el envío falló.
 
 ## Almacenamiento del navegador
 
-El sitio no instala cookies propias. En `localStorage` guarda solo lo que la persona pide:
+El sitio no instala cookies a las visitas. Quien usa el panel recibe `sin_medir`, `HttpOnly`,
+`Secure`, `SameSite=Strict` y solo para `/api/visita`. En `localStorage` guarda lo siguiente:
 
 - `consentimiento-cookies`: versión, categorías permitidas y fecha. Se escribe al elegir en el aviso
   y caduca a los seis meses. Un valor dañado, de otra versión o un almacenamiento bloqueado cuentan
   como sin permiso.
 - `preferencias-accesibilidad`: las elecciones del menú de accesibilidad.
+- `panel-menu`: si el menú del panel está plegado.
+- `visita-dia`: la fecha de la última visita, solo con permiso de análisis. Se borra al retirarlo.
 
-El mapa y los videos se cargan al pulsar su botón, o solos con «Aceptar todas». No hay medición
-activa: `permiteAnalisis()` en `src/lib/consentimiento.ts` es la puerta que deberá consultar quien
-la agregue. El recuadro no lleva aviso de conexión, por decisión del propietario; la explicación
-está en `/privacidad`.
+El mapa y los videos se cargan al pulsar su botón, o solos con «Aceptar todas». La medición propia
+pregunta `permiteAnalisis()` antes de enviar nada. La versión del consentimiento subió a 2 porque
+la opción de análisis ahora mide, así que se vuelve a preguntar. El recuadro no lleva aviso de
+conexión, por decisión del propietario; la explicación está en `/privacidad`.
 
 ## Script insertado por Cloudflare
 
@@ -235,8 +387,29 @@ Hallazgos:
   en Access y se comprobó que la cookie ya sale con `HttpOnly`. No se pudo comprobar `SameSite`.
 - **Script de medición insertado por Cloudflare:** corregido en el proyecto, pendiente de comprobar
   publicado.
-- **SEC-001** sigue abierto y bloquea la apertura al público.
-- `npm audit`: 0 avisos en producción y 6 en herramientas de prueba.
+- **SEC-001:** corregido en el código, pendiente de activar y comprobar en la cuenta. Lo publicado
+  sigue expuesto y eso bloquea la apertura al público.
+- `npm audit`: 0 avisos en producción y 6 en herramientas de prueba. Los 6 se cerraron después
+  (ver [dependencias](#dependencias-con-avisos)).
+
+## Contenido en D1 y panel cerrado (ciclo 11)
+
+Registro histórico de la etapa 1, cuando el panel todavía no tenía servidor. Hoy, sin la
+configuración de Access, `/admin` y `/api/admin` siguen respondiendo 404, y la regla de no dejar
+archivos del panel entre los públicos sigue vigente.
+
+- **Panel.** `/admin` y `/api/admin` responden 404 a cualquiera, con `no-store`. No hay acceso que
+  validar todavía ni archivos del panel publicados.
+- **Regla para la etapa 2.** La lista de rutas que pasan primero por el Worker distingue
+  mayúsculas: `/ADMIN` llega al servidor de archivos. Ningún archivo del panel puede quedar entre
+  los públicos, con ninguna dirección.
+- **Base.** La compilación la lee con un token `D1 Read`, que alcanza a todas las bases de la
+  cuenta. Viaja en la cabecera, vive en Workers Builds y no aparece en mensajes de error.
+- **Contenido.** Solo sale lo publicado. Cada imagen se comprueba por firma, tamaño y huella, y su
+  ruta no puede salir de su carpeta.
+- **Texto enriquecido.** Lista cerrada sobre el resultado de Markdown: se quitan el HTML escrito,
+  las imágenes y los enlaces que no sean web, correo, teléfono o del propio sitio.
+- **Deploy hook.** Es una clave. Irá como secreto del Worker.
 
 ## Límites
 
@@ -244,7 +417,7 @@ Hallazgos:
   previa antes de llegar al código del sitio, con encabezados CORS que en Cloudflare no pone el
   Worker. Se debe repetir la revisión sobre la vista previa publicada.
 - La integración continua (flujo `Calidad`) corrió con éxito en un push a `main` (2026-12-23) y en
-  la solicitud del ciclo 08 (2026-12-24). No ha corrido sobre los cambios del ciclo 09.
-- Falta el límite de solicitudes, que se configura en Cloudflare. Con envío real, un robot puede
-  agotar la cuota diaria de correo; se mitiga con Cloudflare Access
-  ([decisión 0004](decisiones/0004-correo-con-resend.md)).
+  la solicitud del ciclo 08 (2026-12-24). No ha corrido sobre el panel ni sobre el ciclo 12, que
+  siguen sin commit.
+- Falta la regla de límite de Cloudflare. Hasta desplegar Turnstile, lo publicado sigue expuesto y
+  se mitiga con Cloudflare Access ([decisión 0004](decisiones/0004-correo-con-resend.md)).
