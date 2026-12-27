@@ -3,8 +3,6 @@
 
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
-import react from '@astrojs/react';
-import keystatic from '@keystatic/astro';
 import limpiarSalida from './limpiar-salida.mjs';
 import pesoImagenes from './peso-imagenes.mjs';
 import seguroProduccion from './seguro-produccion.mjs';
@@ -13,11 +11,9 @@ import revisionDeImagenes from './revisar-imagenes.mjs';
 /**
  * Separa lo que se usa en desarrollo de lo que se publica.
  *
- * Con `astro dev`: Keystatic y React, sobre Node, más la muestra de componentes. El panel
- * en modo local escribe archivos en disco y el runtime de Workers no puede hacerlo.
+ * Con `astro dev`: solo la muestra de componentes, sobre Node.
  *
- * En los demás comandos: solo el adaptador de Cloudflare. El panel local no
- * tiene inicio de sesión, así que no puede existir en una compilación.
+ * En los demás comandos: el adaptador de Cloudflare y las revisiones de la compilación.
  *
  * @returns {import('astro').AstroIntegration}
  */
@@ -29,7 +25,6 @@ export default function segunEntorno() {
         if (command === 'dev') {
           // Está fuera de src/pages para que no pueda entrar en una compilación.
           injectRoute({ pattern: '/muestra', entrypoint: './src/dev/muestra.astro' });
-          updateConfig({ integrations: [react(), keystatic()] });
           return;
         }
         // Sin puerto de depuración ni estado en disco, para que varias vistas previas puedan

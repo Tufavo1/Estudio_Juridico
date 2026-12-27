@@ -21,7 +21,6 @@ const PROYECTO = [
   'astro.config.mjs',
   'cloudflare.config.ts',
   'tsconfig.json',
-  'keystatic.config.ts',
   'package.json',
   'scripts',
   // Igual que en el repositorio, los estilos no miran lo que está fuera de control de versiones.
