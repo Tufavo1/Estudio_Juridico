@@ -216,13 +216,18 @@ export async function editor(c: Contexto) {
             ...seccion.cuerpo,
             valor: cuerpo,
             lectura,
-            alCambiar: (valor) => (cuerpo = valor),
+            alCambiar: (valor) => {
+              cuerpo = valor;
+              // Los botones y atajos de formato cambian el texto sin avisar al formulario.
+              actualizar();
+            },
           }),
         )
       : null,
     lectura ? null : acciones,
   );
 
+  // La previa ocupa su propio sitio. Con la pantalla angosta se alterna con el formulario.
   const previa = el('div');
   const verPrevia = boton('Vista previa', () => {
     const viendo = form.hidden;
@@ -231,6 +236,55 @@ export async function editor(c: Contexto) {
     previa.replaceChildren(...(viendo ? [] : [vistaPrevia(formulario, cuerpo)]));
     if (!viendo) previa.querySelector<HTMLElement>('#vista-previa')!.focus();
   });
+
+  // En pantallas grandes la previa va al lado y sigue lo que se escribe.
+  const amplia = matchMedia('(min-width: 100rem)');
+  let espera: ReturnType<typeof setTimeout>;
+  let dibujada = '';
+  function dibujarPrevia() {
+    dibujada = foto();
+    previa.replaceChildren(vistaPrevia(formulario, cuerpo));
+  }
+  // Se espera una pausa breve y solo se redibuja si los datos cambiaron.
+  function actualizar() {
+    clearTimeout(espera);
+    if (!amplia.matches) return;
+    espera = setTimeout(() => {
+      if (foto() !== dibujada) dibujarPrevia();
+    }, 250);
+  }
+  // Quitar, mover, elegir imagen o marcar el enfoque cambian datos sin pasar por input ni change.
+  for (const suceso of ['input', 'change', 'click', 'cambio-imagen']) {
+    form.addEventListener(suceso, actualizar);
+  }
+
+  // Al cruzar el ancho no se toca el formulario, así que lo escrito se conserva.
+  function acomodar() {
+    const lado = amplia.matches;
+    clearTimeout(espera);
+    c.vista.toggleAttribute('data-lado', lado);
+    form.hidden = false;
+    verPrevia.hidden = lado;
+    verPrevia.textContent = 'Vista previa';
+    // La columna tiene desplazamiento propio y por eso debe poder recibir el foco del teclado.
+    previa.className = lado ? 'previa-lado' : '';
+    for (const [nombre, valor] of [
+      ['tabindex', '0'],
+      ['role', 'region'],
+      ['aria-label', 'Vista previa al lado'],
+    ] as const) {
+      if (lado) previa.setAttribute(nombre, valor);
+      else previa.removeAttribute(nombre);
+    }
+    if (lado) dibujarPrevia();
+    else previa.replaceChildren();
+  }
+  amplia.addEventListener('change', acomodar);
+  c.alSalir(() => {
+    amplia.removeEventListener('change', acomodar);
+    clearTimeout(espera);
+  });
+  acomodar();
 
   const historia = el('div');
   async function historial() {
@@ -336,8 +390,7 @@ export async function editor(c: Contexto) {
       entrada.revision ? boton('Historial', () => intentar(historial)) : null,
     ),
     historia,
-    previa,
-    form,
+    el('div', { class: 'editor-cuerpo' }, form, previa),
   );
 
   // Lo que dejó la pantalla de publicación.
