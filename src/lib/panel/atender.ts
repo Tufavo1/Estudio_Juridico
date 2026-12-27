@@ -10,6 +10,7 @@ import * as imagenes from './imagenes';
 import { puede, PERMISOS, RESERVADAS, type Permiso } from './permisos';
 import type { EntornoPolitica } from './politica';
 import * as publicacion from './publicacion';
+import * as respaldo from './respaldo';
 import * as usuarios from './usuarios';
 
 export type EntornoPanel = EntornoAcceso &
@@ -46,8 +47,9 @@ type Ruta = {
   limite?: number;
 };
 
-// Tamaño máximo de una solicitud JSON.
+// Tamaño máximo de una solicitud JSON. Restaurar una imagen la trae codificada.
 const LIMITE_JSON = 220 * 1024;
+const LIMITE_IMAGEN = 1_100_000;
 
 const COLECCION = '(areas|equipo|articulos|testimonios|portada|ajustes)';
 const SLUG = '([\\w-]{1,90})';
@@ -167,6 +169,22 @@ export const RUTAS: Ruta[] = [
   ruta('GET', '/api/admin/actividad', 'administrar', (c) =>
     usuarios.listarActividad(c.bd, c.url.searchParams.get('antes')),
   ),
+  ruta('GET', '/api/admin/respaldo', 'administrar', (c) => respaldo.indice(c.bd)),
+  ruta('GET', `/api/admin/respaldo/entrada/${COLECCION}/${SLUG}`, 'administrar', (c) =>
+    respaldo.copiarEntrada(c.bd, ...de(c)),
+  ),
+  ruta('GET', '/api/admin/respaldo/imagen', 'administrar', (c) =>
+    respaldo.copiarImagen(c.bd, c.url.searchParams),
+  ),
+  ruta('POST', '/api/admin/respaldo/restaurar/entrada', 'administrar', (c) =>
+    respaldo.restaurarEntrada(c.bd, c.usuario, c.cuerpo),
+  ),
+  {
+    ...ruta('POST', '/api/admin/respaldo/restaurar/imagen', 'administrar', (c) =>
+      respaldo.restaurarImagen(c.bd, c.usuario, c.cuerpo),
+    ),
+    limite: LIMITE_IMAGEN,
+  },
 ];
 
 const SIN_ACCESO =
