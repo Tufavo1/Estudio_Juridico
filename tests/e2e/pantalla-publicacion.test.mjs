@@ -179,6 +179,39 @@ enCadaNavegador(
       const filas = await s.driver.findElements(By.css('table[data-historial] tbody tr'));
       assert.match(await filas[0].getText(), /En línea/);
     });
+
+    it('recupera el estado tras un corte de la barra sin repetir la publicación', async () => {
+      await editarFamilia('Cambio ficticio con corte de red.');
+      await s.abrir('administrador', 'publicar');
+      await s.ver('#barra-publicacion', 'sin publicar');
+      const antes = llamadas;
+      // Solo falla la lectura de la barra posterior a la carga de la pantalla.
+      await js(`
+        const pedir = window.fetch;
+        const esperar = window.setTimeout;
+        window.setTimeout = (fn, ms, ...args) => esperar(fn, ms === 15000 ? 600 : ms, ...args);
+        window.envios = 0;
+        let lecturas = 0;
+        window.fetch = (ruta, opciones) => {
+          if (ruta === '/api/admin/publicar') window.envios++;
+          if (window.envios && ruta === '/api/admin/publicacion' && ++lecturas === 2)
+            return Promise.reject(new TypeError('Corte ficticio'));
+          return pedir(ruta, opciones);
+        };
+      `);
+      await s.pulsar('Publicar ahora');
+      await s.ver('#barra-publicacion', 'No pudimos consultar');
+      const envios = await js('return window.envios');
+      sitio((await situacion()).version);
+      await s.driver.wait(
+        async () => (await s.texto('.avance')).includes('El sitio está al día.'),
+        5000,
+        'La pantalla sigue en Publicando',
+      );
+      await s.ver('#barra-publicacion', 'El sitio está al día');
+      assert.equal(await js('return window.envios'), envios);
+      assert.equal(llamadas, antes + 1);
+    });
   },
   { sql, gancho: `http://127.0.0.1:${gancho.address().port}/deploy_hooks/${CLAVE}` },
 );

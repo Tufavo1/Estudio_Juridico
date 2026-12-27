@@ -114,8 +114,8 @@ async function barra() {
       ),
     );
     vigilar(estado);
-  } catch {
-    zona.replaceChildren(el('p', {}, 'No pudimos consultar el estado de la publicación.'));
+  } catch (error) {
+    reintentar(error);
   }
 }
 
@@ -124,9 +124,29 @@ async function barra() {
 const CADA = 15_000;
 let reloj: ReturnType<typeof setTimeout>;
 let enCurso = false;
+let fallos = 0;
+
+// La primera lectura puede fallar antes de que la barra sepa que hay un envío.
+// Se repiten únicamente lecturas y se detiene el seguimiento si se pierde el acceso.
+function reintentar(error: unknown) {
+  clearTimeout(reloj);
+  const sinPermiso = error instanceof ErrorApi && [401, 403].includes(error.estado);
+  const repetir = !sinPermiso && ++fallos <= 3 && (enCurso || Boolean(alCambiar));
+  const aviso = 'No pudimos consultar el estado de la publicación.';
+  porId('barra-publicacion').replaceChildren(
+    el(
+      'p',
+      { role: 'status' },
+      repetir ? aviso + ' Volveremos a intentarlo.' : aviso + ' Recarga la página.',
+    ),
+  );
+  enCurso = repetir;
+  if (repetir && !document.hidden) reloj = setTimeout(barra, CADA);
+}
 let alCambiar: ((mensaje: string) => unknown) | null = null;
 
 function vigilar(estado: Publicacion) {
+  fallos = 0;
   const terminada = enCurso && estado.estado !== 'publicando';
   enCurso = estado.estado === 'publicando';
   clearTimeout(reloj);
@@ -140,16 +160,14 @@ async function consultar() {
     if (estado.estado === 'publicando') return vigilar(estado);
     await barra();
   } catch (error) {
-    // Sin sesión no se insiste. Un corte pasajero se vuelve a intentar.
-    if (error instanceof ErrorApi && [401, 403].includes(error.estado)) return;
-    vigilar({ estado: 'publicando', mensaje: '' });
+    reintentar(error);
   }
 }
 
 document.addEventListener('visibilitychange', () => {
   if (!enCurso) return;
   clearTimeout(reloj);
-  if (!document.hidden) void consultar();
+  if (!document.hidden) void (fallos ? barra() : consultar());
 });
 
 /** La cabecera lleva el nombre del estudio, tomado de sus datos. */
