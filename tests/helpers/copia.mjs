@@ -20,9 +20,12 @@ const PROYECTO = [
   'public',
   'astro.config.mjs',
   'cloudflare.config.ts',
-  'keystatic.config.ts',
   'tsconfig.json',
+  'keystatic.config.ts',
   'package.json',
+  'scripts',
+  // Igual que en el repositorio, los estilos no miran lo que está fuera de control de versiones.
+  '.gitignore',
 ];
 
 /**
@@ -50,10 +53,11 @@ export function crearCopia() {
   return {
     raiz,
     ruta: (relativa) => join(raiz, relativa),
-    compilar: () =>
+    compilar: (entorno = {}) =>
       execFileSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], {
         cwd: raiz,
         stdio: 'pipe',
+        env: { ...process.env, ...entorno },
       }),
     eliminar: () => rmSync(raiz, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }),
   };

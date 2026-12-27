@@ -3,6 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { exigirCuerpo } from './lib/contenido/cuerpo';
+import { raizContenido } from './lib/origen';
 import {
   crearEsquemaAbogado,
   crearEsquemaArea,
@@ -15,7 +16,7 @@ import {
 // El identificador es el nombre del archivo, igual que en el panel.
 const archivos = (carpeta: string, extension: 'md' | 'yaml') =>
   glob({
-    base: `./src/content/${carpeta}`,
+    base: `./${raizContenido()}/content/${carpeta}`,
     pattern: `*.${extension}`,
     generateId: ({ entry }) => entry.replace(/\.\w+$/, ''),
   });

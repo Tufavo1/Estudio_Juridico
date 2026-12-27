@@ -3,9 +3,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validarImagen } from '../lib/imagenes';
+import { raizContenido } from '../lib/origen';
 
 // Carpeta donde el panel guarda las imágenes subidas.
-const CARPETA = 'src/assets/contenido';
+const CARPETA = `${raizContenido()}/assets/contenido`;
 
 /** Devuelve un problema por cada imagen que no se puede publicar. */
 export function revisarImagenes(carpeta = CARPETA) {

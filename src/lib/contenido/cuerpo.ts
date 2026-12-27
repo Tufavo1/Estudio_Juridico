@@ -1,9 +1,7 @@
 // Exige que las entradas publicadas tengan contenido.
 
 import type { Loader } from 'astro/loaders';
-
-// Marcas que el editor puede dejar sin que haya texto.
-const RELLENO = /<br\s*\/?>|&nbsp;|[\s\\]/g;
+import { tieneTexto } from './texto-escrito';
 
 /** Envuelve un cargador para que la compilación falle si algo publicado no tiene texto. */
 export function exigirCuerpo(
@@ -15,7 +13,7 @@ export function exigirCuerpo(
     load: async (contexto) => {
       await cargador.load(contexto);
       for (const entrada of contexto.store.values()) {
-        if (esPublico(entrada.data) && !entrada.body?.replace(RELLENO, '')) {
+        if (esPublico(entrada.data) && !tieneTexto(entrada.body)) {
           throw new Error(
             `${contexto.collection}: "${entrada.id}" está publicada y no tiene contenido.`,
           );

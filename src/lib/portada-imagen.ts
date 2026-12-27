@@ -6,8 +6,9 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
+import { raizContenido } from './origen';
 
-export const PORTADA_YAML = 'src/content/portada/index.yaml';
+export const PORTADA_YAML = `${raizContenido()}/content/portada/index.yaml`;
 const SALIDA = 'src/generado';
 // Azul marino de la marca con la opacidad que deja leer el texto blanco sobre cualquier foto.
 const VELO = { r: 20, g: 35, b: 63, alpha: 0.84 };
