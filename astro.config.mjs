@@ -7,6 +7,7 @@ import { defineConfig } from 'astro/config';
 import contenido from './src/integrations/contenido.mjs';
 import segunEntorno from './src/integrations/entorno.mjs';
 import portada from './src/integrations/portada.mjs';
+import { pantallaPanel } from './src/panel/compilar.mjs';
 import { politicaCsp } from './src/lib/seguridad';
 import { origenContenido } from './src/lib/origen';
 import { SITIO } from './src/lib/sitio';
@@ -36,7 +37,7 @@ export default defineConfig({
   integrations: [contenido(), portada(), segunEntorno()],
   // Las fuentes pequeñas no se incrustan como data:, que la política bloquearía.
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), pantallaPanel()],
     build: { assetsInlineLimit: 0 },
     // El código del servidor va compacto y sin comentarios.
     environments: { ssr: { build: { rolldownOptions: { output: { comments: false } } } } },
