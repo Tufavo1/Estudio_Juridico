@@ -115,7 +115,7 @@ function resumen({ nombre, ok, salida }) {
       check: /^- \d+/,
       secretos: /Revisados|claves/,
       auditoria: /vulnerabilities|Auditoría/,
-      'test:api': /requests │|assertions │/,
+      'test:api': /solicitudes/,
     }[nombre] ?? /^# (tests|pass|fail) /;
   return salida
     .split('\n')

@@ -1,26 +1,23 @@
-// Pruebas de la API con Newman, que ejecuta las colecciones de Postman.
+// Pruebas de la API con las colecciones de Postman, sobre la compilación local.
 
-import newman from 'newman';
+import { readFileSync } from 'node:fs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
+import { ejecutarColeccion } from './ejecutor.mjs';
 
 const detener = await iniciarVistaPrevia();
 
-// Ejecuta una colección e informa si pasó.
-const correr = (nombre) =>
-  new Promise((listo) => {
-    newman.run(
-      {
-        collection: `postman/${nombre}.postman_collection.json`,
-        envVar: [{ key: 'baseUrl', value: URL_BASE }],
-        reporters: 'cli',
-      },
-      (error, resumen) => listo(!error && resumen.run.failures.length === 0),
-    );
-  });
-
 try {
   for (const nombre of ['humo', 'contacto']) {
-    if (!(await correr(nombre))) process.exitCode = 1;
+    const archivo = `postman/${nombre}.postman_collection.json`;
+    const coleccion = JSON.parse(readFileSync(archivo, 'utf8'));
+    const { solicitudes, comprobaciones, fallos } = await ejecutarColeccion(coleccion, {
+      baseUrl: URL_BASE,
+    });
+    console.log(
+      `${nombre}: ${solicitudes} solicitudes, ${comprobaciones} comprobaciones, ${fallos.length} fallos`,
+    );
+    for (const fallo of fallos) console.error(`  ${fallo}`);
+    if (fallos.length > 0) process.exitCode = 1;
   }
 } finally {
   detener();
