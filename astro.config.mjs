@@ -2,11 +2,15 @@
 // Configuración de Astro: direcciones, seguridad e integraciones.
 
 import tailwindcss from '@tailwindcss/vite';
+import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
+import contenido from './src/integrations/contenido.mjs';
 import segunEntorno from './src/integrations/entorno.mjs';
 import portada from './src/integrations/portada.mjs';
 import { politicaCsp } from './src/lib/seguridad';
+import { origenContenido } from './src/lib/origen';
 import { SITIO } from './src/lib/sitio';
+import { textoSeguro } from './src/lib/texto-seguro';
 
 // Sitio estático salvo el servicio de contacto, con política de contenido (CSP).
 export default defineConfig({
@@ -23,9 +27,13 @@ export default defineConfig({
     checkOrigin: false,
   },
   // El resaltado de código usa estilos en línea, que la política no permite, y no se necesita.
-  markdown: { syntaxHighlight: false },
+  // El texto enriquecido pasa además por una lista cerrada de formatos y enlaces.
+  markdown: { syntaxHighlight: false, processor: satteri({ hastPlugins: [textoSeguro] }) },
+  // Cada origen de contenido guarda su propia caché, para que uno no herede entradas del otro.
+  cacheDir: origenContenido() === 'd1' ? './node_modules/.astro-d1' : './node_modules/.astro',
   devToolbar: { enabled: false },
-  integrations: [portada(), segunEntorno()],
+  // El contenido va primero: la portada y las revisiones leen lo que deja.
+  integrations: [contenido(), portada(), segunEntorno()],
   // Las fuentes pequeñas no se incrustan como data:, que la política bloquearía.
   vite: {
     plugins: [tailwindcss()],

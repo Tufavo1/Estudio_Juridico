@@ -1,6 +1,7 @@
 // Integración de Astro que detiene la compilación si el sitio no se puede publicar como está.
 
 import { readdirSync, readFileSync } from 'node:fs';
+import { raizContenido } from '../lib/origen';
 import { problemasDePublicacion } from '../lib/produccion';
 import { SITIO } from '../lib/sitio';
 
@@ -19,7 +20,10 @@ export default function seguroProduccion() {
     name: 'seguro-de-produccion',
     hooks: {
       'astro:build:start': () => {
-        const contenido = readdirSync('src/content', { recursive: true, withFileTypes: true })
+        const contenido = readdirSync(`${raizContenido()}/content`, {
+          recursive: true,
+          withFileTypes: true,
+        })
           .filter((e) => e.isFile() && /\.(md|ya?ml)$/.test(e.name))
           .map((e) => `${e.parentPath}/${e.name}`);
         const problemas = problemasDePublicacion({
