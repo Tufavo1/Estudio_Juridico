@@ -1,6 +1,6 @@
 # UX/UI
 
-Actualizado: 2026-12-25. Se complementa con el [sistema de diseño](sistema-de-diseno.md), la
+Actualizado el 27 de diciembre de 2026. Se complementa con el [sistema de diseño](sistema-de-diseno.md), la
 [accesibilidad](../estudio/accesibilidad.md) y las [pruebas](pruebas.md).
 
 ## Reglas permanentes
@@ -69,14 +69,14 @@ automática.
 
 ### Navegación
 
-| ID    | Principio o patrón                                                        | Página o componente | Estado    | Evidencia                               | Prueba                                                                                              |
-| ----- | ------------------------------------------------------------------------- | ------------------- | --------- | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| UX-34 | Encabezado fijo que se reduce, migas, sección activa y salto al contenido | Todas las páginas   | Cumple    | Comprobado en navegador                 | `e2e/portada.test.mjs`, `e2e/paginas.test.mjs`, `e2e/accesibilidad.test.mjs`, `helpers/comunes.mjs` |
-| UX-35 | Un solo h1 y sin saltos de nivel                                          | 11 páginas          | Cumple    | Comprobado sobre la compilación         | `e2e/salida.test.mjs`                                                                               |
-| UX-36 | Ningún control tapado al recorrer con foco                                | 375 y 1440 px       | Cumple    | Medido en ambos sentidos en el ciclo 09 | `e2e/accesibilidad.test.mjs`                                                                        |
-| UX-37 | Menú móvil                                                                | Encabezado          | Cumple    | Foco, Escape y cierre al ensanchar      | `e2e/portada.test.mjs`                                                                              |
-| UX-38 | Mega menú, búsqueda, filtros, paginación y autocompletado                 | —                   | No aplica | Hay 3 áreas y 3 artículos               | —                                                                                                   |
-| UX-39 | Carrusel, volver arriba y seguimiento del desplazamiento                  | —                   | No aplica | El encabezado ya acompaña               | —                                                                                                   |
+| ID    | Principio o patrón                                              | Página o componente | Estado    | Evidencia                                      | Prueba                                                                                              |
+| ----- | --------------------------------------------------------------- | ------------------- | --------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| UX-34 | Encabezado compacto, migas, sección activa y salto al contenido | Todas las páginas   | Cumple    | Comprobado en navegador                        | `e2e/portada.test.mjs`, `e2e/paginas.test.mjs`, `e2e/accesibilidad.test.mjs`, `helpers/comunes.mjs` |
+| UX-35 | Un solo h1 y sin saltos de nivel                                | 11 páginas          | Cumple    | Comprobado sobre la compilación                | `e2e/salida.test.mjs`                                                                               |
+| UX-36 | Ningún control tapado al recorrer con foco                      | 375 y 1440 px       | Cumple    | Medido en ambos sentidos en el ciclo 09        | `e2e/accesibilidad.test.mjs`                                                                        |
+| UX-37 | Menú móvil                                                      | Encabezado          | Cumple    | Foco, Escape y cierre al ensanchar             | `e2e/portada.test.mjs`                                                                              |
+| UX-38 | Mega menú, búsqueda, filtros, paginación y autocompletado       | —                   | No aplica | El sitio público muestra 3 áreas y 3 artículos | —                                                                                                   |
+| UX-39 | Carrusel, volver arriba y seguimiento del desplazamiento        | —                   | No aplica | El encabezado acompaña al desplazarse          | —                                                                                                   |
 
 ### Formularios
 
@@ -99,12 +99,12 @@ automática.
 
 ### Privacidad y patrones prohibidos
 
-| ID    | Principio o patrón                                                             | Página o componente | Estado | Evidencia                                                                              | Prueba                                                       |
-| ----- | ------------------------------------------------------------------------------ | ------------------- | ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| UX-49 | Sin cookies propias ni terceros antes de permitirlos                           | Todo el sitio       | Cumple | Mapa y video se cargan al pulsar, o solos con «Aceptar todas»                          | `e2e/paginas.test.mjs`, `e2e/consentimiento.test.mjs`        |
-| UX-50 | Aviso de cookies con elección real y sin preferencia visual                    | Todo el sitio       | Cumple | Tres botones iguales, nada premarcado, se cambia desde el pie; sin prueba con personas | `e2e/consentimiento.test.mjs`, `unit/consentimiento.test.ts` |
-| UX-51 | Consentimiento desmarcado y aviso de destino                                   | Contacto            | Cumple | Dice a quién llega en la maqueta                                                       | `e2e/formulario.test.mjs`                                    |
-| UX-52 | Sin urgencia falsa, casillas marcadas, costos ocultos ni promesas de resultado | Textos              | Cumple | Revisión automática de frases y observación experta                                    | `unit/etica.test.ts`, `e2e/salida.test.mjs`                  |
+| ID    | Principio o patrón                                                             | Página o componente | Estado | Evidencia                                                                                 | Prueba                                                       |
+| ----- | ------------------------------------------------------------------------------ | ------------------- | ------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| UX-49 | Sin cookies propias ni terceros antes de permitirlos                           | Todo el sitio       | Cumple | Mapa y video se cargan al pulsar, o solos con «Aceptar todas»                             | `e2e/paginas.test.mjs`, `e2e/consentimiento.test.mjs`        |
+| UX-50 | Aviso de cookies con elección real y sin preferencia visual                    | Todo el sitio       | Cumple | Aceptar y rechazar tienen igual peso. Se cambia desde el pie. Falta probarlo con personas | `e2e/consentimiento.test.mjs`, `unit/consentimiento.test.ts` |
+| UX-51 | Consentimiento desmarcado y aviso de destino                                   | Contacto            | Cumple | Dice a quién llega en la maqueta                                                          | `e2e/formulario.test.mjs`                                    |
+| UX-52 | Sin urgencia falsa, casillas marcadas, costos ocultos ni promesas de resultado | Textos              | Cumple | Revisión automática de frases y observación experta                                       | `unit/etica.test.ts`, `e2e/salida.test.mjs`                  |
 
 ### Confianza
 
@@ -128,6 +128,9 @@ automática.
 - Menú lateral agrupado, que se pliega a iconos en escritorio y se abre sobre la pantalla en el
   teléfono. Arriba se ve siempre dónde se está, si hay cambios sin publicar y la cuenta.
 - Las pantallas de datos usan todo el ancho y las de formulario tienen un tope.
+- La biblioteca permite filtrar por archivo o descripción y cambiar de página sin perder el texto
+  alternativo en edición. La prueba `tests/e2e/biblioteca.test.mjs` cubre el cambio de ancho,
+  el foco y la recuperación del borrador dentro de la vista.
 - Guardar y publicar son acciones distintas, y cada una lo dice.
 - Borrar una entrada para siempre pide escribir una palabra. Borrar una imagen para siempre pide
   confirmación, y antes debe estar en la papelera. Ambas son solo de quien administra.
@@ -158,3 +161,92 @@ Preguntar al final qué esperaba que pasara con "Agenda tu consulta".
 2. Contenido y fotos reales.
 3. Publicar el panel, probar el ingreso real y probarlo con quienes lo van a usar.
 4. Lectores de pantalla y teléfonos.
+
+## Revisión del contacto del 27 de diciembre de 2026
+
+La revisión complementa la matriz histórica. En Contacto, Inicio y las áreas se reutiliza
+`FormularioContacto.astro`. El área puede venir seleccionada. «Otra consulta o no estoy seguro»
+envía el valor existente `otra`. Se mantiene el requisito de un correo o un celular chileno.
+El selector deshabilita el otro medio y conserva su valor en la página mientras se corrige.
+La confirmación depende del servicio y distingue la simulación. Véase [A2](diagramas/a2-secuencia-formulario.drawio).
+
+### Evidencia por principio
+
+Las filas corresponden al formulario de Contacto. Los nombres breves remiten a casos de
+`tests/e2e/formulario.test.mjs`. Tras corregir el foco, la compilación aislada pasó los 53 casos
+del grupo, incluidos Chrome, Firefox y la comprobación de política de contenido. Los dos casos de
+distribución adaptable y los 27 de consentimiento también pasaron. Véase el
+[registro de experiencia adaptativa](ciclos/ciclo-ux-adaptativa.md).
+Las hipótesis sobre percepción y conducta requieren observación con personas.
+
+| Principio                  | Problema                            | Solución y evidencia                      | Prueba                   | Resultado y estado                           |
+| -------------------------- | ----------------------------------- | ----------------------------------------- | ------------------------ | -------------------------------------------- |
+| Jakob                      | Elección poco familiar              | Radios nativos con etiquetas              | alterna medios           | Cambio comprobado, parcial                   |
+| Hick                       | Dos campos alternativos simultáneos | Solo se muestra el elegido                | alterna medios           | Un campo visible, parcial                    |
+| Fitts                      | Puntería en móvil                   | Etiquetas pulsables de altura táctil      | accesibilidad, 2.5.8     | Comprobado en la regresión completa          |
+| Tesler                     | Formatos de celular                 | Normalizador común                        | acepta solo el celular   | Espacios admitidos, parcial                  |
+| Miller                     | Recordar instrucciones              | Ayuda próxima al control                  | ayuda a escribir         | Ayuda presente, percepción pendiente         |
+| Prägnanz                   | Opciones dispersas                  | Un grupo con leyenda                      | dice al empezar          | Agrupación comprobada, parcial               |
+| Postel                     | Variantes de escritura              | Se normaliza antes de validar             | contacto-esquema, Vitest | Comprobado en la regresión completa          |
+| Doherty                    | Espera incierta                     | Estado de envío inmediato                 | mientras envía           | Estado comprobado, latencia pendiente        |
+| Pareto                     | Prioridad del canal                 | Correo inicial y cambio directo           | alterna medios           | Frecuencia de uso sin medir                  |
+| Von Restorff               | Acción difícil de distinguir        | Un botón principal de envío               | revisión visual          | Percepción pendiente                         |
+| Posición serial            | Advertencia tardía                  | Aviso antes del mensaje                   | alterna medios           | Orden comprobado, recuerdo pendiente         |
+| Usabilidad estética        | Densidad visual                     | Espaciado reducido y paleta institucional | revisión visual          | Percepción pendiente                         |
+| Zeigarnik                  | Interrupción al corregir            | Se conserva el borrador tras fallos       | ante sinConexion         | Recuperación parcial, reanudación sin medir  |
+| Carga cognitiva            | Doble contacto                      | Un dato activo                            | alterna medios           | Parcial                                      |
+| Reconocimiento y Nielsen 6 | Recordar el medio                   | Radio seleccionado y etiqueta             | acepta solo el celular   | Restablecimiento parcial                     |
+| Revelación progresiva      | Campo innecesario                   | Alternancia sin pasos                     | alterna medios           | Parcial                                      |
+| Prevención y Nielsen 5     | Correo incorrecto                   | Error al salir del campo                  | alterna medios           | Parcial                                      |
+| Jerarquía visual           | Inicio ambiguo                      | Área primero                              | PE-11                    | Foco comprobado, parcial                     |
+| Proximidad                 | Error distante                      | Aviso junto al control                    | PE-11                    | Parcial                                      |
+| Similitud                  | Controles incongruentes             | Componente Campo común                    | ayuda a escribir         | Revisión visual pendiente                    |
+| Región común               | Alternativas aisladas               | fieldset compartido                       | dice al empezar          | Parcial                                      |
+| Continuidad                | Resumen desordenado                 | Enlaces en orden del documento            | PE-11                    | Parcial                                      |
+| Cierre                     | Fin incierto                        | Confirmación diferenciada                 | PE-12                    | Simulación comprobada, parcial               |
+| Figura y fondo             | Contraste insuficiente potencial    | Colores institucionales y revisión axe    | PE-11                    | Automática parcial, manual pendiente         |
+| Conexión uniforme          | Error sin vínculo                   | aria-describedby                          | PE-11                    | Parcial                                      |
+| Nielsen 1                  | Envío opaco                         | aria-busy y texto                         | mientras envía           | Parcial                                      |
+| Nielsen 2                  | Área desconocida                    | Opción de duda                            | inspección del selector  | Prueba con personas pendiente                |
+| Nielsen 3                  | Cambio de opinión                   | Valores conservados al alternar           | alterna medios           | Parcial                                      |
+| Nielsen 4                  | Controles dispares                  | Autocompletado estándar                   | ayuda a escribir         | Parcial                                      |
+| Nielsen 7                  | Entrada lenta                       | Teclado de correo o teléfono              | ayuda a escribir         | Atributos comprobados, dispositivo pendiente |
+| Nielsen 8                  | Campos redundantes                  | Medio inactivo oculto                     | alterna medios           | Parcial                                      |
+| Nielsen 9                  | Errores difíciles de localizar      | Foco, resumen y corrección individual     | PE-11 y al corregir      | Parcial                                      |
+| Nielsen 10                 | Falta de orientación                | Política y alternativa de WhatsApp        | ante fallo               | Alternativa comprobada, parcial              |
+
+### Portada, listados y editor
+
+Las medidas son de Chrome con contenido de ejemplo. Las pruebas están en `tests/e2e/`.
+
+| Principio                | Problema                                 | Página y componente    | Aplicación y evidencia                              | Prueba          | Estado  |
+| ------------------------ | ---------------------------------------- | ---------------------- | --------------------------------------------------- | --------------- | ------- |
+| Occam y diseño mínimo    | Portada de 7632 px a 390                 | Inicio en teléfono     | Sin datos ni formulario repetidos, 5024 px          | `ancho-portada` | Cumple  |
+| Hick                     | Las mismas acciones en consulta y pie    | Inicio en teléfono     | Dos acciones en la consulta, el pie no las repite   | `ancho-portada` | Cumple  |
+| Continuidad              | Dos márgenes izquierdos a 1920           | Inicio                 | Un solo borde a 48 px                               | `ancho-portada` | Cumple  |
+| Consistencia             | La marca cambiaba de lugar entre páginas | Encabezado             | Misma posición en todas las páginas                 | `ancho-portada` | Cumple  |
+| Semejanza y Von Restorff | Todas las secciones con el mismo patrón  | Inicio en teléfono     | Pasos numerados, filas de equipo y lista de títulos | Captura a 390   | Parcial |
+| Reconocer, no recordar   | Vista previa y campos nunca a la vez     | Editor desde 1600 px   | Vista previa al lado, ocupa 94 % en vez de 44 %     | `editor-amplio` | Cumple  |
+| Control y libertad       | Encabezado fijo en pantallas bajas       | Teléfono en horizontal | Se desplaza con la página                           | `horizontal`    | Cumple  |
+
+El estado indica lo que se midió. El atractivo y la comprensión requieren personas.
+
+### Decisiones sobre componentes
+
+La clasificación indica pertinencia en el ámbito señalado. No certifica implementación.
+
+| Ámbito             | Componentes                                                | Decisión    | Motivo                                                           |
+| ------------------ | ---------------------------------------------------------- | ----------- | ---------------------------------------------------------------- |
+| Navegación pública | Menú hamburguesa, migas de pan                             | Necesario   | Acceso móvil y ubicación en páginas internas                     |
+| Navegación pública | Barra fija                                                 | Recomendado | Solo si deja visibles foco y contenido                           |
+| Navegación pública | Animación de navegación, transiciones                      | Opcional    | Respetar movimiento reducido                                     |
+| Navegación pública | Panel lateral con `<dialog>`                               | Necesario   | Contiene el menú móvil existente. Se cierra con Escape           |
+| Contacto           | Carruseles, deslizadores, galerías, seguimiento de sección | No aplica   | Recorrido breve sin contenido rotativo                           |
+| Contacto           | Avisos efímeros, ayudas emergentes, esqueletos de carga    | Descartado  | Errores persistentes y campos disponibles al entrar              |
+| Contacto           | Estados de error, indicador de carga, llamada a la acción  | Necesario   | Diagnóstico, envío y prevención de duplicados                    |
+| Contacto           | Microinteracciones                                         | Recomendado | Cambio de medio y corrección contextual                          |
+| Contacto           | Indicador de pasos                                         | No aplica   | Una sola pantalla                                                |
+| Panel              | Pestañas, acordeones                                       | Opcional    | Separar vista previa y opciones secundarias cuando falte espacio |
+| Panel              | Estados vacíos, modales de confirmación                    | Necesario   | Orientar ante listas vacías y proteger cambios                   |
+| Panel              | Filtros, buscadores, paginación                            | Recomendado | Biblioteca y papelera con búsqueda y páginas de 4 o 12 fichas    |
+| Panel              | Galería de imágenes, indicadores de progreso               | Recomendado | Selección visual y seguimiento de operaciones reales             |

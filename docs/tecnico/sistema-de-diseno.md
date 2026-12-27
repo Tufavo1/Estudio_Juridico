@@ -1,6 +1,6 @@
 # Sistema de diseño
 
-Todos los valores visuales están en `src/styles/global.css`. Para cambiar la marca se edita la
+El sitio usa `src/styles/global.css` y el panel tiene reglas propias en `src/panel/panel.css`. Para cambiar la marca se edita la
 paleta base (`--paleta-*`); los componentes usan solo nombres por función.
 
 ## Dirección
@@ -58,13 +58,13 @@ porque es decorativo. Un par nuevo de colores debe agregarse a la prueba.
 
 ## Medidas y composición
 
-| Grupo     | Nombres                                                                            |
-| --------- | ---------------------------------------------------------------------------------- |
-| Texto     | `menor`, `cuerpo`, `bajada`, `lectura`, `titulo-3` a `titulo-1`, `titulo-interior` |
-| Espaciado | `margen`, `seccion`, `toque` (44 px), `flotante`                                   |
-| Anchos    | `texto`, `titulo`, `portada`, `pagina` (80 rem)                                    |
-| Radios    | `control`, `panel`, `redondo`                                                      |
-| Sombra    | `flotante`                                                                         |
+| Grupo     | Nombres                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| Texto     | `menor`, `cuerpo`, `bajada`, `lectura`, `titulo-3` a `titulo-1`, `titulo-interior`                    |
+| Espaciado | `margen`, `seccion`, `toque` (44 px), `flotante`                                                      |
+| Anchos    | `texto` (40 rem), `titulo` (52 rem), `portada` (31 rem), `pagina` (80 rem), `institucional` (150 rem) |
+| Radios    | `control`, `panel`, `redondo`                                                                         |
+| Sombra    | `flotante`                                                                                            |
 
 El diseño responde al ancho del contenedor, así que el texto ampliado reacomoda igual que una
 pantalla angosta. Las composiciones dependen de cuántas entradas hay:
@@ -77,9 +77,18 @@ pantalla angosta. Las composiciones dependen de cuántas entradas hay:
 - **Cierre:** bloque de llamado con «Agenda tu consulta» y WhatsApp, o la consulta completa en
   inicio, área y perfil.
 
+Los fondos ocupan todo el ancho. `.pagina.institucional` amplía el encabezado, el pie, la portada y
+los listados. Hasta 80 rem tiene el margen de cualquier página y desde ahí crece hasta 3 rem. La
+lectura, los textos legales, las fichas y Contacto siguen a 80 rem. Dentro del ancho amplio los
+párrafos no pasan de 40 rem ni el formulario de 48. La frase principal conserva el límite de `portada`. En escritorio
+la altura mínima de la foto sigue el 35 % del ancho del contenedor entre 38 y 56 rem. En móvil se
+mantienen el resumen y el enlace de cada área. Los ejemplos y el desarrollo de los artículos
+secundarios se consultan en las páginas de detalle. Bajo 40 rem la consulta de la portada queda en
+dos enlaces y el pie no los repite. Entre 44 y 64 rem las secciones usan dos columnas.
+
 ## Encabezado
 
-Fijo (`position: sticky`). Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
+Con `position: sticky`, salvo por debajo de 18 rem de ancho o con 30 rem de alto o menos. Ahí se desplaza con el contenido, para dejar espacio al texto ampliado y a los teléfonos en horizontal. Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
 desplazamiento). En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
 Escape o clic fuera. El botón de accesibilidad vive en la barra. Bajo 48 rem el menú es un panel
 lateral con `<dialog>`. Sin JavaScript los enlaces quedan a la vista.
@@ -93,10 +102,24 @@ pintado y repite las reglas de `src/lib/accesibilidad.ts`; una prueba comprueba 
 
 ## Aviso de cookies
 
-Franja inferior a todo el ancho, con los colores del sistema y sin velo ni ilustraciones. Los tres
-botones usan la misma variante `secundaria` y el mismo ancho, para que ninguna opción pese más. No
-pasa del 70 % del alto de la pantalla y, mientras está abierto, se reserva su alto al final de la
-página y se guarda el botón flotante de WhatsApp.
+El aviso ocupa todo el ancho. Los tres botones usan la variante `secundaria`. Entre 20 y 40 rem
+aceptar y rechazar comparten la primera fila a partes iguales y la opción de análisis ocupa la
+siguiente. La política y el acceso posterior desde el pie siguen disponibles.
+
+El aviso fijo reserva espacio al final de la página, respeta el área segura inferior y limita su
+alto al 70 % de la pantalla. En Contacto por debajo de 48 rem la primera invitación se desplaza
+con la página. Al reabrirla desde el pie vuelve a quedar fija.
+
+## Consulta y WhatsApp
+
+El formulario usa una sola pantalla. Área y nombre comparten fila a partir de 64 rem. El grupo
+de respuesta presenta dos opciones que se ajustan al ancho disponible. Solo se muestra y habilita
+el campo del medio elegido. El aviso de confidencialidad precede al mensaje. La advertencia de
+maqueta, el consentimiento y los errores tienen texto visible.
+
+En Contacto se oculta el acceso flotante porque ya hay un enlace directo. El bloque de WhatsApp
+muestra el código QR y las instrucciones de escaneo a partir de 40 rem. En el resto del sitio,
+el flotante se oculta mientras se ve el aviso de cookies.
 
 ## Movimiento
 
@@ -137,8 +160,17 @@ iconos son de `lucide-static` y se incorporan al compilar.
 
 Cada pantalla declara su tipo en `.vista`. Las de `datos` (resumen, listas, imágenes, usuarios,
 actividad, reportes y publicar) usan todo el ancho. Las de `formulario` (editor, cuenta, respaldo y
-ajustes) llegan a 68 rem. En las tablas el texto principal es la columna flexible y las demás tienen
+ajustes) llegan a 68 rem. Desde 100 rem el editor suma la vista previa al lado y llega a 94, con los
+campos siempre en 44. En las tablas el texto principal es la columna flexible y las demás tienen
 su medida, con las acciones al final. El resumen pasa a dos zonas desde 75 rem y los reportes ponen
 tres clasificaciones por renglón desde 100 rem. El gráfico se vuelve a dibujar al cambiar de ancho.
+
+### Biblioteca de imágenes
+
+La biblioteca y la papelera tienen filtros independientes por nombre de archivo o descripción.
+Hasta 47,99 rem se muestran cuatro fichas por página y en ventanas mayores, doce. Los controles de
+paginación se ofrecen antes y después de la lista cuando hay varias páginas. El estado anuncia la
+página y los resultados. Al cambiar el ancho se conserva la primera imagen visible dentro de la
+nueva página. Las descripciones sin guardar se conservan en memoria mientras la vista está abierta.
 
 El texto visible trata de tú, en tono neutro.
