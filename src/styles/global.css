@@ -3,6 +3,13 @@
  */
 
 @import 'tailwindcss';
+/* El código que trata datos no dibuja nada: sin esto, sus palabras se volverían clases. */
+@source not '../lib/d1';
+@source not '../lib/metricas';
+@source not '../lib/panel';
+@source not '../panel';
+@source not '../dev/panel-local.ts';
+@source not '../lib/texto-seguro.ts';
 
 /* Solo el subconjunto latino y los pesos que se usan, servidos desde el sitio. */
 @font-face {
