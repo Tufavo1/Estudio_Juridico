@@ -8,15 +8,12 @@ import * as contenido from './contenido';
 import { leerJson, Rechazo, responder, type Cuerpo } from './http';
 import { puede, PERMISOS, RESERVADAS, type Permiso } from './permisos';
 import type { EntornoPolitica } from './politica';
+import * as publicacion from './publicacion';
 import * as usuarios from './usuarios';
 
 export type EntornoPanel = EntornoAcceso &
-  EntornoPolitica & {
-    BD?: Base;
-    ADMIN_INICIAL?: string;
-    // Archivos del sitio compilado.
-    ASSETS: { fetch: (url: URL) => Promise<Response> };
-  };
+  EntornoPolitica &
+  publicacion.EntornoPublicacion & { BD?: Base; ADMIN_INICIAL?: string };
 
 export type Dependencias = {
   identificar: (solicitud: Request, env: EntornoPanel) => Promise<string | null>;
@@ -100,6 +97,22 @@ export const RUTAS: Ruta[] = [
   ),
   ruta('POST', `/api/admin/orden/${COLECCION}`, 'editar', (c) =>
     contenido.ordenar(c.bd, c.usuario, c.p[0] as Coleccion, c.cuerpo),
+  ),
+  ruta('GET', '/api/admin/cambios', 'ver', (c) => publicacion.listarCambios(c.bd, c.env, c.url)),
+  ruta(
+    'POST',
+    `/api/admin/cambios/${COLECCION}/${SLUG}/descartar`,
+    'editar',
+    sobreEntrada(publicacion.descartar),
+  ),
+  ruta('POST', '/api/admin/publicar', 'editar', (c) =>
+    publicacion.publicar(c.bd, c.env, c.pedir, c.url, c.usuario),
+  ),
+  ruta('GET', '/api/admin/publicacion', 'ver', (c) =>
+    publicacion.estadoPublicacion(c.bd, c.env, c.url),
+  ),
+  ruta('GET', '/api/admin/publicaciones', 'ver', (c) =>
+    publicacion.historialPublicaciones(c.bd, c.env, c.url, c.usuario),
   ),
   ruta('GET', '/api/admin/usuarios', 'administrar', (c) => usuarios.listarUsuarios(c.bd)),
   ruta('POST', '/api/admin/usuarios', 'administrar', (c) =>
