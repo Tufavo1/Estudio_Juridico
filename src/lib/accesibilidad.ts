@@ -1,7 +1,7 @@
 // Preferencias de lectura que la persona elige en el panel de accesibilidad.
 // Cada una es un atributo data-* de <html>, que global.css usa para cambiar el aspecto.
 // `public/preferencias-accesibilidad.js` repite estas reglas para aplicarlas antes del primer
-// pintado, sin script en línea; una prueba comprueba que ambas coinciden.
+// pintado, sin script en línea. Una prueba comprueba que ambas coinciden.
 
 export const CLAVE = 'preferencias-accesibilidad';
 

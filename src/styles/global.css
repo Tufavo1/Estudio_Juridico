@@ -38,7 +38,7 @@
 }
 
 /*
- * Único lugar con valores visuales. Para cambiar la marca se edita la paleta base; los
+ * Único lugar con valores visuales. Para cambiar la marca se edita la paleta base. Los
  * componentes usan solo los nombres por función.
  */
 :root {
@@ -749,7 +749,7 @@ html[data-contraste='alto'] {
 }
 
 /*
- * Áreas en el menú. En escritorio es un botón que despliega la lista; en el panel del teléfono, y
+ * Áreas en el menú. En escritorio es un botón que despliega la lista. En el panel del teléfono, y
  * sin JavaScript, la lista queda a la vista bajo su enlace.
  */
 .areas-boton {
@@ -879,7 +879,7 @@ html[data-contraste='alto'] {
 }
 
 /*
- * Portada. En pantallas angostas la foto va arriba y el texto debajo sobre azul; desde 64 rem la
+ * Portada. En pantallas angostas la foto va arriba y el texto debajo sobre azul. Desde 64 rem la
  * foto ocupa todo el ancho y el texto se apoya en su lado izquierdo, ya oscurecido.
  */
 .portada {
@@ -1499,7 +1499,7 @@ html[data-contraste='alto'] {
     flex: 1 1 24rem;
   }
 
-  /* Las áreas van al borde derecho; si no caben, bajan y quedan alineadas con el texto. */
+  /* Las áreas van al borde derecho. Si no caben, bajan y quedan alineadas con el texto. */
   & .fila-areas {
     flex: 0 1 14rem;
   }

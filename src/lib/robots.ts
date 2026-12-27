@@ -1,10 +1,10 @@
 // Genera el archivo robots.txt, que indica a los rastreadores qué pueden leer.
 
 /**
- * Contenido de robots.txt. Los rastreadores de IA se bloquean por decisión del Estudio; los
+ * Contenido de robots.txt. Los rastreadores de IA se bloquean por decisión del Estudio. Los
  * buscadores normales (Googlebot, Bingbot, Applebot...) siguen bajo `User-agent: *`.
- * Cada nombre es el que publica su proveedor. Se omiten los que no tienen documentación oficial
- * (anthropic-ai, Bytespider, cohere-ai). Para volver a permitir uno, basta quitarlo de aquí.
+ * Cada nombre es el que publica su proveedor. Se omiten los que no tienen documentación
+ * oficial. Para volver a permitir uno, basta quitarlo de aquí.
  */
 export const GRUPOS_BLOQUEADOS = [
   {
