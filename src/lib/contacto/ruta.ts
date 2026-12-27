@@ -3,6 +3,7 @@
 import { SITIO } from '../sitio';
 import { contar } from '../metricas/contar';
 import type { Base } from '../panel/base';
+import { CLAVE_SITIO } from './clave-sitio';
 import { tomarCupo } from './cupo';
 import { atenderContacto, type Claves, type Opciones } from './servicio';
 
@@ -27,6 +28,7 @@ export function contactoEnWorker(solicitud: Request, url: URL, env: EntornoConta
   return atenderContacto(solicitud, {
     maqueta: SITIO.maqueta,
     claves: env,
+    claveSitio: CLAVE_SITIO,
     leerOpciones: () => leerOpciones(env, url),
     registrar,
     ...(bd && {

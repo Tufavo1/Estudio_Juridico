@@ -2,7 +2,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { raizContenido } from '../lib/origen';
-import { problemasDePublicacion } from '../lib/produccion';
+import { faltaClaveSitio, problemasDePublicacion } from '../lib/produccion';
 import { SITIO } from '../lib/sitio';
 
 // Textos legales escritos en las páginas, además de todo el contenido del panel.
@@ -34,6 +34,8 @@ export default function seguroProduccion() {
             texto: visible(ruta, readFileSync(ruta, 'utf8')),
           })),
         });
+        const sinClave = faltaClaveSitio(process.env);
+        if (sinClave) problemas.push(sinClave);
         if (problemas.length === 0) return;
         throw new Error(`No se puede publicar:\n- ${problemas.join('\n- ')}`);
       },

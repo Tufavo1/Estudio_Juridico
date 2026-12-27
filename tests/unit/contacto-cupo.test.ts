@@ -1,5 +1,6 @@
 // Tope general de envíos para cuidar la cuota de correo: 20 por hora y 80 por día, sin IP.
 
+import { SITIO } from '../../src/lib/sitio';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { contactoEnWorker } from '../../src/lib/contacto/ruta';
 import { tomarCupo } from '../../src/lib/contacto/cupo';
@@ -15,6 +16,14 @@ beforeEach(() => base.consultar('DELETE FROM envios'));
 const contar = async () => (await base.consultar('SELECT COUNT(*) AS n FROM envios'))[0]!['n'];
 const INICIO = Date.UTC(2026, 0, 10, 12);
 const HORA = 3_600_000;
+
+// La clave pública se fija al compilar, y aquí se cambia a mano.
+const publica = vi.hoisted(() => ({ clave: '' }));
+vi.mock('../../src/lib/contacto/clave-sitio', () => ({
+  get CLAVE_SITIO() {
+    return publica.clave;
+  },
+}));
 
 describe('cupo de envíos', () => {
   it('deja 20 por hora y vuelve a dejar cuando pasa', async () => {
@@ -90,5 +99,41 @@ describe('el formulario con el cupo', () => {
       },
     };
     for (const bd of [undefined, rota]) expect((await enviar(bd)).status).toBe(200);
+  });
+
+  it('con el correo real no llama a Resend una vez agotado', async () => {
+    // El correo real exige Turnstile, así que la verificación falsa aprueba y se cuenta aparte.
+    publica.clave = 'clave-publica-falsa';
+    const resend = vi.fn(async () => Response.json({ id: 'x' }));
+    const { hostname } = new URL(SITIO.url);
+    vi.stubGlobal('fetch', async (direccion: string) =>
+      String(direccion).includes('/siteverify')
+        ? Response.json({ success: true, hostname, action: 'contacto' })
+        : resend(),
+    );
+    await base.consultar(
+      `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20)
+       INSERT INTO envios SELECT unixepoch() FROM n`,
+    );
+    const url = new URL('https://estudio.example/api/contacto');
+    const r = await contactoEnWorker(
+      new Request(url, {
+        method: 'POST',
+        headers: { origin: url.origin, 'content-type': 'application/json' },
+        body: JSON.stringify(CONSULTA),
+      }),
+      url,
+      {
+        ASSETS,
+        BD: base.db,
+        RESEND_API_KEY: 'x',
+        CORREO_DESTINO: 'd@estudio.example',
+        TURNSTILE_SECRETO: 'secreto-falso-de-turnstile',
+      } as never,
+    );
+    vi.unstubAllGlobals();
+    publica.clave = '';
+    expect(r.status).toBe(429);
+    expect(resend).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@
 
 import { obtenerContenido, obtenerWhatsapp } from '../datos';
 import { PASE_SIMULADO } from '../lib/contacto/adaptadores-simulados';
+import { CLAVE_SITIO } from '../lib/contacto/clave-sitio';
 import { SITIO } from '../lib/sitio';
 import Aviso from './Aviso.astro';
 import Boton from './Boton.astro';
@@ -50,7 +51,8 @@ const tipos = [
     data-limite="15000"
     data-exito="Recibimos tu consulta. Te responderemos con los datos que dejaste."
     data-simulado="Esto es una simulación: tu consulta se revisó, pero no llegó al Estudio ni se guardó."
-    data-pase={SITIO.maqueta ? PASE_SIMULADO : ''}
+    data-turnstile={CLAVE_SITIO || undefined}
+    data-pase={CLAVE_SITIO ? undefined : SITIO.maqueta ? PASE_SIMULADO : ''}
   >
     {/* Juntos, para que en el teléfono el primer campo siga a la vista. */}
     {/* Indicaciones y nombre. */}
@@ -126,7 +128,7 @@ const tipos = [
       <p id="campo-consentimiento-error" class="error-campo text-menor text-error" hidden></p>
     </div>
 
-    {/* Campo trampa (honeypot): invisible para las personas; si un programa lo completa, la
+    {/* Campo trampa (honeypot): invisible para las personas. Si un programa lo completa, la
         consulta se descarta. */}
     <div class="sr-only" aria-hidden="true">
       <label for="campo-sitio-web">No completar</label>
@@ -146,6 +148,27 @@ const tipos = [
         </p>
       )}
     </div>
+
+    {/* Verificación de Cloudflare. El hueco se reserva desde el inicio para que nada se mueva. */}
+    {CLAVE_SITIO && (
+      <div id="verificacion" class="@container">
+        <p class="text-menor font-medium">Verificación contra programas automáticos</p>
+        <div data-hueco class="hueco-verificacion mt-2" />
+        <p data-estado role="status" class="text-menor text-texto-suave mt-1 min-h-12">
+          Se carga cuando empiezas a usar el formulario.
+        </p>
+        {whatsapp && (
+          <p data-alternativa hidden>
+            <a
+              href={whatsapp.enlace}
+              class="text-accion min-h-toque inline-flex items-center underline"
+            >
+              Escríbenos por WhatsApp
+            </a>
+          </p>
+        )}
+      </div>
+    )}
 
     {/* Zona donde se anuncia el resultado del envío. */}
     <div id="resultado-formulario" role="alert" tabindex="-1">
@@ -320,6 +343,88 @@ const tipos = [
     resultado.focus();
   }
 
+  // Verificación con Turnstile, solo si el sitio se compiló con su clave pública. El código de
+  // Cloudflare se pide al usar el formulario, no al abrir la página.
+  type Turnstile = {
+    render: (hueco: HTMLElement, opciones: Record<string, unknown>) => string;
+    reset: (widget: string) => void;
+  };
+  const claveSitio = formulario.dataset['turnstile'];
+  const zona = document.querySelector<HTMLElement>('#verificacion');
+  const turnstile = () => (window as unknown as { turnstile: Turnstile }).turnstile;
+  const SIN_CARGAR =
+    'No se pudo cargar la verificación. Revisa tu conexión o tu bloqueador, o escríbenos por WhatsApp.';
+  const PENDIENTE =
+    'La verificación todavía no termina. Espera unos segundos, marca la casilla si aparece y vuelve a enviar.';
+  let token = '';
+  let widget: string | undefined;
+  let pedido = false;
+  let fallida = false;
+
+  // Anuncia en qué va la verificación, sin mover el foco.
+  function estado(texto: string, falla = false) {
+    fallida = falla;
+    zona!.querySelector('[data-estado]')!.textContent = texto;
+    const alternativa = zona!.querySelector<HTMLElement>('[data-alternativa]');
+    if (alternativa) alternativa.hidden = !falla;
+  }
+
+  // Guarda o descarta el token y lo anuncia.
+  function anotar(nuevo: string, texto: string, falla = false) {
+    token = nuevo;
+    estado(texto, falla);
+  }
+
+  // Dibuja el widget. En un hueco de menos de 300 píxeles no cabe el tamaño flexible.
+  function dibujar() {
+    const hueco = zona!.querySelector<HTMLElement>('[data-hueco]')!;
+    try {
+      widget = turnstile().render(hueco, {
+        sitekey: claveSitio,
+        action: 'contacto',
+        language: 'es',
+        theme: 'light',
+        size: hueco.clientWidth < 300 ? 'compact' : 'flexible',
+        'response-field': false,
+        callback: (nuevo: string) => anotar(nuevo, 'Verificación lista.'),
+        'expired-callback': () =>
+          anotar('', 'La verificación venció y se está renovando. Espera un momento.'),
+        'timeout-callback': () =>
+          anotar('', 'La verificación no se completó a tiempo. Vuelve a marcar la casilla.'),
+        'error-callback': () => {
+          anotar('', SIN_CARGAR, true);
+          return true;
+        },
+      });
+    } catch {
+      estado(SIN_CARGAR, true);
+    }
+  }
+
+  // Si el script no llega, se vuelve a pedir solo al enviar, para no repetir el aviso a cada paso.
+  function cargar() {
+    if (!claveSitio || pedido) return;
+    pedido = true;
+    estado('Cargando la verificación…');
+    const codigo = document.createElement('script');
+    codigo.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    codigo.async = true;
+    codigo.onload = dibujar;
+    codigo.onerror = () => {
+      codigo.remove();
+      estado(SIN_CARGAR, true);
+    };
+    document.head.append(codigo);
+  }
+  formulario.addEventListener('focusin', cargar);
+  formulario.addEventListener('pointerdown', cargar);
+
+  // Cada token sirve una sola vez, así que tras usarlo se pide otro.
+  function renovar() {
+    anotar('', 'Preparando una nueva verificación…');
+    if (widget !== undefined) turnstile().reset(widget);
+  }
+
   // Envío: bloquea envíos repetidos, muestra el progreso y llama al servicio con un tiempo límite.
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
@@ -332,12 +437,16 @@ const tipos = [
     formulario.setAttribute('aria-busy', 'true');
     boton.textContent = 'Enviando…';
 
+    const usado = token;
+    const sinCargar = fallida;
+    if (sinCargar && widget === undefined) pedido = false;
+    cargar();
     const datos = {
       ...Object.fromEntries(new FormData(formulario)),
       consentimiento: campo('consentimiento').checked,
-      turnstileToken: formulario.dataset['pase'],
+      turnstileToken: claveSitio ? usado : formulario.dataset['pase'],
     };
-    const envio = await enviarConsulta(datos, {
+    let envio = await enviarConsulta(datos, {
       pedir: (...args) => fetch(...args),
       limiteMs: Number(formulario.dataset['limite']),
     });
@@ -347,6 +456,11 @@ const tipos = [
     boton.removeAttribute('aria-busy');
     formulario.removeAttribute('aria-busy');
     boton.textContent = 'Enviar consulta';
+    if (usado) renovar();
+    // Sin token el servidor revisa los campos y luego rechaza. Aquí se explica por qué.
+    else if (claveSitio && envio.estado === 'rechazado') {
+      envio = { estado: 'rechazado', mensaje: sinCargar ? SIN_CARGAR : PENDIENTE };
+    }
     informar(envio);
   });
 

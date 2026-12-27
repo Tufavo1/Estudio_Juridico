@@ -1708,3 +1708,14 @@ html[data-contraste='alto'] {
     }
   }
 }
+
+/* Hueco de la verificación del formulario. Bajo 300 píxeles el widget es compacto y más alto. */
+.hueco-verificacion {
+  min-height: 140px;
+}
+
+@container (width >= 300px) {
+  .hueco-verificacion {
+    min-height: 65px;
+  }
+}

@@ -6,6 +6,7 @@ import {
   PASE_SIMULADO,
 } from '../../src/lib/contacto/adaptadores-simulados';
 import { atenderContacto, noEncontrado, type Servicio } from '../../src/lib/contacto/servicio';
+import { SITIO } from '../../src/lib/sitio';
 
 const valida = {
   nombre: 'Persona de prueba',
@@ -90,5 +91,98 @@ describe('servicio en el sitio', () => {
     expect(respuesta.status).toBe(404);
     expect(respuesta.headers.get('x-content-type-options')).toBe('nosniff');
     expect(respuesta.headers.get('cache-control')).toBe('no-store');
+  });
+});
+
+// Qué verificación y qué envío se usan según las claves. Todo falso y sin red.
+describe('modos del servicio', () => {
+  const CORREO = { RESEND_API_KEY: 'clave-falsa', CORREO_DESTINO: 'destino@example.com' };
+  const SECRETO = 'secreto-falso-de-turnstile';
+  const COMPLETAS = { ...CORREO, TURNSTILE_SECRETO: SECRETO };
+  const PUBLICA = 'clave-publica-falsa';
+  const TOKEN = 'token-falso-de-prueba';
+  const hostname = new URL(SITIO.url).hostname;
+
+  const red = (verificacion: object = { success: true, hostname, action: 'contacto' }) =>
+    vi.fn<typeof fetch>(async (direccion) =>
+      String(direccion).includes('/siteverify') ? Response.json(verificacion) : new Response('{}'),
+    );
+  const destinos = (pedir: ReturnType<typeof red>) =>
+    pedir.mock.calls.map(([direccion]) => new URL(String(direccion)).hostname);
+
+  const probar = async (cambios: Partial<Servicio>, token = TOKEN) => {
+    const registrar = vi.fn();
+    const pedir = red();
+    const respuesta = await atenderContacto(
+      solicitud({ turnstileToken: token }),
+      servicio({ registrar, pedir, ...cambios }),
+    );
+    const cuerpo = (await respuesta.json()) as Record<string, unknown>;
+    return { estado: respuesta.status, cuerpo, pedir, registrar };
+  };
+
+  it.each([
+    ['sin el secreto', { claves: CORREO, claveSitio: PUBLICA }],
+    ['sin la clave de sitio', { claves: COMPLETAS, claveSitio: '' }],
+    ['sin ninguna de las dos', { claves: CORREO, claveSitio: '' }],
+  ])('el correo real %s no envía y se puede diagnosticar', async (_caso, cambios) => {
+    const { estado, cuerpo, pedir, registrar } = await probar(cambios, PASE_SIMULADO);
+    expect(estado).toBe(502);
+    expect(cuerpo).toMatchObject({ ok: false, whatsapp: 'https://wa.me/56900000000' });
+    expect(pedir).not.toHaveBeenCalled();
+    expect(registrar).toHaveBeenCalledWith(
+      expect.objectContaining({ estado: 502, resultado: 'sin_turnstile' }),
+    );
+  });
+
+  it('el pase simulado nunca autoriza un correo real', async () => {
+    const pedir = red({ success: false, 'error-codes': ['invalid-input-response'] });
+    const { estado } = await probar(
+      { claves: COMPLETAS, claveSitio: PUBLICA, pedir },
+      PASE_SIMULADO,
+    );
+    expect(estado).toBe(403);
+    expect(destinos(pedir)).toEqual(['challenges.cloudflare.com']);
+  });
+
+  it.each([true, false])('con todo configurado verifica y envía (maqueta %s)', async (maqueta) => {
+    const { estado, cuerpo, pedir } = await probar({
+      maqueta,
+      claves: COMPLETAS,
+      claveSitio: PUBLICA,
+    });
+    expect(estado).toBe(200);
+    expect(cuerpo).toEqual({ ok: true });
+    expect(destinos(pedir)).toEqual(['challenges.cloudflare.com', 'api.resend.com']);
+  });
+
+  it('un token rechazado no envía ni deja rastro del secreto o del token', async () => {
+    const pedir = red({ success: false, 'error-codes': ['timeout-or-duplicate'] });
+    const { estado, cuerpo, registrar } = await probar({
+      claves: COMPLETAS,
+      claveSitio: PUBLICA,
+      pedir,
+    });
+    expect(estado).toBe(403);
+    expect(pedir).toHaveBeenCalledTimes(1);
+    const visto = JSON.stringify([cuerpo, registrar.mock.calls]);
+    expect(visto).not.toMatch(new RegExp(`${SECRETO}|${TOKEN}|duplicate`));
+  });
+
+  it('con Turnstile y sin claves de correo verifica de verdad y simula el envío', async () => {
+    const claves = { TURNSTILE_SECRETO: SECRETO };
+    const { estado, cuerpo, pedir } = await probar({ claves, claveSitio: PUBLICA });
+    expect(estado).toBe(200);
+    expect(cuerpo).toEqual({ ok: true, simulado: true });
+    expect(destinos(pedir)).toEqual(['challenges.cloudflare.com']);
+  });
+
+  it.each([
+    ['solo el secreto', { claves: { TURNSTILE_SECRETO: SECRETO }, claveSitio: '' }],
+    ['solo la clave de sitio', { claves: {}, claveSitio: PUBLICA }],
+  ])('a medias, %s, responde 502', async (_caso, cambios) => {
+    const { estado, pedir } = await probar(cambios, PASE_SIMULADO);
+    expect(estado).toBe(502);
+    expect(pedir).not.toHaveBeenCalled();
   });
 });

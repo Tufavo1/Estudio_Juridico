@@ -19,7 +19,9 @@ export type Evento = {
     | 'rechazado'
     | 'sin_verificar'
     | 'sin_cupo'
-    | 'envio_fallido';
+    | 'envio_fallido'
+    // Hay correo real y falta configurar Turnstile.
+    | 'sin_turnstile';
 };
 
 /**
@@ -34,6 +36,8 @@ export type Dependencias = {
   registrar: (evento: Evento) => void;
   // Devuelve falso si se agotó el tope de envíos. Sin indicar, no hay tope.
   tomarCupo?: (() => Promise<boolean>) | undefined;
+  // Indica que no se envía porque falta configurar Turnstile.
+  faltaTurnstile?: boolean;
   // Avisa que una consulta se aceptó, para contarla.
   alEnviar?: ((consulta: Consulta) => Promise<void>) | undefined;
   limiteMs?: number;
@@ -121,14 +125,16 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
 
   // Método, configuración, origen y formato se revisan antes de leer el cuerpo.
   if (solicitud.method !== 'POST') return rechazo(405, 'Método no permitido.', { Allow: 'POST' });
-  const envioFallido = () =>
-    salida('envio_fallido', 502, {
+  const envioFallido = (resultado: Evento['resultado'] = 'envio_fallido') =>
+    salida(resultado, 502, {
       ...error('No pudimos enviar tu consulta. Escríbenos por WhatsApp.'),
       ...(deps.enlaceWhatsapp && { whatsapp: deps.enlaceWhatsapp }),
     });
   const { verificarTurnstile, enviarCorreo } = deps;
   // Falla cerrado: sin adaptadores no hay ninguna respuesta que diga que se envió.
-  if (!verificarTurnstile || !enviarCorreo) return envioFallido();
+  if (!verificarTurnstile || !enviarCorreo) {
+    return envioFallido(deps.faltaTurnstile ? 'sin_turnstile' : 'envio_fallido');
+  }
   if (solicitud.headers.get('origin') !== new URL(solicitud.url).origin) {
     return rechazo(403, 'Envía tu consulta desde el formulario del sitio.');
   }

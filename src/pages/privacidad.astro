@@ -6,9 +6,12 @@ import Base from '../components/Base.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import Indice from '../components/Indice.astro';
 import { obtenerAjustes } from '../datos';
+import { CLAVE_SITIO } from '../lib/contacto/clave-sitio';
 import { SITIO } from '../lib/sitio';
 
 const ajustes = await obtenerAjustes();
+// El texto de la verificación cambia según el sitio se haya compilado con ella o sin ella.
+const verificacion = Boolean(CLAVE_SITIO);
 
 // Apartados del índice, en el mismo orden que los títulos.
 const apartados = [
@@ -72,10 +75,26 @@ const apartados = [
         )}
         <p>
           En el sitio definitivo, cada consulta llegará al correo del Estudio sin guardarse en el
-          sitio. Para distinguir a las personas de los programas automáticos se usará Cloudflare
-          Turnstile, que trata datos técnicos de la conexión. En la maqueta esa verificación es
-          simulada y no carga nada de terceros.
+          sitio.
         </p>
+        {verificacion ? (
+          <p>
+            Para distinguir a las personas de los programas automáticos, el formulario usa
+            Cloudflare Turnstile. Su código se carga desde Cloudflare recién cuando empiezas a usar
+            el formulario, no al abrir la página. Cloudflare recibe datos técnicos de la conexión y
+            del navegador, como la dirección IP. Para comprobar cada envío, el servidor del sitio le
+            entrega solo un código de un solo uso, sin los datos de tu consulta ni tu IP. Es una
+            medida de seguridad del formulario, no de análisis, y funciona con cualquier elección de
+            cookies.
+          </p>
+        ) : (
+          <p>
+            Para distinguir a las personas de los programas automáticos se usará Cloudflare
+            Turnstile, que trata datos técnicos de la conexión. Ahora esa verificación es simulada y
+            no carga nada de terceros.
+          </p>
+        )}
+        <p>De cada consulta enviada se cuenta solo que llegó y su materia, sin su contenido.</p>
         <p>
           Los registros técnicos del formulario anotan solo un identificador, el resultado y la
           duración. Base legal y plazo de conservación de las consultas: [Por definir].
@@ -132,8 +151,10 @@ const apartados = [
               cf_clearance. Su uso depende de la configuración final del sitio: [Por definir].
             </li>
             <li>
-              Verificación del formulario (Cloudflare Turnstile): todavía no está activa en el
-              sitio. Su efecto sobre cookies se informará al activarla: [Por definir].
+              Verificación del formulario (Cloudflare Turnstile):{' '}
+              {verificacion
+                ? 'activa. Se carga al usar el formulario. Las cookies o datos que Cloudflare guarde para ello: [Por definir].'
+                : 'todavía no está activa en el sitio. Su efecto sobre cookies se informará al activarla: [Por definir].'}
             </li>
           </ul>
           <div class="max-w-texto">

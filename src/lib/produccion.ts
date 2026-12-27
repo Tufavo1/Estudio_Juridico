@@ -21,6 +21,12 @@ export function marcasDeEjemplo(texto: string): string[] {
   return MARCAS.flatMap((marca) => marca.exec(texto)?.[0] ?? []);
 }
 
+/** En Workers Builds la clave es obligatoria: sin ella el formulario publicado no podría enviar. */
+export function faltaClaveSitio(env: Record<string, string | undefined>): string | null {
+  if (!env['WORKERS_CI'] || env['PUBLIC_TURNSTILE_CLAVE_SITIO']) return null;
+  return 'falta PUBLIC_TURNSTILE_CLAVE_SITIO, y sin ella el formulario no envía';
+}
+
 /** Motivos por los que no se puede publicar. Vacío si todo está en orden. */
 export function problemasDePublicacion({
   maqueta,

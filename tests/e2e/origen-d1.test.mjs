@@ -117,6 +117,13 @@ describe('compilación desde D1', () => {
   it('en Workers Builds exige declarar el origen', () => {
     fallaCon({ WORKERS_CI: '1', ORIGEN_CONTENIDO: '' }, /ORIGEN_CONTENIDO/);
   });
+
+  it('en Workers Builds exige la clave de sitio de Turnstile', () => {
+    fallaCon(
+      { WORKERS_CI: '1', ORIGEN_CONTENIDO: 'iniciales', PUBLIC_TURNSTILE_CLAVE_SITIO: '' },
+      /PUBLIC_TURNSTILE_CLAVE_SITIO/,
+    );
+  });
 });
 
 /** Reabre la base de la prueba para cambiarla. */

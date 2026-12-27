@@ -21,6 +21,7 @@
     "test:visual": "node tests/visual.mjs",
     "secretos": "node scripts/buscar-secretos.mjs",
     "panel": "node scripts/panel.mjs",
+    "publicar": "node scripts/publicar.mjs",
     "verificar": "node scripts/verificar.mjs",
     "auditoria": "npm audit --audit-level=high || echo \"Auditoría informativa: revisar docs/tecnico/seguridad.md\""
   },
