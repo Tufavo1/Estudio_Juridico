@@ -126,6 +126,10 @@ enCadaNavegador(
       await contar();
       await s.pulsar('Publicar ahora');
       await s.ver('.avance', 'Publicando');
+      // Después del aviso, publicar consulta dos veces: la pantalla y luego la barra. La barra solo
+      // cambia cuando ambas respondieron y ya sigue la publicación. Ocultar antes contaría la
+      // segunda como hecha con la pestaña oculta.
+      await s.ver('#barra-publicacion', 'Publicando');
       const ocultar = (oculta) =>
         js(
           `Object.defineProperty(document, 'hidden', { configurable: true, get: () => arguments[0] });
