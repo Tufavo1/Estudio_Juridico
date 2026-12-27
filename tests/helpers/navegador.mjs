@@ -25,7 +25,7 @@ const ELECCION = `() => {
   try {
     if (localStorage.getItem('consentimiento-cookies') !== null) return;
     localStorage.setItem('consentimiento-cookies', JSON.stringify({
-      version: 1, categorias: { analisis: false, externo: false }, fecha: new Date().toISOString(),
+      version: 2, categorias: { analisis: false, externo: false }, fecha: new Date().toISOString(),
     }));
   } catch {
     // Sin almacenamiento el aviso se muestra, como a cualquier visita.

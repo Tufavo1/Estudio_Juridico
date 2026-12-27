@@ -70,7 +70,7 @@ const jsonLd = serializarJsonLd(
     {Object.entries(meta.twitter).map(([nombre, valor]) => (
       <meta name={nombre} content={valor} />
     ))}
-    {/* Favicon provisional con las iniciales; no es un logo. */}
+    {/* Favicon provisional con las iniciales. No es un logo. */}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
@@ -109,6 +109,12 @@ const jsonLd = serializarJsonLd(
     <Pie />
     <WhatsappFlotante />
     <PanelAccesibilidad />
+    <script>
+      import { iniciarMedicion } from '../lib/metricas/cliente';
+
+      // Solo cuenta si la persona lo permitió en el aviso.
+      iniciarMedicion();
+    </script>
     <script>
       // El botón flotante de WhatsApp se guarda mientras se ven la portada o la consulta, que ya
       // tienen el suyo. El margen descuenta la barra fija.
