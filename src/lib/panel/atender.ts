@@ -1,20 +1,19 @@
 // Entrada del panel y su API. Primero la identidad, después el usuario, la ruta, el permiso y, en
 // los cambios, el origen. Lo que no está en la tabla de rutas no existe.
 
+import type { Coleccion } from '../d1/colecciones';
 import type { EntornoAcceso } from './acceso';
 import type { Base } from './base';
+import * as contenido from './contenido';
 import { leerJson, Rechazo, responder, type Cuerpo } from './http';
 import { puede, PERMISOS, RESERVADAS, type Permiso } from './permisos';
 import type { EntornoPolitica } from './politica';
+import * as publicacion from './publicacion';
 import * as usuarios from './usuarios';
 
 export type EntornoPanel = EntornoAcceso &
-  EntornoPolitica & {
-    BD?: Base;
-    ADMIN_INICIAL?: string;
-    // Archivos del sitio compilado.
-    ASSETS: { fetch: (url: URL) => Promise<Response> };
-  };
+  EntornoPolitica &
+  publicacion.EntornoPublicacion & { BD?: Base; ADMIN_INICIAL?: string };
 
 export type Dependencias = {
   identificar: (solicitud: Request, env: EntornoPanel) => Promise<string | null>;
@@ -47,6 +46,10 @@ type Ruta = {
 // Tamaño máximo de una solicitud JSON.
 const LIMITE_JSON = 220 * 1024;
 
+const COLECCION = '(areas|equipo|articulos|testimonios|portada|ajustes)';
+const SLUG = '([\\w-]{1,90})';
+const ENTRADA = `/api/admin/contenido/${COLECCION}/${SLUG}`;
+
 const ruta = (metodo: string, patron: string, permiso: Permiso, accion: Ruta['accion']): Ruta => ({
   metodo,
   patron: new RegExp(`^${patron}$`),
@@ -54,12 +57,62 @@ const ruta = (metodo: string, patron: string, permiso: Permiso, accion: Ruta['ac
   accion,
 });
 
+const de = (c: Contexto) => [c.p[0] as Coleccion, c.p[1]!] as const;
+type ConCuerpo = (
+  bd: Base,
+  usuario: usuarios.Usuario,
+  coleccion: Coleccion,
+  slug: string,
+  cuerpo: Cuerpo,
+) => Promise<Response>;
+const sobreEntrada = (accion: ConCuerpo) => (c: Contexto) =>
+  accion(c.bd, c.usuario, ...de(c), c.cuerpo);
+
 export const RUTAS: Ruta[] = [
   ruta('GET', '/api/admin/sesion', 'ver', ({ usuario }) =>
     responder(200, {
       usuario,
       permisos: Object.keys(PERMISOS).filter((p) => puede(usuario.rol, p as Permiso)),
     }),
+  ),
+  ruta('GET', '/api/admin/contenido', 'ver', (c) => contenido.listar(c.bd, c.url.searchParams)),
+  ruta('POST', `/api/admin/contenido/${COLECCION}`, 'editar', (c) =>
+    contenido.crear(c.bd, c.usuario, c.p[0] as Coleccion, c.cuerpo),
+  ),
+  ruta('GET', ENTRADA, 'ver', (c) => contenido.leer(c.bd, ...de(c))),
+  ruta('PUT', ENTRADA, 'editar', sobreEntrada(contenido.editar)),
+  ruta('DELETE', ENTRADA, 'administrar', sobreEntrada(contenido.borrar)),
+  ruta('POST', `${ENTRADA}/estado`, 'editar', sobreEntrada(contenido.cambiarEstado)),
+  ruta('POST', `${ENTRADA}/duplicar`, 'editar', (c) =>
+    contenido.duplicar(c.bd, c.usuario, ...de(c)),
+  ),
+  ruta('POST', `${ENTRADA}/papelera`, 'editar', sobreEntrada(contenido.mandarAPapelera)),
+  ruta('POST', `${ENTRADA}/restaurar`, 'editar', sobreEntrada(contenido.sacarDePapelera)),
+  ruta('GET', `${ENTRADA}/historial`, 'ver', (c) => contenido.historial(c.bd, ...de(c))),
+  ruta('GET', `${ENTRADA}/historial/(\\d{1,9})`, 'ver', (c) =>
+    contenido.leerVersion(c.bd, ...de(c), c.p[2]!),
+  ),
+  ruta('POST', `${ENTRADA}/historial/(\\d{1,9})/restaurar`, 'editar', (c) =>
+    contenido.restaurarVersion(c.bd, c.usuario, ...de(c), c.p[2]!, c.cuerpo),
+  ),
+  ruta('POST', `/api/admin/orden/${COLECCION}`, 'editar', (c) =>
+    contenido.ordenar(c.bd, c.usuario, c.p[0] as Coleccion, c.cuerpo),
+  ),
+  ruta('GET', '/api/admin/cambios', 'ver', (c) => publicacion.listarCambios(c.bd, c.env, c.url)),
+  ruta(
+    'POST',
+    `/api/admin/cambios/${COLECCION}/${SLUG}/descartar`,
+    'editar',
+    sobreEntrada(publicacion.descartar),
+  ),
+  ruta('POST', '/api/admin/publicar', 'editar', (c) =>
+    publicacion.publicar(c.bd, c.env, c.pedir, c.url, c.usuario),
+  ),
+  ruta('GET', '/api/admin/publicacion', 'ver', (c) =>
+    publicacion.estadoPublicacion(c.bd, c.env, c.url),
+  ),
+  ruta('GET', '/api/admin/publicaciones', 'ver', (c) =>
+    publicacion.historialPublicaciones(c.bd, c.env, c.url, c.usuario),
   ),
   ruta('GET', '/api/admin/usuarios', 'administrar', (c) => usuarios.listarUsuarios(c.bd)),
   ruta('POST', '/api/admin/usuarios', 'administrar', (c) =>
