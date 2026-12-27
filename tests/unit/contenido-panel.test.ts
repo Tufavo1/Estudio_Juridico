@@ -1,11 +1,7 @@
-// Comprueba que el panel y la compilación acepten y rechacen los mismos datos.
+// El servidor del panel acepta y rechaza lo mismo que la compilación.
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { createReader } from '@keystatic/core/reader';
-import { afterAll, describe, expect, it } from 'vitest';
-import panel from '../../keystatic.config';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { COLECCIONES as TIPOS, type Coleccion } from '../../src/lib/d1/colecciones';
 import {
   esquemaAbogado,
   esquemaAjustes,
@@ -14,11 +10,13 @@ import {
   esquemaPortada,
   esquemaTestimonio,
 } from '../../src/lib/contenido/esquemas';
+import { comprobarForma, problemasDe } from '../../src/lib/panel/validar';
+import { crearD1 } from '../helpers/d1.mjs';
 
-const imagen = '../../assets/contenido/x/imagen.webp';
+const imagen = 'x/imagen.webp';
 const pendiente = '[Por definir]';
 
-// Entradas con la forma que escribe el panel. JSON también es YAML válido.
+// Entradas con la forma de los archivos del contenido.
 // Una entrada válida de cada colección.
 const BASE = {
   areas: {
@@ -78,48 +76,41 @@ const BASE = {
 
 type Nombre = keyof typeof BASE;
 
-// Relaciona cada colección del panel con su esquema.
-const COLECCIONES = {
-  areas: { esquema: esquemaArea, cuerpo: 'contenido' },
-  equipo: { esquema: esquemaAbogado, cuerpo: 'curriculum' },
-  articulos: { esquema: esquemaArticulo, cuerpo: 'contenido' },
-  testimonios: { esquema: esquemaTestimonio, cuerpo: undefined },
-  portada: { esquema: esquemaPortada, cuerpo: undefined },
-  ajustes: { esquema: esquemaAjustes, cuerpo: undefined },
+const ESQUEMAS = {
+  areas: esquemaArea,
+  equipo: esquemaAbogado,
+  articulos: esquemaArticulo,
+  testimonios: esquemaTestimonio,
+  portada: esquemaPortada,
+  ajustes: esquemaAjustes,
 };
 
-const definiciones = { ...panel.collections, ...panel.singletons } as unknown as Record<
-  string,
-  { schema: Record<string, unknown> }
->;
+let base: Awaited<ReturnType<typeof crearD1>>;
+beforeAll(async () => {
+  base = await crearD1();
+  await base.consultar("INSERT INTO imagenes (ruta) VALUES ('x/imagen.webp')");
+}, 60_000);
+afterAll(() => base.cerrar());
 
-const raiz = mkdtempSync(join(tmpdir(), 'panel-'));
-afterAll(() => rmSync(raiz, { recursive: true, force: true }));
-const lector = createReader(raiz, panel);
+/** El panel no escribe el orden ni la marca de publicado: los lleva el estado de la entrada. */
+function comoEntrada(coleccion: Coleccion, campos: object) {
+  const datos = { ...campos } as Record<string, unknown>;
+  const { marca, extension } = TIPOS[coleccion];
+  delete datos['orden'];
+  if (marca) delete datos[marca];
+  const cuerpo = extension === 'md' ? 'Lorem ipsum.' : '';
+  return { coleccion, slug: 'prueba', orden: 0, estado: 'publicado' as const, datos, cuerpo };
+}
 
-// Escribe la entrada en una carpeta temporal y la lee con el lector del panel.
-async function loAceptaElPanel(nombre: Nombre, datos: object): Promise<boolean> {
-  const esSingleton = nombre === 'portada' || nombre === 'ajustes';
-  const cuerpo = COLECCIONES[nombre].cuerpo;
-  const archivo = esSingleton
-    ? `${nombre}/index.yaml`
-    : `${nombre}/prueba.${cuerpo ? 'md' : 'yaml'}`;
-  const ruta = join(raiz, 'src/content', archivo);
-  mkdirSync(dirname(ruta), { recursive: true });
-  const yaml = JSON.stringify(datos, null, 2);
-  writeFileSync(ruta, cuerpo ? `---\n${yaml}\n---\nLorem ipsum.\n` : yaml);
-  const origen = esSingleton
-    ? (lector.singletons as Record<string, { readOrThrow(): Promise<unknown> }>)[nombre]
-    : undefined;
-  const coleccion = (
-    lector.collections as unknown as Record<string, { readOrThrow(s: string): Promise<unknown> }>
-  )[nombre];
+/** Lo que hace el servidor antes de publicar. */
+async function loAceptaElPanel(nombre: Nombre, datos: object) {
+  const entrada = comoEntrada(nombre, datos);
   try {
-    await (origen ? origen.readOrThrow() : coleccion?.readOrThrow('prueba'));
-    return true;
+    await comprobarForma(base.db as never, entrada);
   } catch {
     return false;
   }
+  return problemasDe(entrada).length === 0;
 }
 
 // Casos límite de cada campo.
@@ -140,22 +131,17 @@ const CASOS: [Nombre, string, unknown, boolean][] = [
   ['areas', 'video', 'https://vimeo.com/123456', true],
   ['areas', 'video', 'https://youtube.com.otro.cl/watch?v=w5wtpKbwqE8', false],
   ['areas', 'video', 'http://youtu.be/w5wtpKbwqE8', false],
-  ['areas', 'orden', sin, false],
-  ['areas', 'orden', -1, false],
-  ['areas', 'orden', 1.5, false],
   ['equipo', 'nombre', sin, false],
   ['equipo', 'tituloProfesional', sin, false],
   ['equipo', 'cargo', '  ', false],
   ['equipo', 'bioBreve', sin, false],
   ['equipo', 'foto', sin, true],
   ['articulos', 'fecha', sin, false],
-  // Una fecha inexistente no se incluye: el lector del panel no la revisa y su selector no
-  // permite escribirla. El rechazo del esquema se prueba en contenido-esquemas.
+  ['articulos', 'fecha', '2026-02-30', false],
   ['articulos', 'autor', sin, false],
   ['articulos', 'area', sin, false],
   ['articulos', 'resumen', sin, false],
   ['articulos', 'imagen', sin, false],
-  ['articulos', 'estado', 'listo', false],
   ['articulos', 'video', sin, true],
   ['testimonios', 'autor', sin, false],
   ['testimonios', 'texto', '  ', false],
@@ -196,24 +182,32 @@ const CASOS: [Nombre, string, unknown, boolean][] = [
   ['ajustes', 'redes', [{ nombre: 'x', url: 'http://example.com' }], false],
 ];
 
-// Recorre los casos con ambos validadores.
 describe('el panel y los esquemas dicen lo mismo', () => {
-  it.each(Object.keys(COLECCIONES) as Nombre[])('PU-24 %s declara los mismos campos', (nombre) => {
-    const { esquema, cuerpo } = COLECCIONES[nombre];
-    const esperados = [...Object.keys(esquema.shape), ...(cuerpo ? [cuerpo] : [])];
-    expect(Object.keys(definiciones[nombre]?.schema ?? {}).sort()).toEqual(esperados.sort());
+  const nombres = Object.keys(ESQUEMAS) as Nombre[];
+
+  it.each(nombres)('PU-24 %s admite los campos de su esquema y ninguno más', async (nombre) => {
+    const { marca } = TIPOS[nombre];
+    const propios = Object.keys(ESQUEMAS[nombre].shape).filter((c) => c !== marca && c !== 'orden');
+    for (const campo of propios) {
+      const entrada = { ...comoEntrada(nombre, {}), datos: { [campo]: '' } };
+      await expect(comprobarForma(base.db as never, entrada), campo).resolves.toBeUndefined();
+    }
+    for (const campo of ['orden', marca ?? 'rol', 'inventado']) {
+      const entrada = { ...comoEntrada(nombre, {}), datos: { [campo]: '' } };
+      await expect(comprobarForma(base.db as never, entrada), campo).rejects.toThrow('no existe');
+    }
   });
 
-  it.each(Object.keys(COLECCIONES) as Nombre[])('PU-24 %s: ambos aceptan la base', async (n) => {
-    expect(COLECCIONES[n].esquema.safeParse(BASE[n]).error).toBeUndefined();
-    expect(await loAceptaElPanel(n, BASE[n])).toBe(true);
+  it.each(nombres)('PU-24 %s: ambos aceptan la base', async (nombre) => {
+    expect(ESQUEMAS[nombre].safeParse(BASE[nombre]).error).toBeUndefined();
+    expect(await loAceptaElPanel(nombre, BASE[nombre])).toBe(true);
   });
 
   it.each(CASOS)('PU-24 %s.%s = %j', async (nombre, campo, valor, valido) => {
     const datos = { ...BASE[nombre], [campo]: valor };
     // Se pasa por JSON para que un valor ausente no quede como clave con undefined.
     const escrito = JSON.parse(JSON.stringify(datos)) as object;
-    expect(COLECCIONES[nombre].esquema.safeParse(escrito).success, 'esquema').toBe(valido);
+    expect(ESQUEMAS[nombre].safeParse(escrito).success, 'esquema').toBe(valido);
     expect(await loAceptaElPanel(nombre, escrito), 'panel').toBe(valido);
   });
 });
