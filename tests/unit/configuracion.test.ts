@@ -79,3 +79,8 @@ describe('direcciones', () => {
     expect(config.build?.format).toBe('file');
   });
 });
+
+it('lo que deja `npm run panel` no se revisa como código propio', () => {
+  expect(readFileSync('eslint.config.mjs', 'utf8')).toContain("'.panel-local/'");
+  expect(readFileSync('.prettierignore', 'utf8')).toContain('.panel-local/');
+});

@@ -20,6 +20,7 @@
     "test:api": "node tests/api/run.mjs",
     "test:visual": "node tests/visual.mjs",
     "secretos": "node scripts/buscar-secretos.mjs",
+    "panel": "node scripts/panel.mjs",
     "verificar": "node scripts/verificar.mjs",
     "auditoria": "npm audit --audit-level=high || echo \"Auditoría informativa: revisar docs/tecnico/seguridad.md\""
   },
