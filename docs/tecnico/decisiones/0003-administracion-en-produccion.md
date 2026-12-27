@@ -1,6 +1,7 @@
 # 0003. Administración en producción
 
-Fecha: 2026-12-24. Estado: Propuesta (nada implementado; depende de conectar Cloudflare).
+Fecha: 2026-12-24. Estado: Reemplazada por la
+[decisión 0005](0005-contenido-en-d1-y-compilacion-al-publicar.md).
 
 ## Contexto
 

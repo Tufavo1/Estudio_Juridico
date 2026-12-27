@@ -36,3 +36,10 @@ el envío de inmediato, revocar la clave en Resend (**API Keys**) o borrar el se
 Siguen pendientes Turnstile, el límite de solicitudes, el dominio verificado y el correo del
 Estudio. Reemplaza el envío simulado de la [decisión 0002](0002-adaptadores-simulados.md) cuando
 hay claves.
+
+## Actualización del 2026-12-25
+
+La [decisión 0007](0007-verificacion-con-turnstile.md) exige Turnstile real para enviar correo. El
+pase simulado ya no autoriza ningún envío real y sin Turnstile el formulario responde 502. El riesgo
+descrito arriba se mantiene solo mientras siga publicada la versión anterior, así que hasta entonces
+Access sigue siendo obligatorio. La clave de idempotencia ya no es aleatoria.

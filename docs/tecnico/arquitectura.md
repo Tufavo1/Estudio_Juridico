@@ -1,42 +1,70 @@
 # Arquitectura
 
-Sitio de páginas estáticas, sin base de datos. Solo el servicio de contacto corre en el servidor.
+Sitio de páginas estáticas con un panel propio. En la visita no se consulta la base: el contenido se
+compila al publicar.
+
+**Estado al 2026-12-25.** El sitio de maqueta está publicado, en una versión anterior. El panel y D1
+están implementados y probados en local, sin publicar. Turnstile está en el código y sin activar. El
+ingreso real con Access no se ha probado.
 
 ![Arquitectura actual y publicación](diagramas/a1-arquitectura.svg)
 
-Hay cuatro diagramas del estado real, editables con draw.io:
-[A1, arquitectura](diagramas/a1-arquitectura.drawio),
-[A2, secuencia del formulario](diagramas/a2-secuencia-formulario.svg),
-[A3, datos, confianza y superficie de ataque](diagramas/a3-datos-y-confianza.svg) y
-[A4, ciclo de trabajo y calidad](diagramas/a4-ciclo-y-calidad.svg). Cada `.svg` tiene su `.drawio`
-al lado. Los once diagramas de `Documentacion/`, que no se versiona, describen el diseño objetivo y
-no el estado actual.
+Diagramas editables con draw.io. Cada `.svg` tiene su `.drawio` al lado. A1 a A7 describen lo que
+existe en el código y marcan lo que falta activar. A8 es la propuesta al publicar y A9 el proceso.
+
+| Diagrama                                      | Qué muestra                        |
+| --------------------------------------------- | ---------------------------------- |
+| [A1](diagramas/a1-arquitectura.svg)           | Arquitectura actual y publicación  |
+| [A2](diagramas/a2-secuencia-formulario.svg)   | Secuencia del formulario           |
+| [A3](diagramas/a3-datos-y-confianza.svg)      | Datos, confianza y superficie      |
+| [A4](diagramas/a4-ciclo-y-calidad.svg)        | Ciclo de trabajo y calidad         |
+| [A5](diagramas/a5-arquitectura-panel.svg)     | Arquitectura del panel             |
+| [A6](diagramas/a6-ingreso-y-permisos.svg)     | Ingreso, roles y permisos          |
+| [A7](diagramas/a7-guardar-y-publicar.svg)     | Guardar y publicar                 |
+| [A8](diagramas/a8-arquitectura-propuesta.svg) | Arquitectura propuesta al publicar |
+| [A9](diagramas/a9-despliegue-y-reversion.svg) | DevSecOps, despliegue y reversión  |
+
+Los once diagramas de `Documentacion/`, que no se versiona, describen el diseño objetivo y no el
+estado actual.
 
 ## Partes
 
-- **Contenido.** Archivos en `src/content`, validados al compilar con los esquemas de
-  `src/lib/contenido`. Lo oculto y los borradores no se publican.
+- **Contenido.** Vivirá en la base D1 una vez publicado el panel. Los archivos de `src/content` son los
+  datos iniciales y la compilación puede usarlos sin base. Las dos vías validan con los mismos
+  esquemas de `src/lib/contenido`. Lo oculto y los borradores no se publican
+  ([decisión 0005](decisiones/0005-contenido-en-d1-y-compilacion-al-publicar.md)).
 - **Páginas.** Astro las genera en `src/pages` con los componentes de `src/components`.
 - **Lógica.** `src/lib` no depende de la interfaz y tiene pruebas unitarias.
-- **Servicio de contacto.** Revisa origen, tipo, tamaño y datos. No guarda nada. En la maqueta la
-  verificación es simulada ([decisión 0002](decisiones/0002-adaptadores-simulados.md)). El envío es
-  real por Resend si el Worker tiene las claves, y simulado si no
-  ([decisión 0004](decisiones/0004-correo-con-resend.md)).
-- **Panel.** Solo en desarrollo ([decisión 0001](decisiones/0001-stack-y-panel.md)).
+- **Entrada del Worker.** `src/worker.ts` resuelve el contacto, las visitas y el panel antes de
+  cargar Astro, para cuidar la CPU del plan gratuito.
+- **Panel.** Servidor en `src/lib/panel` ([API](api-panel.md)), detrás de Cloudflare Access, con
+  roles, historial, papelera, imágenes, publicación, reportes y respaldo
+  ([decisión 0006](decisiones/0006-panel-propio.md)). La pantalla está en `src/panel` y la sirve el mismo Worker.
+- **Métricas.** Sumas por día en D1, solo con permiso, sin IP ni identificadores
+  (`src/lib/metricas`).
+- **Servicio de contacto.** Revisa origen, tipo, tamaño y datos, con un tope de envíos. No guarda la
+  consulta. El envío es real por Resend si el Worker tiene las claves
+  ([decisión 0004](decisiones/0004-correo-con-resend.md)) y en ese caso exige Turnstile
+  ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Sin claves, en local y en las
+  pruebas, la verificación y el envío son simulados
+  ([decisión 0002](decisiones/0002-adaptadores-simulados.md)). La versión publicada hoy todavía usa
+  la verificación simulada.
 - **Seguridad.** Política de contenido generada por Astro y encabezados en `public/_headers` para
-  los archivos, y en el propio servicio para sus respuestas. Sin cookies ni solicitudes a terceros
-  al cargar. El mapa y los videos se cargan al hacer clic. El único almacenamiento del navegador es
-  la clave de preferencias del panel de accesibilidad, que solo se escribe si la persona cambia algo.
+  los archivos, y en el propio servicio para sus respuestas. Sin cookies para las visitas ni
+  solicitudes a terceros al cargar. El mapa y los videos se cargan al hacer clic
+  ([seguridad](seguridad.md)).
 - **Errores.** El sitio genera las páginas 404 y 500 (`PaginaError`). Las respuestas 403, 429, 502,
   503 y 504 las produce la infraestructura (Cloudflare o el servicio) y no tienen página propia; ver
   [seguridad](seguridad.md#respuestas-que-genera-la-infraestructura).
 
 ## Versiones principales
 
-Astro 7, TypeScript 6 estricto, Tailwind 4, Keystatic 0.6 y el adaptador de Cloudflare 15. Las
+Astro 7, TypeScript 6 estricto, Tailwind 4 y el adaptador de Cloudflare 15. Las
 versiones exactas están en `package.json` y `package-lock.json`.
 
 ## Crecimiento
 
-Si hace falta, se pueden agregar R2 para archivos, D1 para reservas o un portal como proyecto
-aparte. Nada de eso está construido.
+El plan gratuito cubre 100.000 solicitudes al día en el Worker y 500 MB por base. Si se supera, el
+plan de pago de Workers amplía los límites sin rehacer el sitio. R2 para archivos o un portal
+aparte no están construidos. Las imágenes caben en D1 ([12.15](ciclos/ciclo-12.md)). R2 se
+reconsideraría si la base llega al 60 % o aparecen errores 1102, y requiere autorización.

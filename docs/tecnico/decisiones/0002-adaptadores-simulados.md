@@ -5,6 +5,9 @@ Fecha: 2026-12-23. Estado: Aceptada (líder técnico, 2026-12-23).
 Nota (2026-12-24): con claves configuradas el envío es real; ver la
 [decisión 0004](0004-correo-con-resend.md). La verificación sigue simulada.
 
+Nota (2026-12-25): la verificación real está en el código, pendiente de activar; ver la
+[decisión 0007](0007-verificacion-con-turnstile.md).
+
 Condición: toda ruta de servidor nueva debe revisar el origen, porque el control de Astro está apagado.
 
 ## Contexto
@@ -38,5 +41,5 @@ La maqueta necesita el formulario completo sin enviar ni guardar nada, y sin car
 ## Consecuencias
 
 - El Worker ya no es solo de archivos: tiene código y se ejecuta primero en `/api/*`.
-- El 502 se prueba con pruebas unitarias y simulando la red en el navegador, no con Newman, para
+- El 502 se prueba con pruebas unitarias y simulando la red en el navegador, no con las colecciones de la API, para
   no dejar en el sitio una forma de provocarlo.
