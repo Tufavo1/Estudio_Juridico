@@ -13,7 +13,13 @@ export type Evento = {
   duracionMs: number;
   estado: number;
   resultado:
-    'enviado' | 'descartado' | 'invalido' | 'rechazado' | 'sin_verificar' | 'envio_fallido';
+    | 'enviado'
+    | 'descartado'
+    | 'invalido'
+    | 'rechazado'
+    | 'sin_verificar'
+    | 'sin_cupo'
+    | 'envio_fallido';
 };
 
 /**
@@ -26,6 +32,10 @@ export type Dependencias = {
   verificarTurnstile: ((pase: string, senal: AbortSignal) => Promise<boolean>) | null;
   enviarCorreo: ((consulta: Consulta, senal: AbortSignal) => Promise<void>) | null;
   registrar: (evento: Evento) => void;
+  // Devuelve falso si se agotó el tope de envíos. Sin indicar, no hay tope.
+  tomarCupo?: (() => Promise<boolean>) | undefined;
+  // Avisa que una consulta se aceptó, para contarla.
+  alEnviar?: ((consulta: Consulta) => Promise<void>) | undefined;
   limiteMs?: number;
   // Se informa en la respuesta para que el formulario no diga que llegó algo que no salió.
   simulado?: boolean;
@@ -162,11 +172,21 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
     return salida('sin_verificar', 403, error('No pudimos verificar tu envío. Intenta de nuevo.'));
   }
 
+  // Se cuenta recién aquí: solo lo válido y verificado gasta cupo. Si la base falla no se frena.
+  if (deps.tomarCupo && !(await deps.tomarCupo().catch(() => true))) {
+    return salida('sin_cupo', 429, {
+      ...error('Ya recibimos muchas consultas por este formulario. Escríbenos por WhatsApp.'),
+      ...(deps.enlaceWhatsapp && { whatsapp: deps.enlaceWhatsapp }),
+    });
+  }
+
   try {
     await conLimite((s) => enviarCorreo(validacion.consulta, s), limite);
   } catch {
     return envioFallido();
   }
+  // Si no se puede contar, la consulta ya salió igual.
+  await deps.alEnviar?.(validacion.consulta).catch(() => {});
   return salida('enviado', 200, exito);
 }
 

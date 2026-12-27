@@ -48,6 +48,8 @@ const OCULTOS = [
 ];
 
 const PAGINAS_DE_ERROR = ['404.html', '500.html'];
+// Las que no se indexan nunca, fuera también del mapa del sitio: los errores y la entrada al panel.
+const SIN_INDICE = [...PAGINAS_DE_ERROR, 'ingresar.html'];
 // Ayudantes para extraer datos del HTML.
 const uno = (html, patron) => {
   const hallados = [...html.matchAll(patron)];
@@ -152,8 +154,8 @@ describe('Salida compilada', () => {
 
   it('cada página declara canónica, Open Graph y los datos del estudio', () => {
     for (const { archivo, html } of paginas) {
-      // Las páginas de error no declaran canónica: no deben indexarse como una página más.
-      if (PAGINAS_DE_ERROR.includes(archivo)) {
+      // Estas no declaran canónica: no deben indexarse como una página más.
+      if (SIN_INDICE.includes(archivo)) {
         assert.doesNotMatch(html, /rel="canonical"/, archivo);
         assert.ok(uno(html, /<meta property="og:url" content="([^"]*)"/g), archivo);
       } else {
@@ -208,7 +210,7 @@ describe('Salida compilada', () => {
     const anio = new Date().getFullYear();
     for (const { archivo, html } of paginas) {
       const pie = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
-      // Los dos rótulos salen del mismo ajuste; RF-26 exige el de Domicilio.
+      // Los dos rótulos salen del mismo ajuste. RF-26 exige el de Domicilio.
       const rotulos = [...pie.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map(([, v]) => v.trim());
       assert.deepEqual(
         rotulos,
@@ -237,7 +239,8 @@ describe('Salida compilada', () => {
     }
     for (const ruta of enlaces) {
       const respuesta = await fetch(URL_BASE + ruta);
-      assert.equal(respuesta.status, 200, ruta);
+      // El panel lo atiende el Worker y sin acceso responde como si no existiera.
+      assert.equal(respuesta.status, ruta === '/admin' ? 404 : 200, ruta);
     }
   });
 

@@ -18,6 +18,8 @@ export type Servicio = {
   limiteMs?: number;
   leerOpciones: () => Promise<Opciones>;
   registrar: Dependencias['registrar'];
+  tomarCupo?: Dependencias['tomarCupo'];
+  alEnviar?: Dependencias['alEnviar'];
 };
 
 /** Con las dos claves envía de verdad. Con una sola es una mala configuración y no se envía. */
@@ -50,6 +52,8 @@ export async function atenderContacto(solicitud: Request, servicio: Servicio): P
     verificarTurnstile: adaptadores?.verificarTurnstile ?? null,
     ...(opciones ? envio : { enviarCorreo: null }),
     registrar: servicio.registrar,
+    tomarCupo: servicio.tomarCupo,
+    alEnviar: servicio.alEnviar,
     ...(servicio.limiteMs !== undefined && { limiteMs: servicio.limiteMs }),
   });
 }

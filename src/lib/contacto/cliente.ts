@@ -12,11 +12,12 @@ export type Envio =
         | 'inesperado'
         | 'demasiado_larga'
         | 'tipo_no_admitido'
-        | 'limite'
         | 'no_disponible';
     }
   | { estado: 'validacion'; errores: Errores }
-  | { estado: 'rechazado' | 'fallo'; mensaje: string | undefined };
+  | { estado: 'rechazado' | 'fallo'; mensaje: string | undefined }
+  // El mensaje solo viene cuando el límite lo puso el propio servicio.
+  | { estado: 'limite'; mensaje?: string };
 
 // Forma esperada del JSON que devuelve el servicio.
 type Cuerpo = { ok?: unknown; simulado?: unknown; errores?: Errores };
@@ -51,7 +52,10 @@ export async function enviarConsulta(
   const { status } = respuesta;
   if (status === 413) return { estado: 'demasiado_larga' };
   if (status === 415) return { estado: 'tipo_no_admitido' };
-  if (status === 429) return { estado: 'limite' };
+  if (status === 429) {
+    const mensaje = cuerpo?.errores?.['general'];
+    return { estado: 'limite', ...(mensaje && { mensaje }) };
+  }
   if (cuerpo === null) return { estado: 'no_disponible' };
 
   if (status === 200 && cuerpo.ok === true) {

@@ -55,7 +55,7 @@ describe('envío con Resend', () => {
       Authorization: `Bearer ${CLAVE}`,
       'Content-Type': 'application/json',
       'User-Agent': 'maqueta-estudio/1.0',
-      'Idempotency-Key': expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f-]{27}$/),
+      'Idempotency-Key': expect.stringMatching(/^contacto-[0-9a-f]{64}$/),
     });
     expect(cuerpo).toEqual({
       from: 'Formulario del sitio <onboarding@resend.dev>',
@@ -84,14 +84,29 @@ describe('envío con Resend', () => {
     expect(cuerpo['text']).toContain('Correo: No indicado');
   });
 
+  const clavesDe = (pedir: ReturnType<typeof red>) =>
+    pedir.mock.calls.map(([, o]) => (o!.headers as Record<string, string>)['Idempotency-Key']);
+
   it('cada envío lleva su propia clave de idempotencia', async () => {
     const pedir = red();
     await enviar(pedir);
+    await enviar(pedir, { ...consulta, mensaje: 'Otra consulta de prueba.' });
+    expect(new Set(clavesDe(pedir)).size).toBe(2);
+  });
+
+  it('el mismo envío reintentado repite la clave, sin llevar datos, y cambia tras una hora', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2030-01-01T10:05:00Z') });
+    const pedir = red();
     await enviar(pedir);
-    const claves = pedir.mock.calls.map(
-      ([, o]) => (o!.headers as Record<string, string>)['Idempotency-Key'],
-    );
-    expect(new Set(claves).size).toBe(2);
+    vi.setSystemTime(new Date('2030-01-01T10:55:00Z'));
+    await enviar(pedir);
+    vi.setSystemTime(new Date('2030-01-01T11:05:00Z'));
+    await enviar(pedir);
+    const [primera, reintento, despues] = clavesDe(pedir);
+    expect(reintento).toBe(primera);
+    expect(despues).not.toBe(primera);
+    expect(primera).not.toMatch(/persona|familia|912345678/i);
+    vi.useRealTimers();
   });
 
   it.each([403, 429, 500])('un %i lanza un error sin datos', async (estado) => {

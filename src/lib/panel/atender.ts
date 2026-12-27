@@ -2,6 +2,7 @@
 // los cambios, el origen. Lo que no está en la tabla de rutas no existe.
 
 import type { Coleccion } from '../d1/colecciones';
+import { SIN_MEDIR } from '../metricas/visita';
 import type { EntornoAcceso } from './acceso';
 import type { Base } from './base';
 import * as contenido from './contenido';
@@ -10,6 +11,7 @@ import * as imagenes from './imagenes';
 import { puede, PERMISOS, RESERVADAS, type Permiso } from './permisos';
 import type { EntornoPolitica } from './politica';
 import * as publicacion from './publicacion';
+import * as reportes from './reportes';
 import * as respaldo from './respaldo';
 import * as usuarios from './usuarios';
 
@@ -50,6 +52,8 @@ type Ruta = {
 // Tamaño máximo de una solicitud JSON. Restaurar una imagen la trae codificada.
 const LIMITE_JSON = 220 * 1024;
 const LIMITE_IMAGEN = 1_100_000;
+// Marca el navegador de quien usa el panel, para no contar sus visitas al sitio.
+const COOKIE_SIN_MEDIR = `${SIN_MEDIR}; Path=/api/visita; Max-Age=34560000; HttpOnly; Secure; SameSite=Strict`;
 
 const COLECCION = '(areas|equipo|articulos|testimonios|portada|ajustes)';
 const SLUG = '([\\w-]{1,90})';
@@ -169,6 +173,13 @@ export const RUTAS: Ruta[] = [
   ruta('GET', '/api/admin/actividad', 'administrar', (c) =>
     usuarios.listarActividad(c.bd, c.url.searchParams.get('antes')),
   ),
+  ruta('GET', '/api/admin/resumen', 'ver', (c) => reportes.resumen(c.bd, c.env, c.url, c.usuario)),
+  ruta('GET', '/api/admin/reportes', 'ver', (c) =>
+    reportes.reportes(c.bd, c.url.searchParams, c.usuario),
+  ),
+  ruta('GET', '/api/admin/reportes/csv', 'ver', (c) =>
+    reportes.descargarCsv(c.bd, c.url.searchParams),
+  ),
   ruta('GET', '/api/admin/respaldo', 'administrar', (c) => respaldo.indice(c.bd)),
   ruta('GET', `/api/admin/respaldo/entrada/${COLECCION}/${SLUG}`, 'administrar', (c) =>
     respaldo.copiarEntrada(c.bd, ...de(c)),
@@ -241,6 +252,9 @@ async function resolver(
     tipo === 'application/json' ? await leerJson(solicitud, elegida.limite ?? LIMITE_JSON) : {};
   const p = elegida.patron.exec(direccion)!.slice(1);
   const respuesta = await elegida.accion({ ...c, usuario, p, cuerpo, tipo });
+  if (direccion === '/admin' || direccion === '/api/admin/sesion') {
+    respuesta.headers.append('Set-Cookie', COOKIE_SIN_MEDIR);
+  }
   return respuesta;
 }
 
