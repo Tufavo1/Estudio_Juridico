@@ -3,7 +3,7 @@
 
 export const CLAVE = 'consentimiento-cookies';
 // Se sube cuando cambian las categorías o lo que hace cada una, para volver a preguntar.
-export const VERSION = 1;
+export const VERSION = 2;
 const MESES = 6;
 
 /** Lo que se puede permitir además de lo necesario, que siempre funciona. */
@@ -50,8 +50,5 @@ export function eleccionGuardada(): Categorias | null {
   }
 }
 
-/**
- * Si la persona permite medir el uso del sitio. Hoy no hay medición: quien la agregue debe
- * preguntar aquí antes de contar nada.
- */
+/** Si la persona permite contar su visita. La medición pregunta aquí antes de enviar nada. */
 export const permiteAnalisis = (): boolean => eleccionGuardada()?.analisis === true;

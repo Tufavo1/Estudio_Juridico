@@ -106,7 +106,7 @@ for (const navegador of NAVEGADORES) {
         await (await boton(eleccion)).click();
         assert.equal(await visible(), false);
         const { version, categorias: guardadas, fecha } = await guardado();
-        assert.deepEqual([version, guardadas], [1, categorias]);
+        assert.deepEqual([version, guardadas], [2, categorias]);
         assert.ok(Math.abs(Date.now() - Date.parse(fecha)) < 60_000);
         for (const ruta of [CON_VIDEO, '/contacto']) {
           await ir(ruta);
@@ -151,7 +151,7 @@ for (const navegador of NAVEGADORES) {
       const antiguo = new Date(Date.now() - 200 * 86_400_000).toISOString();
       const permiso = { analisis: true, externo: true };
       for (const valor of [
-        JSON.stringify({ version: 1, categorias: permiso, fecha: antiguo }),
+        JSON.stringify({ version: 2, categorias: permiso, fecha: antiguo }),
         JSON.stringify({ version: 0, categorias: permiso, fecha: new Date().toISOString() }),
         '{roto',
         'null',

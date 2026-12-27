@@ -80,7 +80,6 @@ const apartados = [
           Los registros técnicos del formulario anotan solo un identificador, el resultado y la
           duración. Base legal y plazo de conservación de las consultas: [Por definir].
         </p>
-        <p>De cada consulta enviada se cuenta solo que llegó y su materia, sin su contenido.</p>
 
         <h2 id="whatsapp">WhatsApp</h2>
         <p>
@@ -99,9 +98,10 @@ const apartados = [
           <ul>
             <li>Necesarias: lo que hace funcionar el sitio. Siempre activas.</li>
             <li>
-              Rendimiento y análisis: permiso para contar visitas y medir tiempos de carga. Hoy no
-              hay ninguna medición activa en este sitio; tu elección queda guardada para cuando la
-              haya.
+              Rendimiento y análisis: con tu permiso el sitio cuenta páginas vistas, visitantes,
+              clics en WhatsApp, el dominio desde el que llegas y el tipo de dispositivo. Son sumas
+              por día, sin tu IP ni identificadores, y se borran a los 13 meses. Sin permiso no se
+              cuenta.
             </li>
             <li>
               Contenido externo: mapa de Google y videos de YouTube (en modo de privacidad ampliada)
@@ -110,12 +110,14 @@ const apartados = [
             </li>
           </ul>
           <p>
-            El sitio no instala cookies propias ni usa herramientas de marketing. En el
-            almacenamiento local del navegador guarda dos cosas, que no viajan al sitio ni contienen
-            datos personales: tu elección sobre este aviso, con su fecha, bajo la clave
-            consentimiento-cookies, que se vuelve a preguntar a los seis meses. Y, si cambias una
+            El sitio no instala cookies a las visitas ni usa herramientas de marketing. En el
+            almacenamiento local del navegador guarda datos que no viajan al sitio ni te
+            identifican: tu elección sobre este aviso, con su fecha, bajo la clave
+            consentimiento-cookies, que se vuelve a preguntar a los seis meses. Si permites la
+            medición, la fecha de tu última visita bajo la clave visita-dia. Y, si cambias una
             preferencia en el menú de accesibilidad, esa preferencia bajo la clave
-            preferencias-accesibilidad, que se borra con el botón Volver a lo normal.
+            preferencias-accesibilidad, que se borra con el botón Volver a lo normal. Quien usa el
+            panel del Estudio recibe además una cookie para que sus visitas no se cuenten.
           </p>
           <ul>
             {SITIO.maqueta && (

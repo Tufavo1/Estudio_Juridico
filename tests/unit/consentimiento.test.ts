@@ -88,3 +88,7 @@ describe('permiso de análisis', () => {
     expect(permiteAnalisis()).toBe(false);
   });
 });
+
+it('la versión subió al activarse la medición, para volver a preguntar', () => {
+  expect(VERSION).toBe(2);
+});
