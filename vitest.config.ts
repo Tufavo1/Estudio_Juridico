@@ -1,8 +1,10 @@
 // Pruebas unitarias con Vitest y cobertura mínima de src/lib.
 
 import { defineConfig } from 'vitest/config';
+import { pantallaPanel } from './src/panel/compilar.mjs';
 
 export default defineConfig({
+  plugins: [pantallaPanel()],
   test: {
     include: ['tests/unit/**/*.test.ts'],
     coverage: {

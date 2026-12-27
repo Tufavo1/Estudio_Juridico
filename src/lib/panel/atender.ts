@@ -8,6 +8,7 @@ import type { Base } from './base';
 import * as contenido from './contenido';
 import { leerJson, Rechazo, responder, type Cuerpo } from './http';
 import * as imagenes from './imagenes';
+import { ARCHIVOS, DE_ACCESO, sinAcceso } from './pantalla';
 import { puede, PERMISOS, RESERVADAS, type Permiso } from './permisos';
 import type { EntornoPolitica } from './politica';
 import * as publicacion from './publicacion';
@@ -84,7 +85,12 @@ type ConCuerpo = (
 const sobreEntrada = (accion: ConCuerpo) => (c: Contexto) =>
   accion(c.bd, c.usuario, ...de(c), c.cuerpo);
 
+const PANTALLA = Object.keys(ARCHIVOS).map((direccion) =>
+  ruta('GET', direccion.replace(/\./g, '\\.'), 'ver', () => ARCHIVOS[direccion]!()),
+);
+
 export const RUTAS: Ruta[] = [
+  ...PANTALLA,
   ruta('GET', '/api/admin/sesion', 'ver', ({ usuario }) =>
     responder(200, {
       usuario,
@@ -232,10 +238,15 @@ async function resolver(
 ): Promise<Response> {
   const { solicitud, url, env, bd } = c;
   const direccion = url.pathname;
+  if (solicitud.method === 'GET' && Object.hasOwn(DE_ACCESO, direccion)) {
+    return DE_ACCESO[direccion]!();
+  }
   const usuario = await usuarios.ingresar(bd, correo, env.ADMIN_INICIAL);
   if (!usuario) {
     // La marca distingue esta negativa de la de un rol sin permiso.
-    return responder(403, { mensaje: SIN_ACCESO, sinAcceso: true });
+    return /^\/api/i.test(direccion)
+      ? responder(403, { mensaje: SIN_ACCESO, sinAcceso: true })
+      : sinAcceso(SIN_ACCESO, url.origin);
   }
   const candidatas = RUTAS.filter((r) => r.patron.test(direccion));
   if (candidatas.length === 0) return responder(404, { mensaje: 'No existe.' });
