@@ -9,7 +9,7 @@ interface Props {
 ---
 
 {/* Usa details y summary, que abren y cierran sin JavaScript. */}
-<div class="border-borde border-b">
+<div class="preguntas-lista border-borde border-b">
   {Astro.props.preguntas.map(({ pregunta, respuesta }) => (
     <details class="border-borde group border-t">
       <summary class="min-h-toque flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium">

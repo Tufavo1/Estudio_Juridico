@@ -20,8 +20,8 @@ const descripcion = materias
 
 {/* Un bloque por área, o un aviso mientras no haya ninguna publicada. */}
 <Base titulo="Áreas de práctica" descripcion={descripcion} ruta="/areas">
-  <EncabezadoPagina titulo="Áreas" bajada={bajada} />
-  <div class="pagina pt-8">
+  <EncabezadoPagina amplio titulo="Áreas" bajada={bajada} />
+  <div class="pagina institucional pt-8">
     {areas.length === 0 && (
       <Aviso titulo="Áreas por definir">Todavía no hay áreas publicadas.</Aviso>
     )}
@@ -38,5 +38,5 @@ const descripcion = materias
       ))}
     </div>
   </div>
-  <LlamadoAccion titulo="¿No sabes en qué área está tu consulta?" />
+  <LlamadoAccion amplio titulo="¿No sabes en qué área está tu consulta?" />
 </Base>

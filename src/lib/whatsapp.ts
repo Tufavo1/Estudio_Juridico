@@ -2,12 +2,8 @@
 
 import QRCode from 'qrcode';
 
-/** Celular chileno en formato +569XXXXXXXX, o null si no lo es. */
-export function normalizarTelefono(telefono: string): string | null {
-  const limpio = telefono.replace(/[\s().-]/g, '');
-  const numero = /^(?:\+?56)?(9\d{8})$/.exec(limpio)?.[1];
-  return numero ? `+56${numero}` : null;
-}
+import { normalizarTelefono } from './contacto/telefono';
+export { normalizarTelefono };
 
 /** Enlace wa.me con el mensaje inicial codificado en la dirección. */
 export function enlaceWhatsapp(numero: string, mensaje: string): string | null {

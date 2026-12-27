@@ -45,7 +45,7 @@ const { id, nombre, cargo, areas, tituloProfesional, bioBreve, foto } = Astro.pr
     </a>
   </h3>
   <p>{[cargo, areas].filter(Boolean).join('. ')}</p>
-  <p class="text-texto-suave">{tituloProfesional}</p>
+  <p class="persona-titulo text-texto-suave">{tituloProfesional}</p>
   {/* La reseña y el enlace se ven cuando hay una o dos personas. */}
   <div class="persona-mas">
     <p class="persona-resena mt-3">{bioBreve}</p>

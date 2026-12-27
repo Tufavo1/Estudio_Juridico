@@ -83,7 +83,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
         />
       </picture>
     )}
-    <div class="portada-texto pagina pt-5 pb-8 @lg:py-10">
+    <div class="portada-texto pagina institucional pt-5 pb-8 @lg:py-10">
       <div class="max-w-portada">
         <h1>{portada.titulo}</h1>
         <p class="text-bajada mt-3 @lg:mt-5">{portada.bajada}</p>
@@ -105,7 +105,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {principal && (
     <section id="areas" class="py-seccion">
       {/* Sin animación: asoma en la primera pantalla y se leería translúcida. */}
-      <div class="pagina">
+      <div class="pagina institucional">
         <div class="flex flex-wrap items-baseline justify-between gap-x-8">
           <h2>En qué podemos ayudarte</h2>
           <Boton href="/areas" variante="enlace">
@@ -124,7 +124,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                       formats={formatos}
                       fallbackFormat="webp"
                       widths={[480, 800, 1200]}
-                      sizes="(min-width: 64rem) 36rem, 100vw"
+                      sizes="(min-width: 64rem) 44vw, 100vw"
                     />
                   </div>
                 )}
@@ -154,7 +154,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                           formats={formatos}
                           fallbackFormat="webp"
                           widths={[240, 480, 800]}
-                          sizes="(min-width: 64rem) 17rem, (min-width: 40rem) 40vw, 6rem"
+                          sizes="(min-width: 64rem) 21vw, (min-width: 40rem) 40vw, 6rem"
                         />
                       </div>
                     )}
@@ -216,8 +216,8 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   <section id="como" class="bg-superficie-suave py-seccion">
     <div
       class:list={[
-        'aparece pagina grid grid-cols-1 gap-6 @lg:gap-12',
-        portada.imagenNosotros ? '@lg:grid-cols-2' : '@lg:max-w-titulo',
+        'como-rejilla aparece pagina institucional grid grid-cols-1 gap-6 @lg:gap-12',
+        portada.imagenNosotros && 'con-foto @lg:grid-cols-2',
       ]}
     >
       {portada.imagenNosotros && (
@@ -228,21 +228,23 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
             formats={formatos}
             fallbackFormat="webp"
             widths={[480, 800, 1200]}
-            sizes="(min-width: 64rem) 38rem, 100vw"
+            sizes="(min-width: 96rem) 33vw, (min-width: 64rem) 50vw, 100vw"
           />
         </div>
       )}
-      <div>
-        <h2 class="-mt-1.5">Quiénes somos y cómo trabajamos</h2>
-        {portada.nosotros && <p class="max-w-texto mt-4">{portada.nosotros}</p>}
-        {portada.valores.length > 0 && (
-          <ul class="text-accion mt-3 flex flex-wrap gap-x-8 gap-y-1 font-semibold">
-            {portada.valores.map((valor) => (
-              <li>{valor}</li>
-            ))}
-          </ul>
-        )}
-        <ol class="mt-5">
+      <div class="nosotros-texto">
+        <div>
+          <h2 class="-mt-1.5">Quiénes somos y cómo trabajamos</h2>
+          {portada.nosotros && <p class="max-w-texto mt-4">{portada.nosotros}</p>}
+          {portada.valores.length > 0 && (
+            <ul class="text-accion mt-3 flex flex-wrap gap-x-8 gap-y-1 font-semibold">
+              {portada.valores.map((valor) => (
+                <li>{valor}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <ol class="pasos mt-5">
           {portada.pasos.map(({ titulo, texto }) => (
             <li class="border-borde border-t py-3">
               <h3>{titulo}</h3> <p class="text-texto-suave mt-1">{texto}</p>
@@ -256,7 +258,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Equipo: retratos del mismo tamaño. En el teléfono, en filas. */}
   {equipo.length > 0 && (
     <section id="equipo" class="py-seccion">
-      <div class="aparece pagina">
+      <div class="aparece pagina institucional">
         <div class="flex flex-wrap items-baseline justify-between gap-x-8">
           <h2>Quién te atiende</h2>
           <Boton href="/equipo" variante="enlace">
@@ -273,14 +275,14 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Artículos: el más reciente con foto y dos en lista. */}
   {destacado && (
     <section id="articulos" class="bg-superficie-arena py-seccion">
-      <div class="aparece pagina">
+      <div class="aparece pagina institucional">
         <div class="flex flex-wrap items-baseline justify-between gap-x-8">
           <h2>Para informarte</h2>
           <Boton href="/articulos" variante="enlace">
             Ver todos los artículos
           </Boton>
         </div>
-        <div class="mt-6 grid grid-cols-1 gap-8 @lg:grid-cols-2">
+        <div class="articulos-portada mt-6 grid grid-cols-1 gap-8 @lg:grid-cols-2">
           <article class="tarjeta-foto">
             {destacado.data.imagen && (
               <div class="foto-marco aspect-2/1 @sm:aspect-3/2">
@@ -290,7 +292,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                   formats={formatos}
                   fallbackFormat="webp"
                   widths={[480, 800, 1200]}
-                  sizes="(min-width: 64rem) 34rem, 100vw"
+                  sizes="(min-width: 80rem) 33vw, (min-width: 64rem) 50vw, 100vw"
                 />
               </div>
             )}
@@ -308,7 +310,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
               </time>
             </p>
           </article>
-          <div class="min-w-0">
+          <div class="articulos-otros min-w-0">
             {otros.map(({ id, data, area, autor }) => (
               <article class="tarjeta-foto border-borde border-t py-5">
                 <h3>
@@ -316,10 +318,12 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                     {data.titulo}
                   </a>
                 </h3>
-                <p class="mt-2">{data.resumen}</p>
+                <p class="resumen mt-2">{data.resumen}</p>
                 <p class="text-texto-suave mt-2">
-                  {[area?.titulo, autor?.nombre].filter(Boolean).join(' · ')}
-                  {' · '}
+                  <span class="meta-extra">
+                    {[area?.titulo, autor?.nombre].filter(Boolean).join(' · ')}
+                    {' · '}
+                  </span>
                   <time datetime={isoFecha(data.fecha!)}>{formatearFecha(data.fecha!)}</time>
                 </p>
               </article>
@@ -331,7 +335,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                     {entrevista.titulo}
                   </a>
                 </h3>
-                <p class="mt-2">{entrevista.texto}</p>
+                <p class="resumen mt-2">{entrevista.texto}</p>
                 <p class="text-texto-suave mt-2">Entrevista</p>
               </article>
             )}
@@ -344,7 +348,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Preguntas frecuentes, solo si el panel las tiene. */}
   {portada.preguntas.length > 0 && (
     <section id="preguntas" class="py-seccion">
-      <div class="aparece pagina grid grid-cols-1 gap-6 @lg:grid-cols-3">
+      <div class="aparece pagina institucional grid grid-cols-1 gap-6 @lg:grid-cols-3">
         <h2>Preguntas frecuentes</h2>
         <div class="@lg:col-span-2">
           <Preguntas preguntas={portada.preguntas} />
@@ -356,9 +360,10 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Un testimonio del panel. Su texto dice que es de ejemplo. */}
   {testimonio && (
     <section id="testimonios" class="pb-seccion">
-      <div class="aparece pagina">
+      {/* Comparte la rejilla de las preguntas para empezar en la misma columna. */}
+      <div class="aparece pagina institucional grid grid-cols-1 gap-6 @lg:grid-cols-3">
         <h2>Testimonio</h2>
-        <figure class="max-w-titulo mt-4">
+        <figure class="max-w-titulo @lg:col-span-2">
           <blockquote class="text-titulo-3 font-serif">
             <p>{testimonio.data.texto}</p>
           </blockquote>
@@ -371,5 +376,5 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   )}
 
   {/* Consulta: formulario, qué pasa después de enviar y datos. */}
-  <Consulta />
+  <Consulta portada />
 </Base>

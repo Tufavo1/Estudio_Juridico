@@ -114,7 +114,7 @@ for (const navegador of NAVEGADORES) {
           await pulsar(await el('#formulario-contacto button[type="submit"]'));
           const caja = await el('#resultado-formulario');
           await driver.wait(until.elementTextMatches(caja, /Revisa/), 8000);
-          assert.equal(await js('return document.activeElement.id'), 'campo-nombre');
+          assert.equal(await js('return document.activeElement.id'), 'campo-tipo');
           await el('#campo-nombre').sendKeys('Persona de prueba');
           await el('#campo-correo').sendKeys('persona@example.com');
           await pulsar(await el('#campo-tipo option[value="familia"]'));

@@ -23,13 +23,13 @@ const whatsapp = await obtenerWhatsapp();
 const tipos = [
   { valor: '', texto: 'Elige una opción' },
   ...areas.map((area) => ({ valor: area.id, texto: area.data.titulo })),
-  { valor: 'otra', texto: 'Otra consulta' },
+  { valor: 'otra', texto: 'Otra consulta o no estoy seguro' },
 ];
 ---
 
 {/* Sin JavaScript no hay envío, así que se muestra este aviso con la alternativa de WhatsApp. */}
 <section id="formulario">
-  <Titulo>Escríbenos una consulta</Titulo>
+  <Titulo>¿En qué podemos ayudarte?</Titulo>
 
   <div id="sin-formulario" class="mt-6">
     <Aviso titulo="El formulario necesita JavaScript">
@@ -45,7 +45,7 @@ const tipos = [
   {/* Los textos de resultado viajan en atributos data-* para que el script los lea. */}
   <form
     id="formulario-contacto"
-    class="bg-superficie-suave border-borde rounded-panel mt-6 grid gap-8 border px-0 py-3 @xs:p-4 @sm:p-6 @md:p-10"
+    class="bg-superficie-suave border-borde rounded-panel mt-6 grid gap-4 border px-2 py-3 @xs:p-4 @sm:p-6"
     method="post"
     novalidate
     data-limite="15000"
@@ -54,36 +54,10 @@ const tipos = [
     data-turnstile={CLAVE_SITIO || undefined}
     data-pase={CLAVE_SITIO ? undefined : SITIO.maqueta ? PASE_SIMULADO : ''}
   >
-    {/* Juntos, para que en el teléfono el primer campo siga a la vista. */}
-    {/* Indicaciones y nombre. */}
-    <div class="grid gap-3">
-      <p id="formulario-indicaciones" class="text-menor">
-        Completa todos los campos. Para responderte basta con un correo o un teléfono.
-      </p>
-      <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
-    </div>
-
-    {/* Correo y teléfono van agrupados porque basta con uno de los dos. */}
-    <fieldset class="grid gap-4" aria-describedby="formulario-indicaciones">
-      <legend class="font-medium">Cómo responderte: correo o teléfono</legend>
-      <Campo
-        nombre="correo"
-        etiqueta="Correo"
-        tipo="email"
-        modoEntrada="email"
-        autocompletar="email"
-      />
-      <Campo
-        nombre="telefono"
-        etiqueta="Teléfono"
-        tipo="tel"
-        modoEntrada="tel"
-        autocompletar="tel"
-        ayuda="Celular chileno, por ejemplo 9 1234 5678."
-      />
-      <p id="campo-contacto-error" class="error-campo text-menor text-error" hidden></p>
-    </fieldset>
-
+    {/* El área puede llegar elegida desde la página del servicio. */}
+    <p id="formulario-indicaciones" class="text-menor">
+      Completa todos los campos. Para responderte basta con un correo o un teléfono.
+    </p>
     <Campo
       nombre="tipo"
       valor={tipo}
@@ -92,6 +66,64 @@ const tipos = [
       opciones={tipos}
       requerido
     />
+
+    <Campo nombre="nombre" etiqueta="Nombre" autocompletar="name" requerido />
+
+    {/* El medio inactivo conserva el borrador solo en esta página. */}
+    <fieldset class="min-w-0" aria-describedby="formulario-indicaciones">
+      <legend class="font-medium">Cómo responderte: correo o teléfono</legend>
+      <div class="flex flex-wrap gap-x-4">
+        {['correo', 'telefono'].map((medio) => (
+          <label class="min-h-toque flex items-center gap-2 cursor-pointer">
+            <input
+              type="radio"
+              class="accent-accion size-6"
+              name="medio"
+              id={`medio-${medio}`}
+              value={medio}
+              checked={medio === 'correo'}
+            />
+            {medio === 'correo' ? 'Correo' : 'Teléfono'}
+          </label>
+        ))}
+      </div>
+      <div id="grupo-correo">
+        <Campo
+          nombre="correo"
+          etiqueta="Correo electrónico"
+          tipo="email"
+          modoEntrada="email"
+          autocompletar="email"
+          requerido
+        />
+      </div>
+      <div id="grupo-telefono" hidden>
+        <Campo
+          nombre="telefono"
+          etiqueta="Celular chileno"
+          tipo="tel"
+          modoEntrada="tel"
+          autocompletar="tel"
+          ayuda="Ejemplo ficticio: 9 1234 5678."
+          requerido
+        />
+      </div>
+      <p id="campo-contacto-error" class="error-campo text-menor text-error" hidden></p>
+    </fieldset>
+
+    {/* Avisos legales y, en la maqueta, a quién llega la consulta. */}
+    <div class="text-menor border-borde-control border-l-4 pl-2 @xs:pl-4">
+      <p>
+        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
+        de tu caso.
+      </p>
+      {SITIO.maqueta && (
+        <p class="mt-2 font-medium">
+          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
+          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
+        </p>
+      )}
+    </div>
 
     <div>
       <Campo
@@ -133,20 +165,6 @@ const tipos = [
     <div class="sr-only" aria-hidden="true">
       <label for="campo-sitio-web">No completar</label>
       <input id="campo-sitio-web" name="sitio_web" tabindex="-1" autocomplete="off" />
-    </div>
-
-    {/* Avisos legales y, en la maqueta, a quién llega la consulta. */}
-    <div class="border-borde-control border-l-4 pl-2 @xs:pl-4">
-      <p>
-        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
-        de tu caso.
-      </p>
-      {SITIO.maqueta && (
-        <p class="mt-2 font-medium">
-          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
-          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
-        </p>
-      )}
     </div>
 
     {/* Verificación de Cloudflare. El hueco se reserva desde el inicio para que nada se mueva. */}
@@ -199,6 +217,7 @@ const tipos = [
 </section>
 
 <script>
+  import { normalizarTelefono } from '../lib/contacto/telefono';
   import { enviarConsulta, type Envio } from '../lib/contacto/cliente';
 
   // Referencias a los elementos que el script lee y actualiza.
@@ -254,8 +273,7 @@ const tipos = [
 
   // Al modificar un campo se retira su error y su línea del resumen. No se valida mientras se
   // escribe: quien valida sigue siendo el servidor.
-  function corregir(evento: Event) {
-    const control = evento.target as HTMLInputElement;
+  function corregir(control: HTMLInputElement) {
     const propios = control.getAttribute('aria-describedby')?.split(' ') ?? [];
     for (const id of propios.filter((id) => id.endsWith('-error'))) {
       quitar(document.getElementById(id)!);
@@ -267,8 +285,46 @@ const tipos = [
     }
   }
   // Algunas listas desplegables avisan solo con `change`.
-  formulario.addEventListener('input', corregir);
-  formulario.addEventListener('change', corregir);
+  for (const evento of ['input', 'change']) {
+    formulario.addEventListener(evento, (e) => corregir(e.target as HTMLInputElement));
+  }
+
+  // El navegador omite controles deshabilitados al construir los datos del envío.
+  const medios = formulario.querySelectorAll<HTMLInputElement>('input[name="medio"]');
+  const elegido = () => campo('medio').value;
+  function actualizarMedio() {
+    for (const radio of medios) {
+      const control = campo(radio.value);
+      control.disabled = !radio.checked;
+      document.getElementById('grupo-' + radio.value)!.hidden = control.disabled;
+      if (control.disabled) corregir(control);
+    }
+  }
+  for (const radio of medios) {
+    radio.addEventListener('change', actualizarMedio);
+    // Una respuesta pendiente debe corresponder al medio que se ve.
+    radio.addEventListener('click', (e) => {
+      if (enviando) e.preventDefault();
+    });
+    const control = campo(radio.value);
+    // Orienta al salir del campo sin sustituir la validación del servidor.
+    control.addEventListener('blur', () => {
+      const valor = control.value.trim();
+      if (!valor || control.disabled) return;
+      if (control.name === 'telefono' && !normalizarTelefono(valor)) {
+        marcar('telefono', 'Escribe un celular chileno de nueve dígitos que empiece por 9.');
+      }
+      if (
+        control.name === 'correo' &&
+        (control.validity.typeMismatch ||
+          !/\.[^@.]+$/.test(valor.split('@')[1] ?? '') ||
+          valor.length > 254)
+      ) {
+        marcar('correo', 'Escribe un correo válido.');
+      }
+    });
+  }
+  actualizarMedio();
 
   // Rellena la caja de éxito o de error con el título, la lista y, si conviene, WhatsApp.
   function mostrar(titulo: string, exito: boolean, conWhatsapp: boolean, errores: Node[] = []) {
@@ -299,6 +355,7 @@ const tipos = [
   function informar(envio: Envio) {
     if (envio.estado === 'exito') {
       formulario.reset();
+      actualizarMedio();
       contar();
       mostrar(formulario.dataset[envio.simulado ? 'simulado' : 'exito']!, true, false);
       resultado.focus();
@@ -309,11 +366,11 @@ const tipos = [
       let general = '';
       // El resumen sigue el orden en que están los campos.
       const orden = [
+        'tipo',
         'nombre',
         'contacto',
         'correo',
         'telefono',
-        'tipo',
         'mensaje',
         'consentimiento',
       ];
@@ -326,7 +383,7 @@ const tipos = [
           continue;
         }
         const enlace = document.createElement('a');
-        enlace.href = `#campo-${nombre === 'contacto' ? 'correo' : nombre}`;
+        enlace.href = `#campo-${nombre === 'contacto' ? elegido() : nombre}`;
         enlace.className = 'min-h-toque flex items-center underline';
         enlace.textContent = texto;
         const linea = document.createElement('li');
@@ -335,7 +392,9 @@ const tipos = [
         lineas.push(linea);
       }
       mostrar(general || 'Revisa estos datos:', false, false, lineas);
-      (formulario.querySelector<HTMLElement>('[aria-invalid="true"]') ?? resultado).focus();
+      (
+        formulario.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)') ?? resultado
+      ).focus();
       return;
     }
     const delServidor = 'mensaje' in envio ? envio.mensaje : undefined;
@@ -441,8 +500,10 @@ const tipos = [
     const sinCargar = fallida;
     if (sinCargar && widget === undefined) pedido = false;
     cargar();
+    const campos = new FormData(formulario);
+    campos.delete('medio');
     const datos = {
-      ...Object.fromEntries(new FormData(formulario)),
+      ...Object.fromEntries(campos),
       consentimiento: campo('consentimiento').checked,
       turnstileToken: claveSitio ? usado : formulario.dataset['pase'],
     };

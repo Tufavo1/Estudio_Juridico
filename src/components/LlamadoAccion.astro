@@ -6,13 +6,15 @@ import Boton from './Boton.astro';
 
 interface Props {
   titulo: string;
+  // Sigue el ancho de la página que lo usa.
+  amplio?: boolean;
 }
 
 const whatsapp = await obtenerWhatsapp();
 ---
 
 {/* Texto a la izquierda y botones a la derecha. En pantallas angostas, uno bajo el otro. */}
-<section id="accion" class="pagina py-seccion">
+<section id="accion" class:list={['pagina py-seccion', Astro.props.amplio && 'institucional']}>
   <div class="sobre-inverso bg-superficie-inversa text-texto-inverso rounded-panel flex flex-col gap-4 p-3 @xs:p-4 @md:p-6 @lg:flex-row @lg:items-center @lg:justify-between @lg:gap-12">
     <div class="min-w-0">
       <h2 class="max-w-texto">{Astro.props.titulo}</h2>
