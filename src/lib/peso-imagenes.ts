@@ -6,7 +6,7 @@ import sharp from 'sharp';
 /** Límites por uso de la imagen. */
 export const LIMITES = { portada: 350 * 1024, contenido: 150 * 1024, retrato: 200 * 1024 };
 
-/** Archivos con un límite propio. Cada excepción se anota con su motivo; hoy no hay ninguna. */
+/** Archivos con un límite propio. Cada excepción se anota con su motivo. Hoy no hay ninguna. */
 export const EXCEPCIONES: Record<string, { limite: number; motivo: string }> = {};
 
 /** El uso se reconoce por el nombre con que el panel guarda el archivo. */
@@ -20,7 +20,7 @@ export const limiteDe = (nombre: string): number =>
   EXCEPCIONES[nombre]?.limite ?? LIMITES[categoriaDe(nombre)];
 
 /**
- * Devuelve la imagen dentro del límite y en su mismo formato. Primero baja la calidad; si no
+ * Devuelve la imagen dentro del límite y en su mismo formato. Primero baja la calidad. Si no
  * basta, reduce el tamaño. La nueva copia no lleva metadatos.
  */
 export async function ajustarPeso(original: Buffer, limite: number): Promise<Buffer> {

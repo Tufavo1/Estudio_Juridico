@@ -1,5 +1,5 @@
 // Regresión visual en Chrome. Uso: npm run build && npm run test:visual
-// Con --actualizar escribe las referencias; sin esa opción nunca las toca. Con
+// Con --actualizar escribe las referencias. Sin esa opción nunca las toca. Con
 // --referencias=carpeta usa otra carpeta. Queda fuera de `verificar` porque las fuentes se
 // dibujan distinto en cada equipo.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

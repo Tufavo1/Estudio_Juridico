@@ -7,7 +7,7 @@ import { obtenerWhatsapp } from '../datos';
 const whatsapp = await obtenerWhatsapp();
 ---
 
-{/* Solo existe si hay un número válido; el texto oculto le da nombre accesible. */}
+{/* Solo existe si hay un número válido. El texto oculto le da nombre accesible. */}
 {whatsapp && (
   <aside aria-label="Contacto por WhatsApp">
     <a

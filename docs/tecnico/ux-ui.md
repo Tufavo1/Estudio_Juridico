@@ -1,6 +1,6 @@
 # UX/UI
 
-Fecha: 2026-12-24. Se complementa con el [sistema de diseño](sistema-de-diseno.md), la
+Actualizado: 2026-12-25. Se complementa con el [sistema de diseño](sistema-de-diseno.md), la
 [accesibilidad](../estudio/accesibilidad.md) y las [pruebas](pruebas.md).
 
 ## Reglas permanentes
@@ -9,6 +9,7 @@ Fecha: 2026-12-24. Se complementa con el [sistema de diseño](sistema-de-diseno.
   figura en un catálogo.
 - Nada de patrones engañosos.
 - No se inventan resultados con usuarios.
+- El panel tiene su propia matriz en [auditoría UX del panel](auditoria-ux-panel.md).
 - Se distingue la hipótesis, la observación experta y la evidencia de usuarios. Hoy no hay
   evidencia de usuarios.
 
@@ -56,7 +57,7 @@ automática.
 | ID    | Principio o patrón              | Página o componente             | Estado              | Evidencia                                                                                | Prueba                                                                         |
 | ----- | ------------------------------- | ------------------------------- | ------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | UX-24 | 1. Estado visible               | Menú, formulario, accesibilidad | Cumple              | Sección activa, envío en curso, "Activado"                                               | `e2e/paginas.test.mjs`, `e2e/formulario.test.mjs`, `e2e/preferencias.test.mjs` |
-| UX-25 | 2. Lenguaje del mundo real      | Sitio y panel                   | Cumple parcialmente | Español llano; el panel conserva algunos textos en inglés                                | `e2e/panel.test.mjs`                                                           |
+| UX-25 | 2. Lenguaje del mundo real      | Sitio y panel                   | Cumple parcialmente | Español llano y sin términos técnicos. Observación experta, sin prueba con personas      | `e2e/pantalla-diseno.test.mjs`                                                 |
 | UX-26 | 3. Control y libertad           | Menús                           | Cumple              | Escape, clic fuera y "Volver a lo normal"                                                | `e2e/preferencias.test.mjs`, `e2e/portada.test.mjs`                            |
 | UX-27 | 4. Consistencia                 | Componentes                     | Cumple              | Tokens y componentes comunes                                                             | `unit/diseno.test.ts`                                                          |
 | UX-28 | 5. Prevención de errores        | Formulario                      | Cumple              | Dice al empezar qué completar; consentimiento desmarcado                                 | `e2e/formulario.test.mjs`                                                      |
@@ -84,7 +85,7 @@ automática.
 | UX-40 | Etiquetas, ayuda, errores y conservación de lo escrito        | Contacto            | Cumple    | Foco en el primer campo inválido                                  | `e2e/formulario.test.mjs` |
 | UX-41 | Formulario por pasos, barra de progreso y guardado automático | —                   | No aplica | Una sola pantalla; guardar datos jurídicos sería un riesgo        | —                         |
 | UX-42 | Deshacer e interfaz optimista                                 | —                   | No aplica | No hay acciones reversibles; nunca se muestra éxito sin respuesta | `e2e/formulario.test.mjs` |
-| UX-43 | Contraseñas                                                   | —                   | No aplica | El sitio no tiene cuentas                                         | —                         |
+| UX-43 | Contraseñas                                                   | —                   | No aplica | El sitio no pide contraseñas. El panel usa el código de Access    | —                         |
 
 ### Estados
 
@@ -115,12 +116,27 @@ automática.
 
 ### Requiere personas o datos de campo
 
-| ID    | Principio o patrón                                       | Página o componente | Estado        | Evidencia                                        | Prueba                 |
-| ----- | -------------------------------------------------------- | ------------------- | ------------- | ------------------------------------------------ | ---------------------- |
-| UX-56 | Pruebas de usabilidad, cinco segundos, primer clic y SUS | Todo el sitio       | No verificado | No se han hecho                                  | —                      |
-| UX-57 | Lectores de pantalla                                     | Todo el sitio       | No verificado | No se ha hecho                                   | —                      |
-| UX-58 | Métricas de campo                                        | Sitio publicado     | No verificado | No está publicado                                | —                      |
-| UX-59 | Sistema propio en lugar de Bootstrap o Storybook         | Componentes         | No aplica     | El sistema propio y `/muestra` cumplen ese papel | `e2e/muestra.test.mjs` |
+| ID    | Principio o patrón                                       | Página o componente | Estado        | Evidencia                                             | Prueba                 |
+| ----- | -------------------------------------------------------- | ------------------- | ------------- | ----------------------------------------------------- | ---------------------- |
+| UX-56 | Pruebas de usabilidad, cinco segundos, primer clic y SUS | Todo el sitio       | No verificado | No se han hecho                                       | —                      |
+| UX-57 | Lectores de pantalla                                     | Todo el sitio       | No verificado | No se ha hecho                                        | —                      |
+| UX-58 | Métricas de campo                                        | Sitio publicado     | No verificado | Solo está publicada una maqueta privada, sin el panel | —                      |
+| UX-59 | Sistema propio en lugar de Bootstrap o Storybook         | Componentes         | No aplica     | El sistema propio y `/muestra` cumplen ese papel      | `e2e/muestra.test.mjs` |
+
+## Pantalla del panel
+
+- Menú lateral agrupado, que se pliega a iconos en escritorio y se abre sobre la pantalla en el
+  teléfono. Arriba se ve siempre dónde se está, si hay cambios sin publicar y la cuenta.
+- Las pantallas de datos usan todo el ancho y las de formulario tienen un tope.
+- Guardar y publicar son acciones distintas, y cada una lo dice.
+- Borrar una entrada para siempre pide escribir una palabra. Borrar una imagen para siempre pide
+  confirmación, y antes debe estar en la papelera. Ambas son solo de quien administra.
+- Con la sesión vencida o sin acceso, un diálogo avisa sin borrar lo escrito.
+- Publicar muestra el historial y explica por qué el botón está deshabilitado.
+- Ante un error o un conflicto, lo escrito se conserva y el aviso dice qué hacer.
+- Se nombra cada cosa por su título y no por su dirección interna.
+- Comprobado en Chrome y Firefox, de 320 a 1920 px, con teclado y con axe
+  (`tests/e2e/pantalla-*.test.mjs`). Sin lector de pantalla, teléfono real ni personas usuarias.
 
 ## Prueba con el cliente
 
@@ -140,5 +156,5 @@ Preguntar al final qué esperaba que pasara con "Agenda tu consulta".
 
 1. Prueba con el cliente.
 2. Contenido y fotos reales.
-3. Panel en línea.
+3. Publicar el panel, probar el ingreso real y probarlo con quienes lo van a usar.
 4. Lectores de pantalla y teléfonos.

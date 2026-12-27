@@ -35,7 +35,7 @@ const { Content } = await render(persona);
 const compartida = foto && (await getImage({ src: foto, width: 1200 }));
 ---
 
-{/* Retrato y áreas a un lado; presentación, currículum y artículos al otro. */}
+{/* Retrato y áreas a un lado. Presentación, currículum y artículos al otro. */}
 <Base
   titulo={nombre}
   descripcion={`${nombre}, ${cargo}. ${bioBreve}`}

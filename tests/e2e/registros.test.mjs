@@ -39,7 +39,7 @@ describe('Registros del servidor', () => {
     assert.equal((await enviar({ ...consulta, tipo: MARCA })).status, 400);
     assert.equal((await enviar({ ...consulta, sitio_web: MARCA })).status, 200);
     assert.equal((await enviar(`{"${MARCA}`)).status, 400);
-    // Plazo para que el servidor escriba; se comprueba que ningún dato aparece.
+    // Plazo para que el servidor escriba. Se comprueba que ningún dato aparece.
     await esperar(1500);
 
     const texto = salida.join('');

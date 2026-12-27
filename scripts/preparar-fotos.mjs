@@ -34,7 +34,7 @@ await sharp(foto(8112158))
   .toFile(`${CONTENIDO}/articulos/articulo-de-ejemplo-1/imagen-muestra.jpg`);
 
 // Retratos: se separa la persona del fondo, se iguala la altura de la cabeza y se apoya en arena.
-// `arriba` y `menton` son las filas del pelo y del mentón medidas en el original; `eje` es el
+// `arriba` y `menton` son las filas del pelo y del mentón medidas en el original. `eje` es el
 // centro de la cara.
 const retratos = [
   { ruta: 'equipo/socio-a/foto.avif', arriba: 28, menton: 228, eje: 298, umbral: 14 },

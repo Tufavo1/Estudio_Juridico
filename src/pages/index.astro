@@ -28,7 +28,7 @@ const resto = demas.slice(2);
 // Versiones de la portada: foto ancha ya desenfocada a la izquierda y recorte para el teléfono.
 const variantes = async (src: ImageMetadata, anchos: number[], format: 'avif' | 'webp') =>
   (await getImage({ src, widths: anchos, format })).srcSet.attribute;
-// Las dos versiones se generan al compilar a partir de la foto del panel; sin foto no existen.
+// Las dos versiones se generan al compilar a partir de la foto del panel. Sin foto no existen.
 const generadas = import.meta.glob<ImageMetadata>('../generado/portada-*.jpg', {
   eager: true,
   import: 'default',
@@ -253,7 +253,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
     </div>
   </section>
 
-  {/* Equipo: retratos del mismo tamaño; en el teléfono, en filas. */}
+  {/* Equipo: retratos del mismo tamaño. En el teléfono, en filas. */}
   {equipo.length > 0 && (
     <section id="equipo" class="py-seccion">
       <div class="aparece pagina">
@@ -353,7 +353,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
     </section>
   )}
 
-  {/* Un testimonio del panel; su texto dice que es de ejemplo. */}
+  {/* Un testimonio del panel. Su texto dice que es de ejemplo. */}
   {testimonio && (
     <section id="testimonios" class="pb-seccion">
       <div class="aparece pagina">

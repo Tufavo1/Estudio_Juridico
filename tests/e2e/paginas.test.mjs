@@ -261,7 +261,7 @@ for (const navegador of NAVEGADORES) {
         const titulo = await driver.findElement(By.css('#areas h2')).getRect();
         assert.ok(titulo.y + titulo.height <= 800);
       }
-      // Sin fotografía no hay imagen rota ni hueco; con ella, la imagen carga.
+      // Sin fotografía no hay imagen rota ni hueco. Con ella, la imagen carga.
       const anchos = await driver.executeScript(
         "return [...document.querySelectorAll('#inicio img')].map((i) => i.naturalWidth)",
       );
