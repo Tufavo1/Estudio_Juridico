@@ -224,9 +224,11 @@ describe('Salida compilada', () => {
     }
   });
 
-  it('PE-15 cada página tiene el botón flotante y el código QR está solo en contacto', () => {
+  it('PE-15 cada página tiene sus acciones con WhatsApp y el código QR está solo en contacto', () => {
     for (const { archivo, html } of paginas) {
-      uno(html, /id="(whatsapp-flotante)"/g);
+      const barra = uno(html, /<aside id="barra-accion"([\s\S]*?)<\/aside>/g);
+      assert.equal(barra.match(/href="https:\/\/wa\.me\//g)?.length, 1, archivo);
+      assert.match(barra, /Agenda tu consulta/, archivo);
       const qr = html.match(/aria-label="Código QR que abre el chat de WhatsApp"/g) ?? [];
       assert.equal(qr.length, archivo === 'contacto.html' ? 1 : 0, archivo);
     }

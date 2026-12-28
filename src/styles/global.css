@@ -163,7 +163,7 @@
   html {
     /* La barra de desplazamiento está desde el inicio, así la página no se angosta al cargar. */
     overflow-y: scroll;
-    /* Evita que el botón flotante tape el elemento que recibe el foco. */
+    /* Evita que el botón flotante o la barra tapen el elemento que recibe el foco. */
     scroll-padding-bottom: var(--spacing-flotante);
     /* Las anclas y el foco no quedan bajo el encabezado fijo (WCAG 2.4.11). */
     scroll-padding-top: calc(var(--encabezado-alto-compacto) + 1rem);
@@ -519,13 +519,154 @@ html:has(.menu-panel[open]) {
 }
 
 /*
- * El botón flotante se aparta al escribir, con el menú abierto o mientras el teclado recorre el
- * contenido, para no tapar nada. Firefox no desplaza un control que ya se ve en parte, aunque
- * quede bajo el botón.
+ * Acciones que acompañan la lectura. Desde 64 rem queda solo WhatsApp como botón flotante.
  */
-body:has(main :is(input, select, textarea):focus) #whatsapp-flotante,
-body:has(main :focus-visible) #whatsapp-flotante,
-body:has(.menu-panel[open]) #whatsapp-flotante {
+.barra-agenda {
+  display: none;
+}
+
+.barra-whatsapp {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radius-redondo);
+  box-shadow: var(--shadow-flotante);
+
+  &:hover {
+    background: var(--color-accion-activa);
+  }
+
+  /* Solo se ve el ícono y el nombre queda para los lectores de pantalla. */
+  & .barra-nombre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container (width >= 64rem) {
+  .barra-accion[data-contacto] {
+    visibility: hidden;
+  }
+}
+
+/* Entre tableta y computador el encabezado ya ofrece la consulta y el flotante tapaba texto. */
+@container (48rem <= width < 64rem) {
+  .barra-accion {
+    display: none;
+  }
+}
+
+/* En el teléfono es una barra con las dos acciones. Sin JavaScript no sale, así no tapa nada. */
+@container (width < 48rem) {
+  .barra-accion {
+    display: none;
+  }
+
+  @media (scripting: enabled) and (height > 30rem) {
+    .barra-accion {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem min(var(--spacing-margen), 4cqi);
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+      background: var(--color-superficie);
+      border-top: 1px solid var(--color-borde);
+      box-shadow: var(--shadow-flotante);
+    }
+  }
+
+  .barra-agenda {
+    display: grid;
+    flex: 3 1 0;
+
+    /* Menos relleno para que la frase quepa en una línea en los teléfonos angostos. */
+    & > a {
+      padding-inline: 0.25rem;
+    }
+  }
+
+  .barra-whatsapp {
+    position: static;
+    flex: 2 1 0;
+    width: auto;
+    height: auto;
+    min-height: var(--spacing-toque);
+    padding-inline: 0.5rem;
+    background: var(--color-superficie);
+    color: var(--color-accion);
+    border-color: var(--color-borde-control);
+    border-radius: var(--radius-control);
+    box-shadow: none;
+    font-size: var(--text-menor);
+    font-weight: 500;
+
+    &:hover {
+      background: var(--color-superficie-suave);
+    }
+
+    & .barra-icono {
+      display: none;
+    }
+
+    & .barra-nombre {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  /* Mientras no se sepa qué se ve, o si la consulta ya está a la vista, se guarda. */
+  body:not([data-barra]) .barra-accion {
+    visibility: hidden;
+  }
+
+  /* El final de la página deja libre el alto de la barra. */
+  body > footer {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Con el texto muy agrandado los botones se apilan y el final reserva las dos filas. */
+@container (width < 18rem) {
+  .barra-accion {
+    flex-direction: column;
+  }
+
+  .barra-agenda,
+  .barra-whatsapp {
+    flex: none;
+  }
+
+  body > footer {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Se apartan al escribir, con el menú abierto o mientras el teclado recorre el contenido, para no
+ * tapar nada. Firefox no desplaza un control que ya se ve en parte, aunque quede debajo.
+ */
+body:has(main :is(input, select, textarea):focus) .barra-accion,
+body:has(main :focus-visible) .barra-accion,
+body:has(.menu-panel[open]) .barra-accion {
   visibility: hidden;
 }
 
@@ -570,7 +711,7 @@ html[data-aviso] {
     padding-bottom: var(--aviso-alto, 0px);
   }
 
-  & #whatsapp-flotante {
+  & .barra-accion {
     visibility: hidden;
   }
 }
@@ -963,8 +1104,10 @@ html[data-contraste='alto'] {
 
 /* Donde hay portada o consulta, el botón flotante lo muestra un script fuera de ellas. */
 @media (scripting: enabled) {
-  body:has(#inicio, #consulta):not([data-flotante]) #whatsapp-flotante {
-    visibility: hidden;
+  @container (width >= 64rem) {
+    body:has(#inicio, #consulta):not([data-flotante]) .barra-accion {
+      visibility: hidden;
+    }
   }
 }
 
@@ -1398,8 +1541,6 @@ html[data-contraste='alto'] {
     }
 
     & footer {
-      padding-bottom: 4.5rem;
-
       & > p {
         margin-top: 1.5rem;
       }
@@ -2269,6 +2410,20 @@ html[data-contraste='alto'] {
     height: min(44cqi, 17rem);
     aspect-ratio: auto;
     object-position: 55% 30%;
+  }
+
+  /*
+   * Con cuatro áreas o más las filas bajan al mínimo para tocar y la foto cede lo justo, así la
+   * consulta sigue sobre el aviso de cookies en la primera visita.
+   */
+  .portada:has(.ruta-area:nth-child(4)) {
+    & .ruta-area summary {
+      min-height: var(--spacing-toque);
+    }
+
+    & .portada-foto {
+      height: min(37cqi, 14rem);
+    }
   }
 
   .portada > picture + .portada-texto {

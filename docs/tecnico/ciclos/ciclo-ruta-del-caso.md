@@ -10,7 +10,8 @@ una línea bronce une tres paradas: tu situación, quién te atiende y tu consul
 | 0. Prueba inestable      | Terminado, listo para integrarse por separado   |
 | A. La ruta en la portada | Terminado, aprobado por el propietario a 390 px |
 | B. El contexto viaja     | Terminado                                       |
-| C a F                    | Sin empezar                                     |
+| C. Barra de acción       | Terminado                                       |
+| D a F                    | Sin empezar                                     |
 
 ## Línea base
 
@@ -111,3 +112,28 @@ botones principales no puede quedar ningún enlace al formulario sin contexto.
 
 Límites conocidos: el código QR conserva el mensaje base. Una situación escrita con formato en el
 panel se ve como texto en la página del área y no como enlace.
+
+## Bloque C, barra de acción
+
+Se midió el flotante de WhatsApp cada 150 px en seis páginas. Tapaba texto en 23 de 36 posiciones de
+Privacidad a 390 px y en 11 de 21 a 768. En las páginas de lectura desde 1024 no tapaba nada.
+
+| Ancho          | Decisión                                           |
+| -------------- | -------------------------------------------------- |
+| Bajo 48 rem    | Barra inferior con «Agenda tu consulta» y WhatsApp |
+| De 48 a 64 rem | Ninguno, el encabezado ya ofrece la consulta       |
+| Desde 64 rem   | Se mantiene el flotante                            |
+
+La barra se guarda con las acciones de la portada, los campos del formulario y los botones de la
+consulta a la vista, con el aviso de cookies o el menú abierto y al escribir. Mira botones y campos
+enteros y no bloques, porque con bloques quedaban posiciones sin ninguna acción. No sale con 30 rem de
+alto o menos, si ocuparía más de un tercio de la pantalla ni sin JavaScript.
+
+Con cuatro áreas, en la primera visita, «Agenda tu consulta» termina en 595 px en Chrome y 601 en
+Firefox, sobre el aviso que empieza en 611. Antes terminaba en 654 y 660. Las filas bajan a 44 px y la
+foto cede alto. El texto y los botones del aviso no cambiaron. Con cinco áreas o más esa medida ya no
+se cumple.
+
+`npm run verificar` terminó con «Todo correcto» y 924 pruebas en navegador. `comunes`, `consentimiento`,
+`portada` y `salida` exigen de la barra lo que exigían del flotante. `rediseno` centra el índice del
+artículo antes de tocarlo, porque en la primera pantalla queda bajo la barra hasta bajar un poco.

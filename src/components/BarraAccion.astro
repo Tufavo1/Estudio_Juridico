@@ -1,0 +1,83 @@
+---
+// Acciones que acompañan la lectura. En el teléfono son una barra inferior con la consulta y
+// WhatsApp, y en el computador queda solo WhatsApp como botón flotante.
+
+import icono from 'lucide-static/icons/message-circle.svg?raw';
+import { obtenerWhatsapp } from '../datos';
+import { estadoEnlace } from '../lib/presentacion';
+import Boton from './Boton.astro';
+
+const ruta = Astro.url.pathname;
+// En estas páginas el formulario está a la vista en el teléfono, así que no hace falta salir.
+const conFormulario = ['/areas', '/equipo'].some(
+  (seccion) => estadoEnlace(ruta, seccion) === 'true',
+);
+// En Contacto ya hay un enlace directo antes del formulario, así que el flotante sobra.
+const enContacto = !!estadoEnlace(ruta, '/contacto');
+const whatsapp = await obtenerWhatsapp(ruta);
+---
+
+{/* El texto oculto completa el nombre accesible del enlace a WhatsApp. */}
+<aside
+  id="barra-accion"
+  class="barra-accion"
+  data-contacto={enContacto ? '' : undefined}
+  aria-label="Consulta rápida"
+>
+  <div class="barra-agenda">
+    <Boton href={conFormulario || enContacto ? '#formulario' : '/contacto#formulario'} compacto>
+      Agenda tu consulta
+    </Boton>
+  </div>
+  {whatsapp && (
+    <a href={whatsapp.enlace} class="barra-whatsapp">
+      <span class="barra-icono" aria-hidden="true" set:html={icono} />
+      <span class="barra-nombre">
+        <span class="sr-only">Escríbenos por </span>WhatsApp
+      </span>
+    </a>
+  )}
+</aside>
+
+<script>
+  // La barra y el flotante se guardan mientras la página ya ofrece la consulta. El flotante mira la
+  // portada y la consulta final. La barra mira dónde se puede actuar.
+  const barra = document.querySelector<HTMLElement>('#barra-accion')!;
+  const ZONAS_FLOTANTE = '#inicio, #consulta';
+  const ZONAS_BARRA = '.hero-acciones';
+  // Los enlaces y campos cuentan solo cuando se ven enteros. Así un resto del formulario asomando
+  // arriba no deja la pantalla sin ninguna acción.
+  const ACCIONES =
+    '#consulta a, #accion a, #sin-formulario a, #formulario :is(input, select, textarea, button)';
+  const zonas = document.querySelectorAll(`${ZONAS_FLOTANTE}, ${ZONAS_BARRA}, ${ACCIONES}`);
+  const visibles = new Set<Element>();
+  // Hasta el primer aviso no se sabe qué se ve y la barra espera oculta.
+  let medido = zonas.length === 0;
+
+  function actualizar() {
+    if (!medido) return;
+    const hay = (selector: string) => [...visibles].some((zona) => zona.matches(selector));
+    document.body.toggleAttribute('data-flotante', !hay(ZONAS_FLOTANTE));
+    // Con el texto muy agrandado puede no caber, y entonces no quita más de un tercio.
+    const cabe = barra.offsetHeight * 3 <= innerHeight;
+    document.body.toggleAttribute('data-barra', !hay(`${ZONAS_BARRA}, ${ACCIONES}`) && cabe);
+  }
+
+  // El margen descuenta el encabezado fijo.
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      for (const { target, isIntersecting, intersectionRatio } of entradas) {
+        const visible = isIntersecting && (!target.matches(ACCIONES) || intersectionRatio > 0.99);
+        if (visible) visibles.add(target);
+        else visibles.delete(target);
+      }
+      medido = true;
+      actualizar();
+    },
+    { rootMargin: '-82px 0px -1px 0px', threshold: [0, 1] },
+  );
+  zonas.forEach((zona) => observador.observe(zona));
+  new ResizeObserver(actualizar).observe(barra);
+  addEventListener('resize', actualizar);
+  actualizar();
+</script>

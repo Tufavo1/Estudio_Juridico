@@ -25,15 +25,15 @@ export function probarPagina(obtenerDriver, url) {
     }
   });
 
-  it('PE-18 recorre con teclado, con foco visible y sin que el botón flotante tape nada', async () => {
+  it('PE-18 recorre con teclado, con foco visible y sin que la barra ni el flotante tapen nada', async () => {
     const driver = obtenerDriver();
     await fijarTamano(driver, 375, 667);
     const tapado = `
       const a = document.activeElement.getBoundingClientRect();
-      const flotante = document.querySelector('#whatsapp-flotante');
-      if (getComputedStyle(flotante).visibility === 'hidden') return null;
-      const b = flotante.getBoundingClientRect();
-      if (document.activeElement.id === 'whatsapp-flotante' || document.activeElement === document.body) return null;
+      const barra = document.querySelector('#barra-accion');
+      if (getComputedStyle(barra).visibility === 'hidden') return null;
+      const b = barra.getBoundingClientRect();
+      if (barra.contains(document.activeElement) || document.activeElement === document.body) return null;
       const cruza = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
       return cruza ? document.activeElement.outerHTML.slice(0, 80) : null;`;
     // Si la página se recarga a mitad, el foco vuelve al principio y el recorrido no vale. Solo en
@@ -69,7 +69,8 @@ export function probarPagina(obtenerDriver, url) {
     await driver.executeScript('scrollTo(0, document.documentElement.scrollHeight)');
     const libre = await driver.executeScript(`
       const fin = document.querySelector('footer > p').getBoundingClientRect().bottom;
-      return fin <= document.querySelector('#whatsapp-flotante').getBoundingClientRect().top;`);
+      const barra = document.querySelector('#barra-accion').getBoundingClientRect();
+      return barra.height > 0 && fin <= barra.top;`);
     assert.equal(libre, true);
   });
 

@@ -79,11 +79,11 @@ for (const navegador of NAVEGADORES) {
         assert.equal(await js('return localStorage.length'), 0);
         assert.deepEqual(await marcos(), []);
         assert.deepEqual(await js(AJENAS), []);
-        assert.equal(
-          await driver.findElement(By.id('whatsapp-flotante')).isDisplayed(),
-          false,
-          'el botón flotante no se cruza con el aviso',
-        );
+        const acciones = await driver.findElements(By.css('#barra-accion a'));
+        assert.equal(acciones.length, 2);
+        for (const accion of acciones) {
+          assert.equal(await accion.isDisplayed(), false, 'nada se cruza con el aviso');
+        }
       }
     });
 
@@ -93,9 +93,11 @@ for (const navegador of NAVEGADORES) {
       await primeraVisita('/contacto');
       const alto = await js('return document.querySelector("#aviso-cookies").offsetHeight');
       await (await boton('rechazadas')).click();
-      const flotante = await driver.findElement(By.id('whatsapp-flotante'));
-      const repetido = await flotante.isDisplayed();
-      const enlace = await flotante.getAttribute('href');
+      // La barra espera a que el formulario salga de la vista, así no repite su WhatsApp.
+      const [agenda, whatsapp] = await driver.findElements(By.css('#barra-accion a'));
+      await driver.wait(async () => !(await whatsapp.isDisplayed()), 2000);
+      const repetido = (await agenda.isDisplayed()) || (await whatsapp.isDisplayed());
+      const enlace = await whatsapp.getAttribute('href');
       assert.ok(
         await js(
           'return [...document.querySelectorAll("main a")].some(a=>a.href===arguments[0] && a.offsetHeight)',

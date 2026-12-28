@@ -17,10 +17,10 @@ import {
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import AvisoCookies from './AvisoCookies.astro';
+import BarraAccion from './BarraAccion.astro';
 import Encabezado from './Encabezado.astro';
 import PanelAccesibilidad from './PanelAccesibilidad.astro';
 import Pie from './Pie.astro';
-import WhatsappFlotante from './WhatsappFlotante.astro';
 
 // Cada página entrega su título, descripción y ruta, que alimentan los metadatos.
 type Props = Pagina & { sinIndice?: boolean };
@@ -101,35 +101,19 @@ const jsonLd = serializarJsonLd(
         </p>
       </aside>
     )}
-    {/* Estructura visible: encabezado, contenido de la página, pie y botones flotantes. */}
+    {/* Estructura visible: encabezado, contenido de la página, pie y acciones que acompañan. */}
     <Encabezado nombre={ajustes.nombre} />
     <main id="contenido" tabindex="-1" class="flex-1">
       <slot />
     </main>
     <Pie />
-    <WhatsappFlotante />
+    <BarraAccion />
     <PanelAccesibilidad />
     <script>
       import { iniciarMedicion } from '../lib/metricas/cliente';
 
       // Solo cuenta si la persona lo permitió en el aviso.
       iniciarMedicion();
-    </script>
-    <script>
-      // El botón flotante de WhatsApp se guarda mientras se ven la portada o la consulta, que ya
-      // tienen el suyo. El margen descuenta la barra fija.
-      const visibles = new Set<Element>();
-      const observador = new IntersectionObserver(
-        (entradas) => {
-          for (const { target, isIntersecting } of entradas) {
-            if (isIntersecting) visibles.add(target);
-            else visibles.delete(target);
-          }
-          document.body.toggleAttribute('data-flotante', visibles.size === 0);
-        },
-        { rootMargin: '-82px 0px -1px 0px' },
-      );
-      document.querySelectorAll('#inicio, #consulta').forEach((zona) => observador.observe(zona));
     </script>
   </body>
 </html>
