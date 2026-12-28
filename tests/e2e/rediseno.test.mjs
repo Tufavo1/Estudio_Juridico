@@ -89,7 +89,10 @@ for (const navegador of NAVEGADORES) {
       const plegable = await driver.findElement(By.css('.indice-plegable'));
       assert.equal(await plegable.isDisplayed(), true);
       assert.equal(await js('return arguments[0].open', plegable), false);
-      await plegable.findElement(By.css('summary')).click();
+      // Se centra antes de tocar, porque al borde inferior queda bajo la barra de acción.
+      const titulo = await plegable.findElement(By.css('summary'));
+      await js("arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' })", titulo);
+      await titulo.click();
       assert.equal(await js('return arguments[0].open', plegable), true);
       assert.deepEqual(await enlaces('.indice-plegable a'), esperados);
       assert.equal((await medirDesborde(driver)).sobra, 0);
@@ -256,7 +259,9 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await senal.isDisplayed(), true);
       const giro = () => js("return getComputedStyle(arguments[0].closest('span')).rotate", senal);
       assert.equal(await giro(), 'none');
-      await driver.findElement(By.css('.indice-plegable summary')).click();
+      const titulo = await driver.findElement(By.css('.indice-plegable summary'));
+      await js("arguments[0].scrollIntoView({ block: 'center', behavior: 'instant' })", titulo);
+      await titulo.click();
       assert.equal(await giro(), '180deg');
     });
 

@@ -85,9 +85,10 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await menu.getAttribute('aria-expanded'), 'true');
       // El panel entra deslizándose durante unos 200 ms.
       await driver.wait(() => driver.findElement(enlaceAreas).isDisplayed(), 2000);
-      // Con el menú abierto el contenido baja y el botón flotante lo taparía.
-      const flotante = await driver.findElement(By.id('whatsapp-flotante'));
-      assert.equal(await flotante.isDisplayed(), false);
+      // Con el menú abierto el contenido baja y la barra lo taparía.
+      const acciones = await driver.findElements(By.css('#barra-accion a'));
+      assert.equal(acciones.length, 2);
+      for (const accion of acciones) assert.equal(await accion.isDisplayed(), false);
 
       await driver.actions().sendKeys(Key.TAB, Key.ESCAPE).perform();
       await esperarMarcaCerrada(driver, menu);

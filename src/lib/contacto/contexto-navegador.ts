@@ -55,12 +55,14 @@ export function conectarFormulario(formulario: HTMLFormElement) {
   recibir();
 }
 
-/** En la portada, los botones principales llevan el área que esté abierta. */
+/** En la portada, los botones principales y la barra llevan el área que esté abierta. */
 export function conectarRuta() {
   const filas = document.querySelectorAll<HTMLDetailsElement>('details[name="situacion"]');
-  const botones = [...document.querySelectorAll<HTMLAnchorElement>('#inicio .hero-acciones a')].map(
-    (enlace) => ({ enlace, original: enlace.getAttribute('href')! }),
-  );
+  const principales = '#inicio .hero-acciones a, #barra-accion a';
+  const botones = [...document.querySelectorAll<HTMLAnchorElement>(principales)].map((enlace) => ({
+    enlace,
+    original: enlace.getAttribute('href')!,
+  }));
 
   function actualizar() {
     const abierta = [...filas].find((fila) => fila.open);
