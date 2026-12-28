@@ -40,8 +40,7 @@ Una persona del Estudio debe revisar y aprobar:
 Hoy el sitio pide que no lo rastreen los robots de empresas de inteligencia artificial, tanto los
 que entrenan modelos como los de búsqueda y asistentes. Eso reduce las veces que el Estudio
 aparece en respuestas de herramientas como ChatGPT o Perplexity. Los buscadores normales (Google,
-Bing) siguen indexando. Si el Estudio prefiere aparecer en esas respuestas, se puede cambiar. El
-detalle técnico está en [seguridad](../tecnico/seguridad.md#indexación-y-rastreadores).
+Bing) siguen indexando. Si el Estudio prefiere aparecer en esas respuestas, se puede cambiar.
 
 ## Ver también
 

@@ -1,10 +1,9 @@
 # 0007. Verificación del formulario con Turnstile
 
-Fecha: 2026-12-25. Estado: Aceptada en el código, pendiente de activar en la cuenta.
+Fecha: 2026-12-25. Estado: Aceptada. Configurada en la maqueta el 2026-12-27, con el widget
+`estudio-maqueta`. Falta confirmar un envío real.
 
-> **Antes de desplegar esta versión hay que configurar Turnstile.** La maqueta publicada envía
-> correo real. Sin la clave de sitio y el secreto, esta versión **deja de enviar**: responde 502 y
-> ofrece WhatsApp. Los pasos están abajo.
+> Sin la clave de sitio y el secreto el formulario **deja de enviar**: responde 502 y ofrece WhatsApp.
 
 ## Contexto
 
@@ -41,7 +40,7 @@ Con las claves de Resend puestas se usaba el verificador simulado, cuyo pase via
 1. En Cloudflare, **Turnstile**, **Add widget**: dominio `mockup-estudio-juridico.dinovance.cl`,
    modo **Managed**, sin pre-clearance. Guarda la clave de sitio y el secreto.
 2. En el Worker `estudio-sitio-web`, **Settings**, **Variables and Secrets**, agrega
-   `TURNSTILE_SECRETO` como **Secret**. La versión publicada hoy lo ignora.
+   `TURNSTILE_SECRETO` como **Secret**.
 3. Compila con la clave de sitio: en Workers Builds, variable de compilación
    `PUBLIC_TURNSTILE_CLAVE_SITIO`. A mano, la misma variable delante de `npm run build` o de
    `npm run publicar`. Olvidarla en una sola compilación corta el envío.

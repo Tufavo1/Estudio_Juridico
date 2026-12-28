@@ -36,8 +36,8 @@ npm run panel
 
 Compila, levanta sitio y panel en `http://127.0.0.1:8788/entrar` y deja elegir un rol de prueba,
 sin cuenta de Cloudflare. Mientras carga la base, la página pide esperar. Lo que se guarda queda en `.panel-local/` y no cambia `src/content`. En
-línea el panel vivirá en `/admin`, detrás de Cloudflare Access, y todavía no está publicado
-([publicación](docs/tecnico/publicacion.md)).
+línea el panel vivirá en `/admin`, detrás de Cloudflare Access. Hoy está cerrado, porque faltan su base
+y su acceso ([publicación](docs/tecnico/publicacion.md)).
 
 ## Verificar
 
@@ -109,6 +109,6 @@ El índice está en [docs/README.md](docs/README.md). Separa dos públicos:
 `src/lib/sitio.ts` reúne la dirección del sitio y la marca `maqueta`. Con `maqueta: true` todas
 las páginas piden no indexarse y muestran el aviso de contenido de ejemplo. Con `maqueta: false`
 no hay simulación: el formulario solo envía con Resend y Turnstile configurados, y si falta algo
-responde que no pudo (502). Antes de desplegar, configura
-[Turnstile](docs/tecnico/publicacion.md#antes-de-todo-turnstile). El envío de correo se configura
+responde que no pudo (502). Cada compilación que se publique necesita la clave de sitio de
+[Turnstile](docs/tecnico/publicacion.md#publicar-la-maqueta). El envío de correo se configura
 según [publicación](docs/tecnico/publicacion.md#recibir-los-correos-del-formulario).

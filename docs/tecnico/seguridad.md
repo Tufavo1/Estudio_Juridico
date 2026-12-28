@@ -126,8 +126,8 @@ El escaneo activo no informó fallos de inyección.
 
 ### SEC-001: con el correo real no se verifica a la persona
 
-**Estado (2026-12-25): corregido en el código, pendiente de activar en la cuenta.** La versión
-publicada sigue siendo la anterior.
+**Estado (2026-12-27): corregido y desplegado.** La maqueta publicada lleva Turnstile. Falta comprobarlo
+en línea con una consulta inventada y un intento sin token.
 
 Severidad **media** si se publica con claves y sin Access. Confirmado en el código (CWE-799 y
 CWE-804): con las dos claves de Resend y `maqueta: true` se usaba el verificador simulado, cuyo pase
@@ -142,14 +142,14 @@ Corrección: el correo real exige Turnstile verificado en el servidor
 
 **Atención al desplegar:** sin `PUBLIC_TURNSTILE_CLAVE_SITIO` al compilar y `TURNSTILE_SECRETO` en
 el Worker, el formulario deja de enviar y ofrece WhatsApp. El registro lo anota como
-`sin_turnstile`. Configurar antes de desplegar.
+`sin_turnstile`.
 
 ### Límite de solicitudes
 
 El formulario tiene un tope general de 20 envíos por hora y 80 por día, contado en D1 de forma
 atómica, solo para solicitudes válidas y antes de llamar a Resend. No guarda IP. Al pasarlo
 responde 429 y ofrece WhatsApp. Funciona solo con la base configurada, y si la base falla el envío
-sigue.
+sigue. **La maqueta publicada no tiene base, así que hoy este tope no se aplica en línea.**
 
 Protege la cuota diaria de correo, **no impide que alguien agote el tope** y deje sin formulario al
 resto durante esa hora o ese día. Turnstile lo encarece, pero no lo elimina.
@@ -164,16 +164,16 @@ con ventana de 10 s y bloqueo de 10 s
 
 | Amenaza                  | En este sitio                          | Control o estado                                            |
 | ------------------------ | -------------------------------------- | ----------------------------------------------------------- |
-| Suplantación             | Un programa imita al formulario        | Origen, campo trampa y Turnstile (por activar, SEC-001)     |
-| Manipulación             | Entradas hostiles, contenido del panel | Validación estricta; el panel todavía no está publicado     |
+| Suplantación             | Un programa imita al formulario        | Origen, campo trampa y Turnstile (SEC-001)                  |
+| Manipulación             | Entradas hostiles, contenido del panel | Validación estricta; el panel está cerrado en línea         |
 | Repudio                  | No se puede probar quién escribió      | Registro sin datos personales, por decisión                 |
 | Divulgación              | Datos de la consulta, claves           | No se guarda ni se registra; secretos fuera del repositorio |
-| Denegación de servicio   | Agotar cuota y bandeja                 | Tope de envíos y Turnstile por activar; falta la regla      |
+| Denegación de servicio   | Agotar cuota y bandeja                 | Turnstile y Access; en línea faltan el tope y la regla      |
 | Elevación de privilegios | Panel de edición                       | Ver el modelo de amenazas del panel                         |
 
 ### Riesgos pendientes del propietario
 
-- SEC-001: activar Turnstile antes de desplegar y mantener Access hasta entonces.
+- SEC-001: comprobar Turnstile en línea y mantener Access mientras sea maqueta.
 - Turnstile puede aceptar repeticiones casi simultáneas de un token, y quien lo resuelva puede
   agotar el tope de envíos. Si la base falla, el tope no se aplica.
 - Regla de límite de la zona, pendiente.
@@ -387,8 +387,8 @@ Hallazgos:
   en Access y se comprobó que la cookie ya sale con `HttpOnly`. No se pudo comprobar `SameSite`.
 - **Script de medición insertado por Cloudflare:** corregido en el proyecto, pendiente de comprobar
   publicado.
-- **SEC-001:** corregido en el código, pendiente de activar y comprobar en la cuenta. Lo publicado
-  sigue expuesto y eso bloquea la apertura al público.
+- **SEC-001:** lo publicado ese día estaba expuesto. Desde el 2026-12-27 lo publicado lleva Turnstile. Su
+  comprobación en línea sigue pendiente y bloquea la apertura al público.
 - `npm audit`: 0 avisos en producción y 6 en herramientas de prueba. Los 6 se cerraron después
   (ver [dependencias](#dependencias-con-avisos)).
 

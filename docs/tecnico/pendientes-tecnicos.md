@@ -6,10 +6,10 @@ Está en [lo que necesitamos del Estudio](../estudio/que-necesitamos-del-estudio
 
 ## Falta para producción
 
-- **Activar Turnstile antes del próximo despliegue**, o el formulario deja de enviar
-  ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Con la cuenta real comprobar el
-  widget, sus cookies, la política de contenido y completar ese punto en la privacidad. Los pasos
-  están en [publicación](publicacion.md).
+- Turnstile está configurado en la maqueta desde el 2026-12-27
+  ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Falta confirmar con una consulta
+  inventada que el correo llegue, y revisar el widget, sus cookies y la política de contenido para
+  completar ese punto en la privacidad.
 - Correo al Estudio: hoy el envío real llega a Dinovance por Resend
   ([decisión 0004](decisiones/0004-correo-con-resend.md)). Falta el dominio verificado y la
   dirección del Estudio.
@@ -49,6 +49,10 @@ añada Cloudflare, Cloudflare Access para el panel, el comportamiento de
 ## Panel, pendiente
 
 - Probar el ingreso real con Access, la salida, el 401 y la revocación. Nada de esto está probado.
+- **DT-03, abierto, para el ciclo 14.** Tras restaurar la base, el panel puede decir que el sitio está al
+  día sin estarlo, porque compara números de versión y no contenido. Requiere una migración
+  ([detalle](ciclos/ciclo-ux-adaptativa.md)).
+- La biblioteca recibe todos los metadatos y la paginación es solo visual.
 - Medir la CPU en Cloudflare. El margen al restaurar y al publicar en frío es estrecho
   ([12.15](ciclos/ciclo-12.md)).
 - El panel no sabe si una compilación falló. Requiere autorizar más permisos
@@ -59,14 +63,19 @@ añada Cloudflare, Cloudflare Access para el panel, el comportamiento de
 
 - Publicar el panel siguiendo [publicación](publicacion.md): base, Access para `/admin`, secretos y
   Workers Builds.
-- Comprobar publicado, después de desplegar el ciclo 10: que Cloudflare ya no inserte su script y
+- Comprobar en la versión publicada: que Cloudflare ya no inserte su script y
   que las páginas sigan llegando comprimidas ([seguridad](seguridad.md)).
-- Antes de abrir la maqueta al público: activar Turnstile y comprobar SEC-001 publicado.
+- Antes de abrir la maqueta al público: comprobar SEC-001 publicado y tener la base, sin la que no hay
+  tope de envíos.
+- GitHub Actions agotó los minutos de diciembre y los recupera el 2027-01-01. Hasta entonces se revisa
+  con `npm run verificar`. Decidir si se omiten las pruebas en navegador cuando solo cambian
+  documentos.
+- Decidir si el formulario admite teléfonos fijos o extranjeros. Hoy solo celulares chilenos.
 
 ## Requiere una persona
 
 - Recorrido con lector de pantalla: NVDA, VoiceOver y TalkBack, incluido el menú de accesibilidad.
 - Probar el menú de accesibilidad y el menú móvil en teléfonos reales.
-- Prueba en un teléfono Android y en un iPhone.
+- Prueba en un teléfono Android y en un iPhone, y en Safari.
 - Uso del panel por un socio.
 - Permisos de las cuentas y verificación en dos pasos.

@@ -16,11 +16,11 @@ cualquiera de ellos no termina bien. Las partes se equilibran con las duraciones
 
 | Conjunto                 | Archivos | Pruebas                             |
 | ------------------------ | -------- | ----------------------------------- |
-| Unitarias (`tests/unit`) | 65       | 1.318                               |
-| Navegador (`tests/e2e`)  | 46       | 796                                 |
+| Unitarias (`tests/unit`) | 66       | 1.324                               |
+| Navegador (`tests/e2e`)  | 50       | 862                                 |
 | Servicio (colecciones)   | 2        | 32 solicitudes y 122 comprobaciones |
 
-Total de `npm run verificar`: 406 segundos, sin fallos ni avisos de npm. La regresión
+Total de `npm run verificar` sobre `main` el 2026-12-27: 440 segundos, sin fallos ni avisos de npm. La regresión
 visual del sitio, aparte, dio 8 vistas sin diferencias.
 
 Las colecciones de `postman/` las corre `tests/api/ejecutor.mjs` (`npm run test:api`). Reemplazó a
@@ -130,7 +130,7 @@ abajo, son históricas.
 | PNF-13 | Revisión manual: TypeScript en modo estricto, código por capas y documentación al día               | Parcial                  | `npm run check` sin errores, TypeScript estricto y documentos al día. Falta la revisión manual                                                                                                                                                                                                            |
 | PNF-14 | Revisión manual: HTTP redirige a HTTPS y la respuesta incluye HSTS                                  | Parcial                  | HSTS presente en las respuestas locales. La redirección a HTTPS se revisa publicado                                                                                                                                                                                                                       |
 | PNF-15 | Revisión manual: permisos de GitHub y verificación en dos pasos obligatoria en las cuentas          | Pendiente de una persona | Permisos y verificación en dos pasos en las cuentas                                                                                                                                                                                                                                                       |
-| PNF-16 | Revisión manual: el sitio publicado se sirve desde la red de Cloudflare                             | No aplica en la maqueta  | El sitio no está publicado                                                                                                                                                                                                                                                                                |
+| PNF-16 | Revisión manual: el sitio publicado se sirve desde la red de Cloudflare                             | Pendiente de una persona | Publicado. Falta la revisión                                                                                                                                                                                                                                                                              |
 | PNF-17 | Revisión manual: repositorio, cuentas y dominio a nombre del estudio                                | Pendiente de una persona | Repositorio, cuentas y dominio a nombre del Estudio                                                                                                                                                                                                                                                       |
 | PNF-18 | Revisión manual: planes sin costo de hosting y solo el dominio como gasto del estudio               | Pendiente de una persona | Revisión de planes y costos                                                                                                                                                                                                                                                                               |
 | PNF-19 | Revisión manual: la arquitectura permite agregar R2, D1 o un portal sin rehacer el sitio            | Parcial                  | Contenido y servicio separados en capas, ver `docs/tecnico/decisiones`. Falta la revisión manual                                                                                                                                                                                                          |

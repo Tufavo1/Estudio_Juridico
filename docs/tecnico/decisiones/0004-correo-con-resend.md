@@ -43,3 +43,8 @@ La [decisión 0007](0007-verificacion-con-turnstile.md) exige Turnstile real par
 pase simulado ya no autoriza ningún envío real y sin Turnstile el formulario responde 502. El riesgo
 descrito arriba se mantiene solo mientras siga publicada la versión anterior, así que hasta entonces
 Access sigue siendo obligatorio. La clave de idempotencia ya no es aleatoria.
+
+## Actualización del 2026-12-27
+
+La versión publicada ya exige Turnstile. Access se mantiene mientras sea maqueta, porque sin la base D1
+no hay tope de envíos.

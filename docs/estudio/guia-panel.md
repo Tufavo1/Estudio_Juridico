@@ -1,8 +1,8 @@
 # Guía del panel
 
 El panel sirve para cambiar los textos y las fotos del sitio sin saber programar. Las capturas
-muestran datos inventados y el ingreso de prueba. El panel todavía no está publicado. Cuando lo esté, la dirección será la
-del sitio seguida de `/admin`.
+muestran datos inventados y el ingreso de prueba. El panel todavía no se puede usar en línea. Cuando
+esté activo, la dirección será la del sitio seguida de `/admin`.
 
 ## Entrar
 
