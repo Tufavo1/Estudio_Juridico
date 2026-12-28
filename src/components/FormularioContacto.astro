@@ -4,6 +4,8 @@
 import { obtenerContenido, obtenerWhatsapp } from '../datos';
 import { PASE_SIMULADO } from '../lib/contacto/adaptadores-simulados';
 import { CLAVE_SITIO } from '../lib/contacto/clave-sitio';
+import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
+import { situaciones } from '../lib/presentacion';
 import { SITIO } from '../lib/sitio';
 import Aviso from './Aviso.astro';
 import Boton from './Boton.astro';
@@ -19,7 +21,15 @@ const { nivel: Titulo = 'h2', tipo } = Astro.props;
 
 // Los tipos de consulta son las áreas publicadas más la opción "Otra consulta".
 const { areas } = await obtenerContenido();
-const whatsapp = await obtenerWhatsapp();
+const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
+// Cada área y cada situación tiene su destino. Por identificador, para no repetir ninguno.
+const destinos = new Map(
+  areas.flatMap(({ id, body }) =>
+    ['', ...situaciones(body ?? '', Infinity).map(nombreDeSituacion)].map(
+      (situacion) => [identificadorDeContexto(id, situacion), { area: id, situacion }] as const,
+    ),
+  ),
+);
 const tipos = [
   { valor: '', texto: 'Elige una opción' },
   ...areas.map((area) => ({ valor: area.id, texto: area.data.titulo })),
@@ -29,6 +39,10 @@ const tipos = [
 
 {/* Sin JavaScript no hay envío, así que se muestra este aviso con la alternativa de WhatsApp. */}
 <section id="formulario">
+  {/* Con estos destinos el navegador baja hasta aquí, también sin JavaScript. */}
+  {[...destinos].map(([id, { area, situacion }]) => (
+    <div id={id} data-area={area} data-situacion={situacion} />
+  ))}
   <Titulo>¿En qué podemos ayudarte?</Titulo>
 
   <div id="sin-formulario" class="mt-6">
@@ -219,6 +233,7 @@ const tipos = [
 <script>
   import { normalizarTelefono } from '../lib/contacto/telefono';
   import { enviarConsulta, type Envio } from '../lib/contacto/cliente';
+  import { conectarFormulario } from '../lib/contacto/contexto-navegador';
 
   // Referencias a los elementos que el script lee y actualiza.
   const formulario = document.querySelector<HTMLFormElement>('#formulario-contacto')!;
@@ -524,6 +539,8 @@ const tipos = [
     }
     informar(envio);
   });
+
+  conectarFormulario(formulario);
 
   // Hasta aquí el botón está desactivado, para que no se envíe sin revisar.
   boton.disabled = false;

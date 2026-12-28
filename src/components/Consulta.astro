@@ -17,7 +17,7 @@ interface Props {
 const { titulo = 'Conversemos sobre tu caso', tipo, portada = false } = Astro.props;
 const ajustes = await obtenerAjustes();
 const { despues } = await obtenerPortada();
-const whatsapp = await obtenerWhatsapp();
+const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 ---
 
 <section

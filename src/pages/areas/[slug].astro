@@ -8,6 +8,7 @@ import Base from '../../components/Base.astro';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
 import Consulta from '../../components/Consulta.astro';
 import ListaEquipo from '../../components/ListaEquipo.astro';
+import SituacionesEnlazadas from '../../components/SituacionesEnlazadas.astro';
 import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
 import Video from '../../components/Video.astro';
 import { obtenerContenido } from '../../datos';
@@ -53,7 +54,9 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
   {/* Texto del área y, al lado, las demás áreas y el video si tiene. */}
   <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-10 @lg:grid-cols-3 @lg:gap-16">
     <div class="prosa lectura @lg:col-span-2">
-      <Content />
+      <SituacionesEnlazadas area={area}>
+        <Content />
+      </SituacionesEnlazadas>
     </div>
     <div class="grid content-start gap-8">
       {video && <Video enlace={video} titulo={`Video sobre ${titulo}`} />}

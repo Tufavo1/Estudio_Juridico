@@ -223,13 +223,23 @@ for (const navegador of NAVEGADORES) {
       // La ruta suma enlaces por situación, y fuera de ella sigue habiendo un solo botón.
       const enlaces = await driver.executeScript(`
         const todos = [...document.querySelectorAll('#inicio a[href="/contacto#formulario"]')];
+        const situaciones = [...document.querySelectorAll('#inicio details[name="situacion"] li a')];
         return {
+          sinContexto: situaciones
+            .filter((a) => !/^\\/contacto#consulta-[a-z-]+--[a-z0-9-]+$/.test(a.getAttribute('href')))
+            .length,
+          conSituaciones: situaciones.length > 0,
           botones: todos.filter((a) => a.closest('.hero-acciones')).map((a) => a.textContent.trim()),
           sueltos: todos
-            .filter((a) => !a.closest('.hero-acciones, details[name="situacion"]'))
+            .filter((a) => !a.closest('.hero-acciones'))
             .map((a) => a.textContent.trim()),
         };`);
-      assert.deepEqual(enlaces, { botones: ['Agenda tu consulta'], sueltos: [] });
+      assert.deepEqual(enlaces, {
+        sinContexto: 0,
+        conSituaciones: true,
+        botones: ['Agenda tu consulta'],
+        sueltos: [],
+      });
     });
 
     it('RF-13 en pantalla ancha no hay botón de menú y los enlaces se ven', async () => {

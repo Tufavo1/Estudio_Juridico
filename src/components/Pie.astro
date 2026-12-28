@@ -6,7 +6,7 @@ import { obtenerAjustes, obtenerContenido, obtenerWhatsapp } from '../datos';
 // Listas de rótulo y valor que se dibujan en cada columna.
 const ajustes = await obtenerAjustes();
 const { areas } = await obtenerContenido();
-const whatsapp = await obtenerWhatsapp();
+const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 const legales = [
   ['Razón social', ajustes.razonSocial],
   ['RUT', ajustes.rut],
