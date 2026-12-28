@@ -6,6 +6,8 @@ import { validarContacto, type Consulta, type Errores } from './esquema';
 
 // Tamaño máximo de la solicitud, en bytes.
 export const LIMITE_CUERPO = 10 * 1024;
+// Cuánto se lee como máximo de un cuerpo que ya se rechazó por tamaño.
+const LIMITE_DESCARTE = 1024 * 1024;
 
 /** Lo único que se anota en el registro de cada solicitud. */
 export type Evento = {
@@ -45,7 +47,7 @@ export type Dependencias = {
   simulado?: boolean;
 };
 
-// Tiempo máximo para verificar y para enviar.
+// Tiempo máximo para verificar, para enviar y para descartar un cuerpo rechazado.
 const LIMITE_MS = 5000;
 
 /** Respuesta JSON con los encabezados de seguridad y sin caché. */
@@ -72,11 +74,41 @@ const error = (mensaje: string): { ok: false; errores: Errores } => ({
   errores: { general: mensaje },
 });
 
+/**
+ * Lee y bota lo que falta de un cuerpo rechazado, con tope de bytes y de tiempo. Si se responde
+ * con datos en camino, la conexión se corta y quien envía puede ver un error en vez del rechazo.
+ */
+async function descartarResto(
+  lector: ReadableStreamDefaultReader<Uint8Array>,
+  recibidos: number,
+  ms: number,
+): Promise<void> {
+  const leer = async () => {
+    let total = recibidos;
+    while (total <= LIMITE_DESCARTE) {
+      const { done, value } = await lector.read();
+      if (done) return;
+      // Un trozo vacío también cuenta, para que el ciclo siempre termine.
+      total += value.byteLength || 1;
+    }
+    await lector.cancel();
+  };
+  try {
+    await conLimite(leer, ms);
+  } catch {
+    // El rechazo ya está decidido y un corte al leer no lo cambia. Se suelta lo que quede.
+    lector.cancel().catch(() => {});
+  }
+}
+
 /** Devuelve null si supera el límite. Cuenta los bytes recibidos, no los declarados. */
-async function leerCuerpo(solicitud: Request): Promise<string | null> {
-  if (Number(solicitud.headers.get('content-length')) > LIMITE_CUERPO) return null;
-  const decodificador = new TextDecoder('utf-8', { fatal: true });
+async function leerCuerpo(solicitud: Request, ms: number): Promise<string | null> {
   const lector = solicitud.body?.getReader();
+  if (Number(solicitud.headers.get('content-length')) > LIMITE_CUERPO) {
+    if (lector) await descartarResto(lector, 0, ms);
+    return null;
+  }
+  const decodificador = new TextDecoder('utf-8', { fatal: true });
   let texto = '';
   let total = 0;
   while (lector) {
@@ -84,7 +116,7 @@ async function leerCuerpo(solicitud: Request): Promise<string | null> {
     if (done) break;
     total += value.byteLength;
     if (total > LIMITE_CUERPO) {
-      await lector.cancel();
+      await descartarResto(lector, total, ms);
       return null;
     }
     texto += decodificador.decode(value, { stream: true });
@@ -141,10 +173,12 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   const tipo = solicitud.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
   if (tipo !== 'application/json') return rechazo(415, 'El formato no es válido.');
 
+  // Plazo para cada espera externa.
+  const limite = deps.limiteMs ?? LIMITE_MS;
   // Lectura del cuerpo con límite de tamaño y conversión desde JSON.
   let datos: unknown;
   try {
-    const cuerpo = await leerCuerpo(solicitud);
+    const cuerpo = await leerCuerpo(solicitud, limite);
     if (cuerpo === null) return rechazo(413, 'La consulta es demasiado grande.');
     datos = JSON.parse(cuerpo);
   } catch {
@@ -164,7 +198,6 @@ async function resolver(solicitud: Request, deps: Dependencias): Promise<Salida>
   }
 
   // Verificación de que la consulta la envía una persona.
-  const limite = deps.limiteMs ?? LIMITE_MS;
   let verificado = false;
   // Envío del correo, con el mismo plazo.
   try {

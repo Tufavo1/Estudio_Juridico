@@ -151,8 +151,8 @@ Requiere una persona:
 ## Ciclo 08
 
 Pruebas añadidas con el rediseño. Todas aprobadas el 2026-12-23: 477 unitarias y 336 en navegador.
-La prueba "corta los cuerpos grandes" de `seguridad.test.mjs` falla a veces por el servidor local;
-repetida aislada, pasa.
+"Corta los cuerpos grandes" (`seguridad.test.mjs`) daba a veces 500: se respondía 413 sin leer el
+cuerpo y el servidor local fallaba al escribirlo (EPIPE). Ahora el resto se lee y descarta, con tope.
 
 | Tema                                                                                      | Evidencia                                                                                           |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
