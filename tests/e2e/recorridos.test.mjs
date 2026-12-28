@@ -42,6 +42,17 @@ for (const navegador of NAVEGADORES) {
         await driver.wait(until.elementIsVisible(formulario), 3000);
         await pulsar(await el('header .menu-accion a'));
       };
+      // El botón de un área o de un perfil baja hasta el formulario de esa misma página.
+      const quedaEnElFormulario = async (pagina) => {
+        assert.equal(await ruta(driver), `${pagina}#formulario`);
+        await driver.wait(
+          () =>
+            js(`const c = document.querySelector('#formulario').getBoundingClientRect();
+              return c.top >= 0 && c.top < innerHeight;`),
+          5000,
+          'el formulario no quedó a la vista',
+        );
+      };
 
       it('desde la portada se encuentra un área y se llega al formulario de contacto', async () => {
         await fijarTamano(driver, 1280);
@@ -50,8 +61,7 @@ for (const navegador of NAVEGADORES) {
         assert.equal(await ruta(driver), '/areas/familia');
         assert.match(await titulo(driver), /familia/i);
         await consultarDesdeLaPagina();
-        assert.equal(await ruta(driver), '/contacto#formulario');
-        assert.match(await titulo(driver), /contacto/i);
+        await quedaEnElFormulario('/areas/familia');
         assert.equal(await el('#formulario').isDisplayed(), true);
         // Sin JavaScript no hay formulario que enviar, pero queda la salida por WhatsApp.
         if (sinJavaScript) {
@@ -70,7 +80,7 @@ for (const navegador of NAVEGADORES) {
         assert.equal(await ruta(driver), '/equipo/socia-b');
         assert.ok((await titulo(driver)).length > 0);
         await consultarDesdeLaPagina();
-        assert.equal(await ruta(driver), '/contacto#formulario');
+        await quedaEnElFormulario('/equipo/socia-b');
       });
 
       it('en el teléfono el menú lleva a las páginas principales', async () => {

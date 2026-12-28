@@ -1,7 +1,7 @@
 ---
-// Encabezado fijo con la marca y el menú, que en pantallas angostas se abre como panel lateral.
+// Encabezado fijo con la marca y el menú, que en pantallas angostas se abre a pantalla completa.
 
-import { estadoEnlace } from '../lib/presentacion';
+import { destinoConsulta, estadoEnlace } from '../lib/presentacion';
 import cerrar from 'lucide-static/icons/x.svg?raw';
 import menu from 'lucide-static/icons/menu.svg?raw';
 import abajo from 'lucide-static/icons/chevron-down.svg?raw';
@@ -47,15 +47,21 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
       Menú
     </button>
     {/* El mismo marcado sirve de barra en escritorio y de panel modal en el teléfono. */}
-    <dialog id="menu-panel" class="menu-panel" aria-label="Menú">
+    <dialog id="menu-panel" class="menu-panel" aria-label="Menú" tabindex="-1">
       <div class="menu-panel-cuerpo">
-        <button
-          type="button"
-          class="menu-panel-cerrar min-h-toque border-borde-control rounded-control items-center gap-2 border px-2.5"
-        >
-          <span aria-hidden="true" set:html={cerrar} />
-          Cerrar
-        </button>
+        {/* Solo en el panel: repite la marca como texto y pone «Cerrar» donde estaba «Menú». */}
+        <div class="menu-panel-cabeza">
+          <p class="menu-panel-marca font-serif leading-tight">
+            <span class="text-marca font-semibold">{Astro.props.nombre}</span>
+          </p>
+          <button
+            type="button"
+            class="menu-panel-cerrar min-h-toque rounded-control inline-flex cursor-pointer items-center gap-2 border px-2.5"
+          >
+            <span aria-hidden="true" set:html={cerrar} />
+            Cerrar
+          </button>
+        </div>
         <nav aria-label="Principal">
           <ul
             id="menu-principal"
@@ -77,10 +83,10 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
               </a>
               <ul id="submenu-areas" class="submenu">
                 {areas.map(({ id, data }) => (
-                  <li>
+                  <li class="linea-ruta">
                     <a
                       href={`/areas/${id}`}
-                      class="hover:underline"
+                      class="punto-ruta hover:underline"
                       aria-current={estadoEnlace(Astro.url.pathname, `/areas/${id}`)}
                     >
                       {data.titulo}
@@ -107,23 +113,6 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
             ))}
           </ul>
         </nav>
-        <div class="menu-accion">
-          <Boton
-            href="/contacto#formulario"
-            compacto
-            atributos={enContacto ? { 'aria-current': enContacto } : {}}
-          >
-            Agenda tu consulta
-          </Boton>
-        </div>
-        {whatsapp && (
-          <a
-            href={whatsapp.enlace}
-            class="menu-whatsapp min-h-toque items-center justify-center underline"
-          >
-            Escríbenos por WhatsApp
-          </a>
-        )}
         {/* Entrada del estudio a su panel, aparte de las acciones para visitas. */}
         <a
           href="/ingresar"
@@ -133,6 +122,27 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
         >
           Ingresar
         </a>
+        {/* En el panel van al final, al alcance del pulgar. */}
+        <div class="menu-acciones">
+          <div class="menu-accion">
+            <Boton
+              href={destinoConsulta(Astro.url.pathname)}
+              compacto
+              atributos={enContacto ? { 'aria-current': enContacto } : {}}
+            >
+              Agenda tu consulta
+            </Boton>
+          </div>
+          {whatsapp && (
+            <div class="menu-whatsapp">
+              <Boton href={whatsapp.enlace} variante="inversaSecundaria" compacto>
+                <span>
+                  <span class="sr-only @sm:not-sr-only">Escríbenos por </span>WhatsApp
+                </span>
+              </Boton>
+            </div>
+          )}
+        </div>
       </div>
     </dialog>
     <button
@@ -204,21 +214,29 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
   if (boton && panel && typeof panel.showModal === 'function') {
     const cerrarPanel = () => panel.open && panel.close();
 
-    boton.addEventListener('click', () => {
+    let haciaElDestino = false;
+
+    // Con teclado el foco va al primer enlace. Con el dedo o el ratón entra al panel, sin recuadro.
+    boton.addEventListener('click', (evento) => {
       panel.showModal();
       boton.setAttribute('aria-expanded', 'true');
-      panel.querySelector<HTMLElement>('nav .areas-titulo')?.focus();
+      const conTeclado = evento.detail === 0;
+      (conTeclado ? panel.querySelector<HTMLElement>('.areas-titulo') : panel)?.focus();
     });
     panel.querySelector('.menu-panel-cerrar')?.addEventListener('click', cerrarPanel);
-    // Un clic fuera del cuerpo, sobre el fondo, cierra.
+    // Un enlace a un punto de esta misma página cierra el panel para que la página baje hasta él.
     panel.addEventListener('click', (evento) => {
-      if (evento.target === panel) cerrarPanel();
+      const enlace = (evento.target as Element).closest('a');
+      if (!enlace?.hash || enlace.pathname !== location.pathname) return;
+      haciaElDestino = true;
+      cerrarPanel();
     });
     atraparFoco(panel);
-    // Cubre Escape, el botón de cierre y el fondo.
+    // Cubre Escape y el cierre. El foco no vuelve al botón si la persona va a otro punto.
     panel.addEventListener('close', () => {
       boton.setAttribute('aria-expanded', 'false');
-      boton.focus();
+      if (!haciaElDestino) boton.focus();
+      haciaElDestino = false;
     });
     // El botón deja de mostrarse cuando el panel pasa a ser la barra de escritorio. Se observa el
     // botón porque la consulta de contenedor crece con el texto ampliado y matchMedia no lo sabe.

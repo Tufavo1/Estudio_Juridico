@@ -4,14 +4,10 @@
 
 import icono from 'lucide-static/icons/message-circle.svg?raw';
 import { obtenerWhatsapp } from '../datos';
-import { estadoEnlace } from '../lib/presentacion';
+import { destinoConsulta, estadoEnlace } from '../lib/presentacion';
 import Boton from './Boton.astro';
 
 const ruta = Astro.url.pathname;
-// En estas páginas el formulario está a la vista en el teléfono, así que no hace falta salir.
-const conFormulario = ['/areas', '/equipo'].some(
-  (seccion) => estadoEnlace(ruta, seccion) === 'true',
-);
 // En Contacto ya hay un enlace directo antes del formulario, así que el flotante sobra.
 const enContacto = !!estadoEnlace(ruta, '/contacto');
 const whatsapp = await obtenerWhatsapp(ruta);
@@ -25,7 +21,7 @@ const whatsapp = await obtenerWhatsapp(ruta);
   aria-label="Consulta rápida"
 >
   <div class="barra-agenda">
-    <Boton href={conFormulario || enContacto ? '#formulario' : '/contacto#formulario'} compacto>
+    <Boton href={destinoConsulta(ruta)} compacto>
       Agenda tu consulta
     </Boton>
   </div>

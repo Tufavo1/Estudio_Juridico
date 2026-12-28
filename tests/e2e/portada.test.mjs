@@ -166,7 +166,8 @@ for (const navegador of NAVEGADORES) {
       await driver.get(URL_BASE);
       const menu = await driver.findElement(boton);
       assert.equal((await medirDesborde(driver)).sobra, 0);
-      await menu.click();
+      // Con teclado el foco va al primer enlace. Con un clic entra al panel, sin recuadro.
+      await menu.sendKeys(Key.ENTER);
       await menuQuieto(driver);
       const dialogo = By.css('dialog.menu-panel');
       assert.equal(
@@ -196,7 +197,18 @@ for (const navegador of NAVEGADORES) {
         await menu.getAttribute('class'),
       );
 
-      // El botón de cierre y un clic en el fondo también cierran y devuelven el foco.
+      await menu.click();
+      await menuQuieto(driver);
+      assert.deepEqual(
+        await driver.executeScript(`
+          const foco = document.activeElement;
+          return [foco.id, getComputedStyle(foco).outlineStyle];`),
+        ['menu-panel', 'none'],
+      );
+      await driver.actions().sendKeys(Key.ESCAPE).perform();
+      await esperarMarcaCerrada(driver, menu);
+
+      // El botón de cierre también cierra y devuelve el foco.
       await menu.click();
       await menuQuieto(driver);
       await driver.findElement(By.css('.menu-panel-cerrar')).click();
@@ -205,14 +217,14 @@ for (const navegador of NAVEGADORES) {
         await driver.executeScript('return document.activeElement.className'),
         await menu.getAttribute('class'),
       );
+      // El panel ocupa la ventana: detrás no queda página a la vista que se pueda tocar.
       await menu.click();
       await menuQuieto(driver);
-      await driver.actions().move({ x: 5, y: 300, origin: 'viewport' }).click().perform();
-      assert.equal(await driver.findElement(dialogo).isDisplayed(), false);
-      assert.equal(
-        await driver.executeScript('return document.activeElement.className'),
-        await menu.getAttribute('class'),
-      );
+      const fuera = await driver.executeScript(`
+        const puntos = [[1, 1], [5, 300], [innerWidth - 2, 1], [1, innerHeight - 2],
+          [innerWidth - 2, innerHeight - 2], [innerWidth / 2, innerHeight / 2]];
+        return puntos.filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('dialog[open]'));`);
+      assert.deepEqual(fuera, []);
     });
 
     it('la consulta de la portada trae el formulario y los botones llevan a uno', async () => {

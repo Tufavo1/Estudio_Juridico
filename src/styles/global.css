@@ -378,7 +378,7 @@ header .menu-accion a[aria-current] {
  * como parte del encabezado: sus hijos quedan en la fila o a la vista, sin cajas propias.
  */
 .menu-boton,
-.menu-panel-cerrar {
+.menu-panel-cabeza {
   display: none;
 }
 
@@ -386,7 +386,8 @@ header .menu-accion a[aria-current] {
   display: contents;
 }
 
-.menu-panel-cuerpo {
+.menu-panel-cuerpo,
+.menu-acciones {
   display: contents;
 }
 
@@ -432,62 +433,240 @@ header .menu-accion a[aria-current] {
       padding-block: 0.75rem;
     }
 
+    /* La variante para fondos oscuros se adapta aquí al fondo claro. */
+    .menu-whatsapp {
+      padding-bottom: 0.75rem;
+
+      & > a {
+        color: var(--color-accion);
+        border-color: var(--color-borde-control);
+
+        &:hover {
+          background: var(--color-superficie-suave);
+        }
+      }
+    }
+
     .encabezado {
       position: static;
     }
   }
 }
 
-/* Móvil con JavaScript: panel lateral con <dialog> modal. */
+/* Móvil con JavaScript: el <dialog> modal ocupa toda la pantalla, en azul marino. */
 @media (scripting: enabled) {
   @container (width < 48rem) {
-    .menu-boton,
-    .menu-panel[open] .menu-panel-cerrar {
+    .menu-boton {
       display: inline-flex;
+    }
+
+    #menu-panel :focus-visible {
+      outline-color: var(--color-foco-inverso);
     }
 
     .menu-panel {
       position: fixed;
-      inset: 0 0 0 auto;
+      inset: 0;
       display: none;
-      width: min(20rem, 100vw - 2.5rem);
+      width: 100%;
       max-width: none;
       height: 100dvh;
       max-height: none;
       margin: 0;
       padding: 0;
       overflow-y: auto;
-      background: var(--color-superficie);
-      color: var(--color-texto);
+      background: var(--color-superficie-inversa);
+      color: var(--color-texto-inverso);
       border: 0;
-      border-left: 1px solid var(--color-borde);
-      box-shadow: var(--shadow-flotante);
     }
 
     .menu-panel[open] {
       display: block;
-      animation: panel-entra 200ms ease-out;
-    }
-
-    .menu-panel::backdrop {
-      background: rgb(13 24 45 / 0.6);
+      animation: submenu-entra 150ms ease-out;
     }
 
     .menu-panel-cuerpo {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      padding: 1rem var(--spacing-margen) 1.5rem;
+      min-height: 100%;
+      padding-inline: min(var(--spacing-margen), 6cqi);
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     }
 
+    /* La fila de arriba mide lo mismo que el encabezado al que reemplaza. */
+    .menu-panel-cabeza {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: calc(var(--encabezado-alto) - 1px);
+    }
+
+    .encabezado[data-compacto] .menu-panel-cabeza {
+      min-height: calc(var(--encabezado-alto-compacto) - 1px);
+    }
+
+    .menu-panel-marca {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Deja el espacio del botón de accesibilidad para quedar donde estaba «Menú». */
     .menu-panel-cerrar {
-      align-self: flex-end;
+      margin-left: auto;
+      margin-right: calc(var(--spacing-toque) + 0.5rem);
+      border-color: var(--color-texto-inverso-suave);
     }
 
-    .menu-accion > a {
+    .menu-panel .menu-lista > li {
+      border: 0;
+    }
+
+    .menu-panel nav a {
+      color: var(--color-texto-inverso);
+    }
+
+    /* «Áreas» es un rótulo y las áreas son lo principal. */
+    .menu-panel .areas-titulo {
+      color: var(--color-acento-inverso);
+      font-size: var(--text-etiqueta);
+      font-weight: 600;
+      letter-spacing: var(--tracking-etiqueta);
+      text-transform: uppercase;
+    }
+
+    .menu-panel .submenu {
+      padding-left: 0;
+
+      & li {
+        position: relative;
+        padding-left: 2.75rem;
+      }
+
+      & li + li {
+        border-top: 1px solid color-mix(in srgb, var(--color-texto-inverso-suave) 25%, transparent);
+      }
+
+      /* La línea cuelga del rótulo y termina en el punto de la última área. */
+      & li::before {
+        content: '';
+        top: -1px;
+        bottom: 0;
+      }
+
+      & li:nth-last-child(2)::before {
+        bottom: 50%;
+      }
+
+      & a {
+        position: relative;
+        min-height: 3.25rem;
+        font-family: var(--font-serif);
+        font-size: var(--text-titulo-2);
+        font-weight: 600;
+        line-height: var(--text-titulo-2--line-height);
+
+        &::before {
+          content: '';
+        }
+      }
+    }
+
+    .menu-panel .menu-areas ~ li {
+      font-size: var(--text-bajada);
+    }
+
+    .menu-panel .menu-areas + li {
+      margin-top: 0.75rem;
+      border-top: 1px solid color-mix(in srgb, var(--color-texto-inverso-suave) 25%, transparent);
+      padding-top: 0.25rem;
+    }
+
+    /* Solo con puntero: al tocar, el color quedaría puesto y parecería una elección. */
+    @media (hover: hover) {
+      .menu-panel nav a:hover {
+        color: var(--color-acento-inverso);
+      }
+    }
+
+    .menu-panel nav a[aria-current] {
+      text-decoration-color: var(--color-acento-inverso);
+    }
+
+    .menu-panel .menu-ingresar {
+      align-self: flex-start;
+      min-width: var(--spacing-toque);
+      border: 0;
+      color: var(--color-texto-inverso-suave);
+    }
+
+    /* Las acciones bajan hasta el borde y comparten fila si caben. */
+    .menu-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 1.5rem;
+    }
+
+    .menu-accion {
+      flex: 3 1 9.5rem;
+    }
+
+    .menu-whatsapp {
+      flex: 2 1 6.5rem;
+    }
+
+    .menu-accion > a,
+    .menu-whatsapp > a {
       width: 100%;
+      padding-inline: 0.5rem;
+    }
+
+    /* La misma apariencia de la variante bronce, sin duplicar el enlace para escritorio. */
+    .menu-accion > a {
+      background: var(--color-acento-inverso);
+      border-color: var(--color-acento-inverso);
+      color: var(--color-accion-activa);
+
+      &:hover {
+        background: var(--color-superficie);
+      }
+    }
+
+    .menu-panel .menu-accion a[aria-current] {
+      box-shadow: inset 0 -3px 0 var(--color-accion-activa);
     }
   }
+
+  @container (40rem <= width < 48rem) {
+    .menu-panel-cerrar {
+      margin-right: calc(var(--spacing-toque) + 1rem);
+    }
+  }
+
+  /* Con el texto muy agrandado las áreas usan todo el ancho, como en la portada. */
+  @container (width < 18rem) {
+    .menu-panel-cerrar {
+      margin-right: 0;
+    }
+
+    .menu-panel .submenu {
+      & li {
+        padding-left: 0;
+      }
+
+      & li::before,
+      & a::before {
+        display: none;
+      }
+    }
+  }
+}
+
+/* Al tocar para abrir, el foco entra al panel sin dibujar un recuadro alrededor de la pantalla. */
+#menu-panel:focus {
+  outline: none;
 }
 
 /* Con el panel abierto la página de atrás no se desplaza. */
@@ -500,12 +679,6 @@ html:has(.menu-panel[open]) {
 @media (width >= 48rem) {
   html:has(.menu-panel[open]) {
     overflow-y: scroll;
-  }
-}
-
-@keyframes panel-entra {
-  from {
-    transform: translateX(100%);
   }
 }
 
@@ -1555,10 +1728,14 @@ html[data-contraste='alto'] {
   }
 }
 
-/* En el teléfono el nombre va a 20 px cuando cabe y baja hasta 17 px en pantallas angostas. */
+/*
+ * En el teléfono el nombre va a 20 px cuando cabe y baja hasta 17 px. Sigue el ancho que dejan
+ * los botones, así entra en una línea desde los 360 px.
+ */
 @container (width < 40rem) {
   header .text-marca {
-    font-size: clamp(1.0625rem, 5.15cqi, 1.25rem);
+    font-size: clamp(1.0625rem, 10cqi - 1.1875rem, 1.25rem);
+    letter-spacing: -0.01em;
   }
 }
 
@@ -1575,6 +1752,16 @@ html[data-contraste='alto'] {
     & header .text-marca {
       font-size: min(1.25rem, 6.4cqi);
       white-space: nowrap;
+    }
+
+    /* En el menú la marca baja «Cerrar» si no caben juntos, y puede partirse. */
+    & .menu-panel-marca {
+      flex: 1 0 auto;
+      max-width: 100%;
+
+      & .text-marca {
+        white-space: normal;
+      }
     }
   }
 
@@ -2362,6 +2549,32 @@ html[data-contraste='alto'] {
   display: none;
 }
 
+/* Forma de la línea y los puntos de la ruta. Cada lugar decide si los dibuja y hasta dónde. */
+.linea-ruta::before {
+  position: absolute;
+  left: calc(1rem - 1px);
+  border-left: 2px solid var(--color-acento-inverso);
+  pointer-events: none;
+}
+
+/* El punto es hueco, y lleno en lo que está abierto o se está viendo. */
+.punto-ruta::before {
+  position: absolute;
+  top: 50%;
+  left: -2.125rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  translate: 0 -50%;
+  background: var(--color-superficie-inversa);
+  border: 2px solid var(--color-acento-inverso);
+  border-radius: var(--radius-redondo);
+}
+
+.punto-ruta[aria-current]::before,
+details[open] > .punto-ruta::before {
+  border-width: 0.375rem;
+}
+
 .portada-contenido {
   display: flex;
   flex-direction: column;
@@ -2457,7 +2670,6 @@ html[data-contraste='alto'] {
     position: relative;
   }
 
-  .ruta-tramo:has(.ruta-situacion)::before,
   #equipo .ruta-cabeza::before,
   #equipo .equipo li::after {
     content: '';
@@ -2468,9 +2680,9 @@ html[data-contraste='alto'] {
   }
 
   .ruta-tramo:has(.ruta-situacion)::before {
+    content: '';
     top: 2rem;
     bottom: -1.5rem;
-    border-color: var(--color-acento-inverso);
   }
 
   /* Parada: círculo numerado junto a su título. */
@@ -2540,23 +2752,9 @@ html[data-contraste='alto'] {
       font-size: var(--text-bajada);
     }
 
-    /* Punto sobre la línea: hueco si el área está cerrada y lleno si está abierta. */
     &::before {
       content: '';
-      position: absolute;
-      top: 50%;
-      left: -2.125rem;
-      width: 0.75rem;
-      height: 0.75rem;
-      translate: 0 -50%;
-      background: var(--color-superficie-inversa);
-      border: 2px solid var(--color-acento-inverso);
-      border-radius: var(--radius-redondo);
     }
-  }
-
-  .ruta-area[open] summary::before {
-    border-width: 0.375rem;
   }
 
   .ruta-detalle {
