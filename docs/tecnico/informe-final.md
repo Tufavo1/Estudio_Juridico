@@ -3,8 +3,8 @@
 Fecha: 2026-12-23. Describe la versión 0.1.0; los cambios posteriores están en el
 [ciclo 09](ciclos/ciclo-09.md).
 
-> **Documento histórico.** Nota del 2026-12-25: la maqueta está publicada en una versión anterior,
-> con envío real. El panel propio reemplazó a Keystatic y no está publicado. Lo actual está en
+> **Documento histórico.** Nota del 2026-12-27: la maqueta está publicada con la versión actual.
+> El panel propio reemplazó a Keystatic y está cerrado en línea. Lo actual está en
 > [arquitectura](arquitectura.md), [pruebas](pruebas.md), [seguridad](seguridad.md),
 > [pendientes](pendientes-tecnicos.md) y el [ciclo 12](ciclos/ciclo-12.md).
 

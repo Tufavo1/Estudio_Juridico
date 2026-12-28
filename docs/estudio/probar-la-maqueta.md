@@ -18,11 +18,13 @@ Si tu correo no está autorizado, no verás el sitio. Pide que te agreguen.
 
 - **En el teléfono:** que todo se lea, que nada quede cortado y que el menú sea fácil de usar.
 - **El formulario de contacto:** completa una consulta con datos inventados. Debe decir "Recibimos
-  tu consulta" (o avisar que es una simulación, si el correo aún no está configurado). Prueba
-  también enviarla incompleta, para ver si los mensajes de error se entienden. Más adelante puede
-  aparecer una verificación de Cloudflare al usar el formulario.
+  tu consulta". Prueba
+  también enviarla incompleta, para ver si los mensajes de error se entienden. Al usar el formulario
+  puede aparecer una verificación de Cloudflare.
 - **El botón Accesibilidad:** abajo a la izquierda. Agranda el texto, activa "Más contraste" y
   "Lectura fácil", y navega por el sitio. Ver [accesibilidad](accesibilidad.md).
+- **Lo que todavía no está:** el panel para editar el contenido. La página **Ingresar** aparece, pero
+  aún no da acceso.
 - **WhatsApp:** los botones abren un chat con un número real; escribe solo mensajes de prueba.
 
 ## Cómo reportar

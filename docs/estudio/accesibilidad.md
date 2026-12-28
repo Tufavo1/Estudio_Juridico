@@ -16,5 +16,5 @@ La elección queda solo en el navegador de la persona, no contiene datos persona
 al sitio. Si nunca se cambia nada, no se guarda nada. Sin JavaScript el botón no aparece, pero el
 sitio sigue funcionando.
 
-El sitio se diseñó para cumplir las pautas WCAG 2.2 nivel AA. Falta una prueba con lectores de
-pantalla reales; está en los [pendientes técnicos](../tecnico/pendientes-tecnicos.md).
+El sitio se diseñó para cumplir las pautas WCAG 2.2 nivel AA. Falta probarlo con lectores de
+pantalla reales.

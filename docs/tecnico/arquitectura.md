@@ -3,9 +3,9 @@
 Sitio de páginas estáticas con un panel propio. En la visita no se consulta la base: el contenido se
 compila al publicar.
 
-**Estado al 2026-12-25.** El sitio de maqueta está publicado, en una versión anterior. El panel y D1
-están implementados y probados en local, sin publicar. Turnstile está en el código y sin activar. El
-ingreso real con Access no se ha probado.
+**Estado al 2026-12-27.** El sitio de maqueta está publicado con la versión actual y Turnstile
+configurado. El panel y D1 están implementados y probados en local. En línea el panel está cerrado,
+porque no hay base. El ingreso real al panel con Access no se ha probado.
 
 ![Arquitectura actual y publicación](diagramas/a1-arquitectura.svg)
 
@@ -47,8 +47,8 @@ estado actual.
   ([decisión 0004](decisiones/0004-correo-con-resend.md)) y en ese caso exige Turnstile
   ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Sin claves, en local y en las
   pruebas, la verificación y el envío son simulados
-  ([decisión 0002](decisiones/0002-adaptadores-simulados.md)). La versión publicada hoy todavía usa
-  la verificación simulada.
+  ([decisión 0002](decisiones/0002-adaptadores-simulados.md)). En línea el tope de envíos
+  no se aplica hasta que exista la base.
 - **Seguridad.** Política de contenido generada por Astro y encabezados en `public/_headers` para
   los archivos, y en el propio servicio para sus respuestas. Sin cookies para las visitas ni
   solicitudes a terceros al cargar. El mapa y los videos se cargan al hacer clic

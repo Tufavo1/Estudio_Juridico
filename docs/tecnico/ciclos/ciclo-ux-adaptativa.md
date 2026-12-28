@@ -228,11 +228,18 @@ Chrome y Firefox y las del servicio de contacto, en 422 segundos. Se usó una co
 otros puertos, porque los habituales estaban ocupados por servidores de la primera etapa. Las capturas
 finales están en `reports/ux/finales/`, sin versionar.
 
+## Publicación
+
+El propietario integró las solicitudes 25 a 29 y publicó `main` en la maqueta el 2026-12-27, después de
+otra verificación completa: 1324 pruebas unitarias y 862 en navegador. Configuró Turnstile con el widget
+`estudio-maqueta`. Se comprobó sin sesión que Access protege el sitio, el formulario y `/admin`. Falta
+confirmar un envío real.
+
 ## Seguridad y pendientes
 
 Se conservan el consentimiento, el señuelo, el límite de solicitudes, Turnstile, los permisos de la
 API y la protección contra la indexación. La vista previa del editor muestra como texto cualquier
-intento de HTML. No se publicó nada ni se enviaron correos reales.
+intento de HTML. Durante el ciclo no se publicó nada ni se enviaron correos reales.
 
 - **Requieren personas o equipos reales:** teléfonos, Safari, lector de pantalla, teclado virtual y
   utilidad del editor para quienes lo usarán. Sin eso no se declara conformidad completa.

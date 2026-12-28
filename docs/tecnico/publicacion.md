@@ -1,13 +1,39 @@
 # Publicación
 
 Estos pasos los ejecuta solo el propietario. La maqueta está publicada en
-<https://mockup-estudio-juridico.dinovance.cl> desde el 2026-12-25, con Access sobre todo el sitio y
-envío real por Resend. **El panel todavía no está publicado.**
+<https://mockup-estudio-juridico.dinovance.cl>, con Access sobre todo el sitio, Turnstile y envío por
+Resend. La versión en línea es la del 2026-12-27, publicada a mano. **El panel está cerrado en línea:
+faltan su base D1 y su acceso.** Falta confirmar que una consulta real llegue al correo.
 
-> **ANTES DE DESPLEGAR ESTA VERSIÓN: CONFIGURA TURNSTILE.** La maqueta publicada envía correo real.
-> Sin `TURNSTILE_SECRETO` en el Worker y `PUBLIC_TURNSTILE_CLAVE_SITIO` al compilar, el formulario
-> **deja de enviar**: responde 502 y ofrece WhatsApp. El registro lo anota como `sin_turnstile`. Vale
-> para cualquier despliegue de esta versión, publique o no el panel.
+> **Cada compilación que se publique necesita la clave de sitio de Turnstile.** Sin
+> `PUBLIC_TURNSTILE_CLAVE_SITIO` al compilar, o sin `TURNSTILE_SECRETO` en el Worker, el formulario
+> **deja de enviar**: responde 502 y ofrece WhatsApp. El registro lo anota como `sin_turnstile`.
+
+## Publicar la maqueta
+
+Para subir cambios del sitio sin el panel. Requiere `.env.cloudflare` en la raíz, que Git ignora, con
+`RESEND_API_KEY`, `CORREO_DESTINO` y `TURNSTILE_SECRETO`. La clave de sitio es pública y está en
+Cloudflare, **Turnstile**, widget `estudio-maqueta`.
+
+```sh
+git switch main && git pull
+export CLOUDFLARE_ACCOUNT_ID=ID_DE_LA_CUENTA
+CLAVE=CLAVE_DE_SITIO
+npm run verificar
+PUBLIC_TURNSTILE_CLAVE_SITIO="$CLAVE" npm run build
+grep -rlF -- "$CLAVE" .cloudflare/output/v1/workers/default/assets
+npx cf deploy --prebuilt --dry-run --secrets-file .env.cloudflare
+npx cf deploy --prebuilt --secrets-file .env.cloudflare
+```
+
+No corras `npm run verificar` ni `npm run panel` después de compilar: pueden reemplazar esa
+compilación por una sin la clave.
+
+**Bien si:** la verificación dice `Todo correcto.`, `grep` muestra `contacto.html` y el ensayo lista
+los tres secretos. Después, una consulta inventada llega al correo.
+
+Si la verificación se queda detenida, revisa el espacio de `/tmp`. Se puede usar otra carpeta con
+`TMPDIR`.
 
 Todo cabe en los planes gratuitos. Lo marcado **[Comprobar en la cuenta]** no se pudo probar sin
 ella.
@@ -22,12 +48,13 @@ proyecto con `npm ci` hecho.
 
 ### Antes de todo: Turnstile
 
-El motivo está en la [decisión 0007](decisiones/0007-verificacion-con-turnstile.md).
+**Hecho en la maqueta el 2026-12-27.** Sirve para repetirlo en otro dominio. El motivo está en la
+[decisión 0007](decisiones/0007-verificacion-con-turnstile.md).
 
 1. En Cloudflare, **Turnstile**, **Add widget**: dominio `mockup-estudio-juridico.dinovance.cl`,
    modo **Managed**, sin pre-clearance. Guarda la clave de sitio y el secreto.
 2. En el Worker `estudio-sitio-web`, **Settings**, **Variables and Secrets**, agrega
-   `TURNSTILE_SECRETO` como **Secret**. La versión publicada hoy lo ignora.
+   `TURNSTILE_SECRETO` como **Secret**, o inclúyelo en `.env.cloudflare`.
 3. Define `PUBLIC_TURNSTILE_CLAVE_SITIO` en **todas** las compilaciones que se publiquen: como
    variable de Workers Builds (paso 7) y delante de `npm run build` o `npm run publicar` si compilas
    a mano. La clave de sitio es pública.
@@ -39,8 +66,9 @@ No definas esa variable al correr `npm run verificar`: las pruebas esperan el mo
 
 ### 0. Subir los cambios
 
-Los comandos de Git están en la guía `respaldos/COMANDOS-INTEGRACION.md`, que tiene el propietario
-fuera del repositorio. Reemplaza el historial de comandos que figuraba aquí.
+El propietario crea la rama, el commit y la solicitud, y la integra con
+`gh pr merge NUMERO --merge --delete-branch`. Mientras GitHub Actions no tenga minutos, la revisión es
+`npm run verificar` en el equipo.
 
 **Bien si:** `npm run verificar` termina con `Todo correcto.`, la solicitud queda integrada en `main`
 y la copia local está al día.
@@ -215,7 +243,7 @@ en una versión anterior y solo quien administra puede volver a publicar. Antes 
 problema era el código, corrígelo en `main`: la compilación usa siempre esa rama.
 
 **Cuidado con el formulario:** la versión publicada antes del ciclo 12 envía correo real sin
-verificar que escribe una persona. Vuelve a ella solo mientras Access cubra todo el dominio, o
+verificar que escribe una persona. Es la del 2026-12-25. Vuelve a ella solo mientras Access cubra todo el dominio, o
 revoca antes la clave de Resend.
 
 **El contenido:** en el panel, historial de la entrada o restaurar un respaldo, y volver a publicar.
@@ -311,9 +339,8 @@ personal gratuita de GitHub no protege ramas de repositorios privados.
 
 ### Proteger todo el sitio con Access
 
-Va **antes** de la primera publicación. La versión publicada hoy envía correo real sin verificar
-personas ([decisión 0004](decisiones/0004-correo-con-resend.md)). Desde esta versión el correo real
-exige Turnstile ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Mantén Access
+Va **antes** de la primera publicación. El correo real exige
+Turnstile ([decisión 0007](decisiones/0007-verificacion-con-turnstile.md)). Mantén Access
 mientras sea maqueta.
 
 1. En **Zero Trust**, **Integrations**, **Identity providers**, agrega **One-time PIN**. Zero Trust

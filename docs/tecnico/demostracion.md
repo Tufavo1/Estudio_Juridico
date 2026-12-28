@@ -1,7 +1,7 @@
 # Demostración del panel
 
 Guion para mostrar el panel en un equipo propio, con datos ficticios. No usa internet, no envía
-correos y no publica. Actualizado: 2026-12-25.
+correos y no publica. Actualizado: 2026-12-27.
 
 ## Preparar
 
@@ -31,8 +31,8 @@ No escribir nombres, correos ni casos reales durante la demostración.
 | Ingreso de la demostración                | Simulado, dice **Ingreso simulado** en la pantalla            |
 | Ingreso con código por correo             | Programado. Falta configurarlo y probarlo con una cuenta real |
 | Botón Publicar                            | Programado. Falta conectarlo a Cloudflare                     |
-| Formulario contra programas automáticos   | Programado. Falta crear la verificación en Cloudflare         |
-| Sitio de prueba en línea                  | Es una versión anterior, sin panel, solo para invitados       |
+| Formulario contra programas automáticos   | Configurado en la maqueta. Falta confirmar un envío real      |
+| Sitio de prueba en línea                  | Es la versión del 27 de diciembre, sin panel, solo invitados  |
 
 No decir que está listo para producción, ni que cerrar sesión corta el acceso en el mismo instante:
 la documentación de Cloudflare indica de 20 a 30 segundos.
