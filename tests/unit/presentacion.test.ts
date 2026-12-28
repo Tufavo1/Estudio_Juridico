@@ -5,6 +5,7 @@ import {
   enlaceCorto,
   enlaceMapa,
   enumerar,
+  destinoConsulta,
   esNumeroDeEjemplo,
   estadoEnlace,
   formatearFecha,
@@ -13,6 +14,21 @@ import {
   primerParrafo,
   textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
+
+// A qué formulario lleva «Agenda tu consulta».
+describe('destino de la consulta', () => {
+  it('en un área, un perfil o contacto usa el formulario de la misma página', () => {
+    for (const ruta of ['/areas/familia', '/equipo/socio-a.html', '/contacto']) {
+      expect(destinoConsulta(ruta)).toBe('#formulario');
+    }
+  });
+
+  it('en las demás lleva al de la página de contacto', () => {
+    for (const ruta of ['/', '/areas', '/equipo', '/articulos/uno', '/404']) {
+      expect(destinoConsulta(ruta)).toBe('/contacto#formulario');
+    }
+  });
+});
 
 // Fechas, enlaces y textos que se muestran.
 describe('presentación de datos', () => {

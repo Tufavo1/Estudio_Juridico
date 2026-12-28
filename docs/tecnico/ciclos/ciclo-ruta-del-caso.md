@@ -11,7 +11,8 @@ una línea bronce une tres paradas: tu situación, quién te atiende y tu consul
 | A. La ruta en la portada | Terminado, aprobado por el propietario a 390 px |
 | B. El contexto viaja     | Terminado                                       |
 | C. Barra de acción       | Terminado                                       |
-| D a F                    | Sin empezar                                     |
+| D. Menú y encabezado     | Terminado                                       |
+| E y F                    | Sin empezar                                     |
 
 ## Línea base
 
@@ -137,3 +138,22 @@ se cumple.
 `npm run verificar` terminó con «Todo correcto» y 924 pruebas en navegador. `comunes`, `consentimiento`,
 `portada` y `salida` exigen de la barra lo que exigían del flotante. `rediseno` centra el índice del
 artículo antes de tocarlo, porque en la primera pantalla queda bajo la barra hasta bajar un poco.
+
+## Bloque D, menú y encabezado
+
+El panel blanco lateral pasa a pantalla completa en azul marino, con las áreas en serifa sobre la línea
+de la ruta y las dos acciones al alcance del pulgar. El punto lleno marca el área que se está viendo.
+
+| Tema         | Decisión                                                                  |
+| ------------ | ------------------------------------------------------------------------- |
+| Foco         | Con teclado va a «Áreas» y se ve. Con el dedo entra al panel sin recuadro |
+| Cierre       | «Cerrar» y Escape. Sin fondo a la vista, tocar fuera ya no existe         |
+| Agenda       | En áreas, perfiles y Contacto baja al formulario de la misma página       |
+| Poco espacio | Acostado o con texto al 175 % las acciones se alcanzan desplazando        |
+| Marca        | Cabe en una línea desde 360 px. A 320 usa dos                             |
+
+La prueba nueva `tests/e2e/menu.test.mjs` falló primero en 17 de 35 casos. `npm run verificar` terminó
+con «Todo correcto»: 1355 pruebas unitarias y 961 en navegador. El líder técnico repitió las 37 del menú.
+
+En `portada`, el clic en el fondo se reemplazó por comprobar que no queda página visible detrás. En
+`recorridos`, el botón de un área o un perfil debe dejar a la vista el formulario de esa página.

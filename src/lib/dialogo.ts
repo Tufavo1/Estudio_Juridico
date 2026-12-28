@@ -9,7 +9,9 @@ export function atraparFoco(dialogo: HTMLDialogElement): void {
     ].filter((control) => control.getClientRects().length > 0);
     const primero = controles[0];
     const ultimo = controles.at(-1);
-    if (evento.shiftKey && document.activeElement === primero) {
+    // El propio diálogo puede tener el foco, y retroceder desde ahí también debe quedarse dentro.
+    const alInicio = [primero, dialogo].includes(document.activeElement as HTMLElement);
+    if (evento.shiftKey && alInicio) {
       evento.preventDefault();
       ultimo?.focus();
     } else if (!evento.shiftKey && document.activeElement === ultimo) {

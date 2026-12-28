@@ -31,7 +31,7 @@ const atienden = (area: string) => {
   <div class="ruta-areas">
     {areas.map(({ id, data, body }) => (
       <details name="situacion" class="ruta-area group" data-area={id} data-titulo={data.titulo}>
-        <summary>
+        <summary class="punto-ruta">
           <h3>{data.titulo}</h3>
           <span
             class="shrink-0 transition-transform group-open:rotate-45"

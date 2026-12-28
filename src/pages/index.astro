@@ -88,7 +88,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
       {/* El orden es el del teléfono. En anchos mayores la hoja sube la bajada sobre los botones. */}
       <div class="portada-contenido max-w-portada">
         <h1>{portada.titulo}</h1>
-        <div class="ruta-tramo">
+        <div class="ruta-tramo linea-ruta">
           {areas.length > 0 && <RutaSituacion areas={areas} equipo={equipo} />}
           <div class="hero-acciones mt-5 flex flex-col gap-3 @sm:flex-row @lg:mt-8">
             <Boton href="/contacto#formulario" variante="bronce">

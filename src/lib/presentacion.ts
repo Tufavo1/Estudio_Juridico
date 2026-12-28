@@ -49,6 +49,17 @@ export function estadoEnlace(direccion: string, enlace: string): 'page' | 'true'
   return actual.startsWith(`${enlace}/`) ? 'true' : undefined;
 }
 
+/**
+ * Destino de «Agenda tu consulta». Las páginas de área, de perfil y de contacto ya traen su
+ * formulario, así que no hace falta salir de ellas.
+ */
+export function destinoConsulta(direccion: string): string {
+  const conFormulario =
+    ['/areas', '/equipo'].some((seccion) => estadoEnlace(direccion, seccion) === 'true') ||
+    !!estadoEnlace(direccion, '/contacto');
+  return conFormulario ? '#formulario' : '/contacto#formulario';
+}
+
 /** Primer párrafo de un texto del panel: en las áreas describe a quién se ayuda. */
 export function primerParrafo(cuerpo: string): string {
   return (
