@@ -7,7 +7,7 @@ import { estadoEnlace } from '../lib/presentacion';
 
 // En Contacto ya hay un enlace directo antes del formulario.
 const enContacto = !!estadoEnlace(Astro.url.pathname, '/contacto');
-const whatsapp = await obtenerWhatsapp();
+const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 ---
 
 {/* Solo existe si hay un número válido. El texto oculto le da nombre accesible. */}

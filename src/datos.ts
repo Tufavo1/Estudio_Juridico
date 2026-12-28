@@ -1,8 +1,9 @@
 // Punto de acceso al contenido del sitio para las páginas y componentes.
 
 import { getCollection, getEntry } from 'astro:content';
+import { mensajeConContexto } from './lib/contacto/contexto';
 import { areasPublicadas, articulosPublicados, soloVisibles } from './lib/contenido/filtros';
-import { esNumeroDeEjemplo } from './lib/presentacion';
+import { esNumeroDeEjemplo, estadoEnlace } from './lib/presentacion';
 import { enlaceWhatsapp } from './lib/whatsapp';
 
 // Las páginas leen el contenido solo desde aquí, así los filtros se aplican siempre.
@@ -21,10 +22,16 @@ export async function obtenerPortada() {
   return entrada.data;
 }
 
-/** Enlace de WhatsApp con el mensaje inicial, o null si el número no es válido. */
-export async function obtenerWhatsapp() {
+/**
+ * Enlace de WhatsApp con el mensaje inicial, o null si el número no es válido. En la página de un
+ * área, indicada por su ruta, el mensaje la nombra.
+ */
+export async function obtenerWhatsapp(ruta?: string) {
   const ajustes = await obtenerAjustes();
-  const enlace = enlaceWhatsapp(ajustes.whatsapp, ajustes.mensajeInicial);
+  const areas = ruta ? (await obtenerContenido()).areas : [];
+  const area = areas.find(({ id }) => estadoEnlace(ruta!, `/areas/${id}`) === 'page');
+  const mensaje = mensajeConContexto(ajustes.mensajeInicial, { area: area?.data.titulo });
+  const enlace = enlaceWhatsapp(ajustes.whatsapp, mensaje);
   return enlace ? { enlace, esEjemplo: esNumeroDeEjemplo(ajustes.whatsapp) } : null;
 }
 

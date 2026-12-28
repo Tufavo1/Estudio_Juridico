@@ -1618,6 +1618,13 @@ html[data-contraste='alto'] {
   }
 }
 
+/* Situación de un área que lleva al formulario: se toca sin apuntar. */
+.enlace-situacion {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-toque);
+}
+
 /* Índice: fijo al lado en computador y plegado sobre el texto en el teléfono. */
 .indice-fijo {
   display: none;

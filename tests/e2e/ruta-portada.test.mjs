@@ -100,8 +100,11 @@ for (const navegador of NAVEGADORES) {
       assert.equal(lista.length, PUBLICADAS);
       for (const fila of lista) {
         await fila.findElement(By.css('summary')).click();
-        const enlaces = await fila.findElements(By.css('a[href="/contacto#formulario"]'));
+        const enlaces = await fila.findElements(By.css('a[href^="/contacto#consulta-"]'));
         assert.ok(enlaces.length > 0);
+        // Toda situación lleva su propio destino, y no queda otro enlace aparte del de su área.
+        assert.equal(enlaces.length, (await fila.findElements(By.css('li a'))).length);
+        assert.equal((await fila.findElements(By.css('a'))).length, enlaces.length + 1);
         for (const enlace of enlaces) {
           assert.equal(await enlace.isDisplayed(), true);
           assert.doesNotMatch(await enlace.getText(), /\.$/);
@@ -163,7 +166,7 @@ for (const navegador of NAVEGADORES) {
       const [primera] = await driver.findElements(By.css(FILAS));
       assert.ok(primera, 'no hay filas de situación');
       await primera.findElement(By.css('summary')).click();
-      const enlace = await primera.findElement(By.css('a[href="/contacto#formulario"]'));
+      const enlace = await primera.findElement(By.css('a[href^="/contacto#consulta-"]'));
       assert.equal(await enlace.isDisplayed(), true);
     });
   });

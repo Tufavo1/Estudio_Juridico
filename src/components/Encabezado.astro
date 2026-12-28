@@ -16,7 +16,7 @@ interface Props {
 
 // Secciones del menú principal. A contacto se llega con el botón, que marca si ya se está ahí.
 const { areas } = await obtenerContenido();
-const whatsapp = await obtenerWhatsapp();
+const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 const enContacto = estadoEnlace(Astro.url.pathname, '/contacto');
 const enAreas = estadoEnlace(Astro.url.pathname, '/areas');
 const enlaces = [

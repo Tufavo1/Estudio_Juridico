@@ -9,7 +9,8 @@ una línea bronce une tres paradas: tu situación, quién te atiende y tu consul
 | ------------------------ | ----------------------------------------------- |
 | 0. Prueba inestable      | Terminado, listo para integrarse por separado   |
 | A. La ruta en la portada | Terminado, aprobado por el propietario a 390 px |
-| B a F                    | Sin empezar                                     |
+| B. El contexto viaja     | Terminado                                       |
+| C a F                    | Sin empezar                                     |
 
 ## Línea base
 
@@ -87,3 +88,26 @@ Se intentó `scrollbar-gutter`, pero daba medidas negativas con la barra oculta,
 texto tan agrandado que quedan menos de 18 rem, la línea se retira para no cortar palabras. Con una
 cuarta área publicada, los botones quedarían bajo el aviso de cookies en la primera visita, y se
 atiende en el bloque C. `tsconfig.json` excluye `reports/`, que Git ya ignora.
+
+## Bloque B, el contexto viaja
+
+**Decisión.** Cada situación enlaza a un destino real dentro del formulario, como
+`#consulta-familia--pension-de-alimentos`. El navegador baja solo hasta ahí, también sin JavaScript, y
+validar un identificador es comprobar que ese destino existe. Nada del fragmento se inserta como HTML,
+se guarda en el navegador ni llega al servidor antes de enviar.
+
+| Medida                                            | Antes          | Ahora                        |
+| ------------------------------------------------- | -------------- | ---------------------------- |
+| De la portada al formulario con área y situación  | No era posible | 2 toques                     |
+| WhatsApp con el contexto conocido                 | Nunca          | En portada, áreas y Contacto |
+| Situaciones de un área que llevan a su formulario | Ninguna        | Todas, con 44 px o más       |
+
+Una vuelta. `tests/unit/contexto.test.ts` y `tests/e2e/contexto.test.mjs` fallaron primero por falta del
+módulo y de los destinos. `npm run verificar` terminó con «Todo correcto»: 1351 pruebas unitarias y 898
+en navegador. El líder técnico repitió las 20 del bloque.
+
+Cambiaron `ruta-portada` y `portada`: cada situación debe llevar su propio identificador, y fuera de los
+botones principales no puede quedar ningún enlace al formulario sin contexto.
+
+Límites conocidos: el código QR conserva el mensaje base. Una situación escrita con formato en el
+panel se ve como texto en la página del área y no como enlace.

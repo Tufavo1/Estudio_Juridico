@@ -1,0 +1,22 @@
+---
+// Las situaciones de la lista escrita en el texto del área llevan al formulario de la misma
+// página, sin repetir la lista.
+
+import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
+import { enlazarSituaciones } from '../lib/contacto/enlazar-situaciones';
+import { situaciones } from '../lib/presentacion';
+
+interface Props {
+  area: { id: string; body?: string | undefined };
+}
+
+const { id, body } = Astro.props.area;
+const destinos = new Map(
+  situaciones(body ?? '', Infinity)
+    .map(nombreDeSituacion)
+    .map((situacion) => [situacion, identificadorDeContexto(id, situacion)]),
+);
+const texto = await Astro.slots.render('default');
+---
+
+<Fragment set:html={enlazarSituaciones(texto, destinos)} />

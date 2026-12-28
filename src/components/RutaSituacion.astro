@@ -3,6 +3,7 @@
 // la atiende antes de consultar.
 
 import signo from 'lucide-static/icons/plus.svg?raw';
+import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
 import { enumerar, situaciones } from '../lib/presentacion';
 
 interface Props {
@@ -29,7 +30,7 @@ const atienden = (area: string) => {
   {/* El mismo nombre en cada details deja una sola área abierta, sin JavaScript. */}
   <div class="ruta-areas">
     {areas.map(({ id, data, body }) => (
-      <details name="situacion" class="ruta-area group">
+      <details name="situacion" class="ruta-area group" data-area={id} data-titulo={data.titulo}>
         <summary>
           <h3>{data.titulo}</h3>
           <span
@@ -40,11 +41,13 @@ const atienden = (area: string) => {
         </summary>
         <div class="ruta-detalle">
           <ul>
-            {situaciones(body ?? '').map((texto) => (
-              <li>
-                <a href="/contacto#formulario">{texto.replace(/\.$/, '')}</a>
-              </li>
-            ))}
+            {situaciones(body ?? '')
+              .map(nombreDeSituacion)
+              .map((situacion) => (
+                <li>
+                  <a href={`/contacto#${identificadorDeContexto(id, situacion)}`}>{situacion}</a>
+                </li>
+              ))}
           </ul>
           {atienden(id) && <p class="text-texto-inverso-suave mt-2">{atienden(id)}</p>}
           <a href={`/areas/${id}`} class="ruta-ver">
@@ -55,3 +58,9 @@ const atienden = (area: string) => {
     ))}
   </div>
 </div>
+
+<script>
+  import { conectarRuta } from '../lib/contacto/contexto-navegador';
+
+  conectarRuta();
+</script>
