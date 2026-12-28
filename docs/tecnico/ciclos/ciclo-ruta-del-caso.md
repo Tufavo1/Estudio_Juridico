@@ -1,0 +1,89 @@
+# La ruta de tu caso
+
+Registro local iniciado el 27 de diciembre de 2026. El sitio parte por la situación de la persona y
+una línea bronce une tres paradas: tu situación, quién te atiende y tu consulta.
+
+## Estado
+
+| Bloque                   | Estado                                          |
+| ------------------------ | ----------------------------------------------- |
+| 0. Prueba inestable      | Terminado, listo para integrarse por separado   |
+| A. La ruta en la portada | Terminado, aprobado por el propietario a 390 px |
+| B a F                    | Sin empezar                                     |
+
+## Línea base
+
+Las revisiones de código pasaron antes de editar: 1324 pruebas unitarias en 66 archivos, formato,
+lint, tipos, búsqueda de claves y dependencias sin vulnerabilidades. Las medidas de partida de la
+portada son las del cierre del [ciclo anterior](ciclo-ux-adaptativa.md): 5024 px a 390 y 5832 a 320.
+
+## Bloque 0
+
+El servicio de contacto respondía 413 sin terminar de leer el cuerpo. El motor local cerraba la
+conexión mientras el servidor de vista previa seguía escribiendo, y ese corte (`write EPIPE`) se
+convertía en 500. En una copia aislada, con diez envíos simultáneos, falló 814 veces de 8000 con
+cuerpos de 1 MB y 1 de 8000 con 200 KB. Al leer y descartar el resto, con un tope de 1 MB, no falló
+ninguno de 16 000.
+
+El implementador agregó siete pruebas unitarias y vio fallar cinco. La versión final suma un plazo
+de cinco segundos, mantiene el 413 si la lectura se corta y no cambia el contrato del servidor. La
+prueba no se tocó y `seguridad.test.mjs` pasó 30 ejecuciones seguidas sin reintentos.
+
+En una copia de `main` con solo este bloque pasaron formato, lint, tipos, 1331 pruebas unitarias y
+861 de 862 en navegador. La restante, de `salida.test.mjs`, falló porque la copia enlazaba las
+dependencias desde otra carpeta y la ruta local quedaba en lo compilado. Con las dependencias
+copiadas pasó. No se corrió la búsqueda de claves en la copia porque necesita el historial de Git.
+
+## Bloque A, muestra a 390 px
+
+**Vuelta 1.** El implementador escribió `tests/e2e/ruta-portada.test.mjs`, la vio fallar por falta
+de la pregunta y construyó `RutaSituacion.astro`. Las áreas usan `details`, sin JavaScript.
+
+**Vuelta 2.** El líder técnico vio dos defectos en las capturas y los corrigió. Los pasos de «Cómo
+trabajamos» tenían los mismos círculos numerados que las paradas, y la pregunta competía en tamaño
+con el título principal.
+
+| Medida, Chrome y Firefox                | Resultado      | Límite |
+| --------------------------------------- | -------------- | ------ |
+| Fin de «Agenda tu consulta» a 390 × 844 | 601 y 607 px   | 611 px |
+| Fin de la segunda área a 390 × 844      | 492 y 498 px   | 611 px |
+| Alto de la portada a 390                | 4322 y 4275 px | 5300   |
+| Alto de la portada a 320                | 5039 y 4903 px | 6300   |
+| Desborde horizontal a 320 y 390         | 0              | 0      |
+
+El límite de 611 px es donde empieza el aviso de cookies actual, así que en la primera visita no
+tapa la pregunta, las áreas ni las acciones.
+
+**Aprobación.** El propietario aprobó la muestra a 390 px.
+
+**Vuelta 3, cierre.** La primera verificación completa encontró dos fallos.
+
+- _Salto de contenido de 0,014 con conexión lenta._ Con el procesador saturado también ocurría en la
+  portada anterior, con 0,012. La barra de desplazamiento aparecía durante la carga y angostaba la
+  página 15 px. Además el espacio entre secciones dependía del último bloque y el ancho de los
+  botones, de la letra. Se corrigieron las tres causas. Sin saturar el procesador se pasó de 25
+  cargas con algún salto, de 25, a ninguna de 30. Con el procesador saturado, de 45 de 45 a 7 de 45,
+  todas bajo 0,008 y por la marca del encabezado, que se atiende en el bloque D.
+- _Prueba del panel inestable._ `pantalla-diseno` suponía que una imagen estaba en la primera
+  página, pero el orden depende de la fecha de creación. Fallaba 1 de cada 6 veces también sin este
+  trabajo. Ahora busca la imagen, conserva sus comprobaciones y pasó 12 veces seguidas. Va con el
+  bloque 0.
+
+Se intentó `scrollbar-gutter`, pero daba medidas negativas con la barra oculta, y se cambió por
+`overflow-y: scroll`.
+
+### Pruebas que describían el diseño anterior
+
+| Prueba                          | Qué exige ahora                                                          |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| `portada`, anclas               | `/#equipo` en ambos anchos y `/#areas` en escritorio                     |
+| `portada`, acciones             | Un solo botón al formulario, y los demás enlaces dentro de la ruta       |
+| `paginas`, orden                | El equipo antes de cómo trabajamos, y las mismas áreas en ruta y sección |
+| `rediseno`, portada sin foto    | Huecos de 48 px o menos medidos de forma directa a 390                   |
+| `rediseno`, una y seis áreas    | Las filas de la ruta a 390 y las tarjetas a 1280                         |
+| `recorridos`, entrada a Familia | El enlace visible de la sección de áreas a 1280                          |
+
+`npm run verificar` terminó con «Todo correcto»: 1331 pruebas unitarias y 878 en navegador. Con el
+texto tan agrandado que quedan menos de 18 rem, la línea se retira para no cortar palabras. Con una
+cuarta área publicada, los botones quedarían bajo el aviso de cookies en la primera visita, y se
+atiende en el bloque C. `tsconfig.json` excluye `reports/`, que Git ya ignora.

@@ -46,7 +46,7 @@ for (const navegador of NAVEGADORES) {
       it('desde la portada se encuentra un área y se llega al formulario de contacto', async () => {
         await fijarTamano(driver, 1280);
         await driver.get(URL_BASE);
-        await pulsar(await el('main a[href="/areas/familia"]'));
+        await pulsar(await el('#areas a[href="/areas/familia"]'));
         assert.equal(await ruta(driver), '/areas/familia');
         assert.match(await titulo(driver), /familia/i);
         await consultarDesdeLaPagina();

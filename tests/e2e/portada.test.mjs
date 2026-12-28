@@ -128,9 +128,11 @@ for (const navegador of NAVEGADORES) {
     it('F2 el destino de un ancla no queda bajo el encabezado', async () => {
       for (const ancho of [320, 1440]) {
         await fijarTamano(driver, ancho, 700);
+        // En el teléfono la sección de áreas está oculta, así que el ancla común es la del equipo.
         for (const [ruta, destino] of [
-          ['/#areas', '#areas h2'],
+          ['/#equipo', '#equipo h2'],
           ['/contacto#formulario', '#formulario h2'],
+          ...(ancho === 1440 ? [['/#areas', '#areas h2']] : []),
         ]) {
           await driver.get(URL_BASE + ruta);
           const medidas = await quieto(
@@ -218,10 +220,16 @@ for (const navegador of NAVEGADORES) {
       const contar = async (selector) => (await driver.findElements(By.css(selector))).length;
       assert.equal(await contar('#consulta #formulario-contacto'), 1);
       assert.ok((await contar('#consulta a[href^="https://wa.me/"]')) >= 1);
-      const botones = await driver.executeScript(`
-        return [...document.querySelectorAll('#inicio a[href="/contacto#formulario"]')]
-          .map((a) => a.textContent.trim());`);
-      assert.deepEqual(botones, ['Agenda tu consulta']);
+      // La ruta suma enlaces por situación, y fuera de ella sigue habiendo un solo botón.
+      const enlaces = await driver.executeScript(`
+        const todos = [...document.querySelectorAll('#inicio a[href="/contacto#formulario"]')];
+        return {
+          botones: todos.filter((a) => a.closest('.hero-acciones')).map((a) => a.textContent.trim()),
+          sueltos: todos
+            .filter((a) => !a.closest('.hero-acciones, details[name="situacion"]'))
+            .map((a) => a.textContent.trim()),
+        };`);
+      assert.deepEqual(enlaces, { botones: ['Agenda tu consulta'], sueltos: [] });
     });
 
     it('RF-13 en pantalla ancha no hay botón de menú y los enlaces se ven', async () => {

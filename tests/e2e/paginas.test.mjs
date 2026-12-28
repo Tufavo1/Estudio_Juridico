@@ -174,16 +174,22 @@ for (const navegador of NAVEGADORES) {
 
     it('PE-23 a PE-25 la portada muestra sus secciones en orden', async () => {
       await driver.get(URL_BASE);
+      // El equipo pasa antes de cómo trabajamos porque es la segunda parada de la ruta.
       assert.deepEqual(
         await driver.executeScript(
           "return [...document.querySelectorAll('main > section')].map((s) => s.id)",
         ),
-        ['inicio', 'areas', 'como', 'equipo', 'articulos', 'preguntas', 'testimonios', 'consulta'],
+        ['inicio', 'areas', 'equipo', 'como', 'articulos', 'preguntas', 'testimonios', 'consulta'],
       );
       // Quiénes somos, los valores y los pasos salen del panel.
       assert.equal(await contar(driver, '#como ul li'), 3);
       assert.equal(await contar(driver, '#como ol li'), 3);
       assert.deepEqual(await textos(driver, '#areas h3'), ['Penal', 'Penal económico', 'Familia']);
+      // La ruta del teléfono nombra las mismas áreas y en el mismo orden.
+      assert.deepEqual(
+        await textos(driver, '#inicio details summary h3'),
+        await textos(driver, '#areas h3'),
+      );
       assert.ok(
         (await textos(driver, '#articulos h3')).includes(
           'Entrevista ficticia: cómo llegar preparado a una audiencia',

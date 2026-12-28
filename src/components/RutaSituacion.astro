@@ -1,0 +1,57 @@
+---
+// Primera parada de la portada en el teléfono: la persona reconoce su situación por área y ve quién
+// la atiende antes de consultar.
+
+import signo from 'lucide-static/icons/plus.svg?raw';
+import { enumerar, situaciones } from '../lib/presentacion';
+
+interface Props {
+  areas: { id: string; data: { titulo: string }; body?: string | undefined }[];
+  equipo: { data: { nombre: string; areas: string[] } }[];
+}
+
+const { areas, equipo } = Astro.props;
+
+// Frase con las personas del área, o null si nadie la tiene asignada.
+const atienden = (area: string) => {
+  const nombres = equipo
+    .filter(({ data }) => data.areas.includes(area))
+    .map(({ data }) => data.nombre);
+  if (nombres.length === 0) return null;
+  return `${nombres.length === 1 ? 'Te atiende' : 'Te atienden'} ${enumerar(nombres)}`;
+};
+---
+
+<div class="ruta-situacion">
+  <h2 class="parada" data-parada="1">
+    ¿Qué te está pasando?
+  </h2>
+  {/* El mismo nombre en cada details deja una sola área abierta, sin JavaScript. */}
+  <div class="ruta-areas">
+    {areas.map(({ id, data, body }) => (
+      <details name="situacion" class="ruta-area group">
+        <summary>
+          <h3>{data.titulo}</h3>
+          <span
+            class="shrink-0 transition-transform group-open:rotate-45"
+            aria-hidden="true"
+            set:html={signo}
+          />
+        </summary>
+        <div class="ruta-detalle">
+          <ul>
+            {situaciones(body ?? '').map((texto) => (
+              <li>
+                <a href="/contacto#formulario">{texto.replace(/\.$/, '')}</a>
+              </li>
+            ))}
+          </ul>
+          {atienden(id) && <p class="text-texto-inverso-suave mt-2">{atienden(id)}</p>}
+          <a href={`/areas/${id}`} class="ruta-ver">
+            Ver {data.titulo}
+          </a>
+        </div>
+      </details>
+    ))}
+  </div>
+</div>

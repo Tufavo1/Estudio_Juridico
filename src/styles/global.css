@@ -161,6 +161,8 @@
 /* Estilos base de los elementos HTML. */
 @layer base {
   html {
+    /* La barra de desplazamiento está desde el inicio, así la página no se angosta al cargar. */
+    overflow-y: scroll;
     /* Evita que el botón flotante tape el elemento que recibe el foco. */
     scroll-padding-bottom: var(--spacing-flotante);
     /* Las anclas y el foco no quedan bajo el encabezado fijo (WCAG 2.4.11). */
@@ -497,7 +499,7 @@ html:has(.menu-panel[open]) {
    computador y el menú se cerraba solo. Se conserva su lugar. */
 @media (width >= 48rem) {
   html:has(.menu-panel[open]) {
-    scrollbar-gutter: stable;
+    overflow-y: scroll;
   }
 }
 
@@ -2021,8 +2023,11 @@ html[data-contraste='alto'] {
  * sección muestra lo necesario para decidir a dónde entrar.
  */
 @container (width < 40rem) {
-  /* La portada aprieta un poco las secciones para llegar antes a cada entrada. */
-  main:has(.consulta[data-resumida]) {
+  /*
+   * La portada aprieta un poco las secciones para llegar antes a cada entrada. Se reconoce por su
+   * primer bloque, así el espacio no cambia mientras carga el resto.
+   */
+  main:has(> #inicio) {
     --spacing-seccion: 1.5rem;
   }
 
@@ -2071,14 +2076,14 @@ html[data-contraste='alto'] {
     }
   }
 
-  /* Pasos numerados en círculo, sin filetes, para no parecer otra lista de enlaces. */
+  /* Pasos con número simple y sin filetes. El círculo queda solo para las paradas de la ruta. */
   #como .pasos {
     margin-top: 1rem;
     counter-reset: paso;
 
     & li {
       display: grid;
-      grid-template-columns: 2rem minmax(0, 1fr);
+      grid-template-columns: 1rem minmax(0, 1fr);
       align-content: start;
       column-gap: 0.75rem;
       border: 0;
@@ -2088,13 +2093,11 @@ html[data-contraste='alto'] {
       &::before {
         content: counter(paso);
         grid-row: 1 / span 2;
-        display: grid;
-        place-items: center;
-        width: 2rem;
-        height: 2rem;
-        border: 2px solid var(--color-acento);
-        border-radius: var(--radius-redondo);
+        color: var(--color-acento);
+        font-family: var(--font-serif);
+        font-size: var(--text-titulo-3);
         font-weight: 600;
+        line-height: 1.2;
       }
     }
 
@@ -2200,5 +2203,333 @@ html[data-contraste='alto'] {
 
   .aviso-salida {
     scroll-margin-top: 1rem;
+  }
+}
+
+/*
+ * La ruta de tu caso. Parte por la situación de la persona y una línea bronce une las tres
+ * paradas. Por ahora solo existe en el teléfono.
+ */
+.ruta-situacion {
+  display: none;
+}
+
+.portada-contenido {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Desde la tableta el tramo no crea caja y la bajada vuelve a ir sobre los botones. */
+@container (width >= 40rem) {
+  .ruta-tramo {
+    display: contents;
+  }
+
+  .portada-bajada {
+    order: 1;
+  }
+
+  .hero-acciones {
+    order: 2;
+  }
+}
+
+@container (width < 40rem) {
+  /* Las áreas se eligen en la primera parada, así que no se repiten más abajo. */
+  #areas {
+    display: none;
+  }
+
+  /* La foto se funde en el azul y la primera línea del título se apoya en esa zona. */
+  .portada > picture {
+    display: block;
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        var(--color-superficie-inversa) 2rem,
+        color-mix(in srgb, var(--color-superficie-inversa) 88%, transparent) 3.6rem,
+        transparent 5.25rem
+      );
+    }
+  }
+
+  .portada-foto {
+    height: min(44cqi, 17rem);
+    aspect-ratio: auto;
+    object-position: 55% 30%;
+  }
+
+  .portada > picture + .portada-texto {
+    position: relative;
+    margin-top: -3.5rem;
+    padding-top: 0;
+  }
+
+  .portada-texto {
+    padding-bottom: 1.5rem;
+  }
+
+  .ruta-situacion {
+    display: block;
+    margin-top: 1.125rem;
+
+    /* La pregunta es menor que el título principal para que no compitan. */
+    & .parada {
+      align-items: center;
+      font-size: var(--text-titulo-3);
+    }
+  }
+
+  /*
+   * La línea se dibuja con un borde para que siga visible con los colores forzados. Cada tramo
+   * continúa donde termina el anterior.
+   */
+  .ruta-tramo,
+  #equipo .ruta-cabeza,
+  #equipo .equipo li {
+    position: relative;
+  }
+
+  .ruta-tramo:has(.ruta-situacion)::before,
+  #equipo .ruta-cabeza::before,
+  #equipo .equipo li::after {
+    content: '';
+    position: absolute;
+    left: calc(1rem - 1px);
+    border-left: 2px solid var(--color-acento);
+    pointer-events: none;
+  }
+
+  .ruta-tramo:has(.ruta-situacion)::before {
+    top: 2rem;
+    bottom: -1.5rem;
+    border-color: var(--color-acento-inverso);
+  }
+
+  /* Parada: círculo numerado junto a su título. */
+  .parada {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: start;
+    /* La pregunta cabe en una línea en los teléfonos angostos y nunca queda bajo un área. */
+    font-size: max(var(--text-titulo-3), min(var(--text-titulo-2), 7.2cqi));
+
+    &::before {
+      content: attr(data-parada);
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      background: var(--color-acento);
+      border: 2px solid var(--color-acento);
+      border-radius: var(--radius-redondo);
+      color: var(--color-superficie);
+      font-family: var(--font-sans);
+      font-size: var(--text-menor);
+    }
+  }
+
+  .sobre-inverso .parada::before,
+  .parada.sobre-inverso::before {
+    background: var(--color-acento-inverso);
+    border-color: var(--color-acento-inverso);
+    color: var(--color-accion-activa);
+  }
+
+  /* Todo lo que cuelga de la línea deja libre su columna. */
+  .ruta-area,
+  .ruta-tramo > :is(.hero-acciones, .portada-bajada),
+  #equipo .equipo li,
+  #equipo .ruta-cabeza > a {
+    padding-left: 2.75rem;
+  }
+
+  .ruta-areas {
+    margin-top: 0.25rem;
+  }
+
+  .ruta-area + .ruta-area {
+    border-top: 1px solid color-mix(in srgb, var(--color-texto-inverso-suave) 25%, transparent);
+  }
+
+  .ruta-area summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & h3 {
+      font-size: var(--text-bajada);
+    }
+
+    /* Punto sobre la línea: hueco si el área está cerrada y lleno si está abierta. */
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -2.125rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      translate: 0 -50%;
+      background: var(--color-superficie-inversa);
+      border: 2px solid var(--color-acento-inverso);
+      border-radius: var(--radius-redondo);
+    }
+  }
+
+  .ruta-area[open] summary::before {
+    border-width: 0.375rem;
+  }
+
+  .ruta-detalle {
+    padding-bottom: 0.5rem;
+
+    /* Cada situación queda separada de la siguiente aunque ocupe dos líneas. */
+    & li + li {
+      margin-top: 0.5rem;
+    }
+
+    & a {
+      display: flex;
+      align-items: center;
+      min-height: var(--spacing-toque);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    & .ruta-ver {
+      color: var(--color-acento-inverso);
+      font-weight: 600;
+    }
+  }
+
+  /* Los dos botones comparten fila y se apilan solo si no caben. */
+  .portada-texto .hero-acciones {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+
+    /* El reparto no depende del texto, así no se mueve al llegar la tipografía. */
+    & > a {
+      flex: 3 1 9.5rem;
+      padding-inline: 0.5rem;
+    }
+
+    & > a + a {
+      flex: 2 1 6.5rem;
+    }
+  }
+
+  /* El equipo continúa la ruta sin separación ni aparición que corte la línea. */
+  #equipo > .aparece {
+    animation: none;
+  }
+
+  #equipo .ruta-cabeza {
+    & > h2 {
+      flex-basis: 100%;
+    }
+
+    &::before {
+      top: calc(-1 * var(--spacing-seccion));
+      bottom: -1.5rem;
+    }
+  }
+
+  /* Cada persona cuelga de la línea, que termina en la última. */
+  #equipo .equipo li {
+    align-items: center;
+
+    &::after {
+      top: -0.75rem;
+      bottom: 0;
+    }
+
+    &:last-child::after {
+      bottom: 50%;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 0.625rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      translate: 0 -50%;
+      background: var(--color-superficie-suave);
+      border: 2px solid var(--color-acento);
+      border-radius: var(--radius-redondo);
+    }
+  }
+
+  /* Los títulos que no son paradas bajan de tamaño para que manden las tres. */
+  :is(#como, #articulos, #preguntas, #testimonios) h2 {
+    font-size: var(--text-titulo-3);
+    line-height: var(--text-titulo-3--line-height);
+  }
+}
+
+/* Con el texto muy agrandado la columna de la línea dejaría las palabras sin ancho, así que sale. */
+@container (width < 18rem) {
+  .ruta-area,
+  .ruta-tramo > :is(.hero-acciones, .portada-bajada),
+  #equipo .equipo li,
+  #equipo .ruta-cabeza > a {
+    padding-left: 0;
+  }
+
+  .ruta-tramo:has(.ruta-situacion)::before,
+  #equipo .ruta-cabeza::before,
+  #equipo .equipo li::before,
+  #equipo .equipo li::after,
+  .ruta-area summary::before {
+    display: none;
+  }
+}
+
+/* Con los colores forzados el título va bajo la foto, sin el parche que pondría el sistema. */
+@media (forced-colors: active) {
+  @container (width < 40rem) {
+    .portada > picture::after {
+      display: none;
+    }
+
+    .portada > picture + .portada-texto {
+      margin-top: 0;
+      padding-top: 1rem;
+    }
+  }
+}
+
+/* En una ventana angosta y baja no hay foto sobre la que montar el título. */
+@media (height <= 30rem) {
+  @container (width < 40rem) {
+    .portada > picture {
+      display: none;
+    }
+
+    .portada > picture + .portada-texto {
+      margin-top: 0;
+      padding-top: 1.25rem;
+    }
   }
 }
