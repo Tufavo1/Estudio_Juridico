@@ -348,7 +348,21 @@ describe('Portada con y sin foto', () => {
       await driver.get(URL_BASE);
       const { fotos, alto } = await portada();
       assert.deepEqual(fotos, []);
-      assert.ok(alto < 520, `a ${ancho} la portada sin foto mide ${alto}`);
+      // En el teléfono la portada ahora incluye la ruta, así que el hueco se mide de forma directa.
+      assert.ok(alto < (ancho === 390 ? 560 : 520), `a ${ancho} la portada sin foto mide ${alto}`);
+      if (ancho === 390) {
+        const huecos = await driver.executeScript(`
+          const s = document.querySelector('#inicio');
+          const caja = s.getBoundingClientRect();
+          const fines = [...s.querySelectorAll('*')]
+            .filter((n) => (n.matches('a') || !n.children.length) && n.checkVisibility())
+            .map((n) => n.getBoundingClientRect())
+            .filter((c) => c.height > 0)
+            .map((c) => c.bottom);
+          return { arriba: s.querySelector('h1').getBoundingClientRect().top - caja.top,
+            abajo: caja.bottom - Math.max(...fines) };`);
+        assert.ok(huecos.arriba <= 48 && huecos.abajo <= 48, JSON.stringify(huecos));
+      }
       assert.equal((await medirDesborde(driver)).sobra, 0);
     }
   });
@@ -393,36 +407,38 @@ for (const [cantidad, conFoto] of [
     });
 
     it('muestra cada área con su enlace, sin desborde, errores de accesibilidad ni huecos', async () => {
-      for (const [ruta, lista, bloque] of [
-        ['/', '#areas .pagina', '#areas article'],
-        ['/areas', '.bloques-area', '.bloque-area'],
+      // En el teléfono el inicio muestra las áreas como filas de la ruta, que no llevan foto.
+      for (const [ruta, ancho, lista, bloque, fotos] of [
+        ['/', 390, '#inicio .ruta-areas', '#inicio details[name="situacion"]', null],
+        ['/', 1280, '#areas .pagina', '#areas article', Number(conFoto)],
+        ['/areas', 390, '.bloques-area', '.bloque-area', Number(conFoto)],
+        ['/areas', 1280, '.bloques-area', '.bloque-area', Number(conFoto)],
       ]) {
-        for (const ancho of [390, 1280]) {
-          await fijarTamano(driver, ancho);
-          await driver.get(URL_BASE + ruta);
-          const medidas = await driver.executeScript(
-            `const caja = document.querySelector(arguments[0]);
+        await fijarTamano(driver, ancho);
+        await driver.get(URL_BASE + ruta);
+        const medidas = await driver.executeScript(
+          `const caja = document.querySelector(arguments[0]);
              const estilo = getComputedStyle(caja);
              const util = caja.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
              return [...document.querySelectorAll(arguments[1])].map((a) => ({
                parte: a.getBoundingClientRect().width / util,
                fotos: a.querySelectorAll('img').length,
                enlaces: a.querySelectorAll('a[href^="/areas/"]').length }));`,
-            lista,
-            bloque,
-          );
-          assert.equal(medidas.length, cantidad, `${ruta} ${ancho}`);
-          assert.ok(medidas.every((m) => m.fotos === Number(conFoto) && m.enlaces === 1));
-          if (cantidad === 1) assert.ok(medidas[0].parte > 0.95, `${ruta} ${medidas[0].parte}`);
-          assert.equal((await medirDesborde(driver)).sobra, 0, `${ruta} ${ancho}`);
-          assert.deepEqual(await revisarAccesibilidad(driver), [], `${ruta} ${ancho}`);
-          await capturar(
-            driver,
-            URL_BASE + ruta,
-            ancho,
-            `reports/pruebas/areas-${cantidad}-${conFoto ? 'con' : 'sin'}-foto-${ruta === '/' ? 'inicio' : 'lista'}-${ancho}.png`,
-          );
-        }
+          lista,
+          bloque,
+        );
+        assert.equal(medidas.length, cantidad, `${ruta} ${ancho}`);
+        assert.ok(medidas.every((m) => m.parte > 0 && m.enlaces === 1));
+        if (fotos !== null) assert.ok(medidas.every((m) => m.fotos === fotos));
+        if (cantidad === 1) assert.ok(medidas[0].parte > 0.95, `${ruta} ${medidas[0].parte}`);
+        assert.equal((await medirDesborde(driver)).sobra, 0, `${ruta} ${ancho}`);
+        assert.deepEqual(await revisarAccesibilidad(driver), [], `${ruta} ${ancho}`);
+        await capturar(
+          driver,
+          URL_BASE + ruta,
+          ancho,
+          `reports/pruebas/areas-${cantidad}-${conFoto ? 'con' : 'sin'}-foto-${ruta === '/' ? 'inicio' : 'lista'}-${ancho}.png`,
+        );
       }
     });
   });
