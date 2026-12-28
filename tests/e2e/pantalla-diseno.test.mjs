@@ -166,6 +166,10 @@ enCadaNavegador(
       });
       const { titulo } = entrada.datos;
       await s.abrir('administrador', 'imagenes');
+      await s.ver('.biblioteca .usos', 'Usada en');
+      assert.doesNotMatch(await s.texto('.biblioteca'), /area-no-publicada|articulo-de-ejemplo/);
+      // Se busca la imagen porque el orden por fecha de creación puede dejarla en otra página.
+      await s.escribir('#buscar-imagen', 'area-no-publicada');
       await s.ver('.biblioteca .usos', titulo);
       assert.doesNotMatch(await s.texto('.biblioteca'), /area-no-publicada|articulo-de-ejemplo/);
       await s.ir('actividad');

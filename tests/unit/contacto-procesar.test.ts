@@ -233,6 +233,78 @@ describe('servicio de contacto', () => {
     expect((await procesarContacto(declarado, dependencias())).status).toBe(413);
   });
 
+  // Cuerpo que se entrega a medida que se lee y anota si se leyó entero o se canceló.
+  function cuerpoVigilado(trozos: number) {
+    const estado = { entregados: 0, terminado: false, cancelado: false };
+    const flujo = new ReadableStream<Uint8Array>(
+      {
+        pull: (control) => {
+          if (estado.entregados / 4096 === trozos) {
+            estado.terminado = true;
+            control.close();
+            return;
+          }
+          estado.entregados += 4096;
+          control.enqueue(new Uint8Array(4096));
+        },
+        cancel: () => {
+          estado.cancelado = true;
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    return { flujo, estado };
+  }
+
+  const largos: [string, Record<string, string>][] = [
+    ['con largo declarado', { 'content-length': '2000000' }],
+    ['sin largo declarado', {}],
+  ];
+
+  it.each(largos)('PU-11 descarta el resto antes del 413 %s', async (_caso, encabezados) => {
+    const { flujo, estado } = cuerpoVigilado(64);
+    const respuesta = await procesarContacto(solicitud(flujo, encabezados), dependencias());
+
+    expect(respuesta.status).toBe(413);
+    expect(estado).toEqual({ entregados: 64 * 4096, terminado: true, cancelado: false });
+  });
+
+  it.each(largos)('PU-11 descarta solo hasta un tope %s', async (_caso, encabezados) => {
+    const { flujo, estado } = cuerpoVigilado(Infinity);
+    const respuesta = await procesarContacto(solicitud(flujo, encabezados), dependencias());
+
+    expect(respuesta.status).toBe(413);
+    expect(estado.cancelado).toBe(true);
+    expect(estado.entregados).toBeGreaterThan(1024 * 1024);
+    expect(estado.entregados).toBeLessThan(2 * 1024 * 1024);
+  });
+
+  it.each(largos)('PU-11 mantiene el 413 si falla la lectura %s', async (_caso, encabezados) => {
+    let trozos = 0;
+    const roto = new ReadableStream({
+      pull: (control) => {
+        if (trozos++ < 4) control.enqueue(new Uint8Array(4096));
+        else control.error(new Error('corte'));
+      },
+    });
+    const respuesta = await procesarContacto(solicitud(roto, encabezados), dependencias());
+    expect(respuesta.status).toBe(413);
+  });
+
+  it('PU-11 no espera sin plazo un cuerpo que deja de llegar', async () => {
+    let cancelado = false;
+    const detenido = new ReadableStream({
+      cancel: () => {
+        cancelado = true;
+      },
+    });
+    const declarado = solicitud(detenido, { 'content-length': '20000' });
+    const respuesta = await procesarContacto(declarado, dependencias({ limiteMs: 20 }));
+
+    expect(respuesta.status).toBe(413);
+    expect(cancelado).toBe(true);
+  });
+
   it.each([
     ['rechaza', vi.fn().mockRejectedValue(new Error(`smtp ${SECRETO}`))],
     ['no responde', vi.fn(() => new Promise<void>(() => {}))],
