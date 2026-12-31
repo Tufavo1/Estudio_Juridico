@@ -21,7 +21,7 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 
 <section
   id="consulta"
-  class="consulta bg-superficie-inversa py-seccion"
+  class:list={['consulta bg-superficie-inversa py-seccion', portada && 'en-ruta linea-ruta']}
   data-resumida={portada ? '' : undefined}
 >
   <div
@@ -31,7 +31,7 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
     ]}
   >
     <div class="sobre-inverso text-texto-inverso min-w-0 @lg:col-span-2">
-      {/* En la portada el título es la última parada de la ruta del teléfono. */}
+      {/* En la portada el título es la última parada de la ruta. */}
       <h2 class={portada ? 'parada' : undefined} data-parada={portada ? '3' : undefined}>
         {titulo}
       </h2>

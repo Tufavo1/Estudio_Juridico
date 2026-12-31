@@ -3,8 +3,8 @@
 // la atiende antes de consultar.
 
 import signo from 'lucide-static/icons/plus.svg?raw';
-import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
-import { enumerar, situaciones } from '../lib/presentacion';
+import { enumerar } from '../lib/presentacion';
+import ListaSituaciones from './ListaSituaciones.astro';
 
 interface Props {
   areas: { id: string; data: { titulo: string }; body?: string | undefined }[];
@@ -40,15 +40,7 @@ const atienden = (area: string) => {
           />
         </summary>
         <div class="ruta-detalle">
-          <ul>
-            {situaciones(body ?? '')
-              .map(nombreDeSituacion)
-              .map((situacion) => (
-                <li>
-                  <a href={`/contacto#${identificadorDeContexto(id, situacion)}`}>{situacion}</a>
-                </li>
-              ))}
-          </ul>
+          <ListaSituaciones area={id} cuerpo={body ?? ''} />
           {atienden(id) && <p class="text-texto-inverso-suave mt-2">{atienden(id)}</p>}
           <a href={`/areas/${id}`} class="ruta-ver">
             Ver {data.titulo}

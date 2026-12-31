@@ -10,6 +10,7 @@ import Consulta from '../../components/Consulta.astro';
 import ListaEquipo from '../../components/ListaEquipo.astro';
 import SituacionesEnlazadas from '../../components/SituacionesEnlazadas.astro';
 import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
+import TextoPartido from '../../components/TextoPartido.astro';
 import TitulosNivelados from '../../components/TitulosNivelados.astro';
 import Video from '../../components/Video.astro';
 import { obtenerContenido } from '../../datos';
@@ -55,13 +56,25 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
   {/* Lo propio del área primero: el texto con sus situaciones y, al lado o debajo, quién la
       atiende. */}
   <div class="pagina pt-4 pb-seccion grid grid-cols-1 gap-8 @sm:pt-10 @lg:grid-cols-3 @lg:gap-16">
-    <div class="area-texto prosa lectura @lg:col-span-2">
-      <SituacionesEnlazadas area={area}>
-        <TitulosNivelados minimo={2}>
-          <Content />
-        </TitulosNivelados>
-      </SituacionesEnlazadas>
-    </div>
+    {abogados.length > 0 ? (
+      <div class="area-texto prosa lectura @lg:col-span-2">
+        <SituacionesEnlazadas area={area}>
+          <TitulosNivelados minimo={2}>
+            <Content />
+          </TitulosNivelados>
+        </SituacionesEnlazadas>
+      </div>
+    ) : (
+      <div class="area-texto area-sola prosa lectura @lg:col-span-3">
+        <TextoPartido>
+          <SituacionesEnlazadas area={area}>
+            <TitulosNivelados minimo={2}>
+              <Content />
+            </TitulosNivelados>
+          </SituacionesEnlazadas>
+        </TextoPartido>
+      </div>
+    )}
     {abogados.length > 0 && (
       <section id="abogados" class="@xs:bg-superficie-suave rounded-panel self-start @xs:p-4">
         <h2 class="text-titulo-3">Quiénes trabajan en esta área</h2>

@@ -55,7 +55,7 @@ for (const navegador of NAVEGADORES) {
           for (const inicio of m.bordes) {
             assert.ok(Math.abs(inicio - m.titulo) <= 1, JSON.stringify(m));
           }
-          if (m.areas) assert.ok(m.areas >= m.ancho * 0.9);
+          if (m.areas) assert.ok(m.areas + COLUMNA >= m.ancho * 0.9);
           if (m.foto) assert.ok(m.hero >= m.ancho * 0.33);
         } else if (m.lista != null) assert.equal(m.lista, 0);
       }
@@ -83,6 +83,8 @@ return arguments[0].map(selector => {
     derecha: Math.round(caja.right - parseFloat(estilo.paddingRight)) };
 });`;
 
+// Columna que la línea de la ruta deja a la izquierda de sus secciones, en píxeles.
+const COLUMNA = 56;
 const MARCO = ['body > header > div', 'body > footer > .grid', 'body > footer > p'];
 const LISTADO = ['main > div:first-child', 'main > div:nth-child(2)', '#accion'];
 const SECCIONES = {
@@ -122,7 +124,10 @@ for (const navegador of NAVEGADORES) {
           comun ??= cajas[0];
           for (const caja of cajas) {
             const caso = `${ancho} ${ruta} ${JSON.stringify(caja)}`;
-            assert.ok(Math.abs(caja.izquierda - comun.izquierda) <= 1, caso);
+            // Las secciones de la portada dejan antes la columna de la línea.
+            const enRuta = ruta === '/' && SECCIONES[ruta].slice(1).includes(caja.selector);
+            const borde = comun.izquierda + (enRuta ? COLUMNA : 0);
+            assert.ok(Math.abs(caja.izquierda - borde) <= 1, caso);
           }
           const medidas = await js(
             `return {

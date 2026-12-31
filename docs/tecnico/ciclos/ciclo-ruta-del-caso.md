@@ -13,7 +13,7 @@ una línea bronce une tres paradas: tu situación, quién te atiende y tu consul
 | C. Barra de acción          | Terminado                                       |
 | D. Menú y encabezado        | Terminado                                       |
 | E. Áreas, equipo y Contacto | Terminado                                       |
-| F. Escritorio y cierre      | En curso                                        |
+| F. Escritorio y cierre      | Terminado                                       |
 
 ## Línea base
 
@@ -175,3 +175,29 @@ título y precargando dos pesos más de la letra: 0 saltos en 90 cargas en Chrom
 
 `npm run verificar` terminó con «Todo correcto»: 1370 pruebas unitarias y 995 en navegador. El líder
 técnico repitió las 34 de `interiores` y `titulos`. No se cambió ninguna prueba existente.
+
+## Bloque F, escritorio y cierre
+
+Desde 40 rem la portada muestra las tres paradas unidas por la línea, en una columna de 3,5 rem a la
+izquierda. Las situaciones enlazan a Contacto en la portada y en `/areas`, y el resto de la tarjeta lleva
+al área. Bajo 40 rem la portada no cambió.
+
+Se corrigió además un defecto anterior: en escritorio el tabulador quedaba atrapado en el encabezado y
+solo se salía con «Saltar al contenido». `atraparFoco` actuaba con el menú cerrado.
+
+| Criterio                                 | Antes          | Ahora                                |
+| ---------------------------------------- | -------------- | ------------------------------------ |
+| De la portada al formulario con contexto | No era posible | 2 toques                             |
+| Alto de la portada a 390                 | 5024           | 4342 en Chrome y 4295 en Firefox     |
+| Alto de la portada a 320                 | 5832           | 5059 en Chrome y 4923 en Firefox     |
+| Desborde de 320 a 2560 px                | 0              | 0 en 140 combinaciones por navegador |
+| Lighthouse móvil, rendimiento            | 100            | De 98 a 100 en seis rutas            |
+| Lighthouse móvil, accesibilidad          | 100            | 100 en las seis                      |
+| Desplazamiento acumulado                 | 0              | 0 en las seis                        |
+| Peso de la portada, densidad 1,75        | 170 KB         | 155 KB                               |
+
+Lighthouse es la mediana de tres en local. En un teléfono de densidad 3 las fotos son más grandes y la
+portada pesa 211 KB, sobre el límite de 200. No hay medida anterior con esa densidad.
+
+`npm run verificar` terminó con «Todo correcto»: 1370 pruebas unitarias y 1014 en navegador. En
+`ancho-portada`, el borde común y el ancho de las áreas descuentan la columna de la línea.

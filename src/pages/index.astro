@@ -7,9 +7,10 @@ import Base from '../components/Base.astro';
 import Boton from '../components/Boton.astro';
 import Consulta from '../components/Consulta.astro';
 import ListaEquipo from '../components/ListaEquipo.astro';
+import ListaSituaciones from '../components/ListaSituaciones.astro';
 import Preguntas from '../components/Preguntas.astro';
 import RutaSituacion from '../components/RutaSituacion.astro';
-import { formatearFecha, situaciones } from '../lib/presentacion';
+import { formatearFecha } from '../lib/presentacion';
 import { obtenerContenido, obtenerPortada, obtenerWhatsapp } from '../datos';
 
 // Textos de la portada, datos del Estudio y contenido publicado.
@@ -110,11 +111,13 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
 
   {/* Áreas de práctica: en qué podemos ayudar. */}
   {principal && (
-    <section id="areas" class="py-seccion">
+    <section id="areas" class="en-ruta linea-ruta py-seccion">
       {/* Sin animación: asoma en la primera pantalla y se leería translúcida. */}
       <div class="pagina institucional">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-8">
-          <h2>En qué podemos ayudarte</h2>
+        <div class="flex flex-wrap items-center justify-between gap-x-8">
+          <h2 class="parada" data-parada="1">
+            ¿Qué te está pasando?
+          </h2>
           <Boton href="/areas" variante="enlace">
             Ver todas las áreas
           </Boton>
@@ -138,11 +141,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                 <div class="min-w-0">
                   <h3 class="text-destacado">{data.titulo}</h3>
                   <p class="mt-2">{data.resumen}</p>
-                  <ul class="text-texto-suave mt-2 list-disc pl-5">
-                    {situaciones(body ?? '').map((texto) => (
-                      <li>{texto}</li>
-                    ))}
-                  </ul>
+                  <ListaSituaciones area={id} cuerpo={body ?? ''} class="mt-2" />
                   <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
                     Ver {data.titulo}
                   </a>
@@ -170,11 +169,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                       <p class="mt-1">{data.resumen}</p>
                     </div>
                     <div class="area-detalle">
-                      <ul class="text-texto-suave list-disc pl-5">
-                        {situaciones(body ?? '').map((texto) => (
-                          <li>{texto}</li>
-                        ))}
-                      </ul>
+                      <ListaSituaciones area={id} cuerpo={body ?? ''} />
                       <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
                         Ver {data.titulo}
                       </a>
@@ -202,11 +197,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                   )}
                   <h3>{data.titulo}</h3>
                   <p class="mt-2">{data.resumen}</p>
-                  <ul class="text-texto-suave mt-2 list-disc pl-5">
-                    {situaciones(body ?? '').map((texto) => (
-                      <li>{texto}</li>
-                    ))}
-                  </ul>
+                  <ListaSituaciones area={id} cuerpo={body ?? ''} class="mt-2" />
                   <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
                     Ver {data.titulo}
                   </a>
@@ -221,7 +212,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
 
   {/* Equipo: retratos del mismo tamaño. En el teléfono, en filas. */}
   {equipo.length > 0 && (
-    <section id="equipo" class="bg-superficie-suave py-seccion">
+    <section id="equipo" class="en-ruta linea-ruta bg-superficie-suave py-seccion">
       <div class="aparece pagina institucional">
         <div class="ruta-cabeza flex flex-wrap items-baseline justify-between gap-x-8">
           <h2 class="parada" data-parada="2">
@@ -239,7 +230,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   )}
 
   {/* Quiénes somos, con los textos del panel, y cómo trabajamos. */}
-  <section id="como" class="py-seccion">
+  <section id="como" class="en-ruta linea-ruta py-seccion">
     <div
       class:list={[
         'como-rejilla aparece pagina institucional grid grid-cols-1 gap-6 @lg:gap-12',
@@ -283,7 +274,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
 
   {/* Artículos: el más reciente con foto y dos en lista. */}
   {destacado && (
-    <section id="articulos" class="bg-superficie-arena py-seccion">
+    <section id="articulos" class="en-ruta linea-ruta bg-superficie-arena py-seccion">
       <div class="aparece pagina institucional">
         <div class="flex flex-wrap items-baseline justify-between gap-x-8">
           <h2>Para informarte</h2>
@@ -356,7 +347,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
 
   {/* Preguntas frecuentes, solo si el panel las tiene. */}
   {portada.preguntas.length > 0 && (
-    <section id="preguntas" class="py-seccion">
+    <section id="preguntas" class="en-ruta linea-ruta py-seccion">
       <div class="aparece pagina institucional grid grid-cols-1 gap-6 @lg:grid-cols-3">
         <h2>Preguntas frecuentes</h2>
         <div class="@lg:col-span-2">
@@ -368,7 +359,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
 
   {/* Un testimonio del panel. Su texto dice que es de ejemplo. */}
   {testimonio && (
-    <section id="testimonios" class="pb-seccion">
+    <section id="testimonios" class="en-ruta linea-ruta pb-seccion">
       {/* Comparte la rejilla de las preguntas para empezar en la misma columna. */}
       <div class="aparece pagina institucional grid grid-cols-1 gap-6 @lg:grid-cols-3">
         <h2>Testimonio</h2>
