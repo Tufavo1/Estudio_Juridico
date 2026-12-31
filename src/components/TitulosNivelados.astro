@@ -1,0 +1,16 @@
+---
+// Muestra un texto del panel con sus títulos en los niveles que le tocan dentro de la página.
+
+import { nivelarTitulos } from '../lib/contenido/titulos';
+
+interface Props {
+  // Nivel del primer título y, si hace falta, el más bajo permitido.
+  minimo: number;
+  maximo?: number;
+}
+
+const { minimo, maximo } = Astro.props;
+const texto = await Astro.slots.render('default');
+---
+
+<Fragment set:html={nivelarTitulos(texto, minimo, maximo)} />

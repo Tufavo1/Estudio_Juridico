@@ -10,8 +10,10 @@ import Indice from '../../components/Indice.astro';
 import LlamadoAccion from '../../components/LlamadoAccion.astro';
 import Migas from '../../components/Migas.astro';
 import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
+import TitulosNivelados from '../../components/TitulosNivelados.astro';
 import Video from '../../components/Video.astro';
 import { obtenerContenido } from '../../datos';
+import { nivelar } from '../../lib/contenido/titulos';
 import { formatearFecha, minutosDeLectura } from '../../lib/presentacion';
 
 // Genera una página por artículo publicado, con el anterior, el siguiente y los relacionados.
@@ -43,7 +45,15 @@ const { id, data, autor, area } = articulo;
 const { titulo, resumen, fecha, imagen, video } = data;
 const entrada = (await getEntry('articulos', id))!;
 const { Content, headings } = await render(entrada);
-const apartados = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, texto: h.text }));
+// El índice sigue los niveles con que se muestran los títulos, no los escritos.
+const titulados = headings.filter((h) => h.text.trim());
+const niveles = nivelar(
+  titulados.map((h) => h.depth),
+  2,
+);
+const apartados = titulados
+  .filter((_, i) => niveles[i] === 2)
+  .map((h) => ({ id: h.slug, texto: h.text }));
 const conIndice = apartados.length >= 3;
 const minutos = minutosDeLectura(entrada.body ?? '');
 const compartida = await getImage({ src: imagen, width: 1200 });
@@ -101,7 +111,9 @@ const compartida = await getImage({ src: imagen, width: 1200 });
       <div class="min-w-0">
         {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="plegable" />}
         <div class="prosa lectura mt-6">
-          <Content />
+          <TitulosNivelados minimo={2}>
+            <Content />
+          </TitulosNivelados>
         </div>
         <div class="ancho-lectura mt-10 grid gap-6">
           {video && <Video enlace={video} titulo={`Video: ${titulo}`} />}

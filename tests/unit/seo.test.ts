@@ -204,6 +204,19 @@ describe('datos estructurados de la página', () => {
     });
   });
 
+  it('las migas de un listado usan el nombre corto de la sección', () => {
+    for (const [ruta, nombre] of [
+      ['/equipo', 'Equipo'],
+      ['/contacto', 'Contacto'],
+    ]) {
+      const [, migas] = grafoDePagina(
+        { titulo: 'Un título largo', descripcion: 'x', ruta: ruta! },
+        sitio,
+      );
+      expect(migas).toMatchObject({ itemListElement: [{ name: 'Inicio' }, { name: nombre }] });
+    }
+  });
+
   it('un artículo agrega título, fecha, autor e imagen', () => {
     const pagina = {
       titulo: 'T',

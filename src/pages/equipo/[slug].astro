@@ -8,6 +8,7 @@ import Base from '../../components/Base.astro';
 import Consulta from '../../components/Consulta.astro';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
 import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
+import TitulosNivelados from '../../components/TitulosNivelados.astro';
 import { obtenerContenido } from '../../datos';
 import { SITIO } from '../../lib/sitio';
 import { areasDe } from '../../lib/contenido/filtros';
@@ -89,7 +90,9 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
       <section id="curriculum" class="mt-10">
         <h2>Currículum</h2>
         <div class="prosa mt-4">
-          <Content />
+          <TitulosNivelados minimo={3} maximo={3}>
+            <Content />
+          </TitulosNivelados>
         </div>
       </section>
       {escritos.length > 0 && (

@@ -5,14 +5,15 @@ una línea bronce une tres paradas: tu situación, quién te atiende y tu consul
 
 ## Estado
 
-| Bloque                   | Estado                                          |
-| ------------------------ | ----------------------------------------------- |
-| 0. Prueba inestable      | Terminado, listo para integrarse por separado   |
-| A. La ruta en la portada | Terminado, aprobado por el propietario a 390 px |
-| B. El contexto viaja     | Terminado                                       |
-| C. Barra de acción       | Terminado                                       |
-| D. Menú y encabezado     | Terminado                                       |
-| E y F                    | Sin empezar                                     |
+| Bloque                      | Estado                                          |
+| --------------------------- | ----------------------------------------------- |
+| 0. Prueba inestable         | Terminado, listo para integrarse por separado   |
+| A. La ruta en la portada    | Terminado, aprobado por el propietario a 390 px |
+| B. El contexto viaja        | Terminado                                       |
+| C. Barra de acción          | Terminado                                       |
+| D. Menú y encabezado        | Terminado                                       |
+| E. Áreas, equipo y Contacto | Terminado                                       |
+| F. Escritorio y cierre      | En curso                                        |
 
 ## Línea base
 
@@ -157,3 +158,20 @@ con «Todo correcto»: 1355 pruebas unitarias y 961 en navegador. El líder téc
 
 En `portada`, el clic en el fondo se reemplazó por comprobar que no queda página visible detrás. En
 `recorridos`, el botón de un área o un perfil debe dejar a la vista el formulario de esa página.
+
+## Bloque E, áreas, equipo, Contacto y títulos
+
+- **Área:** situaciones, quién atiende, consulta y después lo demás. A 390×844 la primera situación
+  termina en 767 px o menos en Chrome y 723 en Firefox. La foto cede alto en el teléfono.
+- **Perfil:** con una sola área publicada, la consulta y WhatsApp ya la llevan.
+- **Contacto:** «Tu consulta: Familia. Pensión de alimentos.» reemplaza a la vista al título del
+  formulario. Se hace con `:target`, sin JavaScript. Al cambiar el área, el título vuelve.
+- **Correos:** son enlaces con 44 px de alto.
+- **Títulos:** «Áreas de práctica», «Equipo de abogados», «Artículos legales» y «Agenda tu consulta con
+  un abogado». Los que se escriben en el panel toman su nivel al compilar y los vacíos se quitan.
+
+El resumen de Contacto movía la página en 3 a 10 de cada 15 cargas. Se resolvió ocupando el lugar del
+título y precargando dos pesos más de la letra: 0 saltos en 90 cargas en Chrome.
+
+`npm run verificar` terminó con «Todo correcto»: 1370 pruebas unitarias y 995 en navegador. El líder
+técnico repitió las 34 de `interiores` y `titulos`. No se cambió ninguna prueba existente.

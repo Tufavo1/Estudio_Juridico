@@ -10,6 +10,7 @@ import Consulta from '../../components/Consulta.astro';
 import ListaEquipo from '../../components/ListaEquipo.astro';
 import SituacionesEnlazadas from '../../components/SituacionesEnlazadas.astro';
 import TarjetaArticulo from '../../components/TarjetaArticulo.astro';
+import TitulosNivelados from '../../components/TitulosNivelados.astro';
 import Video from '../../components/Video.astro';
 import { obtenerContenido } from '../../datos';
 import { abogadosDeArea } from '../../lib/contenido/filtros';
@@ -51,47 +52,29 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
     padres={[{ texto: 'Áreas', href: '/areas' }]}
     foto={imagen}
   />
-  {/* Texto del área y, al lado, las demás áreas y el video si tiene. */}
-  <div class="pagina pt-10 pb-seccion grid grid-cols-1 gap-10 @lg:grid-cols-3 @lg:gap-16">
-    <div class="prosa lectura @lg:col-span-2">
+  {/* Lo propio del área primero: el texto con sus situaciones y, al lado o debajo, quién la
+      atiende. */}
+  <div class="pagina pt-4 pb-seccion grid grid-cols-1 gap-8 @sm:pt-10 @lg:grid-cols-3 @lg:gap-16">
+    <div class="area-texto prosa lectura @lg:col-span-2">
       <SituacionesEnlazadas area={area}>
-        <Content />
+        <TitulosNivelados minimo={2}>
+          <Content />
+        </TitulosNivelados>
       </SituacionesEnlazadas>
     </div>
-    <div class="grid content-start gap-8">
-      {video && <Video enlace={video} titulo={`Video sobre ${titulo}`} />}
-      {otras.length > 0 && (
-        <nav aria-labelledby="otras-areas">
-          <h2 id="otras-areas" class="text-titulo-3">
-            Otras áreas
-          </h2>
-          <ul class="border-borde mt-3 border-b">
-            {otras.map((otra) => (
-              <li class="border-borde border-t">
-                <a href={`/areas/${otra.id}`} class="indice-enlace">
-                  {otra.data.titulo}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </div>
-  </div>
-
-  {/* Personas que trabajan en el área. */}
-  {abogados.length > 0 && (
-    <section id="abogados" class="bg-superficie-suave py-seccion">
-      <div class="pagina">
-        <h2>Quiénes trabajan en esta área</h2>
-        <div class="mt-6">
+    {abogados.length > 0 && (
+      <section id="abogados" class="@xs:bg-superficie-suave rounded-panel self-start @xs:p-4">
+        <h2 class="text-titulo-3">Quiénes trabajan en esta área</h2>
+        <div class="mt-4">
           <ListaEquipo personas={abogados} areas={areas} />
         </div>
-      </div>
-    </section>
-  )}
+      </section>
+    )}
+  </div>
 
-  {/* Artículos de la misma área. */}
+  <Consulta titulo="¿Tienes una consulta sobre esta área?" />
+
+  {/* Lo demás va después de la consulta, para no interrumpirla. */}
   {relacionados.length > 0 && (
     <section id="relacionados" class="pagina py-seccion">
       <h2>Artículos relacionados</h2>
@@ -102,6 +85,27 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
       </div>
     </section>
   )}
-
-  <Consulta titulo="¿Tienes una consulta sobre esta área?" tipo={area.id} />
+  {(video || otras.length > 0) && (
+    <div id="mas-del-area" class="bg-superficie-suave py-seccion">
+      <div class="pagina grid grid-cols-1 gap-8 @lg:grid-cols-2 @lg:gap-16">
+        {video && <Video enlace={video} titulo={`Video sobre ${titulo}`} />}
+        {otras.length > 0 && (
+          <nav aria-labelledby="otras-areas">
+            <h2 id="otras-areas" class="text-titulo-3">
+              Otras áreas
+            </h2>
+            <ul class="border-borde mt-3 border-b">
+              {otras.map((otra) => (
+                <li class="border-borde border-t">
+                  <a href={`/areas/${otra.id}`} class="indice-enlace">
+                    {otra.data.titulo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </div>
+  )}
 </Base>

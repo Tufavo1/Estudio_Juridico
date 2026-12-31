@@ -16,6 +16,7 @@ const whatsapp = await obtenerWhatsapp();
 const bajada = 'Usa el formulario o WhatsApp, y revisa dónde y cuándo atiende el Estudio.';
 const { areas } = await obtenerContenido();
 const materias = enumerar(areas.map((area) => area.data.titulo.toLowerCase()));
+const titulo = 'Agenda tu consulta con un abogado';
 // Sin áreas publicadas queda el texto visible de la página.
 const descripcion = materias
   ? `Consulta sobre ${materias} por formulario o WhatsApp. Horario y dirección del Estudio.`
@@ -23,17 +24,17 @@ const descripcion = materias
 ---
 
 {/* Formulario a un lado. Datos, código QR y mapa al otro. */}
-<Base titulo="Contacto" descripcion={descripcion} ruta="/contacto">
-  <EncabezadoPagina titulo="Contacto" bajada={bajada}>
+<Base titulo={titulo} descripcion={descripcion} ruta="/contacto">
+  <EncabezadoPagina titulo={titulo} miga="Contacto" bajada={bajada}>
     {whatsapp && (
-      <div class="mt-5">
+      <div class="mt-3">
         <Boton href={whatsapp.enlace} variante="secundaria">
           Escríbenos por WhatsApp
         </Boton>
       </div>
     )}
   </EncabezadoPagina>
-  <div class="consulta pagina pt-8 pb-seccion grid grid-cols-1 gap-12 @lg:grid-cols-5">
+  <div class="consulta pagina py-seccion grid grid-cols-1 gap-12 @lg:grid-cols-5">
     <div class="min-w-0 @lg:col-span-3">
       <FormularioContacto />
     </div>
