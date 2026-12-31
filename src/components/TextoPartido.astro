@@ -4,7 +4,9 @@
 
 const texto = await Astro.slots.render('default');
 const corte = texto.indexOf('<h2');
-const partes = [texto.slice(0, corte), texto.slice(corte)];
+const partes = corte > 0 ? [texto.slice(0, corte), texto.slice(corte)] : [texto];
 ---
 
-{corte > 0 ? partes.map((parte) => <div set:html={parte} />) : <Fragment set:html={texto} />}
+{partes.map((parte) => (
+  <div set:html={parte} />
+))}

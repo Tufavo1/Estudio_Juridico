@@ -47,7 +47,7 @@ export type Dependencias = {
   simulado?: boolean;
 };
 
-// Tiempo máximo para verificar, para enviar y para descartar un cuerpo rechazado.
+// Tiempo máximo para leer, para verificar, para enviar y para descartar un cuerpo rechazado.
 const LIMITE_MS = 5000;
 
 /** Respuesta JSON con los encabezados de seguridad y sin caché. */
@@ -101,27 +101,41 @@ async function descartarResto(
   }
 }
 
-/** Devuelve null si supera el límite. Cuenta los bytes recibidos, no los declarados. */
-async function leerCuerpo(solicitud: Request, ms: number): Promise<string | null> {
-  const lector = solicitud.body?.getReader();
-  if (Number(solicitud.headers.get('content-length')) > LIMITE_CUERPO) {
-    if (lector) await descartarResto(lector, 0, ms);
-    return null;
-  }
+/** Lee hasta el límite. Sin texto si lo supera, y siempre con los bytes recibidos. */
+async function leerHastaLimite(
+  lector: ReadableStreamDefaultReader<Uint8Array>,
+): Promise<{ texto: string | null; total: number }> {
   const decodificador = new TextDecoder('utf-8', { fatal: true });
   let texto = '';
   let total = 0;
-  while (lector) {
+  while (true) {
     const { done, value } = await lector.read();
-    if (done) break;
+    if (done) return { texto: texto + decodificador.decode(), total };
     total += value.byteLength;
-    if (total > LIMITE_CUERPO) {
-      await descartarResto(lector, total, ms);
-      return null;
-    }
+    if (total > LIMITE_CUERPO) return { texto: null, total };
     texto += decodificador.decode(value, { stream: true });
   }
-  return texto + decodificador.decode();
+}
+
+/**
+ * Devuelve null si supera el límite. Cuenta los bytes recibidos, no los declarados. Falla si el
+ * cuerpo deja de llegar.
+ */
+async function leerCuerpo(solicitud: Request, ms: number): Promise<string | null> {
+  const lector = solicitud.body?.getReader();
+  if (!lector) return '';
+  if (Number(solicitud.headers.get('content-length')) > LIMITE_CUERPO) {
+    await descartarResto(lector, 0, ms);
+    return null;
+  }
+  try {
+    const { texto, total } = await conLimite(() => leerHastaLimite(lector), ms);
+    if (texto === null) await descartarResto(lector, total, ms);
+    return texto;
+  } catch (falla) {
+    lector.cancel().catch(() => {});
+    throw falla;
+  }
 }
 
 // Ejecuta una tarea con plazo: si vence, la aborta (AbortController) y falla.

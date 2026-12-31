@@ -226,6 +226,8 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
     panel.querySelector('.menu-panel-cerrar')?.addEventListener('click', cerrarPanel);
     // Un enlace a un punto de esta misma página cierra el panel para que la página baje hasta él.
     panel.addEventListener('click', (evento) => {
+      // En escritorio el panel es la barra y no hay nada que cerrar.
+      if (!panel.open) return;
       const enlace = (evento.target as Element).closest('a');
       if (!enlace?.hash || enlace.pathname !== location.pathname) return;
       haciaElDestino = true;

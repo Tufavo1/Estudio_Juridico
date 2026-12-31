@@ -305,6 +305,22 @@ describe('servicio de contacto', () => {
     expect(cancelado).toBe(true);
   });
 
+  it('PU-11 no espera sin plazo una consulta pequeña que deja de llegar', async () => {
+    let cancelado = false;
+    const aMedias = new ReadableStream({
+      start: (control) => control.enqueue(new TextEncoder().encode('{')),
+      cancel: () => {
+        cancelado = true;
+      },
+    });
+    const deps = dependencias({ limiteMs: 20 });
+    const respuesta = await procesarContacto(solicitud(aMedias), deps);
+
+    expect(respuesta.status).toBe(400);
+    expect(cancelado).toBe(true);
+    expect(deps.enviarCorreo).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['rechaza', vi.fn().mockRejectedValue(new Error(`smtp ${SECRETO}`))],
     ['no responde', vi.fn(() => new Promise<void>(() => {}))],

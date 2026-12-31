@@ -1,5 +1,6 @@
 // Pruebas del contexto que viaja entre páginas: área y situación hasta el formulario y WhatsApp.
 
+import { satteri } from '@astrojs/markdown-satteri';
 import { describe, expect, it } from 'vitest';
 import {
   enlaceConContexto,
@@ -9,6 +10,8 @@ import {
   nombreDeSituacion,
 } from '../../src/lib/contacto/contexto';
 import { enlazarSituaciones } from '../../src/lib/contacto/enlazar-situaciones';
+import { situaciones } from '../../src/lib/presentacion';
+import { textoSeguro } from '../../src/lib/texto-seguro';
 
 const BASE = 'Hola, quiero hacer una consulta.';
 
@@ -41,6 +44,10 @@ describe('nombreDeSituacion', () => {
     expect(nombreDeSituacion(' Cuidado "personal" & relación, etc. ')).toBe(
       'Cuidado "personal" & relación, etc',
     );
+  });
+
+  it('quita las marcas de formato, que no deben llegar al mensaje', () => {
+    expect(nombreDeSituacion('**Divorcio** y [sus _efectos_](/x).')).toBe('Divorcio y sus efectos');
   });
 });
 
@@ -91,7 +98,7 @@ describe('enlaceConContexto', () => {
 describe('mensajeDelFormulario', () => {
   const conocidas = ['Pensión de alimentos', 'Divorcio y sus efectos'];
   const poner = (mensaje: string, situacion = 'Pensión de alimentos') =>
-    mensajeDelFormulario(mensaje, situacion, conocidas);
+    mensajeDelFormulario(mensaje, situacion, conocidas)!;
 
   it('en un mensaje vacío deja la situación y una línea para escribir', () => {
     expect(poner('')).toBe('Pensión de alimentos\n');
@@ -119,11 +126,11 @@ describe('mensajeDelFormulario', () => {
     );
   });
 
-  it('llega hasta 1000 caracteres y, si no cabe, deja el mensaje como estaba', () => {
+  it('llega hasta 1000 caracteres y, si no cabe, avisa para dejar el mensaje como estaba', () => {
     const cabeza = 'Pensión de alimentos\n'.length;
     const justo = 'a'.repeat(1000 - cabeza);
     expect(poner(justo)).toHaveLength(1000);
-    expect(poner(`${justo}a`)).toBe(`${justo}a`);
+    expect(poner(`${justo}a`)).toBeNull();
   });
 });
 
@@ -155,5 +162,24 @@ describe('enlazarSituaciones', () => {
     ]) {
       expect(enlazarSituaciones(html, destinos)).toBe(html);
     }
+  });
+
+  // El compilador cambia comillas, puntos suspensivos y guiones, y separa en párrafos una lista con
+  // líneas en blanco.
+  it.each([
+    ['comillas', '- Despido "injustificado".'],
+    ['apóstrofo', "- Marca L'Oréal."],
+    ['puntos suspensivos', '- Deudas...'],
+    ['guiones', '- Penal -- económico.'],
+    ['signo y', '- Hijos & visitas.'],
+    ['líneas en blanco', '- Uno.\n\n- Dos.'],
+  ])('enlaza lo que sale del compilador con %s', async (_caso, cuerpo) => {
+    const motor = await satteri({ hastPlugins: [textoSeguro] }).createRenderer({
+      syntaxHighlight: false,
+    });
+    const nombres = situaciones(cuerpo, Infinity).map(nombreDeSituacion);
+    const { code } = await motor.render(cuerpo);
+    const html = enlazarSituaciones(code, new Map(nombres.map((n) => [n, `destino-${n}`])));
+    expect(html.match(/class="enlace-situacion"/g)).toHaveLength(nombres.length);
   });
 });
