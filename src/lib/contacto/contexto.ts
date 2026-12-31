@@ -13,9 +13,13 @@ export function identificadorDeContexto(area: string, situacion?: string): strin
   return `consulta-${area}${situacion ? `--${slugDesdeTitulo(situacion)}` : ''}`;
 }
 
-/** La situación como se muestra, sin el punto final de la lista. */
+/** La situación como se muestra, sin las marcas de formato ni el punto final de la lista. */
 export function nombreDeSituacion(texto: string): string {
-  return texto.trim().replace(/\.$/, '');
+  return texto
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~]/g, '')
+    .trim()
+    .replace(/\.$/, '');
 }
 
 /** Mensaje de WhatsApp: el inicial más el área y la situación. Sin área queda solo el inicial. */
@@ -34,16 +38,16 @@ export function enlaceConContexto(enlace: string, contexto: Contexto): string {
 
 /**
  * Pone la situación en la primera línea del mensaje del formulario, en lugar de otra conocida, y
- * conserva lo escrito. Si no cabe, el mensaje queda como estaba.
+ * conserva lo escrito. Si no cabe, devuelve null.
  */
 export function mensajeDelFormulario(
   mensaje: string,
   situacion: string,
   conocidas: string[],
   maximo = 1000,
-): string {
+): string | null {
   const [primera = '', ...resto] = mensaje.split('\n');
   const escrito = conocidas.includes(primera.trim()) ? resto.join('\n') : mensaje;
   const nuevo = `${situacion}\n${escrito}`;
-  return nuevo.length > maximo ? mensaje : nuevo;
+  return nuevo.length > maximo ? null : nuevo;
 }

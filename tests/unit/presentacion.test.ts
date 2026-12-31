@@ -12,6 +12,7 @@ import {
   minutosDeLectura,
   numeroDeLista,
   primerParrafo,
+  situaciones,
   textoPrimeraConsulta,
 } from '../../src/lib/presentacion';
 
@@ -27,6 +28,25 @@ describe('destino de la consulta', () => {
     for (const ruta of ['/', '/areas', '/equipo', '/articulos/uno', '/404']) {
       expect(destinoConsulta(ruta)).toBe('/contacto#formulario');
     }
+  });
+});
+
+// Situaciones escritas en el texto de un área.
+describe('situaciones de un área', () => {
+  it('toma solo la primera lista, porque las demás dicen otra cosa', () => {
+    const cuerpo =
+      'Entrada.\n\n## En qué podemos ayudar\n\n- Uno.\n- Dos.\n\n## Qué traer\n\n- Cédula.\n';
+    expect(situaciones(cuerpo, Infinity)).toEqual(['Uno.', 'Dos.']);
+    expect(situaciones('- Uno.\n\nOtro texto.\n\n- Cédula.', Infinity)).toEqual(['Uno.']);
+  });
+
+  it('sigue una lista con líneas en blanco y respeta el tope', () => {
+    expect(situaciones('- Uno.\n\n- Dos.\n\n- Tres.\n- Cuatro.')).toEqual([
+      'Uno.',
+      'Dos.',
+      'Tres.',
+    ]);
+    expect(situaciones('Sin lista.')).toEqual([]);
   });
 });
 

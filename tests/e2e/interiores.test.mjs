@@ -96,7 +96,7 @@ for (const navegador of NAVEGADORES) {
       driver = await abrirNavegador(navegador);
     });
     after(() => driver?.quit());
-    const { js, abrir, pulsar, elegirTipo, tipo, resumen } = ayudas(() => driver);
+    const { js, abrir, pulsar, elegirTipo, tipo, resumen, whatsapp } = ayudas(() => driver);
 
     it('el área va de lo propio a lo demás: texto, personas, consulta y el resto', async () => {
       await abrir('/areas/familia');
@@ -182,6 +182,25 @@ for (const navegador of NAVEGADORES) {
       await pulsar(enlace);
       await driver.wait(async () => (await tipo()) === 'familia', 5000, 'no se volvió a aplicar');
       assert.deepEqual(await resumen(), [RESUMEN]);
+    });
+
+    it('si la nueva situación no cabe en el mensaje, el resumen y WhatsApp no la anuncian', async () => {
+      await abrir('/areas/familia');
+      await js("document.querySelector('#campo-mensaje').value = 'a'.repeat(995)");
+      await pulsar(`.prosa a[href="#${SLUG}"]`);
+      await driver.wait(async () => (await tipo()) === 'familia', 5000);
+      assert.equal(await js("return document.querySelector('#campo-mensaje').value.length"), 995);
+      assert.deepEqual(await resumen(), []);
+      for (const texto of await whatsapp()) assert.doesNotMatch(texto, /Situación:/);
+    });
+
+    it('al limpiarse el formulario en la página del área, el resumen se va', async () => {
+      await abrir('/areas/familia');
+      await pulsar(`.prosa a[href="#${SLUG}"]`);
+      await driver.wait(async () => (await resumen())[0] === RESUMEN, 5000);
+      await js("document.querySelector('#formulario-contacto').reset()");
+      await driver.wait(async () => (await resumen()).length === 0, 5000, 'el resumen quedó');
+      assert.equal(await tipo(), 'familia');
     });
 
     it('en Contacto hay un solo WhatsApp antes del formulario y el título respira', async () => {

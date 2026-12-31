@@ -5,15 +5,16 @@ una línea bronce une tres paradas: tu situación, quién te atiende y tu consul
 
 ## Estado
 
-| Bloque                      | Estado                                          |
-| --------------------------- | ----------------------------------------------- |
-| 0. Prueba inestable         | Terminado, listo para integrarse por separado   |
-| A. La ruta en la portada    | Terminado, aprobado por el propietario a 390 px |
-| B. El contexto viaja        | Terminado                                       |
-| C. Barra de acción          | Terminado                                       |
-| D. Menú y encabezado        | Terminado                                       |
-| E. Áreas, equipo y Contacto | Terminado                                       |
-| F. Escritorio y cierre      | Terminado                                       |
+| Bloque                         | Estado                                          |
+| ------------------------------ | ----------------------------------------------- |
+| 0. Prueba inestable            | Terminado, listo para integrarse por separado   |
+| A. La ruta en la portada       | Terminado, aprobado por el propietario a 390 px |
+| B. El contexto viaja           | Terminado                                       |
+| C. Barra de acción             | Terminado                                       |
+| D. Menú y encabezado           | Terminado                                       |
+| E. Áreas, equipo y Contacto    | Terminado                                       |
+| F. Escritorio y cierre         | Terminado                                       |
+| G. Correcciones de la revisión | Terminado                                       |
 
 ## Línea base
 
@@ -201,3 +202,21 @@ portada pesa 211 KB, sobre el límite de 200. No hay medida anterior con esa den
 
 `npm run verificar` terminó con «Todo correcto»: 1370 pruebas unitarias y 1014 en navegador. En
 `ancho-portada`, el borde común y el ancho de las áreas descuentan la columna de la línea.
+
+## Bloque G, correcciones de la revisión
+
+Un revisor que no escribió el código leyó todos los cambios. No encontró inyección ni
+claves. Se corrigió lo siguiente, con una prueba que falló antes en los seis primeros casos:
+
+| Problema                                                            | Corrección                         |
+| ------------------------------------------------------------------- | ---------------------------------- |
+| Cualquier lista de un área se trataba como situaciones              | Solo cuenta la primera             |
+| Con comillas, apóstrofo o puntos suspensivos no se creaba el enlace | Se comparan sin signos             |
+| Las marcas de negrita o enlace llegaban al mensaje                  | Se quitan                          |
+| Un cuerpo pequeño que deja de llegar no tenía plazo, desde antes    | 5 segundos y respuesta 400         |
+| El resumen seguía a la vista al limpiar el formulario o si no cabía | Se oculta                          |
+| Un área sin personas ni subtítulo se leía desordenada en escritorio | Una sola columna                   |
+| Con texto ampliado, la página podía desplazarse detrás del menú     | Vuelve la regla anterior           |
+| Usar «Agenda» en escritorio podía dejar sin foco el cierre del menú | Se ignora si el panel está cerrado |
+
+Los dos últimos se corrigieron por lectura del código y no tienen prueba propia.

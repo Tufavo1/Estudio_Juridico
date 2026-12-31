@@ -663,7 +663,7 @@ html:has(.menu-panel[open]) {
    computador y el menú se cerraba solo. Se conserva su lugar. */
 @media (width >= 48rem) {
   html:has(.menu-panel[open]) {
-    overflow-y: scroll;
+    scrollbar-gutter: stable;
   }
 }
 
@@ -1961,7 +1961,7 @@ html[data-contraste='alto'] {
 }
 
 @container (width >= 64rem) {
-  .area-sola {
+  .area-sola:has(> div + div) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;

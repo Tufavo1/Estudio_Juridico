@@ -81,9 +81,24 @@ export function numeroDeLista(indice: number): string {
   return String(indice + 1).padStart(2, '0');
 }
 
-/** Primeras situaciones de la lista "En qué podemos ayudar" escrita en el cuerpo de un área. */
+const ELEMENTO = /^[-*] +(.+)$/;
+
+/**
+ * Situaciones de un área: los elementos de la primera lista de su texto. Las listas que sigan son de
+ * otra cosa, como los documentos que hay que traer.
+ */
 export function situaciones(cuerpo: string, cuantas = 3): string[] {
-  return [...cuerpo.matchAll(/^[-*] +(.+)$/gm)].slice(0, cuantas).map(([, texto]) => texto!.trim());
+  const lineas = cuerpo.split(/\r?\n/);
+  const inicio = lineas.findIndex((linea) => ELEMENTO.test(linea));
+  if (inicio < 0) return [];
+  // La lista termina en un título o en un párrafo nuevo sin sangría.
+  const termina = (linea: string, i: number) =>
+    i > inicio && (/^#/.test(linea) || (/^[^\s*-]/.test(linea) && !lineas[i - 1]!.trim()));
+  const fin = lineas.findIndex(termina);
+  return lineas
+    .slice(inicio, fin < 0 ? undefined : fin)
+    .flatMap((linea) => ELEMENTO.exec(linea)?.[1]?.trim() ?? [])
+    .slice(0, cuantas);
 }
 
 /** Une nombres como en una frase: «penal, penal económico y familia». */

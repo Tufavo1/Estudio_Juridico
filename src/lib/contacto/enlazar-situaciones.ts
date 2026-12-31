@@ -1,6 +1,6 @@
 // Convierte en enlaces las situaciones que ya están escritas en la lista de un área, al compilar.
 
-import { nombreDeSituacion } from './contexto';
+import { slugDesdeTitulo } from '../slug';
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
@@ -13,11 +13,13 @@ const leer = (texto: string) =>
 
 /**
  * Enlaza cada elemento de lista cuyo texto completo sea una situación. Uno con otro marcado queda
- * como texto. `destinos` lleva de cada situación a su identificador.
+ * como texto. `destinos` lleva de cada situación a su identificador. Se comparan sin signos, porque
+ * el compilador cambia las comillas, los guiones y los puntos suspensivos.
  */
 export function enlazarSituaciones(html: string, destinos: Map<string, string>): string {
-  return html.replace(/<li>([^<]+)<\/li>/g, (elemento, texto: string) => {
-    const destino = destinos.get(nombreDeSituacion(leer(texto)));
+  const porTexto = new Map([...destinos].map(([nombre, id]) => [slugDesdeTitulo(nombre), id]));
+  return html.replace(/<li>\s*(?:<p>)?([^<]+?)(?:<\/p>)?\s*<\/li>/g, (elemento, texto: string) => {
+    const destino = porTexto.get(slugDesdeTitulo(leer(texto)));
     return destino
       ? `<li><a href="#${destino}" class="enlace-situacion">${texto}</a></li>`
       : elemento;

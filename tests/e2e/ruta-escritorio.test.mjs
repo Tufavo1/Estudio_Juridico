@@ -372,7 +372,20 @@ describe('Área sin personas publicadas', () => {
     const carpeta = copia.ruta('src/content/equipo');
     for (const archivo of readdirSync(carpeta)) {
       const ruta = `${carpeta}/${archivo}`;
-      writeFileSync(ruta, readFileSync(ruta, 'utf8').replace(/^ +- familia\r?\n/m, ''));
+      writeFileSync(
+        ruta,
+        readFileSync(ruta, 'utf8').replace(/^areas:\r?\n(?: +- .+\r?\n)+/m, 'areas: []\n'),
+      );
+    }
+    // Dos textos sin las dos partes de siempre: uno sin subtítulo y otro que parte con él.
+    const textos = {
+      penal: 'Primero.\n\nSegundo.\n\nTercero.\n',
+      'penal-economico': '## Subtítulo\n\nPrimero.\n\nSegundo.\n',
+    };
+    for (const [area, texto] of Object.entries(textos)) {
+      const ruta = copia.ruta(`src/content/areas/${area}.md`);
+      const [, datos] = readFileSync(ruta, 'utf8').split(/^---\r?\n/m);
+      writeFileSync(ruta, `---\n${datos}---\n${texto}`);
     }
     copia.compilar();
     detener?.();
@@ -409,5 +422,16 @@ describe('Área sin personas publicadas', () => {
     }
     await preparar(driver, 390, '/areas/familia');
     assert.equal((await medirDesborde(driver)).sobra, 0);
+  });
+
+  it('un texto sin subtítulo, o que empieza por uno, se lee en una sola columna', async () => {
+    for (const area of ['penal', 'penal-economico']) {
+      await preparar(driver, 1440, `/areas/${area}`);
+      const bordes = await driver.executeScript(`
+        return [...document.querySelectorAll('.area-sola :is(p, h2)')]
+          .map((n) => Math.round(n.getBoundingClientRect().left));`);
+      assert.ok(bordes.length >= 3, area);
+      assert.equal(new Set(bordes).size, 1, `${area}: ${bordes}`);
+    }
   });
 });

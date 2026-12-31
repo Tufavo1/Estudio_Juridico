@@ -50,6 +50,11 @@ export function conectarFormulario(formulario: HTMLFormElement) {
       .map((otro) => otro.dataset['situacion'] ?? '')
       .filter(Boolean);
     const nuevo = mensajeDelFormulario(mensaje.value, situacion, conocidas, mensaje.maxLength);
+    // Si no cabe queda solo el área, y el resumen no anuncia lo que el mensaje no dice.
+    if (nuevo === null) {
+      destino.toggleAttribute('data-distinto', true);
+      return;
+    }
     if (nuevo !== mensaje.value) {
       mensaje.value = nuevo;
       avisar(mensaje, 'input');
@@ -59,7 +64,12 @@ export function conectarFormulario(formulario: HTMLFormElement) {
 
   tipo.addEventListener('change', seguirArea);
   // El aviso de reinicio llega antes de que los campos cambien.
-  formulario.addEventListener('reset', () => setTimeout(seguirArea));
+  formulario.addEventListener('reset', () =>
+    setTimeout(() => {
+      seguirArea();
+      destinoActual()?.toggleAttribute('data-distinto', true);
+    }),
+  );
   addEventListener('hashchange', recibir);
   // Pulsar otra vez la misma situación no cambia el fragmento, así que se aplica al pulsarla.
   document.addEventListener('click', (evento) => {
