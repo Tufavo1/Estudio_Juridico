@@ -1,0 +1,27 @@
+---
+// Situaciones de un área, cada una como enlace al formulario con el área y la situación puestas.
+
+import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
+import { situaciones } from '../lib/presentacion';
+
+interface Props {
+  area: string;
+  cuerpo: string;
+  cuantas?: number;
+  class?: string;
+}
+
+const { area, cuerpo, cuantas, class: clase } = Astro.props;
+---
+
+<ul class={clase}>
+  {situaciones(cuerpo, cuantas)
+    .map(nombreDeSituacion)
+    .map((situacion) => (
+      <li>
+        <a href={`/contacto#${identificadorDeContexto(area, situacion)}`} class="enlace-situacion">
+          {situacion}
+        </a>
+      </li>
+    ))}
+</ul>

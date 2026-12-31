@@ -121,6 +121,9 @@
   /* Espaciado base, márgenes y tamaño mínimo para tocar. */
   --spacing: 0.25rem;
   --spacing-margen: 1.25rem;
+  /* Margen lateral de las páginas y de las composiciones anchas. La ruta suma su columna. */
+  --borde-pagina: min(var(--spacing-margen), 6cqi);
+  --borde-institucional: min(6cqi, clamp(var(--spacing-margen), 5cqi - 2.75rem, 3rem));
   --spacing-seccion: clamp(2.75rem, 2rem + 3vw, 3.75rem);
   --spacing-toque: 2.75rem;
   --spacing-flotante: 6rem;
@@ -222,7 +225,7 @@
     width: 100%;
     max-width: var(--container-pagina);
     margin-inline: auto;
-    padding-inline: min(var(--spacing-margen), 6cqi);
+    padding-inline: var(--borde-pagina);
   }
 
   /*
@@ -231,7 +234,7 @@
    */
   .institucional {
     max-width: var(--container-institucional);
-    padding-inline: min(6cqi, clamp(var(--spacing-margen), 5cqi - 2.75rem, 3rem));
+    padding-inline: var(--borde-institucional);
 
     /*
      * En pantallas muy anchas los párrafos conservan una línea cómoda. El formulario y los que
@@ -293,16 +296,7 @@
     color: var(--color-acento-inverso);
   }
 
-  /*
-   * Base común de tarjetas y filas editoriales: filete superior y un enlace que cubre todo el
-   * bloque. El enlace lleva `tarjeta-enlace`.
-   */
-  .tarjeta {
-    position: relative;
-    border-top: 1px solid var(--color-borde);
-    padding-top: 1rem;
-  }
-
+  /* Enlace que cubre toda la tarjeta. El bloque que la contiene está en posición relativa. */
   .tarjeta-enlace::after {
     content: '';
     position: absolute;
@@ -312,15 +306,6 @@
   .tarjeta-enlace:hover {
     color: var(--color-accion);
     text-decoration: underline;
-  }
-
-  /* Flecha de las filas: se corre un poco al pasar el cursor. */
-  .tarjeta-flecha {
-    transition: transform 150ms ease;
-  }
-
-  .tarjeta:hover .tarjeta-flecha {
-    transform: translateX(0.25rem);
   }
 
   /*
@@ -1722,10 +1707,17 @@ html[data-contraste='alto'] {
   }
 }
 
-/* En el escritorio angosto el texto de la portada no pasa de la zona oscurecida de la foto. */
+/*
+ * En el escritorio angosto el texto de la portada no pasa de la zona oscurecida de la foto, y los
+ * botones bajan antes que partir su texto.
+ */
 @container (64rem <= width < 80rem) {
   .portada-texto > div {
     max-width: 27rem;
+  }
+
+  .portada-texto .hero-acciones {
+    flex-wrap: wrap;
   }
 }
 
@@ -1948,6 +1940,53 @@ html[data-contraste='alto'] {
   display: flex;
   align-items: center;
   min-height: var(--spacing-toque);
+}
+
+/* En las tarjetas la situación queda sobre el enlace del área y ocupa solo lo que dice. */
+.tarjeta-foto .enlace-situacion {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  color: var(--color-accion);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/*
+ * Sin personas que mostrar, el texto del área va en dos partes que conservan el aire de la prosa y
+ * desde el computador quedan lado a lado.
+ */
+.area-sola > div > * + * {
+  margin-top: 1rem;
+}
+
+@container (width >= 64rem) {
+  .area-sola {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 4rem;
+    max-width: none;
+
+    & > div {
+      margin-top: 0;
+    }
+
+    & > div:last-child > h2:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+/* Sin video, las otras áreas toman la fila completa. */
+#mas-del-area nav:only-child {
+  grid-column: 1 / -1;
+
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    column-gap: 2rem;
+  }
 }
 
 /*
@@ -2199,7 +2238,7 @@ html[data-contraste='alto'] {
 @container (width >= 80rem) {
   /* Con tres personas, retrato a un lado y datos al otro, a todo el ancho. */
   .institucional .equipo:has(> li:nth-child(3):last-child) {
-    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
 
     & li {
       display: flex;
@@ -2637,7 +2676,7 @@ html[data-contraste='alto'] {
 
 /*
  * La ruta de tu caso. Parte por la situación de la persona y una línea bronce une las tres
- * paradas. Por ahora solo existe en el teléfono.
+ * paradas. En el teléfono la primera parada va en la portada y desde la tableta en las áreas.
  */
 .ruta-situacion {
   display: none;
@@ -2669,6 +2708,36 @@ details[open] > .punto-ruta::before {
   border-width: 0.375rem;
 }
 
+/* Parada: círculo numerado junto a su título. */
+.parada {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: start;
+
+  &::before {
+    content: attr(data-parada);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--color-acento);
+    border: 2px solid var(--color-acento);
+    border-radius: var(--radius-redondo);
+    color: var(--color-superficie);
+    font-family: var(--font-sans);
+    font-size: var(--text-menor);
+  }
+}
+
+.sobre-inverso .parada::before {
+  background: var(--color-acento-inverso);
+  border-color: var(--color-acento-inverso);
+  color: var(--color-accion-activa);
+}
+
 .portada-contenido {
   display: flex;
   flex-direction: column;
@@ -2686,6 +2755,68 @@ details[open] > .punto-ruta::before {
 
   .hero-acciones {
     order: 2;
+  }
+}
+
+/*
+ * Desde la tableta las secciones entre la primera y la última parada dejan una columna a la
+ * izquierda. Ahí van los círculos y la línea, y títulos y contenido comparten el borde que sigue.
+ */
+@container (width >= 40rem) {
+  .en-ruta {
+    --columna-ruta: 3.5rem;
+    /* Altura del centro de un círculo, que acompaña a la primera línea de su título. */
+    --centro-parada: calc(var(--spacing-seccion) + var(--text-titulo-2) * 0.6);
+    position: relative;
+
+    & > .pagina {
+      padding-left: calc(var(--borde-institucional) + var(--columna-ruta));
+    }
+
+    & .parada {
+      margin-left: calc(-1 * var(--columna-ruta));
+      column-gap: calc(var(--columna-ruta) - 2rem);
+
+      &::before {
+        margin-top: calc(var(--text-titulo-2) * 0.6 - 1rem);
+      }
+    }
+  }
+
+  /* Cada sección dibuja su tramo bajo los círculos. En pantallas muy anchas suma el margen. */
+  #areas::before,
+  #areas ~ .en-ruta::before {
+    content: '';
+    top: 0;
+    bottom: 0;
+    left: calc(
+      max(0px, (100% - var(--container-institucional)) / 2) + var(--borde-institucional) + 1rem -
+        1px
+    );
+    border-color: var(--color-acento);
+  }
+
+  #areas::before {
+    top: var(--centro-parada);
+  }
+
+  #areas ~ .consulta::before {
+    bottom: auto;
+    height: var(--centro-parada);
+    border-color: var(--color-acento-inverso);
+  }
+
+  /* El testimonio cambia de fondo para no confundirse con las preguntas. */
+  #testimonios {
+    background: var(--color-superficie-suave);
+    padding-top: var(--spacing-seccion);
+  }
+}
+
+/* En la tableta la columna de la línea alarga la portada, así que las secciones van más juntas. */
+@container (40rem <= width < 64rem) {
+  main:has(> #inicio) {
+    --spacing-seccion: 2.5rem;
   }
 }
 
@@ -2779,37 +2910,9 @@ details[open] > .punto-ruta::before {
     bottom: -1.5rem;
   }
 
-  /* Parada: círculo numerado junto a su título. */
   .parada {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-    align-items: start;
     /* La pregunta cabe en una línea en los teléfonos angostos y nunca queda bajo un área. */
     font-size: max(var(--text-titulo-3), min(var(--text-titulo-2), 7.2cqi));
-
-    &::before {
-      content: attr(data-parada);
-      position: relative;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-      width: 2rem;
-      height: 2rem;
-      background: var(--color-acento);
-      border: 2px solid var(--color-acento);
-      border-radius: var(--radius-redondo);
-      color: var(--color-superficie);
-      font-family: var(--font-sans);
-      font-size: var(--text-menor);
-    }
-  }
-
-  .sobre-inverso .parada::before,
-  .parada.sobre-inverso::before {
-    background: var(--color-acento-inverso);
-    border-color: var(--color-acento-inverso);
-    color: var(--color-accion-activa);
   }
 
   /* Todo lo que cuelga de la línea deja libre su columna. */

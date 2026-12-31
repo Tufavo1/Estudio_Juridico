@@ -1,0 +1,10 @@
+---
+// Separa el texto de un área en la entrada y lo que sigue al primer subtítulo, para repartirlo en
+// dos columnas cuando nadie lo acompaña.
+
+const texto = await Astro.slots.render('default');
+const corte = texto.indexOf('<h2');
+const partes = [texto.slice(0, corte), texto.slice(corte)];
+---
+
+{corte > 0 ? partes.map((parte) => <div set:html={parte} />) : <Fragment set:html={texto} />}

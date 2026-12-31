@@ -75,7 +75,7 @@ abajo, son históricas.
 | PE-12 | Un envío válido muestra la confirmación                                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`. Envío simulado; el mensaje de envío real, con respuesta falsa                                                                             |
 | PE-13 | El aviso de no relación de abogado y cliente es visible                                                                                                 | Aprobado                | `tests/e2e/formulario.test.mjs`                                                                                                                                            |
 | PE-14 | El pie de página muestra razón social, RUT, domicilio, correo y crédito de Dinovance                                                                    | Aprobado                | `tests/e2e/salida.test.mjs`. Datos legales ficticios; derechos a nombre de Dinovance por decisión del propietario (RF-27)                                                  |
-| PE-15 | El marcado del botón flotante está en todas las páginas. En Contacto se oculta y se usa el enlace directo                                               | Aprobado                | `tests/e2e/salida.test.mjs`, `tests/helpers/comunes.mjs`, en `paginas` y `portada`                                                                                         |
+| PE-15 | Las acciones con WhatsApp están en todas las páginas. En Contacto se ocultan mientras se ve el formulario y se usa el enlace directo                    | Aprobado                | `tests/e2e/salida.test.mjs`, `tests/helpers/comunes.mjs`, en `paginas` y `portada`                                                                                         |
 | PE-16 | No hay desplazamiento horizontal en 320, 375, 768, 1280 y 1920 píxeles                                                                                  | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; contenidos límite en `tests/e2e/limites.test.mjs`                                                                   |
 | PE-17 | axe-core no encuentra errores graves ni críticos en ninguna página                                                                                      | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; `tests/e2e/limites.test.mjs`                                                                                        |
 | PE-18 | El sitio se recorre solo con teclado, con enlace para saltar al contenido y foco visible                                                                | Aprobado                | `tests/helpers/comunes.mjs`, en `paginas` y `portada`; foco no tapado en `tests/e2e/accesibilidad.test.mjs`                                                                |
@@ -322,10 +322,25 @@ Estos casos amplían el plan histórico. Los resultados por etapa y las limitaci
 | Portada           | Mismo borde izquierdo en portada, listados, marca y pie. Topes de alto a 320, 390 y 768 px. Sin desborde                                                 | `ancho-portada.test.mjs`                     |
 | Consulta          | Alternancia de medio, valores conservados, error contextual, orden de los avisos y foco                                                                  | `formulario.test.mjs`, `recorridos.test.mjs` |
 | Inicio y Contacto | En Contacto y en una ficha de área, posición de radios, área y nombre. Enlace de WhatsApp accesible a 390 y 1440 px y QR visible solo en la vista amplia | `contacto-adaptable.test.mjs`                |
-| Primera visita    | Espacio del aviso, desplazamiento en Contacto, acceso directo sin duplicar el flotante, elecciones y reapertura                                          | `consentimiento.test.mjs`                    |
+| Primera visita    | Espacio del aviso, desplazamiento en Contacto, acceso directo sin duplicar, elecciones y reapertura                                                      | `consentimiento.test.mjs`                    |
 | Biblioteca        | Datos ficticios, cambio de 12 a 4 fichas, navegación desde el pie, foco en el estado, búsqueda, borrador y axe                                           | `biblioteca.test.mjs`                        |
 | Pantalla baja     | Encabezado que se desplaza, anclas a la vista, título y botones en la primera pantalla y foto sin cortes                                                 | `horizontal.test.mjs`                        |
 | Editor amplio     | Formulario y vista previa a la vez, foco y cursor intactos, HTML como texto y cambio de ancho sin perder lo escrito                                      | `editor-amplio.test.mjs`                     |
+
+## La ruta del caso
+
+Resultados por bloque en el [registro](ciclos/ciclo-ruta-del-caso.md). Las pruebas de navegador están en
+`tests/e2e/` y corren en Chrome y Firefox.
+
+| Recorrido          | Comprobación                                                             | Archivo                                      |
+| ------------------ | ------------------------------------------------------------------------ | -------------------------------------------- |
+| Portada            | Pregunta, áreas y acción en la primera pantalla, alto y línea            | `ruta-portada.test.mjs`                      |
+| Escritorio         | Paradas en orden, línea sin cruzar texto y situaciones con enlace        | `ruta-escritorio.test.mjs`                   |
+| Contexto           | Área y situación en el formulario y en WhatsApp, y fragmentos inventados | `contexto.test.mjs`, `unit/contexto.test.ts` |
+| Barra de acción    | Una acción siempre a la vista y nada tapado                              | `barra-accion.test.mjs`                      |
+| Menú               | Pantalla completa, foco según el modo de abrir y alcance de cada enlace  | `menu.test.mjs`                              |
+| Páginas interiores | Orden del área, resumen en Contacto y correos                            | `interiores.test.mjs`                        |
+| Títulos            | Un H1 por ruta, sin saltos ni vacíos, y jerarquía del perfil             | `titulos.test.mjs`, `unit/titulos.test.ts`   |
 
 PE-15 comprueba la presencia en el HTML. La visibilidad se comprueba en navegador. Para medir
 la biblioteca se usa la base temporal de la prueba del panel. El cambio de página ocurre en el

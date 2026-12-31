@@ -86,12 +86,21 @@ mantienen el resumen y el enlace de cada área. Los ejemplos y el desarrollo de 
 secundarios se consultan en las páginas de detalle. Bajo 40 rem la consulta de la portada queda en
 dos enlaces y el pie no los repite. Entre 44 y 64 rem las secciones usan dos columnas.
 
+## La ruta
+
+Una línea bronce une tres paradas numeradas: tu situación, quién te atiende y tu consulta. Es el signo
+propio del sitio y siempre indica un lugar del recorrido, nunca adorna. `.linea-ruta` y `.punto-ruta`
+le dan forma y `.parada` numera los títulos. El punto lleno es el área abierta o la que se está viendo.
+Bajo 18 rem de ancho la línea se retira para dejar el espacio al texto.
+
 ## Encabezado
 
 Con `position: sticky`, salvo por debajo de 18 rem de ancho o con 30 rem de alto o menos. Ahí se desplaza con el contenido, para dejar espacio al texto ampliado y a los teléfonos en horizontal. Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
 desplazamiento). En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
-Escape o clic fuera. El botón de accesibilidad vive en la barra. Bajo 48 rem el menú es un panel
-lateral con `<dialog>`. Sin JavaScript los enlaces quedan a la vista.
+Escape o clic fuera. El botón de accesibilidad vive en la barra. Bajo 48 rem el menú es un `<dialog>`
+a pantalla completa en azul marino, con las áreas sobre la línea de la ruta y las dos acciones abajo.
+Con teclado el foco va a «Áreas». Con el dedo entra al panel sin recuadro. Sin JavaScript los enlaces
+quedan a la vista.
 
 ## Accesibilidad
 
@@ -117,9 +126,19 @@ de respuesta presenta dos opciones que se ajustan al ancho disponible. Solo se m
 el campo del medio elegido. El aviso de confidencialidad precede al mensaje. La advertencia de
 maqueta, el consentimiento y los errores tienen texto visible.
 
+Área y situación viajan en la dirección, por ejemplo `/contacto#consulta-familia--pension-de-alimentos`.
+El formulario las recibe y muestra «Tu consulta: …» en el lugar de su título. WhatsApp lleva lo mismo en
+su mensaje. Nada se guarda en el navegador.
+
+`BarraAccion` acompaña la lectura según el ancho:
+
+- **Bajo 48 rem:** barra inferior con «Agenda tu consulta» y WhatsApp. Se guarda cuando la página ya
+  muestra una acción de consulta, al escribir, con el menú o con el aviso de cookies.
+- **De 48 a 64 rem:** nada, porque el encabezado ya ofrece la consulta.
+- **Desde 64 rem:** WhatsApp como botón flotante.
+
 En Contacto se oculta el acceso flotante porque ya hay un enlace directo. El bloque de WhatsApp
-muestra el código QR y las instrucciones de escaneo a partir de 40 rem. En el resto del sitio,
-el flotante se oculta mientras se ve el aviso de cookies.
+muestra el código QR y las instrucciones de escaneo a partir de 40 rem.
 
 ## Movimiento
 
@@ -132,7 +151,7 @@ fácil». No hay movimiento continuo ni efectos que sigan al cursor.
 Están en `src/components` y se ven en `/muestra` durante el desarrollo. `ListaEquipo` y
 `TarjetaPersona` arman el equipo del inicio y de cada área; `FilaPersona`, el de `/equipo`;
 `BloqueArea`, la lista de áreas; `Consulta`, el formulario con lo que pasa después; `LlamadoAccion`,
-el bloque de cierre; `Indice`, el índice de artículos y textos legales. `.tarjeta-enlace` es la base
+el bloque de cierre; `RutaSituacion`, la primera parada; `BarraAccion`, las acciones que acompañan; `Indice`, el índice de artículos y textos legales. `.tarjeta-enlace` es la base
 de las tarjetas con enlace que cubre todo el bloque.
 
 ## Pantalla del panel

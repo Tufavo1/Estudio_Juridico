@@ -22,14 +22,14 @@ sitio.
 | `/areas/penal`                     | Penal \| Abogados Litigantes                                            | Sí        | website   | WebSite y migas                        |
 | `/areas/penal-economico`           | Penal económico \| Abogados Litigantes                                  | Sí        | website   | WebSite y migas                        |
 | `/areas/familia`                   | Familia \| Abogados Litigantes                                          | Sí        | website   | WebSite y migas                        |
-| `/equipo`                          | Equipo \| Abogados Litigantes                                           | Sí        | website   | WebSite y migas                        |
+| `/equipo`                          | Equipo de abogados \| Abogados Litigantes                               | Sí        | website   | WebSite y migas                        |
 | `/equipo/socio-a`                  | Tomás Ejemplo Rivas \| Abogados Litigantes                              | Sí        | website   | WebSite y migas                        |
 | `/equipo/socia-b`                  | Elena Ejemplo Salas \| Abogados Litigantes                              | Sí        | website   | WebSite y migas                        |
-| `/articulos`                       | Artículos \| Abogados Litigantes                                        | Sí        | website   | WebSite y migas                        |
+| `/articulos`                       | Artículos legales \| Abogados Litigantes                                | Sí        | website   | WebSite y migas                        |
 | `/articulos/articulo-de-ejemplo-1` | Cómo prepararte para una audiencia de familia \| Abogados Litigantes    | Sí        | article   | WebSite, migas y artículo              |
 | `/articulos/articulo-de-ejemplo-2` | Qué hacer si recibes una citación de la fiscalía \| Abogados Litigantes | Sí        | article   | WebSite, migas y artículo              |
 | `/articulos/articulo-de-ejemplo-3` | Qué es la investigación en delitos económicos \| Abogados Litigantes    | Sí        | article   | WebSite, migas y artículo              |
-| `/contacto`                        | Contacto \| Abogados Litigantes                                         | Sí        | website   | WebSite y migas                        |
+| `/contacto`                        | Agenda tu consulta con un abogado \| Abogados Litigantes                | Sí        | website   | WebSite y migas                        |
 | `/privacidad`                      | Política de privacidad \| Abogados Litigantes                           | Sí        | website   | WebSite y migas                        |
 | `/aviso-legal`                     | Aviso legal \| Abogados Litigantes                                      | Sí        | website   | WebSite y migas                        |
 | `/404`                             | Página no encontrada \| Abogados Litigantes                             | No        | website   | —                                      |
