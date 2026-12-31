@@ -84,6 +84,7 @@ const SECCIONES: Record<string, string> = {
   areas: 'Áreas',
   equipo: 'Equipo',
   articulos: 'Artículos',
+  contacto: 'Contacto',
 };
 
 /** Nodos schema.org propios de la página: el sitio, sus migas y, si lo es, el artículo. */
@@ -96,7 +97,8 @@ export function grafoDePagina(pagina: Pagina, sitio: Sitio): Record<string, unkn
   const pasos = [
     ['Inicio', '/'],
     ...(detalle && SECCIONES[seccion!] ? [[SECCIONES[seccion!]!, `/${seccion}`]] : []),
-    [pagina.titulo, pagina.ruta],
+    // Un listado o Contacto se nombran con su nombre corto y no con su título.
+    [(!detalle && SECCIONES[seccion!]) || pagina.titulo, pagina.ruta],
   ];
   nodos.push({
     '@type': 'BreadcrumbList',

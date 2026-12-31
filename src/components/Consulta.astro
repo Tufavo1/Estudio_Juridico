@@ -4,17 +4,16 @@
 
 import { obtenerAjustes, obtenerPortada, obtenerWhatsapp } from '../datos';
 import Boton from './Boton.astro';
+import Correo from './Correo.astro';
 import FormularioContacto from './FormularioContacto.astro';
 
 interface Props {
   titulo?: string;
-  // Área que llega elegida en el formulario.
-  tipo?: string | undefined;
   // En la portada usa el ancho amplio y en el teléfono queda en dos enlaces.
   portada?: boolean;
 }
 
-const { titulo = 'Conversemos sobre tu caso', tipo, portada = false } = Astro.props;
+const { titulo = 'Conversemos sobre tu caso', portada = false } = Astro.props;
 const ajustes = await obtenerAjustes();
 const { despues } = await obtenerPortada();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
@@ -77,7 +76,9 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
             </div>
             <div>
               <dt class="text-texto-inverso-suave">Correo</dt>
-              <dd class="break-all">{ajustes.correo}</dd>
+              <dd>
+                <Correo correo={ajustes.correo} />
+              </dd>
             </div>
           </dl>
           {whatsapp && (
@@ -91,7 +92,7 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
       </div>
     </div>
     <div class="consulta-formulario bg-superficie rounded-panel min-w-0 self-start p-4 @sm:p-6 @lg:col-span-3">
-      <FormularioContacto nivel="h3" tipo={tipo} />
+      <FormularioContacto nivel="h3" />
     </div>
   </div>
 </section>

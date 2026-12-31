@@ -27,10 +27,21 @@ export function conectarFormulario(formulario: HTMLFormElement) {
   // El aviso de cambio actualiza el contador y retira errores, como si lo hiciera la persona.
   const avisar = (control: Element, evento: string) =>
     control.dispatchEvent(new Event(evento, { bubbles: true }));
+  const destinoActual = () => {
+    const destino = document.getElementById(location.hash.slice(1));
+    return destino?.matches(DESTINOS) ? destino : null;
+  };
+
+  // WhatsApp sigue al campo, y el resumen de la consulta se oculta mientras diga otra área.
+  function seguirArea() {
+    actualizarWhatsapp({ area: area() });
+    const destino = destinoActual();
+    destino?.toggleAttribute('data-distinto', destino.dataset['area'] !== tipo.value);
+  }
 
   function recibir() {
-    const destino = document.getElementById(location.hash.slice(1));
-    if (!destino?.matches(DESTINOS)) return;
+    const destino = destinoActual();
+    if (!destino) return;
     const { area: elegida = '', situacion = '' } = destino.dataset;
     tipo.value = elegida;
     avisar(tipo, 'change');
@@ -46,12 +57,15 @@ export function conectarFormulario(formulario: HTMLFormElement) {
     actualizarWhatsapp({ area: area(), situacion });
   }
 
-  tipo.addEventListener('change', () => actualizarWhatsapp({ area: area() }));
+  tipo.addEventListener('change', seguirArea);
   // El aviso de reinicio llega antes de que los campos cambien.
-  formulario.addEventListener('reset', () =>
-    setTimeout(() => actualizarWhatsapp({ area: area() })),
-  );
+  formulario.addEventListener('reset', () => setTimeout(seguirArea));
   addEventListener('hashchange', recibir);
+  // Pulsar otra vez la misma situación no cambia el fragmento, así que se aplica al pulsarla.
+  document.addEventListener('click', (evento) => {
+    const enlace = (evento.target as Element).closest('a');
+    if (enlace?.getAttribute('href') === location.hash) recibir();
+  });
   recibir();
 }
 

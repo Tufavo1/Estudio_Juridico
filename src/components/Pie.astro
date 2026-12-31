@@ -2,6 +2,7 @@
 // Pie de página con datos legales, áreas, contacto y enlaces legales.
 
 import { obtenerAjustes, obtenerContenido, obtenerWhatsapp } from '../datos';
+import Correo from './Correo.astro';
 
 // Listas de rótulo y valor que se dibujan en cada columna.
 const ajustes = await obtenerAjustes();
@@ -62,10 +63,9 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
       <p class="font-semibold">Contacto</p>
       <dl class="text-menor mt-3 grid gap-2">
         {contacto.map(([rotulo, valor]) => (
-          <div class="flex flex-wrap gap-x-2">
+          <div class="flex flex-wrap items-center gap-x-2">
             <dt class="text-texto-inverso-suave">{rotulo}:</dt>
-            {/* El correo es una sola palabra: con el texto ampliado debe poder partirse. */}
-            <dd class:list={[rotulo === 'Correo' && 'break-all']}>{valor}</dd>
+            <dd>{rotulo === 'Correo' ? <Correo correo={valor!} /> : valor}</dd>
           </div>
         ))}
       </dl>

@@ -3,6 +3,7 @@
 
 import Aviso from '../components/Aviso.astro';
 import Base from '../components/Base.astro';
+import Correo from '../components/Correo.astro';
 import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import Indice from '../components/Indice.astro';
 import { obtenerAjustes } from '../datos';
@@ -45,7 +46,7 @@ const apartados = [
           <li>RUT: {ajustes.rut}</li>
           <li>Domicilio: {ajustes.domicilio}</li>
           <li>
-            Correo: <span class="break-all">{ajustes.correo}</span>
+            Correo: <Correo correo={ajustes.correo} />
           </li>
         </ul>
 

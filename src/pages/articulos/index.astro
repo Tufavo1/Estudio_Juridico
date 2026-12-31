@@ -19,8 +19,8 @@ const descripcion = materias
 ---
 
 {/* Muestra el listado o un aviso si todavía no hay artículos. */}
-<Base titulo="Artículos" descripcion={descripcion} ruta="/articulos">
-  <EncabezadoPagina amplio titulo="Artículos" bajada={bajada} />
+<Base titulo="Artículos legales" descripcion={descripcion} ruta="/articulos">
+  <EncabezadoPagina amplio titulo="Artículos legales" miga="Artículos" bajada={bajada} />
   <div class="pagina institucional pt-8">
     {articulos.length === 0 && (
       <Aviso titulo="Aún no hay artículos">Todavía no hay artículos publicados.</Aviso>

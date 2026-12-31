@@ -1,0 +1,17 @@
+---
+// El correo del Estudio como enlace, para escribir con un toque.
+
+interface Props {
+  correo: string;
+}
+
+const { correo } = Astro.props;
+---
+
+{/* Es una sola palabra, así que con el texto ampliado debe poder partirse. */}
+<a
+  href={`mailto:${correo}`}
+  class="min-h-toque inline-flex items-center break-all underline underline-offset-4"
+>
+  {correo}
+</a>

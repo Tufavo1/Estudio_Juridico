@@ -4,6 +4,8 @@
 
 import serif from '@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2?url';
 import sans from '@fontsource/figtree/files/figtree-latin-400-normal.woff2?url';
+import sansMedia from '@fontsource/figtree/files/figtree-latin-500-normal.woff2?url';
+import sansFuerte from '@fontsource/figtree/files/figtree-latin-600-normal.woff2?url';
 import '../styles/global.css';
 import { obtenerAjustes } from '../datos';
 import { SITIO } from '../lib/sitio';
@@ -76,7 +78,7 @@ const jsonLd = serializarJsonLd(
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {/* Sin precarga, el cambio de letra mueve el texto ya dibujado. */}
-    {[sans, serif].map((fuente) => (
+    {[sans, sansMedia, sansFuerte, serif].map((fuente) => (
       <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
     ))}
     <script is:inline src="/preferencias-accesibilidad.js"></script>
