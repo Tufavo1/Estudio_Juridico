@@ -10,7 +10,7 @@ export function muestraSituaciones(cuerpo: string) {
   const nodo = el(
     'section',
     { id: 'situaciones', class: 'situaciones', 'aria-labelledby': 'titulo-situaciones' },
-    el('h3', { id: 'titulo-situaciones' }, 'Situaciones que saldrían'),
+    el('h3', { id: 'titulo-situaciones' }, 'Situaciones que mostrará el sitio'),
     contenido,
   );
   const actualizar = (texto: string) => {

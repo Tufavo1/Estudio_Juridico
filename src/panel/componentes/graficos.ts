@@ -10,11 +10,13 @@ export type Cantidad = { clave: string; cantidad: number; nombre?: string };
 export function barrasPorDia(dias: { dia: string; visitas: number }[]) {
   const tope = escala(Math.max(0, ...dias.map((d) => d.visitas)));
   const alto = 200;
-  const margen = 40;
   const y = (valor: number) => alto - (valor / tope) * (alto - 12);
   const total = dias.reduce((suma, d) => suma + d.visitas, 0);
   // La medida del dibujo es la de la pantalla, así las cifras del eje no se estiran ni encogen.
   const dibujo = (ancho: number) => {
+    // El margen del eje crece con la cifra mayor y con el tamaño de la letra, para no cortarla.
+    const letra = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const margen = Math.max(40, enNumero(tope).length * letra * 0.55 + 10);
     const paso = (ancho - margen) / Math.max(1, dias.length);
     return svg(
       'svg',

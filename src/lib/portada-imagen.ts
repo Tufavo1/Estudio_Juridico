@@ -2,7 +2,7 @@
 // recorte para teléfono y la de compartir. Así el propietario no tiene que preparar nada.
 
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { raizContenido } from './origen';
@@ -59,7 +59,12 @@ export async function prepararPortada(raiz = process.cwd()): Promise<void> {
   const foto = origen && existsSync(origen) ? origen : null;
 
   if (!foto) {
-    for (const nombre of ['portada-ancha.jpg', 'portada-movil.jpg', 'portada-compartir.jpg']) {
+    for (const nombre of [
+      'portada-ancha.jpg',
+      'portada-movil.jpg',
+      'portada-compartir.jpg',
+      'portada-enfoque.css',
+    ]) {
       await rm(salida(nombre), { force: true });
     }
     return;
@@ -80,6 +85,16 @@ export async function prepararPortada(raiz = process.cwd()): Promise<void> {
     .extract(recorte(width, height, 4 / 3, 0.65, enfoque))
     .jpeg(jpg)
     .toFile(salida('portada-movil.jpg'));
+  // En computador la foto se recorta con CSS. El centro es el valor de partida y ahí manda la
+  // composición del diseño. La política de contenido impide el estilo en línea, así que va en hoja.
+  if (enfoque.x === 50 && enfoque.y === 50)
+    await rm(salida('portada-enfoque.css'), { force: true });
+  else {
+    await writeFile(
+      salida('portada-enfoque.css'),
+      `@container (width >= 60rem) {\n  .portada .portada-foto {\n    object-position: ${enfoque.x}% ${enfoque.y}%;\n  }\n}\n`,
+    );
+  }
   // Versión para compartir en redes, en la proporción que ellas muestran.
   await sharp(base)
     .extract(recorte(width, height, 1200 / 630, 1, enfoque))

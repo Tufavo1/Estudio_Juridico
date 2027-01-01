@@ -5,7 +5,7 @@ import './panel.css';
 import type { Permiso } from '../lib/panel/permisos';
 import { alPerderAcceso, ErrorApi, pedir, type Perdida, type Problema } from './api';
 import type { Contexto, Usuario } from './contexto';
-import { el, porId } from './dom';
+import { boton, el, porId } from './dom';
 import { mensajeDePublicacion, plural } from './logica/textos';
 import { dibujarMarco, enlaceSalida, iniciarMarco, ubicar } from './marco';
 import { actividad } from './pantallas/actividad';
@@ -90,6 +90,13 @@ alPerderAcceso(avisarPerdida);
 type Publicacion = { estado: string; mensaje: string };
 // Estados cuyo mensaje importa más que la cuenta de cambios.
 const DESTACADOS = ['publicando', 'demorada', 'revertida', 'sin_verificar'];
+
+const recargar = () =>
+  el(
+    'p',
+    {},
+    boton('Recargar', () => location.reload(), { class: 'principal' }),
+  );
 
 async function barra() {
   const zona = porId('barra-publicacion');
@@ -235,6 +242,7 @@ async function mostrar(conFoco: boolean) {
     vista.replaceChildren(
       el('h1', { tabindex: '-1' }, 'No pudimos cargar esta pantalla'),
       el('p', { class: 'nota' }, error instanceof Error ? error.message : 'Recarga la página.'),
+      recargar(),
     );
   }
   if (mio !== turno) return;
@@ -257,7 +265,7 @@ window.addEventListener('hashchange', async () => {
       'Tienes cambios sin guardar',
       'Si sales ahora, lo que escribiste se pierde.',
       'Salir sin guardar',
-      { cancelar: 'Seguir editando' },
+      { cancelar: 'Seguir editando', quedarse: true },
     );
     if (!salir) return;
     sucio = null;
@@ -284,7 +292,7 @@ document.addEventListener('click', async (e) => {
     'Tienes cambios sin guardar',
     'Si cierras la sesión ahora, lo que escribiste se pierde.',
     'Salir sin guardar',
-    { cancelar: 'Seguir editando' },
+    { cancelar: 'Seguir editando', quedarse: true },
   );
   if (!salir) return;
   sucio = null;
@@ -318,6 +326,7 @@ try {
   principal.replaceChildren(
     el('h1', {}, denegado ? 'Acceso denegado' : 'No pudimos abrir el panel'),
     denegado ? el('p', {}, ACCESO_DENEGADO) : '',
+    denegado ? '' : recargar(),
     el('p', {}, enlaceSalida('boton')),
   );
   if (!denegado) fallar(error);

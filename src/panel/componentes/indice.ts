@@ -27,15 +27,33 @@ export function indice(titulos: string[]) {
     destino.focus({ preventScroll: true });
     destino.scrollIntoView({ block: 'start' });
   }
-  lista.append(
-    ...titulos.map((titulo, i) =>
-      el(
-        'li',
-        {},
-        el('a', { href: `#titulo-grupo-${i}`, onclick: (e: Event) => ir(e, i) }, titulo),
-      ),
-    ),
+  const enlaces = titulos.map((titulo, i) =>
+    el('a', { href: `#titulo-grupo-${i}`, onclick: (e: Event) => ir(e, i) }, titulo),
   );
+  lista.append(...enlaces.map((enlace) => el('li', {}, enlace)));
+
+  // Marca la sección en que se está: la última cuyo título ya subió, o la final al llegar abajo.
+  let pendiente = false;
+  function marcar() {
+    pendiente = false;
+    const pie = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    let actual = 0;
+    titulos.forEach((_, i) => {
+      const titulo = document.getElementById(`titulo-grupo-${i}`);
+      if (titulo && (pie || titulo.getBoundingClientRect().top <= innerHeight * 0.4)) actual = i;
+    });
+    enlaces.forEach((enlace, i) => {
+      if (i === actual) enlace.setAttribute('aria-current', 'location');
+      else enlace.removeAttribute('aria-current');
+    });
+  }
+  const alDesplazar = () => {
+    if (!nodo.isConnected) return removeEventListener('scroll', alDesplazar);
+    if (!pendiente) requestAnimationFrame(marcar);
+    pendiente = true;
+  };
+  addEventListener('scroll', alDesplazar, { passive: true });
+  requestAnimationFrame(marcar);
   nodo.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !nodo.hasAttribute('data-abierto')) return;
     fijar(false);

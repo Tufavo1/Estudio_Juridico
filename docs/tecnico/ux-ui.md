@@ -134,7 +134,7 @@ automática.
 - Guardar y publicar son acciones distintas, y cada una lo dice. El editor avisa si hay algo sin
   guardar, muestra «Guardando…» y confirma con «Guardado».
 - Cada entrada tiene un solo estado legible, que nunca da por publicado lo que está pendiente.
-- El texto de un área muestra en vivo las situaciones que saldrán en el sitio.
+- El texto de un área muestra en vivo las situaciones que mostrará el sitio.
 - La Portada tiene un índice de secciones y las casillas se pulsan en toda su fila.
 - Los nombres de proveedores y los identificadores quedan plegados en «Detalle técnico».
 - Borrar una entrada para siempre pide escribir una palabra. Borrar una imagen para siempre pide

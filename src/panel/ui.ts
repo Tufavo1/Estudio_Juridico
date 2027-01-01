@@ -121,15 +121,23 @@ export async function confirmar(
     cancelar = 'Cancelar',
     peligro = Boolean(palabra),
     detalle,
-  }: { palabra?: string; cancelar?: string; peligro?: boolean; detalle?: string } = {},
+    // Cuando aceptar pierde lo escrito, el botón lleno es el de quedarse.
+    quedarse = false,
+  }: {
+    palabra?: string;
+    cancelar?: string;
+    peligro?: boolean;
+    detalle?: string;
+    quedarse?: boolean;
+  } = {},
 ) {
   const { respuesta } = dialogo({
     titulo,
     cuerpo: [el('p', {}, texto), detalle ? detalleTecnico(el('p', {}, detalle)) : null],
     palabra,
     botones: [
-      { texto: cancelar },
-      { texto: aceptar, valor: 'si', clase: peligro ? 'peligro' : 'principal' },
+      { texto: cancelar, clase: quedarse ? 'principal' : undefined },
+      { texto: aceptar, valor: 'si', clase: peligro ? 'peligro' : quedarse ? '' : 'principal' },
     ],
   });
   return (await respuesta) === 'si';

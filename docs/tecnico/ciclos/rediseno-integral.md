@@ -471,3 +471,99 @@ Quien entra de vez en cuando ve dónde está, si guardó y qué se publicará.
 - `npm run verificar`: todo correcto, 1218 pruebas en navegador.
 - `reports/excelencia-visual/ciclos/9/` con `antes/`, `despues/`, `comparacion/` y `verificar.log`.
   `capturas.mjs` genera pantallas, estados y texto al 175 %.
+
+## Ciclo 10: pulido
+
+Dejar terminado lo que ya funciona, sin cambiar la dirección, las secciones ni los textos aprobados.
+
+### Decisiones
+
+- Se resolvieron las observaciones de la auditoría marcadas para este ciclo, también las de los
+  ciclos 8 y 9. El único texto nuevo es «También puedes ir a», además de «Recargar» y «Situaciones
+  que mostrará el sitio».
+- Al guardar se conserva el aviso flotante, que las pruebas exigen. Con la vista previa al lado sale
+  bajo los campos, sin taparla ni tapar el menú, y la línea de estado calla para el lector.
+- El punto de interés de la portada llega a la foto de computador desde una hoja generada. El centro,
+  50 y 50, se trata como no elegido.
+- En la revisión a mano apareció un defecto anterior: entre 44 y 64 rem la portada partía los datos y
+  los pasos en dos columnas de 120 px y cortaba palabras. Se quitó esa regla.
+- Con datos extremos se corrigieron títulos, nombres y direcciones sin espacios, que ensanchaban
+  tablas y reportes, y las cifras largas del eje del gráfico, que se cortaban.
+- No se agregó ninguna animación ni librería, ni se quitó ninguna: todas tienen propósito.
+
+### Movimiento
+
+| Qué se mueve                                            | Para qué                    | Duración                         | Con movimiento reducido  |
+| ------------------------------------------------------- | --------------------------- | -------------------------------- | ------------------------ |
+| Color de enlaces y botones, escala a 0,98 al presionar  | Respuesta al gesto          | 150 ms                           | Sin transición ni escala |
+| Alto, sombra y borde del encabezado                     | Compactarlo al bajar        | 220 ms                           | Instantáneo              |
+| Entrada del submenú de Áreas y del menú del teléfono    | Decir de dónde salen        | 150 ms, sin ella con teclado     | Instantáneo              |
+| Signo más de áreas y preguntas, flecha de una situación | Estado y destino            | 150 ms                           | Instantáneo              |
+| Indicador de envío                                      | Avisar que se está enviando | 0,8 s por vuelta, solo al enviar | Detenido                 |
+| Línea de avance del artículo                            | Cuánto falta                | Sigue al desplazamiento          | No se muestra            |
+| Barra lateral y panel del teléfono                      | Plegar y abrir              | 180 ms                           | Instantáneo              |
+| Botones del panel                                       | Respuesta al gesto          | 150 ms                           | Sin transición           |
+
+El encabezado se midió a 390 y 1440: 14 recálculos en 220 ms, menos de 1 ms en total, y el contenido
+no se mueve. Se mantiene (`ciclos/10/encabezado-antes.txt`).
+
+### Saltos de contenido
+
+CLS con red lenta simulada.
+
+| Página                   | 390 antes | 390 después | 1440 antes | 1440 después |
+| ------------------------ | --------- | ----------- | ---------- | ------------ |
+| Portada                  | 0         | 0           | 0          | 0            |
+| Áreas                    | 0         | 0           | 0          | 0            |
+| Un área                  | 0         | 0           | 0          | 0            |
+| Equipo                   | 0         | 0           | 0          | 0            |
+| Artículos                | 0         | 0           | 0          | 0            |
+| Un artículo              | 0         | 0           | 0          | 0            |
+| Contacto                 | 0         | 0           | 0          | 0            |
+| Panel, resumen           | 0,0406    | 0,005       | 0,0017     | 0,0017       |
+| Panel, artículos         | 0,0461    | 0,0093      | 0,0017     | 0,0017       |
+| Panel, áreas             | 0,046     | 0,0092      | 0,0015     | 0,0015       |
+| Panel, editor de área    | 0,0406    | 0,0045      | 0,0306     | 0,0017       |
+| Panel, editor de portada | 0,0406    | 0,0044      | 0,0017     | 0,0017       |
+| Panel, imágenes          | 0,1447    | 0,0043      | 0,1538     | 0,0017       |
+| Panel, publicar          | 0,0442    | 0,0078      | 0,0018     | 0,0018       |
+| Panel, usuarios          | 0,4401    | 0,0042      | 0,0829     | 0,0017       |
+
+Las páginas públicas ya estaban en 0. En el panel saltaban el menú antes de pasar a su diálogo y las
+listas de imágenes y usuarios, que se dibujaban por partes. El resto a 390 es el renglón «Ingreso
+simulado», que solo existe en local, y no se reservó.
+
+### Detector
+
+Detector automático de diseño, sin red y sobre una copia. Sitio compilado: 9 avisos, código 2. Plantillas,
+panel y hojas: 0 avisos, código 0. No se repitió la pasada renderizada de la crítica, así que el largo
+de línea y las líneas huérfanas no se volvieron a medir.
+
+| Aviso                                   | Cantidad                 | Clasificación                                                                                                               |
+| --------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `nested-cards`                          | 7 páginas con formulario | Decisión: son los estados del envío y el bloque de avisos dentro de la tarjeta. Al confirmar, la tarjeta queda transparente |
+| `cramped-padding` en `.preguntas-lista` | 1                        | Falso positivo: cada pregunta trae su propio aire                                                                           |
+| `aphoristic-cadence` en la portada      | 1                        | Contenido del propietario                                                                                                   |
+
+Los 27 `side-tab` de la crítica ya no aparecen.
+
+### Pruebas cambiadas
+
+- `unit/portada-imagen`: un caso nuevo para el punto de interés, sin quitar ninguno.
+- Archivos nuevos: `e2e/pulido`, `e2e/pantalla-pulido`, `e2e/saltos` y `helpers/saltos.mjs`.
+
+### Lo que detectó la primera verificación
+
+Cinco archivos en rojo (`ciclos/10/verificar-primera.log`), todos por cambios de este ciclo. No se
+tocó ninguna prueba existente.
+
+- Guardar una entrada nueva fallaba: se buscaba la línea de estado en una vista ya retirada.
+- El umbral del índice del artículo en media pantalla marcaba el apartado siguiente. Quedó en 0,46.
+- El margen nuevo del botón acercaba el menú a la marca a 768. Ahora los enlaces van algo más juntos.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/10/rojo.log`: pruebas en rojo antes de cada arreglo. `saltos` del
+  sitio nació en verde porque las páginas públicas no saltaban.
+- En la misma carpeta, `sitio/`, `panel/`, `estados/`, `comparacion/`, `peor-caso/`, `detector/`,
+  `cls-antes.json`, `cls-despues.json` y `verificar.log`.

@@ -436,10 +436,10 @@ const tipos = [
       formulario.dataset['enviado'] = '';
       boton.disabled = true;
       resultado.focus({ preventScroll: true });
-      // Al acortarse la página puede quedar fuera de la vista o bajo el encabezado.
+      // Al acortarse la página puede quedar fuera de la vista o pegado al encabezado.
       const { top, bottom } = resultado.getBoundingClientRect();
       const tope = document.querySelector('body > header')!.getBoundingClientRect().bottom;
-      if (top < tope || bottom > innerHeight) {
+      if (top < tope + 16 || bottom > innerHeight) {
         resultado.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
       return;

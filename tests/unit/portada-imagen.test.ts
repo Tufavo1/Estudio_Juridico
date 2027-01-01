@@ -1,6 +1,6 @@
 // Pruebas de las versiones de la foto de portada que se generan al compilar.
 
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -89,6 +89,19 @@ describe('archivos generados', () => {
       width: 2400,
       height: 1600,
     });
+  });
+
+  it('el punto de interés elegido llega a la foto de computador', async () => {
+    const foto = 'imagenHero: ../../assets/contenido/portada/foto.jpg\n';
+    portada(`${foto}enfoque:\n  x: 70\n  y: 45\n`);
+    await prepararPortada(raiz);
+    expect(readFileSync(generado('portada-enfoque.css'), 'utf8')).toContain(
+      'object-position: 70% 45%',
+    );
+    // En el centro, que es el valor de partida, manda la composición del diseño.
+    portada(`${foto}enfoque:\n  x: 50\n  y: 50\n`);
+    await prepararPortada(raiz);
+    expect(existsSync(generado('portada-enfoque.css'))).toBe(false);
   });
 
   it('sin foto borra lo generado antes', async () => {

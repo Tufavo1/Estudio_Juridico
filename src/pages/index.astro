@@ -25,6 +25,8 @@ const isoFecha = (fecha: Date) => fecha.toISOString().slice(0, 10);
 // Versiones de la portada: foto ancha y recorte para el teléfono.
 const variantes = async (src: ImageMetadata, anchos: number[], format: 'avif' | 'webp') =>
   (await getImage({ src, widths: anchos, format })).srcSet.attribute;
+// El punto de interés que se elija en el panel llega a la foto de computador en su propia hoja.
+import.meta.glob('../generado/portada-enfoque.css', { eager: true });
 // Las dos versiones se generan al compilar a partir de la foto del panel. Sin foto no existen.
 const generadas = import.meta.glob<ImageMetadata>('../generado/portada-*.jpg', {
   eager: true,
