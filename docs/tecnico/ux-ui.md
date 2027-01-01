@@ -219,15 +219,17 @@ Las hipótesis sobre percepción y conducta requieren observación con personas.
 
 Las medidas son de Chrome con contenido de ejemplo. Las pruebas están en `tests/e2e/`.
 
-| Principio                | Problema                                 | Página y componente    | Aplicación y evidencia                              | Prueba          | Estado  |
-| ------------------------ | ---------------------------------------- | ---------------------- | --------------------------------------------------- | --------------- | ------- |
-| Occam y diseño mínimo    | Portada de 7632 px a 390                 | Inicio en teléfono     | Sin datos ni formulario repetidos, 5024 px          | `ancho-portada` | Cumple  |
-| Hick                     | Las mismas acciones en consulta y pie    | Inicio en teléfono     | Dos acciones en la consulta, el pie no las repite   | `ancho-portada` | Cumple  |
-| Continuidad              | Dos márgenes izquierdos a 1920           | Inicio                 | Un solo borde en cada ancho, 72 px desde 64 rem     | `ancho-portada` | Cumple  |
-| Consistencia             | La marca cambiaba de lugar entre páginas | Encabezado             | Misma posición en todas las páginas                 | `ancho-portada` | Cumple  |
-| Semejanza y Von Restorff | Todas las secciones con el mismo patrón  | Inicio en teléfono     | Pasos numerados, filas de equipo y lista de títulos | Captura a 390   | Parcial |
-| Reconocer, no recordar   | Vista previa y campos nunca a la vez     | Editor desde 1600 px   | Vista previa al lado, ocupa 94 % en vez de 44 %     | `editor-amplio` | Cumple  |
-| Control y libertad       | Encabezado fijo en pantallas bajas       | Teléfono en horizontal | Se desplaza con la página                           | `horizontal`    | Cumple  |
+| Principio                | Problema                                  | Página y componente    | Aplicación y evidencia                              | Prueba          | Estado  |
+| ------------------------ | ----------------------------------------- | ---------------------- | --------------------------------------------------- | --------------- | ------- |
+| Occam y diseño mínimo    | Portada de 7632 px a 390                  | Inicio en teléfono     | Sin datos ni formulario repetidos, 5024 px          | `ancho-portada` | Cumple  |
+| Hick                     | Las mismas acciones en consulta y pie     | Inicio en teléfono     | Dos acciones en la consulta, el pie no las repite   | `ancho-portada` | Cumple  |
+| Continuidad              | Dos márgenes izquierdos a 1920            | Inicio                 | Un solo borde en cada ancho, 72 px desde 64 rem     | `ancho-portada` | Cumple  |
+| Consistencia             | La marca cambiaba de lugar entre páginas  | Encabezado             | Misma posición en todas las páginas                 | `ancho-portada` | Cumple  |
+| Semejanza y Von Restorff | Todas las secciones con el mismo patrón   | Inicio en teléfono     | Pasos numerados, filas de equipo y lista de títulos | Captura a 390   | Parcial |
+| Reconocer, no recordar   | Vista previa y campos nunca a la vez      | Editor desde 1600 px   | Vista previa al lado, ocupa 94 % en vez de 44 %     | `editor-amplio` | Cumple  |
+| Control y libertad       | Encabezado fijo en pantallas bajas        | Teléfono en horizontal | Se desplaza con la página                           | `horizontal`    | Cumple  |
+| Tesler                   | La consulta de un artículo salía sin área | Artículo               | Todos los accesos llevan el área del texto          | `articulos`     | Cumple  |
+| Posición en serie        | Los artículos pesaban parecido            | Lista e inicio         | El más reciente en grande y los demás en filas      | `articulos`     | Cumple  |
 
 El estado indica lo que se midió. El atractivo y la comprensión requieren personas.
 

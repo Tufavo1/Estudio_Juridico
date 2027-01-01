@@ -103,10 +103,15 @@ for (const navegador of NAVEGADORES) {
       assert.deepEqual(await enlaces('.indice-fijo a'), esperados);
       assert.equal(await driver.findElement(By.css('.indice-fijo')).isDisplayed(), true);
       assert.equal(await driver.findElement(By.css('.indice-plegable')).isDisplayed(), false);
-      const posicion = await js(
-        "return getComputedStyle(document.querySelector('.indice-fijo')).position",
+      // Acompaña la lectura: con el último apartado arriba sigue entero bajo el encabezado.
+      const fijo = await js(`const h = [...document.querySelectorAll('.lectura h2')].at(-1);
+        scrollTo({ top: h.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' });
+        const r = document.querySelector('.indice-fijo').getBoundingClientRect();
+        return { arriba: r.top, abajo: r.bottom, alto: innerHeight };`);
+      assert.ok(
+        fijo.arriba >= 60 && fijo.arriba <= 120 && fijo.abajo <= fijo.alto,
+        JSON.stringify(fijo),
       );
-      assert.equal(posicion, 'sticky');
 
       await fijarTamano(driver, 390);
       assert.equal(await driver.findElement(By.css('.indice-fijo')).isDisplayed(), false);
@@ -280,7 +285,8 @@ for (const navegador of NAVEGADORES) {
           llamado[0],
           {
             texto: 'Agenda tu consulta',
-            destino: '/contacto#formulario',
+            // El artículo lleva su área a la consulta, para no explicar el tema de nuevo.
+            destino: ruta === ARTICULO ? '/contacto#consulta-familia' : '/contacto#formulario',
             bronce: true,
             derecha: true,
           },
@@ -294,8 +300,10 @@ for (const navegador of NAVEGADORES) {
       await fijarTamano(driver, 1280);
       await driver.get(URL_BASE + ARTICULO);
       const anchos = await js(`const texto = document.querySelector('.lectura');
-        return [texto, ...texto.nextElementSibling.children].map((e) =>
-          Math.round(e.getBoundingClientRect().width));`);
+        // El autor puede ir al lado, y entonces su copia bajo el texto no se dibuja.
+        return [texto, ...texto.nextElementSibling.children]
+          .filter((e) => e.getClientRects().length)
+          .map((e) => Math.round(e.getBoundingClientRect().width));`);
       assert.ok(anchos.length >= 3);
       assert.ok(
         anchos.every((a) => Math.abs(a - anchos[0]) <= 1),

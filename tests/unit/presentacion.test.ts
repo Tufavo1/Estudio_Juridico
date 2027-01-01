@@ -29,6 +29,12 @@ describe('destino de la consulta', () => {
       expect(destinoConsulta(ruta)).toBe('/contacto#formulario');
     }
   });
+
+  it('desde un artículo con área lleva a contacto con el área elegida', () => {
+    expect(destinoConsulta('/articulos/uno.html', 'familia')).toBe('/contacto#consulta-familia');
+    expect(destinoConsulta('/areas/familia', 'familia')).toBe('#formulario');
+    expect(destinoConsulta('/articulos', undefined)).toBe('/contacto#formulario');
+  });
 });
 
 // Situaciones escritas en el texto de un área.

@@ -2199,7 +2199,7 @@ html[data-contraste='alto'] {
 @container (width >= 64rem) {
   .perfil-rejilla.dos-columnas {
     grid-template-columns: minmax(0, var(--columna-texto)) minmax(18rem, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr auto;
     column-gap: var(--entre-columnas);
 
     & > * {
@@ -2207,7 +2207,8 @@ html[data-contraste='alto'] {
     }
 
     & > .perfil-retrato {
-      grid-area: 1 / 2 / -1 / 3;
+      grid-area: 1 / 2 / 4 / 3;
+      justify-self: end;
       max-width: 28rem;
       margin-top: calc(var(--text-titulo-interior) * 0.16);
     }
@@ -2219,6 +2220,26 @@ html[data-contraste='alto'] {
     & > .perfil-presentacion {
       grid-area: 2 / 1;
     }
+
+    & > #escritos {
+      grid-column: 1 / -1;
+      /* Es el último hijo, así que se libera del tope de la segunda columna. */
+      max-width: none;
+
+      & > div {
+        max-width: var(--columna-texto);
+      }
+    }
+  }
+}
+
+/* Con ancho para dos filas cómodas, los artículos que escribió van de a dos. */
+@container (80rem <= width < 110rem) {
+  .perfil-rejilla.dos-columnas > #escritos > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--entre-columnas);
+    max-width: none;
   }
 }
 
@@ -2227,9 +2248,17 @@ html[data-contraste='alto'] {
   .perfil-rejilla.dos-columnas:has(> #escritos) {
     grid-template-columns: minmax(0, var(--columna-texto)) 28rem minmax(0, 1fr);
 
+    & > .perfil-retrato {
+      justify-self: start;
+    }
+
     & > #escritos {
       grid-area: 1 / 3 / -1 / 4;
       margin-top: 0;
+
+      & > div {
+        max-width: none;
+      }
     }
   }
 }
@@ -2255,40 +2284,257 @@ html[data-contraste='alto'] {
   }
 }
 
-/* Artículos: el más reciente en grande y los demás como filas con foto menor. */
+/*
+ * Artículos en lista. El más reciente va en grande, con la foto arriba. Los demás son filas con
+ * filete y la foto menor a la derecha.
+ */
 .articulo-fila {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: flex-start;
   gap: 0.75rem 1.5rem;
   border-top: 1px solid var(--color-borde);
   padding-block: 1.5rem;
 
-  & .foto-marco {
-    flex: 0 0 min(13rem, 100%);
-    aspect-ratio: 3 / 2;
+  & .articulo-texto {
+    flex: 1 1 11rem;
+    max-width: var(--container-texto);
   }
 
-  & .articulo-texto {
-    flex: 1 1 14rem;
-    max-width: var(--container-texto);
+  & .foto-marco {
+    flex: 0 0 min(12rem, 100%);
+    aspect-ratio: 4 / 3;
   }
 }
 
 .articulo-principal {
   display: grid;
-  gap: 1rem 3rem;
+  align-content: start;
+  gap: 1rem;
   padding-bottom: 2rem;
 
   & .foto-marco {
+    grid-row: 1;
     aspect-ratio: 3 / 2;
+    max-height: 32rem;
+    width: 100%;
   }
 }
 
-@container (width >= 48rem) {
-  .articulo-principal {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: center;
+.articulos-otros .articulo-fila {
+  flex-wrap: nowrap;
+
+  & .foto-marco {
+    flex-basis: min(9rem, 28%);
+  }
+}
+
+/* En la portada el más reciente también lleva el título mayor desde la tableta. */
+@container (width >= 40rem) {
+  #articulos .articulos-portada > article h3 {
+    font-size: var(--text-titulo-2);
+    line-height: var(--text-titulo-2--line-height);
+  }
+}
+
+/* Cada dato del artículo tiene su lugar y baja entero si no cabe. */
+.datos-articulo {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+
+@container (width >= 64rem) {
+  .lista-articulos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--entre-columnas);
+
+    /* Solo, el artículo usa todo el ancho con la foto al lado. */
+    & > .articulo-principal:only-child {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      column-gap: var(--entre-columnas);
+
+      & .foto-marco {
+        grid-column: 1;
+      }
+
+      & .articulo-texto {
+        grid-area: 1 / 2;
+      }
+    }
+  }
+}
+
+@container (width >= 96rem) {
+  .lista-articulos .articulo-fila .foto-marco {
+    flex-basis: 16rem;
+  }
+}
+
+/*
+ * Un artículo. En una columna van la cabecera, la foto y el texto. Desde que hay ancho, la cabecera
+ * y la lectura comparten columna para que el texto siga sin esperar a la foto, y al lado quedan la
+ * foto, el índice y el autor.
+ */
+.articulo-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.articulo-lateral,
+.autor-lado,
+.articulo-consulta {
+  display: none;
+}
+
+.articulo-vecinos .articulo-fila {
+  padding-block: 1rem;
+}
+
+.articulo-vecinos .foto-marco {
+  flex-basis: min(8rem, 100%);
+}
+
+@container (width >= 60rem) {
+  .articulo-rejilla {
+    grid-template-columns: minmax(0, var(--columna-texto)) minmax(18rem, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--entre-columnas);
+    row-gap: 0;
+
+    & > .articulo-cabeza {
+      grid-area: 1 / 1;
+    }
+
+    & > .cabecera-foto {
+      grid-area: 1 / 2 / 3 / 3;
+      aspect-ratio: 4 / 3;
+      max-width: 64rem;
+      max-height: 36rem;
+      /* A la altura de las mayúsculas del título, como en las demás cabeceras. */
+      margin-top: calc(var(--text-titulo-interior) * 0.16);
+    }
+
+    &:has(.articulo-area) > .cabecera-foto {
+      margin-top: calc(var(--spacing-toque) + var(--text-titulo-interior) * 0.16);
+    }
+
+    & > .articulo-cuerpo {
+      grid-area: 2 / 1 / -1 / 2;
+    }
+
+    & > .articulo-lateral {
+      display: block;
+      grid-area: 3 / 2;
+      padding-top: 2rem;
+    }
+
+    & .indice-plegable {
+      display: none;
+    }
+  }
+
+  /* Acompaña la lectura. Si los apartados no caben, el índice se desplaza por dentro. */
+  .articulo-fijo {
+    position: sticky;
+    top: calc(var(--encabezado-alto) + 1rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-height: calc(100dvh - var(--encabezado-alto) - 2rem);
+    max-width: 22rem;
+  }
+
+  .articulo-rejilla .indice-fijo {
+    display: block;
+    position: static;
+    min-height: 0;
+    overflow-y: auto;
+
+    & a {
+      border-left: 2px solid var(--color-borde);
+      padding-left: 1rem;
+    }
+
+    /* El contorno va por dentro para que la zona desplazable no lo corte. */
+    & a:focus-visible {
+      outline-offset: -3px;
+    }
+
+    /* El apartado que se lee: tramo bronce y texto más marcado, sin cambiar de ancho. */
+    & a[aria-current] {
+      border-color: var(--color-acento);
+      color: var(--color-texto);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* El autor acompaña si la pantalla tiene alto. Si no, queda al terminar el texto. */
+  @media (height >= 50rem) {
+    .autor-lado {
+      display: block;
+    }
+
+    .autor-pie {
+      display: none;
+    }
+  }
+}
+
+@container (width >= 96rem) {
+  .autor-lado {
+    display: block;
+  }
+
+  .autor-pie {
+    display: none;
+  }
+}
+
+/* En pantallas muy anchas el autor y la consulta toman una tercera zona. */
+@container (width >= 110rem) {
+  .articulo-rejilla {
+    grid-template-columns: minmax(0, var(--columna-texto)) minmax(0, 1fr) 22rem;
+
+    & > .articulo-lateral,
+    & .articulo-fijo {
+      display: contents;
+    }
+
+    & .indice-fijo {
+      grid-area: 3 / 2;
+      position: sticky;
+      top: calc(var(--encabezado-alto) + 1rem);
+      align-self: start;
+      max-height: calc(100dvh - var(--encabezado-alto) - 2rem);
+      margin-top: 2rem;
+    }
+
+    & .articulo-apoyo {
+      grid-area: 1 / 3 / -1 / 4;
+      position: sticky;
+      top: calc(var(--encabezado-alto) + 1rem);
+      align-self: start;
+      display: grid;
+      gap: 1.5rem;
+      margin-top: 0.75rem;
+
+      /* Arriba de la columna no hay nada que separar. */
+      & > :first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    & .articulo-consulta {
+      display: block;
+    }
   }
 }
 
@@ -2313,7 +2559,8 @@ html[data-contraste='alto'] {
     margin-top: 0.5rem;
   }
 
-  & blockquote {
+  &.prosa blockquote {
+    margin-block: 2rem;
     border-left: 2px solid var(--color-borde-control);
     padding-left: 1.25rem;
   }
@@ -2359,9 +2606,21 @@ main:has(> #inicio) {
   margin-top: 1rem;
 }
 
-/* Los relacionados de un artículo no se estiran más allá de sus dos columnas. */
+/*
+ * Los relacionados de un artículo miden lo que la columna de lectura. Con ancho, dos van lado a
+ * lado.
+ */
 .lista-corta {
-  max-width: calc(var(--columna-texto) + var(--entre-columnas) + 30rem);
+  display: grid;
+  grid-template-columns: minmax(0, var(--columna-texto));
+  align-items: start;
+  column-gap: var(--entre-columnas);
+}
+
+@container (width >= 80rem) {
+  .lista-corta:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, var(--columna-texto)));
+  }
 }
 
 @container (width >= 64rem) {
@@ -2874,15 +3133,32 @@ main:has(> #inicio) {
   }
 }
 
-/* En el teléfono la foto de cada fila es pequeña y el texto va a su lado. */
+/* En el teléfono la foto de cada fila es una miniatura. */
 @container (width < 40rem) {
-  .articulo-fila .foto-marco {
-    flex-basis: min(5.5rem, 30%);
-    aspect-ratio: 1;
+  .articulo-fila {
+    column-gap: 1rem;
+
+    & .foto-marco {
+      flex-basis: 5.5rem;
+      aspect-ratio: 1;
+    }
   }
 
-  .articulo-fila .articulo-texto {
-    flex-basis: 11rem;
+  /* La portada queda en texto y une sus datos en un renglón, como antes. */
+  #articulos .articulo-fila {
+    display: block;
+
+    & .foto-marco {
+      display: none;
+    }
+  }
+
+  .datos-portada {
+    display: block;
+
+    & > :not(:last-child)::after {
+      content: ' · ';
+    }
   }
 }
 
@@ -2940,18 +3216,6 @@ main:has(> #inicio) {
     }
   }
 
-  /* El artículo destacado toma un tercio y los demás van en columnas a su lado. */
-  .pagina .articulos-portada {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  }
-
-  .pagina .articulos-otros {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    align-content: start;
-    column-gap: 2rem;
-  }
-
   /* Las preguntas se leen en dos columnas. */
   #preguntas .preguntas-lista {
     display: grid;
@@ -2969,35 +3233,9 @@ main:has(> #inicio) {
     }
   }
 
-  /* El artículo más reciente va en una columna y los anteriores en la otra. */
-  .pagina .lista-articulos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    column-gap: 3rem;
-
-    & > :only-child {
-      grid-column: 1 / -1;
-    }
-
-    & .articulo-principal {
-      grid-template-columns: minmax(0, 1fr);
-
-      & .foto-marco {
-        width: 100%;
-        max-height: 28rem;
-      }
-    }
-
-    /* Las filas ganan foto para acompañar el alto del destacado. */
-    & .articulo-fila .foto-marco {
-      flex-basis: 20rem;
-    }
-  }
-
-  /* En la portada la foto del destacado es más baja y empareja las columnas de texto. */
-  .pagina .articulos-portada .foto-marco {
-    aspect-ratio: 2 / 1;
+  /* En la portada la foto del destacado es más baja y empareja las filas de su lado. */
+  .pagina .articulos-portada > article .foto-marco {
+    aspect-ratio: 9 / 4;
   }
 }
 

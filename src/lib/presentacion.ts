@@ -1,5 +1,6 @@
 // Funciones que dan formato a los datos antes de mostrarlos.
 
+import { identificadorDeContexto } from './contacto/contexto';
 import { normalizarTelefono } from './whatsapp';
 
 // Las fechas del contenido no tienen hora, así que se leen en UTC.
@@ -51,13 +52,16 @@ export function estadoEnlace(direccion: string, enlace: string): 'page' | 'true'
 
 /**
  * Destino de «Agenda tu consulta». Las páginas de área, de perfil y de contacto ya traen su
- * formulario, así que no hace falta salir de ellas.
+ * formulario, así que no hace falta salir de ellas. Un artículo lleva a contacto con su área
+ * elegida, para no tener que explicar el tema de nuevo.
  */
-export function destinoConsulta(direccion: string): string {
+export function destinoConsulta(direccion: string, area?: string): string {
   const conFormulario =
     ['/areas', '/equipo'].some((seccion) => estadoEnlace(direccion, seccion) === 'true') ||
     !!estadoEnlace(direccion, '/contacto');
-  return conFormulario ? '#formulario' : '/contacto#formulario';
+  if (conFormulario) return '#formulario';
+  const deArticulo = area && estadoEnlace(direccion, '/articulos') === 'true';
+  return `/contacto#${deArticulo ? identificadorDeContexto(area) : 'formulario'}`;
 }
 
 /** Primer párrafo de un texto del panel: en las áreas describe a quién se ayuda. */

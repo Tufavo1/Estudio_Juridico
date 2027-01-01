@@ -28,13 +28,15 @@ export async function obtenerPortada() {
 }
 
 /**
- * Área a la que se refiere una página: la suya en la de un área, y en un perfil la única en que
- * trabaja la persona. Con varias o ninguna no se supone nada.
+ * Área a la que se refiere una página: la suya en la de un área, la del texto en un artículo y en
+ * un perfil la única en que trabaja la persona. Con varias o ninguna no se supone nada.
  */
 export async function obtenerAreaDeRuta(ruta: string) {
-  const { areas, equipo } = await obtenerContenido();
+  const { areas, equipo, articulos } = await obtenerContenido();
   const area = areas.find(({ id }) => estadoEnlace(ruta, `/areas/${id}`) === 'page');
   if (area) return area;
+  const articulo = articulos.find(({ id }) => estadoEnlace(ruta, `/articulos/${id}`) === 'page');
+  if (articulo) return areas.find(({ id }) => id === articulo.area?.id);
   const persona = equipo.find(({ id }) => estadoEnlace(ruta, `/equipo/${id}`) === 'page');
   const suyas = persona ? areasDe(areas, persona.data.areas) : [];
   return suyas.length === 1 ? suyas[0] : undefined;

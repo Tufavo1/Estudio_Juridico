@@ -6,6 +6,7 @@ import { getImage, Picture } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import Aviso from '../../components/Aviso.astro';
 import Base from '../../components/Base.astro';
+import Boton from '../../components/Boton.astro';
 import Indice from '../../components/Indice.astro';
 import LlamadoAccion from '../../components/LlamadoAccion.astro';
 import Migas from '../../components/Migas.astro';
@@ -14,7 +15,7 @@ import TitulosNivelados from '../../components/TitulosNivelados.astro';
 import Video from '../../components/Video.astro';
 import { obtenerContenido } from '../../datos';
 import { nivelar } from '../../lib/contenido/titulos';
-import { formatearFecha, minutosDeLectura } from '../../lib/presentacion';
+import { destinoConsulta, formatearFecha, minutosDeLectura } from '../../lib/presentacion';
 
 // Genera una página por artículo publicado, con el anterior, el siguiente y los relacionados.
 export async function getStaticPaths() {
@@ -56,10 +57,12 @@ const apartados = titulados
   .map((h) => ({ id: h.slug, texto: h.text }));
 const conIndice = apartados.length >= 3;
 const minutos = minutosDeLectura(entrada.body ?? '');
+const consulta = destinoConsulta(`/articulos/${id}`, area?.id);
 const compartida = await getImage({ src: imagen, width: 1200 });
 ---
 
-{/* Encabezado, foto, texto con índice, autor, anterior y siguiente, y relacionados. */}
+{/* Cabecera junto a la foto, lectura con índice y autor al lado, anterior, siguiente y
+    relacionados. */}
 <Base
   titulo={titulo}
   descripcion={`${titulo}. ${resumen}`}
@@ -77,20 +80,20 @@ const compartida = await getImage({ src: imagen, width: 1200 });
         { texto: titulo },
       ]}
     />
-    <div class="dos-columnas con-foto-lado mt-4 grid grid-cols-1 gap-6">
-      <header class="min-w-0">
-        <h1 class="text-titulo-interior">{titulo}</h1>
-        <p class="text-bajada mt-4">{resumen}</p>
-        <p class="text-menor text-texto-suave mt-4">
-          {autor && `${autor.nombre} · `}
-          <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
-          {` · ${minutos} min de lectura`}
-        </p>
+    <div class="articulo-rejilla mt-4">
+      <header class="articulo-cabeza min-w-0">
         {area && (
-          <a href={`/areas/${area.id}`} class="indice-enlace min-w-toque w-fit">
+          <a href={`/areas/${area.id}`} class="articulo-area indice-enlace min-w-toque w-fit">
             {area.titulo}
           </a>
         )}
+        <h1 class="text-titulo-interior">{titulo}</h1>
+        <p class="text-bajada mt-4">{resumen}</p>
+        <p class="datos-articulo text-menor text-texto-suave mt-4">
+          {autor && <span>{autor.nombre}</span>}
+          <time datetime={fecha.toISOString().slice(0, 10)}>{formatearFecha(fecha)}</time>
+          <span>{minutos} min de lectura</span>
+        </p>
       </header>
       <div class="foto-marco cabecera-foto">
         <Picture
@@ -104,11 +107,8 @@ const compartida = await getImage({ src: imagen, width: 1200 });
           fetchpriority="high"
         />
       </div>
-    </div>
 
-    <div class:list={['mt-10', conIndice && 'con-indice']}>
-      {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="fijo" />}
-      <div class="min-w-0">
+      <div class="articulo-cuerpo min-w-0">
         {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="plegable" />}
         <div class="prosa lectura mt-6">
           <TitulosNivelados minimo={2}>
@@ -122,7 +122,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
             revisarse por separado.
           </Aviso>
           {autor && (
-            <div class="border-borde border-t pt-4">
+            <div class="autor-pie border-borde border-t pt-4">
               <p class="text-texto-suave">Escrito por</p>
               <a href={`/equipo/${autor.id}`} class="indice-enlace">
                 {autor.nombre}
@@ -130,21 +130,32 @@ const compartida = await getImage({ src: imagen, width: 1200 });
             </div>
           )}
           {(anterior || siguiente) && (
-            <nav aria-label="Más artículos" class="grid gap-4 @sm:grid-cols-2">
-              {anterior && (
-                <a href={`/articulos/${anterior.id}`} class="border-borde border-t pt-3">
-                  <span class="text-texto-suave block">Anterior</span>
-                  <span class="text-accion underline">{anterior.data.titulo}</span>
-                </a>
-              )}
-              {siguiente && (
-                <a href={`/articulos/${siguiente.id}`} class="border-borde border-t pt-3">
-                  <span class="text-texto-suave block">Siguiente</span>
-                  <span class="text-accion underline">{siguiente.data.titulo}</span>
-                </a>
-              )}
+            <nav aria-label="Más artículos" class="articulo-vecinos">
+              {anterior && <TarjetaArticulo {...anterior} nivel="h2" rotulo="Anterior" />}
+              {siguiente && <TarjetaArticulo {...siguiente} nivel="h2" rotulo="Siguiente" />}
             </nav>
           )}
+        </div>
+      </div>
+
+      {/* Al lado de la lectura: el índice, el autor y, en pantallas muy anchas, la consulta. */}
+      <div class="articulo-lateral">
+        <div class="articulo-fijo">
+          {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="fijo" />}
+          <div class="articulo-apoyo">
+            {autor && (
+              <div class="autor-lado border-borde border-t pt-4">
+                <p class="text-texto-suave">Escrito por</p>
+                <a href={`/equipo/${autor.id}`} class="indice-enlace">
+                  {autor.nombre}
+                </a>
+              </div>
+            )}
+            <div class="articulo-consulta border-borde border-t pt-4">
+              <p class="mb-3">¿Tienes una consulta sobre este tema?</p>
+              <Boton href={consulta}>Agenda tu consulta</Boton>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -161,3 +172,34 @@ const compartida = await getImage({ src: imagen, width: 1200 });
   )}
   <LlamadoAccion titulo="¿Tienes una consulta sobre este tema?" />
 </Base>
+
+<script>
+  // Marca en el índice el apartado que se está leyendo: el último cuyo título ya subió.
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.indice-fijo a')];
+  const titulos = enlaces.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  let pendiente = false;
+
+  function marcar() {
+    pendiente = false;
+    let actual = -1;
+    titulos.forEach((titulo, i) => {
+      if (titulo && titulo.getBoundingClientRect().top <= innerHeight * 0.35) actual = i;
+    });
+    enlaces.forEach((enlace, i) => {
+      if (i === actual) enlace.setAttribute('aria-current', 'location');
+      else enlace.removeAttribute('aria-current');
+    });
+  }
+
+  if (enlaces.length > 0) {
+    addEventListener(
+      'scroll',
+      () => {
+        if (!pendiente) requestAnimationFrame(marcar);
+        pendiente = true;
+      },
+      { passive: true },
+    );
+    marcar();
+  }
+</script>

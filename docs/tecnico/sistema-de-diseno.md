@@ -135,8 +135,24 @@ van en línea bajo la reseña. Desde 72 rem las áreas tienen su columna, como f
 
 En el perfil las áreas son enlaces bajo la bajada. El retrato va tras el nombre en el teléfono, sin
 pasar de media pantalla. Desde 40 rem acompaña a la presentación y desde 64 rem va en el segundo
-eje, alineado con el título. Desde 110 rem los artículos que escribió ocupan una tercera zona. Con
+eje, alineado con el título y con el borde derecho del contenido. Los artículos que escribió van bajo
+las dos columnas, de a dos, y desde 110 rem ocupan una tercera zona. Con
 varias áreas, la consulta las ofrece junto a su título y la elegida queda en el formulario.
+
+## Artículos
+
+En la lista manda el más reciente: foto grande, título 2, resumen y sus datos. Los demás son filas
+con filete, título 3, área, fecha y una foto menor a la derecha, miniatura bajo 40 rem. Desde 64 rem
+el principal va a la izquierda y las filas a la derecha. Si es el único usa todo el ancho. La misma
+fila sirve para anterior, siguiente, relacionados, perfil y área. «Para informarte» sigue la misma
+jerarquía y en el teléfono queda en texto. Cada dato tiene su lugar, sin puntos medios, salvo en la
+portada del teléfono.
+
+En un artículo el área va sobre el título. Desde 60 rem la cabecera y la lectura comparten columna
+y al lado van la foto y el índice, que queda fijo y marca con bronce el apartado que se lee
+(`aria-current`). El autor va bajo el índice si la pantalla tiene 50 rem de alto o 96 rem de ancho.
+Si no, va al terminar el texto. Desde 110 rem el autor y la consulta toman una tercera zona. Con área
+publicada, el encabezado, el menú, la barra, el cierre y WhatsApp llevan esa área a la consulta.
 
 ## Portada
 

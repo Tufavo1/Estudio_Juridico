@@ -218,7 +218,6 @@ for (const navegador of NAVEGADORES) {
         ['/aviso-legal', '.lectura', '.indice-fijo'],
         ['/areas/familia', '.area-texto', '#abogados'],
         ['/areas/familia', 'main h1', '.cabecera-foto'],
-        ['/equipo/socio-a', '#curriculum .prosa', '.perfil-retrato'],
         ['/contacto', '#formulario-contacto', '#datos'],
       ];
       for (const ancho of [1440, 2560]) {
@@ -240,6 +239,20 @@ for (const navegador of NAVEGADORES) {
           inicios.push(m.desde);
         }
         assert.ok(Math.max(...inicios) - Math.min(...inicios) <= 1, `${ancho}: ${inicios}`);
+
+        // El retrato del perfil está en la segunda columna y termina en el borde del contenido. A
+        // 2560 le sigue la columna de artículos, así que ahí parte en el mismo eje que las demás.
+        await abrir(ancho, '/equipo/socio-a');
+        const retrato = await js(
+          `const c = (s) => document.querySelector(s).getBoundingClientRect();
+           const r = c('.perfil-retrato');
+           return { x: r.left, derecha: r.right, texto: c('#curriculum .prosa').right,
+             fin: c('.perfil-rejilla').right };`,
+        );
+        const caso = `${ancho} ${JSON.stringify(retrato)}`;
+        assert.ok(retrato.x - retrato.texto >= 63, caso);
+        if (ancho === 2560) assert.ok(Math.abs(retrato.x - inicios[0]) <= 1, caso);
+        else assert.ok(Math.abs(retrato.derecha - retrato.fin) <= 1, caso);
       }
     });
   });

@@ -1,14 +1,18 @@
 ---
 // Franja final que invita a agendar una consulta o a escribir por WhatsApp.
 
-import { obtenerWhatsapp } from '../datos';
+import { obtenerAreaDeRuta, obtenerWhatsapp } from '../datos';
+import { destinoConsulta } from '../lib/presentacion';
 import Boton from './Boton.astro';
 
 interface Props {
   titulo: string;
 }
 
-const whatsapp = await obtenerWhatsapp();
+// En un artículo la consulta y el mensaje llevan el área del texto.
+const ruta = Astro.url.pathname;
+const whatsapp = await obtenerWhatsapp(ruta);
+const consulta = destinoConsulta(ruta, (await obtenerAreaDeRuta(ruta))?.id);
 ---
 
 {/* Texto a la izquierda y botones a la derecha. En pantallas angostas, uno bajo el otro. */}
@@ -21,7 +25,7 @@ const whatsapp = await obtenerWhatsapp();
       </p>
     </div>
     <div class="flex flex-col gap-3 @sm:flex-row @lg:shrink-0">
-      <Boton href="/contacto#formulario" variante="bronce">
+      <Boton href={consulta} variante="bronce">
         Agenda tu consulta
       </Boton>
       {whatsapp && (

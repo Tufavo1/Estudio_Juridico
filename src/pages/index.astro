@@ -221,30 +221,41 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
               </a>
             </h3>
             <p class="mt-2">{destacado.data.resumen}</p>
-            <p class="text-texto-suave mt-2">
-              {[destacado.area?.titulo, destacado.autor?.nombre].filter(Boolean).join(' · ')}
-              {' · '}
+            <p class="datos-articulo datos-portada text-texto-suave mt-2">
+              {destacado.area && <span>{destacado.area.titulo}</span>}
+              {destacado.autor && <span>{destacado.autor.nombre}</span>}
               <time datetime={isoFecha(destacado.data.fecha!)}>
                 {formatearFecha(destacado.data.fecha!)}
               </time>
             </p>
           </article>
           <div class="articulos-otros min-w-0">
-            {otros.map(({ id, data, area, autor }) => (
-              <article class="tarjeta-foto border-borde border-t py-5">
-                <h3>
-                  <a href={`/articulos/${id}`} class="tarjeta-enlace hover:underline">
-                    {data.titulo}
-                  </a>
-                </h3>
-                <p class="resumen mt-2">{data.resumen}</p>
-                <p class="text-texto-suave mt-2">
-                  <span class="meta-extra">
-                    {[area?.titulo, autor?.nombre].filter(Boolean).join(' · ')}
-                    {' · '}
-                  </span>
-                  <time datetime={isoFecha(data.fecha!)}>{formatearFecha(data.fecha!)}</time>
-                </p>
+            {otros.map(({ id, data, area }) => (
+              <article class="tarjeta-foto articulo-fila border-borde border-t py-5">
+                <div class="articulo-texto min-w-0">
+                  <h3>
+                    <a href={`/articulos/${id}`} class="tarjeta-enlace hover:underline">
+                      {data.titulo}
+                    </a>
+                  </h3>
+                  <p class="datos-articulo datos-portada text-texto-suave mt-2">
+                    {area && <span class="meta-extra">{area.titulo}</span>}
+                    <time datetime={isoFecha(data.fecha!)}>{formatearFecha(data.fecha!)}</time>
+                  </p>
+                </div>
+                {/* La miniatura sale desde la tableta. En el teléfono la lista queda en texto. */}
+                {data.imagen && (
+                  <div class="foto-marco">
+                    <Picture
+                      src={data.imagen}
+                      alt=""
+                      formats={formatos}
+                      fallbackFormat="webp"
+                      widths={[240, 416]}
+                      sizes="10rem"
+                    />
+                  </div>
+                )}
               </article>
             ))}
             {entrevista && (

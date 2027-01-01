@@ -3,7 +3,7 @@
 // WhatsApp, y en el computador queda solo WhatsApp como botón flotante.
 
 import icono from 'lucide-static/icons/message-circle.svg?raw';
-import { obtenerWhatsapp } from '../datos';
+import { obtenerAreaDeRuta, obtenerWhatsapp } from '../datos';
 import { destinoConsulta, estadoEnlace } from '../lib/presentacion';
 import Boton from './Boton.astro';
 
@@ -11,6 +11,7 @@ const ruta = Astro.url.pathname;
 // En Contacto ya hay un enlace directo antes del formulario, así que el flotante sobra.
 const enContacto = !!estadoEnlace(ruta, '/contacto');
 const whatsapp = await obtenerWhatsapp(ruta);
+const consulta = destinoConsulta(ruta, (await obtenerAreaDeRuta(ruta))?.id);
 ---
 
 {/* El texto oculto completa el nombre accesible del enlace a WhatsApp. */}
@@ -21,7 +22,7 @@ const whatsapp = await obtenerWhatsapp(ruta);
   aria-label="Consulta rápida"
 >
   <div class="barra-agenda">
-    <Boton href={destinoConsulta(ruta)} compacto>
+    <Boton href={consulta} compacto>
       Agenda tu consulta
     </Boton>
   </div>
