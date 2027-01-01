@@ -29,7 +29,9 @@ enCadaNavegador(
       await s.escribir('#alta-nombre', 'Persona ficticia nueva');
       await (await s.css('#alta-rol')).sendKeys('Editor');
       await s.pulsar('Agregar persona');
-      await s.ver('main', 'Cloudflare Access');
+      assert.doesNotMatch(await s.texto('main'), /Cloudflare/);
+      await s.pulsarElemento(await s.css('main details summary'));
+      await s.ver('main details', 'Cloudflare Access');
       await s.ver(fila(NUEVA), 'Pendiente');
       await s.ver('#avisos', 'se activa sola en su primer ingreso');
       await s.ver('main', 'entra directo');

@@ -1,13 +1,14 @@
 // Primer vistazo: el estado de la publicación, cuánto hay, las mediciones y qué pasó.
 
 import { ErrorApi, pedir } from '../api';
+import { leerCambios, type Cambio } from '../componentes/estado';
 import { cifra } from '../componentes/graficos';
 import type { Contexto } from '../contexto';
 import { el } from '../dom';
 import { SECCIONES } from '../logica/campos';
 import { fechaHora } from '../logica/fechas';
 import { sinMediciones } from '../logica/reportes';
-import { describirActividad, plural } from '../logica/textos';
+import { describirActividad, mensajeDePublicacion, plural } from '../logica/textos';
 import { titulosPorObjeto } from '../titulos';
 import { vacio } from '../ui';
 import { NO_DISPONIBLE } from './reportes';
@@ -57,7 +58,7 @@ function publicacion(c: Contexto, cambios: number, p: Publicacion) {
       'aria-labelledby': 'titulo-publicacion',
     },
     el('h2', { id: 'titulo-publicacion' }, 'Publicación'),
-    enCurso ? el('p', {}, p.mensaje) : null,
+    enCurso ? el('p', {}, mensajeDePublicacion(p)) : null,
     el(
       'p',
       {},
@@ -73,7 +74,11 @@ function publicacion(c: Contexto, cambios: number, p: Publicacion) {
   );
 }
 
-const totales = ({ publicado, borrador, oculto, papelera = 0 }: Conteo) =>
+/** Lo que el sitio muestra igual que aquí, sin contar lo que espera publicación. */
+const alDia = (publicado: number, cambios: Cambio[]) =>
+  publicado - cambios.filter((c) => c.accion !== 'retirada').length;
+
+const totales = ({ publicado, borrador, oculto, papelera = 0 }: Conteo, cambios: Cambio[]) =>
   el(
     'section',
     { 'aria-labelledby': 'titulo-totales' },
@@ -81,7 +86,8 @@ const totales = ({ publicado, borrador, oculto, papelera = 0 }: Conteo) =>
     el(
       'dl',
       { class: 'cifras' },
-      cifra('Publicados', publicado),
+      cifra('En el sitio', alDia(publicado, cambios)),
+      cifra('Por publicar', cambios.length),
       cifra('Borradores', borrador),
       cifra('Ocultos', oculto),
       cifra('En la papelera', papelera),
@@ -106,7 +112,7 @@ const mediciones = (r: Resumen) =>
         ),
   );
 
-const secciones = (r: Resumen) =>
+const secciones = (r: Resumen, cambios: Cambio[]) =>
   el(
     'section',
     { 'aria-labelledby': 'titulo-secciones' },
@@ -121,14 +127,17 @@ const secciones = (r: Resumen) =>
         el(
           'tr',
           {},
-          ['Sección', 'Publicado', 'Borrador', 'Oculto'].map((t) => el('th', { scope: 'col' }, t)),
+          ['Sección', 'En el sitio', 'Por publicar', 'Borrador', 'Oculto'].map((t) =>
+            el('th', { scope: 'col' }, t),
+          ),
         ),
       ),
       el(
         'tbody',
         {},
-        r.porSeccion.map((s) =>
-          el(
+        r.porSeccion.map((s) => {
+          const suyos = cambios.filter((c) => c.coleccion === s.coleccion);
+          return el(
             'tr',
             {},
             el(
@@ -140,9 +149,11 @@ const secciones = (r: Resumen) =>
                 SECCIONES[s.coleccion]?.nombre ?? s.coleccion,
               ),
             ),
-            [s.publicado, s.borrador, s.oculto].map((n) => el('td', {}, n)),
-          ),
-        ),
+            [alDia(s.publicado, suyos), suyos.length, s.borrador, s.oculto].map((n) =>
+              el('td', {}, n),
+            ),
+          );
+        }),
       ),
     ),
   );
@@ -172,8 +183,9 @@ export async function resumen(c: Contexto) {
     if (!(error instanceof ErrorApi) || error.estado !== 404) throw error;
     return c.vista.replaceChildren(titulo, rapidas, vacio(NO_DISPONIBLE));
   }
-  const [estado, titulos] = await Promise.all([
+  const [estado, cambios, titulos] = await Promise.all([
     pedir<Publicacion>('/api/admin/publicacion'),
+    leerCambios(),
     datos.actividad ? titulosPorObjeto(true) : new Map<string, string>(),
   ]);
   c.vista.replaceChildren(
@@ -181,7 +193,7 @@ export async function resumen(c: Contexto) {
     el(
       'div',
       { class: 'resumen' },
-      publicacion(c, datos.cambios, estado),
+      publicacion(c, cambios.length, estado),
       el(
         'div',
         { class: 'resumen-principal' },
@@ -189,8 +201,8 @@ export async function resumen(c: Contexto) {
         el(
           'div',
           { class: 'resumen-bloques' },
-          el('div', {}, totales(datos.contenido), mediciones(datos)),
-          secciones(datos),
+          el('div', {}, totales(datos.contenido, cambios), mediciones(datos)),
+          secciones(datos, cambios),
         ),
       ),
       datos.actividad

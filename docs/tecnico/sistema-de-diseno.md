@@ -297,6 +297,18 @@ insignia, no solo con color. Las confirmaciones usan `<dialog>` y los avisos una
 lectores de pantalla anuncian. TypeScript sin framework, sin fuentes ni código de terceros. Los
 iconos son de `lucide-static` y se incorporan al compilar.
 
+El panel nombra su espacio (`--espacio-1` a `-8`), sus radios, sus tamaños de letra y las dos curvas
+del sitio. Lo desactivado queda atenuado y sin relleno, para que no se lea como elegido.
+
+### Estados
+
+Cada entrada tiene un solo estado, igual en la lista y en el editor: «En el sitio», «Cambios sin
+publicar», «Nueva, sin publicar», «Borrador», «Oculto» o «Papelera», con «se quita al publicar» si
+el sitio todavía la muestra. Sale de cómo está guardada y de la lista de cambios pendientes. En el
+editor, el botón dice «Guardando…» y luego «Guardado» sin cambiar de tamaño, y bajo los botones se
+lee si hay algo sin guardar. Los identificadores y los nombres de proveedores van plegados en
+«Detalle técnico».
+
 ### Marco
 
 - **Barra lateral.** Marino, fija y con su propio desplazamiento. Desde 60 rem mide 15 rem, o 4.5 rem
@@ -306,16 +318,21 @@ iconos son de `lucide-static` y se incorporan al compilar.
 - **Teléfono.** Bajo 60 rem la misma navegación entra en un `<dialog>` sobre el contenido. Se cierra
   con Escape, al tocar fuera y al navegar, y el foco vuelve al botón.
 - **Barra superior.** Una sola y fija: botón del menú, grupo y pantalla, estado de publicación y menú
-  de cuenta. En el teléfono la publicación pasa a un segundo renglón.
+  de cuenta. En el teléfono la publicación pasa a un segundo renglón. Con la columna bajo 40 rem el
+  nombre de quien entró queda en el menú.
+- **Texto muy grande.** Con la columna bajo 14 rem la barra superior, el índice y la de guardar dejan
+  de ser fijas.
 - **Movimiento.** La barra y el panel se deslizan en 180 ms, solo sin movimiento reducido.
 
 ### Ancho
 
 Cada pantalla declara su tipo en `.vista`. Las de `datos` (resumen, listas, imágenes, usuarios,
 actividad, reportes y publicar) usan todo el ancho. Las de `formulario` (editor, cuenta, respaldo y
-ajustes) llegan a 68 rem. Desde 100 rem el editor suma la vista previa al lado y llega a 94, con los
-campos siempre en 44. En las tablas el texto principal es la columna flexible y las demás tienen
-su medida, con las acciones al final. El resumen pasa a dos zonas desde 75 rem y los reportes ponen
+ajustes) llegan a 68 rem. El editor pone la vista previa al lado cuando su columna mide 66 rem o
+más, como a 1440 px, y con sobra llega a 94 con los campos en 44. La Portada lleva un índice de
+secciones, fijo al lado desde 54 rem y plegado bajo ese ancho, y su vista previa va al lado desde
+80 rem. En las tablas el texto principal es la columna flexible y las demás tienen su medida, con
+las acciones al final. El resumen pasa a dos zonas desde 56 rem de columna y los reportes ponen
 tres clasificaciones por renglón desde 100 rem. El gráfico se vuelve a dibujar al cambiar de ancho.
 
 ### Biblioteca de imágenes

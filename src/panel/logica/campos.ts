@@ -28,6 +28,8 @@ export type Campo = {
   // Partes de cada fila en una lista de grupos.
   partes?: Campo[];
   maximo?: number;
+  // Nombre de un solo elemento de una lista, para rotular cada fila.
+  uno?: string;
 };
 
 export type Grupo = { titulo: string; ayuda?: string; campos: Campo[] };
@@ -113,7 +115,10 @@ export const SECCIONES: Record<Coleccion, Seccion> = {
     nuevo: 'Nueva área',
     genero: 'a',
     ordenable: true,
-    cuerpo: { etiqueta: 'Contenido', ayuda: sinMarcar('el área') },
+    cuerpo: {
+      etiqueta: 'Contenido',
+      ayuda: `${sinMarcar('el área')} Cada viñeta de este texto aparece en el sitio como una situación que lleva a la consulta.`,
+    },
     grupos: [
       {
         titulo: 'Lo principal',
@@ -238,6 +243,7 @@ export const SECCIONES: Record<Coleccion, Seccion> = {
           }),
           campo('valores', 'Valores', {
             tipo: 'lista',
+            uno: 'Valor',
             ayuda: 'Palabras destacadas. Por ejemplo, Claridad. Al menos una.',
           }),
           imagen('imagenNosotros', 'Foto de Quiénes somos', 'Acompaña a ese texto.'),
@@ -251,7 +257,7 @@ export const SECCIONES: Record<Coleccion, Seccion> = {
             maximo: LARGOS_PASOS.cantidad,
             ayuda: 'Hasta 4 pasos. Si lo dejas vacío se muestran los tres habituales.',
             partes: [
-              campo('titulo', 'Paso', {
+              campo('titulo', 'Nombre del paso', {
                 largo: LARGOS_PASOS.titulo,
                 ayuda: 'Nombre corto del paso.',
               }),
@@ -263,6 +269,7 @@ export const SECCIONES: Record<Coleccion, Seccion> = {
           }),
           campo('despues', 'Qué pasa después de enviar', {
             tipo: 'lista',
+            uno: 'Línea',
             maximo: LARGOS_PASOS.cantidad,
             largo: LARGOS_PASOS.despues,
             ayuda: 'Se ve junto al formulario. Hasta 4 líneas.',

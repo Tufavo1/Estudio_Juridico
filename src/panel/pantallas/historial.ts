@@ -3,7 +3,7 @@
 
 import { el } from '../dom';
 import { fechaHora } from '../logica/fechas';
-import { vacio } from '../ui';
+import { detalleTecnico, vacio } from '../ui';
 
 export type Solicitud = {
   version: number;
@@ -22,17 +22,32 @@ const ESTADOS = {
   fallida: ['No se pudo pedir', ' suspendido'],
   sin_confirmar: ['Sin confirmar', ' pendiente'],
 } as const;
+// Lo que se lee a la vista y, plegado, lo que dijo el proveedor.
 const MOTIVOS = {
-  sin_respuesta: 'Cloudflare no respondió.',
-  rechazada: 'Cloudflare rechazó la solicitud.',
-};
+  sin_respuesta: ['El servicio de publicación no respondió.', 'Cloudflare no respondió.'],
+  rechazada: [
+    'El servicio de publicación rechazó la solicitud.',
+    'Cloudflare rechazó la solicitud.',
+  ],
+} as const;
 
-const compilacion = ({ build, reutilizada, motivo }: Solicitud) => [
-  build ? el('code', {}, build) : null,
+const detalle = ({ build, reutilizada, motivo }: Solicitud) => [
+  motivo ? MOTIVOS[motivo][0] : null,
   reutilizada ? el('span', { class: 'quien' }, 'Ya estaba en cola.') : null,
-  motivo ? MOTIVOS[motivo] : null,
-  !build && !motivo ? 'Sin identificador' : null,
+  build || motivo
+    ? detalleTecnico(
+        build ? el('p', {}, 'Identificador de compilación ', el('code', {}, build)) : null,
+        motivo ? el('p', {}, MOTIVOS[motivo][1]) : null,
+      )
+    : 'Sin detalle',
 ];
+
+// En una columna angosta el correo cambia de renglón en la arroba y no a mitad de palabra.
+function correo(direccion: string) {
+  const [nombre, ...dominio] = direccion.split('@');
+  if (!dominio.length) return el('span', { class: 'quien' }, direccion);
+  return el('span', { class: 'quien' }, `${nombre}@`, el('wbr'), dominio.join('@'));
+}
 
 // Quién pidió va bajo la fecha y llega solo a quien puede ver la actividad.
 const COLUMNAS = [
@@ -40,7 +55,7 @@ const COLUMNAS = [
   ['Estado', 'col-estado'],
   ['Pedida', 'col-fecha'],
   ['Terminada', 'col-fecha'],
-  ['Compilación'],
+  ['Detalle'],
 ];
 
 const celda = (rotulo: string, ...hijos: Parameters<typeof el>[2][]) =>
@@ -53,13 +68,9 @@ const fila = (s: Solicitud) => {
     {},
     el('th', { scope: 'row' }, `Versión ${s.version}`),
     celda('Estado', el('span', { class: `insignia${clase}` }, texto)),
-    celda(
-      'Pedida',
-      fechaHora(s.pedida),
-      s.pedidaPor ? el('span', { class: 'quien' }, s.pedidaPor) : null,
-    ),
+    celda('Pedida', fechaHora(s.pedida), s.pedidaPor ? correo(s.pedidaPor) : null),
     celda('Terminada', s.terminada ? fechaHora(s.terminada) : 'Sin dato'),
-    celda('Compilación', compilacion(s)),
+    celda('Detalle', detalle(s)),
   );
 };
 
@@ -85,7 +96,8 @@ export const historial = (lista: Solicitud[]) => [
   el(
     'p',
     { class: 'ayuda' },
-    'Una versión queda En línea solo cuando el sitio la muestra. El panel no sabe si la compilación sigue o falló. Si queda Sin confirmar, busca su identificador en Builds, en Cloudflare.',
+    'Una versión queda En línea solo cuando el sitio la muestra. El panel no sabe si todavía se está preparando o si falló. Si queda Sin confirmar, avisa a quien administra el sitio.',
   ),
+  detalleTecnico(el('p', {}, 'Busca el identificador de la compilación en Builds, en Cloudflare.')),
   lista.length ? tabla(lista) : vacio('Todavía no se ha pedido ninguna publicación.'),
 ];

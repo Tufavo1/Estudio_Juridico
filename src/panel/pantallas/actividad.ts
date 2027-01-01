@@ -4,11 +4,11 @@ import { pedir } from '../api';
 import type { Contexto } from '../contexto';
 import { boton, el } from '../dom';
 import { titulosPorObjeto } from '../titulos';
-import { intentar, vacio } from '../ui';
+import { cargando, intentar, vacio } from '../ui';
 import { listaActividad, type Actividad } from './resumen';
 
 export async function actividad(c: Contexto) {
-  const zona = el('div', { class: 'actividad-lista' });
+  const zona = el('div', { class: 'actividad-lista' }, cargando());
   let lista: Actividad[] = [];
   const titulos = await titulosPorObjeto(true);
 

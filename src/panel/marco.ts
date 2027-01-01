@@ -208,7 +208,16 @@ function menuCuenta() {
 export const enlaceSalida = (clase = '') =>
   el('a', { class: clase, href: urlSalida(location.origin), 'data-salir': true }, 'Cerrar sesión');
 
+/** Lo que mide la barra superior, para que nada quede detrás de ella. */
+function medirBarra() {
+  const barra = document.querySelector<HTMLElement>('.barra')!;
+  new ResizeObserver(() =>
+    document.documentElement.style.setProperty('--alto-barra', `${barra.offsetHeight}px`),
+  ).observe(barra);
+}
+
 export function iniciarMarco() {
+  medirBarra();
   lateral();
   menuCuenta();
 }

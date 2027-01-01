@@ -116,7 +116,7 @@ export function subidor(ids: { archivo: string; alt: string }, alSubir: (ruta: s
       el(
         'p',
         { class: 'ayuda', id: `${ids.alt}-ayuda` },
-        'La leen en voz alta a quien no puede verla. Por ejemplo, Reunión en una oficina.',
+        'Di en pocas palabras lo que se ve, para reconocerla aquí. En el sitio las fotos acompañan al texto. Por ejemplo, Reunión en una oficina.',
       ),
       alt,
     ),

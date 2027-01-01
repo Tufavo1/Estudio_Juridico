@@ -108,6 +108,10 @@ export function dialogo({
   return { ventana, respuesta };
 }
 
+/** Lo que solo le sirve a quien mantiene el sitio queda plegado. */
+export const detalleTecnico = (...contenido: Hijo[]) =>
+  el('details', { class: 'detalle' }, el('summary', {}, 'Detalle técnico'), contenido);
+
 export async function confirmar(
   titulo: string,
   texto: string,
@@ -116,11 +120,12 @@ export async function confirmar(
     palabra,
     cancelar = 'Cancelar',
     peligro = Boolean(palabra),
-  }: { palabra?: string; cancelar?: string; peligro?: boolean } = {},
+    detalle,
+  }: { palabra?: string; cancelar?: string; peligro?: boolean; detalle?: string } = {},
 ) {
   const { respuesta } = dialogo({
     titulo,
-    cuerpo: [el('p', {}, texto)],
+    cuerpo: [el('p', {}, texto), detalle ? detalleTecnico(el('p', {}, detalle)) : null],
     palabra,
     botones: [
       { texto: cancelar },
@@ -129,6 +134,9 @@ export async function confirmar(
   });
   return (await respuesta) === 'si';
 }
+
+/** Se ve mientras llegan los datos de una parte de la pantalla. */
+export const cargando = () => el('p', { class: 'cargando', role: 'status' }, 'Cargando');
 
 export const vacio = (texto: string, accion?: Hijo) =>
   el('div', { class: 'vacio' }, el('p', {}, texto), accion);

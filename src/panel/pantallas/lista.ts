@@ -2,6 +2,7 @@
 
 import type { Coleccion } from '../../lib/d1/colecciones';
 import { pedir } from '../api';
+import { insignia, leerCambios, type Cambio } from '../componentes/estado';
 import { listarImagenes, type Imagen } from '../componentes/selector-imagen';
 import type { Contexto } from '../contexto';
 import { boton, el, opciones } from '../dom';
@@ -9,7 +10,7 @@ import { SECCIONES } from '../logica/campos';
 import { fechaHora } from '../logica/fechas';
 import { mover } from '../logica/orden';
 import { ESTADOS, type Estado } from '../logica/textos';
-import { avisar, confirmar, intentar, vacio } from '../ui';
+import { avisar, cargando, confirmar, intentar, vacio } from '../ui';
 
 type Fila = {
   slug: string;
@@ -32,11 +33,11 @@ export async function lista(c: Contexto) {
   let pagina = 0;
   let filas: Fila[] = [];
   let hayMas = false;
-  let sinPublicar = new Set<string>();
+  let cambios: Cambio[] = [];
   let abierta = '';
   let turno = 0;
 
-  const resultado = el('div');
+  const resultado = el('div', {}, cargando());
 
   const cambiarEstado = (slug: string, revision: number, nuevo: Estado) =>
     pedir<{ entrada: { revision: number } }>(`${base}/${slug}/estado`, {
@@ -236,10 +237,7 @@ export async function lista(c: Contexto) {
       el(
         'td',
         { 'data-rotulo': 'Estado' },
-        el('span', { class: `insignia ${fila.estado}` }, ESTADOS[fila.estado]),
-        sinPublicar.has(fila.slug)
-          ? el('span', { class: 'insignia cambios' }, 'Sin publicar')
-          : null,
+        insignia(fila.estado, cambios, { coleccion, slug: fila.slug, genero: seccion.genero }),
       ),
       el(
         'td',
@@ -310,14 +308,14 @@ export async function lista(c: Contexto) {
     if (!seguir) pagina = 0;
     const consulta = new URLSearchParams({ coleccion, buscar, pagina: String(pagina) });
     if (estado) consulta.set('estado', estado);
-    const [r, { cambios }] = await Promise.all([
+    const [r, pendientes] = await Promise.all([
       pedir<{ entradas: Fila[]; hayMas: boolean }>(`/api/admin/contenido?${consulta}`),
-      pedir<{ cambios: { coleccion: string; slug: string }[] }>('/api/admin/cambios'),
+      leerCambios(),
     ]);
     if (mio !== turno) return;
     filas = seguir ? [...filas, ...r.entradas] : r.entradas;
     hayMas = r.hayMas;
-    sinPublicar = new Set(cambios.filter((x) => x.coleccion === coleccion).map((x) => x.slug));
+    cambios = pendientes;
     dibujar();
   }
 

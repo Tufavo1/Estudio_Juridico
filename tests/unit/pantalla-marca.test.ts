@@ -15,3 +15,17 @@ it('cada color de la paleta del panel es el del sitio', () => {
   expect(panel.size).toBeGreaterThan(10);
   for (const [nombre, valor] of panel) expect(sitio.get(nombre!), nombre).toBe(valor);
 });
+
+it('el panel nombra espacio, radio y letra, y usa las curvas del sitio', () => {
+  const panel = readFileSync('src/panel/panel.css', 'utf8');
+  const sitio = readFileSync('src/styles/global.css', 'utf8');
+  for (const nombre of ['curva-salida', 'curva-mover']) {
+    const patron = new RegExp(`--${nombre}:\\s*([^;]+);`);
+    expect(patron.exec(panel)?.[1], nombre).toBe(patron.exec(sitio)?.[1]);
+  }
+  for (const prefijo of ['espacio', 'radio', 'letra']) {
+    expect(panel, prefijo).toContain(`--${prefijo}-`);
+  }
+  // Fuera de las variables no quedan medidas sueltas de radio ni de letra.
+  expect(panel).not.toMatch(/(border-radius|font-size):\s*[\d.]+(rem|px|em)/);
+});

@@ -112,8 +112,8 @@ enCadaNavegador(
           await ver(ruta, ancho);
           const m = await medidas([]);
           assert.equal(m.tipo, 'formulario', ruta);
-          // Desde 100rem el editor suma la previa al lado y por eso puede llegar a 94rem.
-          const tope = ancho >= 100 * 16 && ruta.startsWith('contenido/') ? 94 : 68;
+          // Desde 1440 px el editor suma la previa al lado y por eso puede llegar a 94rem.
+          const tope = ancho >= 1440 && ruta.startsWith('contenido/') ? 94 : 68;
           assert.ok(m.vista <= tope * 16 + 1, `${ancho}: ${m.vista}`);
           const grupo = await js(
             "return Math.max(0, ...[...document.querySelectorAll('main .grupo-campos')].map((g) => g.getBoundingClientRect().width))",
