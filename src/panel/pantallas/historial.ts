@@ -61,6 +61,10 @@ const COLUMNAS = [
 const celda = (rotulo: string, ...hijos: Parameters<typeof el>[2][]) =>
   el('td', { 'data-rotulo': rotulo }, ...hijos);
 
+// Con solo detalle técnico, en el teléfono el rótulo quedaría sin nada al lado.
+const celdaDetalle = (s: Solicitud) =>
+  s.build && !s.motivo && !s.reutilizada ? el('td', {}, detalle(s)) : celda('Detalle', detalle(s));
+
 const fila = (s: Solicitud) => {
   const [texto, clase] = ESTADOS[s.estado];
   return el(
@@ -70,7 +74,7 @@ const fila = (s: Solicitud) => {
     celda('Estado', el('span', { class: `insignia${clase}` }, texto)),
     celda('Pedida', fechaHora(s.pedida), s.pedidaPor ? correo(s.pedidaPor) : null),
     celda('Terminada', s.terminada ? fechaHora(s.terminada) : 'Sin dato'),
-    celda('Detalle', detalle(s)),
+    celdaDetalle(s),
   );
 };
 

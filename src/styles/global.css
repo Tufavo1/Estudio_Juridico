@@ -1244,10 +1244,26 @@ html[data-contraste='alto'] {
   }
 }
 
-/* En el primer tramo de tableta la fila va justa: se achica el espacio entre sus partes. */
+/* En el primer tramo de tableta la fila va justa: se achica el espacio entre sus partes. El botón
+   conserva del menú la misma distancia que hay entre los enlaces. */
 @container (48rem <= width < 56rem) {
   .encabezado-fila {
     column-gap: 0.5rem;
+  }
+
+  .menu-lista {
+    column-gap: 0.75rem;
+  }
+
+  .menu-accion {
+    margin-left: 0.25rem;
+  }
+}
+
+/* Con muy pocas letras por renglón el encabezado se va con la página y necesita aire abajo. */
+@container (width < 18rem) {
+  .encabezado-fila {
+    padding-bottom: 0.5rem;
   }
 }
 
@@ -1713,6 +1729,8 @@ html[data-contraste='alto'] {
 .pie-legal {
   display: flex;
   flex-wrap: wrap;
+  /* «Ingresar» queda en el otro extremo, para que no se lea como pareja de «Cookies». */
+  justify-content: space-between;
   column-gap: 1.5rem;
 
   & > li:not(.pie-corto) {
@@ -2427,6 +2445,24 @@ html[data-contraste='alto'] {
 @container (width >= 96rem) {
   .lista-articulos .articulo-fila .foto-marco {
     flex-basis: 16rem;
+  }
+}
+
+/* En pantallas muy anchas la foto sigue al título en vez de irse al borde de su columna. */
+@container (width >= 110rem) {
+  .lista-articulos .articulo-fila {
+    justify-content: flex-start;
+    column-gap: 3rem;
+
+    & .articulo-texto {
+      max-width: 34rem;
+    }
+
+    /* Llega hasta el borde de la fila, sin pasar de un tamaño de miniatura grande. */
+    & .foto-marco {
+      flex: 1 0 22rem;
+      max-width: 30rem;
+    }
   }
 }
 
@@ -3611,14 +3647,6 @@ button[aria-busy='true'] .enviar-textos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
   }
-
-  /* Antes del formulario, los pasos y los datos van lado a lado. */
-  .consulta[data-resumida] .consulta-detalle {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    column-gap: 1.5rem;
-  }
 }
 
 /* En computador las páginas interiores separan más sus secciones. La portada no crece. */
@@ -4082,6 +4110,11 @@ details[open] > .punto-ruta::before {
  * cierre va compacto, con los pasos sin filetes y los datos juntos.
  */
 @container (width >= 64rem) {
+  /* La pregunta toma aire antes de la primera área. */
+  .ruta-situacion .ruta-areas {
+    margin-top: 0.875rem;
+  }
+
   main:has(> #inicio) {
     --spacing-seccion: 3rem;
 
@@ -4108,24 +4141,33 @@ details[open] > .punto-ruta::before {
       & textarea {
         height: 4.5rem;
       }
+    }
+  }
+}
 
-      /* La forma de respuesta va al lado de los avisos y el mensaje, en su orden. */
-      & #formulario-contacto > :is(fieldset, [data-avisos], .campo-mensaje) {
-        grid-column: auto;
-        align-self: start;
-      }
+/*
+ * Con la tarjeta ancha la forma de respuesta va al lado de los avisos y el mensaje, en su orden.
+ * Angosta, cada uno usa todo el ancho.
+ */
+@container (width >= 75rem) {
+  main:has(> #inicio) #consulta {
+    & #formulario-contacto > :is(fieldset, [data-avisos], .campo-mensaje) {
+      grid-column: auto;
+      align-self: start;
+    }
 
-      & #formulario-contacto > fieldset {
-        grid-row: span 2;
-      }
+    & #formulario-contacto > fieldset {
+      grid-row: span 2;
     }
   }
 }
 
 /* Con más ancho, la columna de los avisos crece para que ocupen menos líneas. */
 @container (width >= 80rem) {
+  /* La columna de la forma de respuesta no baja de lo que mide su pregunta. */
   main:has(> #inicio) #formulario-contacto:not([data-enviado]) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
+    column-gap: 0.5rem;
   }
 
   main:has(> #inicio) #consulta [data-avisos] {

@@ -39,14 +39,19 @@ const salidas = [
         <Boton href="/">Ir al inicio</Boton>
       </div>
     </div>
-    <ul class="salidas-otras border-borde min-w-0 self-start border-b">
-      {salidas.map(({ href, texto }) => (
-        <li class="border-borde border-t">
-          <a href={href} class="indice-enlace">
-            {texto}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="min-w-0 self-start">
+      <h2 id="otras-salidas" class="text-cuerpo mb-2 font-sans font-semibold">
+        También puedes ir a
+      </h2>
+      <ul class="salidas-otras border-borde border-b" aria-labelledby="otras-salidas">
+        {salidas.map(({ href, texto }) => (
+          <li class="border-borde border-t">
+            <a href={href} class="indice-enlace">
+              {texto}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </Base>

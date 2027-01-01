@@ -143,7 +143,7 @@ varias áreas, la consulta las ofrece junto a su título y la elegida queda en e
 
 En la lista manda el más reciente: foto grande, título 2, resumen y sus datos. Los demás son filas
 con filete, título 3, área, fecha y una foto menor a la derecha, miniatura bajo 40 rem. Desde 64 rem
-el principal va a la izquierda y las filas a la derecha. Si es el único usa todo el ancho. Con más de cuatro
+el principal va a la izquierda y las filas a la derecha. Si es el único usa todo el ancho. Desde 110 rem la miniatura va junto a su texto y crece hasta 30 rem. Con más de cuatro
 artículos, desde 60 rem el principal ocupa todo el ancho y las filas van debajo en dos columnas. La misma
 fila sirve para anterior, siguiente, relacionados, perfil y área. «Para informarte» sigue la misma
 jerarquía y en el teléfono queda en texto. Cada dato tiene su lugar, sin puntos medios, salvo en la
@@ -171,7 +171,8 @@ El corte de 60 rem deja la composición de dos lados en una ventana de 1024 con 
 desplazamiento. Al lado del texto la portada llena lo que queda de pantalla (`--alto-portada`, al
 menos el 33 % del ancho). Abrir un área alarga la sección hacia abajo y no mueve el título ni cambia
 la foto. En una ventana baja de 40 a 60 rem, las áreas van de a dos al lado de la foto. La foto se
-genera limpia: el panel y el fundido los dibuja la hoja.
+genera limpia: el panel y el fundido los dibuja la hoja. En computador la foto se encuadra según el
+punto de interés elegido en el panel, si no es el centro.
 
 Sin fotografía, desde 60 rem el título usa el ancho, la pregunta queda a la izquierda con su línea
 y los botones y la descripción la acompañan a la derecha.
@@ -221,7 +222,7 @@ con la página. Al reabrirla desde el pie vuelve a quedar fija.
 ## Pie
 
 La marca lo abre en el eje, sin rótulo, con los datos legales debajo. Siguen contacto, áreas y legal,
-con «Ingresar» en esta última. Desde 64 rem son cuatro columnas, desde 17 rem dos, y en el teléfono
+con «Ingresar» en esta última, al otro extremo de la fila de «Cookies» para que no parezcan pareja. Desde 64 rem son cuatro columnas, desde 17 rem dos, y en el teléfono
 la marca y el contacto usan todo el ancho mientras áreas y legal comparten fila.
 
 ## Consulta y WhatsApp
@@ -231,8 +232,8 @@ El formulario usa una sola pantalla y el mismo orden en todas las páginas: tít
 Área y nombre comparten fila a partir de 64 rem. Solo se muestra y habilita el campo del medio
 elegido. Cada campo lleva su etiqueta pegada, la ayuda antes, el error debajo con icono y 48 px de
 alto. Los avisos van juntos en un bloque suave justo antes del mensaje, sin borde lateral. El texto de la
-casilla mide 44 px. En la portada ancha van
-al lado del medio de respuesta, sobre el mensaje, y desde 80 rem esa columna es más ancha.
+casilla mide 44 px. En la portada ancha van desde 75 rem al lado del medio de respuesta, sobre el mensaje, y desde 80 rem la primera columna
+guarda 18 rem para que la pregunta del medio de respuesta quepa en una línea.
 
 Antes del formulario hay un solo acceso a WhatsApp. Los datos, el código QR, el mapa y lo que pasa
 después van aparte y en el teléfono quedan después. En Contacto el formulario mide lo que la
@@ -247,8 +248,8 @@ del campo descuenta esa línea. Cambiar de área también la quita. WhatsApp lle
 mensaje. Nada se guarda en el navegador.
 
 Al confirmar, el resultado ocupa el lugar del formulario con los pasos, WhatsApp y «Enviar otra
-consulta», y el bloque toma su alto. Si queda fuera de la vista o bajo el encabezado, la página baja o
-sube hasta él. En el bloque de consulta la tarjeta queda transparente. El botón no cambia de tamaño
+consulta», y el bloque toma su alto. Si queda fuera de la vista o a menos de 16 px del encabezado, la
+página baja o sube hasta él. En el bloque de consulta la tarjeta queda transparente. El botón no cambia de tamaño
 mientras envía.
 
 `BarraAccion` acompaña la lectura según el ancho:
@@ -266,7 +267,7 @@ muestra el código QR y las instrucciones de escaneo a partir de 40 rem.
 Los avisos (`Aviso`) van sobre fondo suave con icono. Error y éxito suman un borde fino de su color.
 En las legales el texto queda en el eje y el índice al lado. Ingresar usa la cabecera de las demás
 páginas. En 404 y 500 el texto y un botón van en el eje y las salidas, áreas publicadas y Contacto,
-son filas en el segundo eje. El 500 suma WhatsApp porque su texto lo nombra.
+son filas en el segundo eje bajo «También puedes ir a». El 500 suma WhatsApp porque su texto lo nombra.
 
 Sin un número de WhatsApp válido ningún texto de la interfaz lo ofrece. Sin áreas la portada no
 numera paradas. Un nombre de estudio de más de 32 caracteres va algo menor y se reparte en líneas
@@ -278,7 +279,18 @@ Las secciones están a la vista desde el inicio y las fotos no se mueven. El mov
 `--curva-salida`, `--curva-mover`, `--duracion-corta` (150 ms) y `--duracion-media` (220 ms) en el
 encabezado, los desplegables y las transiciones. Los botones se achican a 0.98 al presionarlos. El
 artículo muestra una línea de avance. Todo es CSS, y se anula con movimiento reducido o «Lectura
-fácil». No hay movimiento continuo ni efectos que sigan al cursor.
+fácil». No hay movimiento continuo ni efectos que sigan al cursor. El indicador de envío gira solo
+mientras se envía.
+
+El encabezado anima su alto. Se midió a 390 y 1440 px: 14 recálculos en 220 ms, menos de 1 ms en
+total, y el contenido no se mueve. Se mantiene.
+
+## Estabilidad de la carga
+
+Nada se mueve solo mientras la página o el panel cargan: cada pantalla se dibuja cuando tiene sus
+datos, y bajo 60 rem el menú del panel no ocupa lugar antes de pasar a su diálogo. El tope es un
+CLS de 0,02 con red lenta, vigilado en `tests/e2e/saltos.test.mjs` y
+`tests/e2e/pantalla-pulido.test.mjs`.
 
 ## Componentes
 
@@ -294,7 +306,8 @@ Usa la paleta y las letras del sitio. `src/panel/panel.css` repite sus valores, 
 se compila aparte: un cambio de marca se hace en los dos archivos. El botón lleno señala la acción
 principal. Las tablas pasan a fichas en pantallas angostas, y los estados se dicen con texto en una
 insignia, no solo con color. Las confirmaciones usan `<dialog>` y los avisos una zona que los
-lectores de pantalla anuncian. TypeScript sin framework, sin fuentes ni código de terceros. Los
+lectores de pantalla anuncian. Con la vista previa al lado, el aviso sale abajo a la izquierda para
+no taparla. Un texto sin espacios se parte antes que ensanchar una tabla. TypeScript sin framework, sin fuentes ni código de terceros. Los
 iconos son de `lucide-static` y se incorporan al compilar.
 
 El panel nombra su espacio (`--espacio-1` a `-8`), sus radios, sus tamaños de letra y las dos curvas
@@ -306,7 +319,9 @@ Cada entrada tiene un solo estado, igual en la lista y en el editor: «En el sit
 publicar», «Nueva, sin publicar», «Borrador», «Oculto» o «Papelera», con «se quita al publicar» si
 el sitio todavía la muestra. Sale de cómo está guardada y de la lista de cambios pendientes. En el
 editor, el botón dice «Guardando…» y luego «Guardado» sin cambiar de tamaño, y bajo los botones se
-lee si hay algo sin guardar. Los identificadores y los nombres de proveedores van plegados en
+lee si hay algo sin guardar. Al guardar, esa línea calla para el lector de pantalla y habla el
+aviso, así se oye una vez. Ante cambios sin guardar el botón lleno es «Seguir editando». Si una
+pantalla no carga, se ofrece «Recargar». Los identificadores y los nombres de proveedores van plegados en
 «Detalle técnico».
 
 ### Marco
@@ -330,7 +345,8 @@ Cada pantalla declara su tipo en `.vista`. Las de `datos` (resumen, listas, imá
 actividad, reportes y publicar) usan todo el ancho. Las de `formulario` (editor, cuenta, respaldo y
 ajustes) llegan a 68 rem. El editor pone la vista previa al lado cuando su columna mide 66 rem o
 más, como a 1440 px, y con sobra llega a 94 con los campos en 44. La Portada lleva un índice de
-secciones, fijo al lado desde 54 rem y plegado bajo ese ancho, y su vista previa va al lado desde
+secciones, fijo al lado desde 54 rem y plegado bajo ese ancho, que marca la sección que se está
+viendo, y su vista previa va al lado desde
 80 rem. En las tablas el texto principal es la columna flexible y las demás tienen su medida, con
 las acciones al final. El resumen pasa a dos zonas desde 56 rem de columna y los reportes ponen
 tres clasificaciones por renglón desde 100 rem. El gráfico se vuelve a dibujar al cambiar de ancho.

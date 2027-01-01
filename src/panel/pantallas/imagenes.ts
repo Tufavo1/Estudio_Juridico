@@ -235,6 +235,8 @@ export async function imagenes(c: Contexto) {
     );
   }
 
+  // Se dibuja todo junto: si la lista llegara después, correría lo que está bajo ella.
+  await cargar();
   c.vista.replaceChildren(
     el('h1', {}, 'Imágenes'),
     editar
@@ -250,5 +252,4 @@ export async function imagenes(c: Contexto) {
     el('h2', {}, 'Papelera'),
     papelera,
   );
-  await cargar();
 }

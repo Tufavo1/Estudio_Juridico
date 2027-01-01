@@ -265,6 +265,14 @@ input[type='checkbox'] {
   white-space: nowrap;
 }
 
+/* En el teléfono la navegación va en su ventana. Hasta que llegue a ella no ocupa sitio, para que
+   la pantalla no salte al cargar. */
+@media (width < 60rem) {
+  body.panel > #menu-lateral {
+    display: none;
+  }
+}
+
 /* Barra lateral. La marca va arriba y la navegación debajo, con su propio desplazamiento. */
 #menu-lateral {
   display: flex;
@@ -613,6 +621,10 @@ h1:focus {
 .indice button::after {
   content: '▾';
 }
+/* Plegado, mide lo que los campos que lo siguen. */
+.indice {
+  max-width: 44rem;
+}
 .indice[data-abierto] button::after {
   content: '▴';
 }
@@ -636,7 +648,8 @@ h1:focus {
   border-left: 2px solid var(--arena-oscura);
   text-decoration: none;
 }
-.indice a:hover {
+.indice a:hover,
+.indice a[aria-current] {
   background: var(--marfil);
   border-left-color: var(--bronce-700);
 }
@@ -898,6 +911,15 @@ main:has(> .vista[data-lado]) {
 .menores button {
   font-weight: 400;
 }
+/* Los botones sin borde que abren o cierran una columna empiezan y terminan en su borde. */
+.col-acciones button.discreto,
+:is([data-lista-biblioteca], [data-lista-papelera]) > .acciones button.discreto:first-child {
+  padding-inline: 0;
+}
+/* La paginación no se pega a las fichas. */
+:is([data-lista-biblioteca], [data-lista-papelera]) > .acciones {
+  margin-block: var(--espacio-4);
+}
 /* Guardar queda a mano en el borde inferior mientras se escribe. */
 .acciones-editor {
   position: sticky;
@@ -935,8 +957,18 @@ main:has(> .vista[data-lado]) {
 body:has(.acciones-editor) .mensajes {
   bottom: var(--alto-guardar);
 }
+/* Con la vista previa al lado, los avisos salen bajo los campos y dejan libres la previa y el menú. */
+body:has(.vista[data-lado]) .mensajes {
+  right: auto;
+  left: 15rem;
+}
+body[data-lateral='compacta']:has(.vista[data-lado]) .mensajes {
+  left: 4.5rem;
+}
 .vistas-editor {
   display: flex;
+  /* Si no caben juntos bajan, antes que apretar la palabra contra el borde. */
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
@@ -1019,6 +1051,15 @@ thead th {
 }
 tbody th {
   font-weight: 600;
+}
+/* Un título, un nombre o una dirección sin espacios se parte antes que ensanchar la tabla. */
+tbody th,
+.ranking .nombre,
+.ranking .quien {
+  overflow-wrap: anywhere;
+}
+tbody th a {
+  max-width: 100%;
 }
 /* En bloque en línea, para que la línea base no se mueva si el título ocupa dos renglones. */
 tbody th a,
@@ -1492,6 +1533,15 @@ summary {
 .previa .retrato {
   max-width: 12rem;
 }
+/* La foto guarda su sitio mientras llega, para que el texto de abajo no salte. */
+.previa img:not(.hero) {
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: var(--marfil);
+}
+.previa img.retrato {
+  aspect-ratio: 4 / 5;
+}
 .previa a {
   display: inline;
 }
@@ -1561,6 +1611,7 @@ summary {
   border-color: var(--rojo-700);
   background: var(--rojo-50);
 }
+
 .mensajes p {
   flex: 1 1 12rem;
   margin: 0;

@@ -204,6 +204,8 @@ export async function usuarios(c: Contexto) {
   const campo = (id: string, texto: string, control: HTMLElement, extra?: HTMLElement) =>
     el('div', { class: 'campo' }, el('label', { for: id }, texto), control, extra);
 
+  // Se dibuja todo junto: si la lista llegara después, correría lo que está bajo ella.
+  await cargar();
   c.vista.replaceChildren(
     el('h1', {}, 'Usuarios'),
     el('h2', {}, 'Personas con acceso'),
@@ -257,5 +259,4 @@ export async function usuarios(c: Contexto) {
       agregar,
     ),
   );
-  await cargar();
 }

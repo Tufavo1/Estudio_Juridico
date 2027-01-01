@@ -184,7 +184,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
     pendiente = false;
     let actual = -1;
     titulos.forEach((titulo, i) => {
-      if (titulo && titulo.getBoundingClientRect().top <= innerHeight * 0.35) actual = i;
+      if (titulo && titulo.getBoundingClientRect().top <= innerHeight * 0.46) actual = i;
     });
     enlaces.forEach((enlace, i) => {
       if (i === actual) enlace.setAttribute('aria-current', 'location');

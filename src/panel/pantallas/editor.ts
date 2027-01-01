@@ -93,6 +93,14 @@ export async function editor(c: Contexto) {
     if (mensaje) avisar(mensaje);
   };
 
+  // Una entrada nueva se vuelve a dibujar, así que su línea también se deja como guardada.
+  const guardadoEnPantalla = () => {
+    // La vista anterior ya no está en la página, así que se busca en el documento.
+    const linea = document.querySelector('.estado-guardado');
+    linea?.setAttribute('aria-live', 'off');
+    if (linea) linea.textContent = `Guardado. ${NOTA}`;
+  };
+
   async function conflicto() {
     const { respuesta } = dialogo({
       titulo: 'Otra persona guardó antes que tú',
@@ -139,6 +147,8 @@ export async function editor(c: Contexto) {
       : guardada
         ? `Guardado. ${NOTA}`
         : `Guardar no publica. ${NOTA}`;
+    // Lo guardado lo anuncia el aviso, así que la línea no lo repite en voz.
+    estadoGuardado.setAttribute('aria-live', guardada && !sucia ? 'off' : 'polite');
     if (estadoGuardado.textContent !== texto) estadoGuardado.textContent = texto;
     estadoGuardado.toggleAttribute('data-sucia', sucia);
   }
@@ -206,7 +216,9 @@ export async function editor(c: Contexto) {
       limpia = enviada;
       guardada = true;
       if (nueva) {
-        await recargar(mensaje);
+        await recargar();
+        guardadoEnPantalla();
+        avisar(mensaje);
         return darPorGuardado();
       }
       cambios = await pendientes();
