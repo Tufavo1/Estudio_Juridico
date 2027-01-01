@@ -19,16 +19,18 @@ export function editorTexto({
   valor,
   lectura,
   alCambiar,
+  renglones = 18,
 }: {
   etiqueta: string;
   ayuda: string;
   valor: string;
   lectura: boolean;
   alCambiar: (valor: string) => void;
+  renglones?: number;
 }) {
   const area = el('textarea', {
     id: 'campo-cuerpo',
-    rows: 18,
+    rows: renglones,
     readonly: lectura,
     'aria-describedby': 'campo-cuerpo-ayuda',
   });

@@ -2,13 +2,30 @@
 
 import { SECCIONES } from './campos';
 
+// Cómo está guardada una entrada. Sirve para filtrar y cuando no se sabe qué muestra el sitio.
 export const ESTADOS = {
-  publicado: 'Publicado',
+  publicado: 'En el sitio o por publicar',
   borrador: 'Borrador',
   oculto: 'Oculto',
   papelera: 'Papelera',
 } as const;
 export type Estado = keyof typeof ESTADOS;
+
+export type Accion = 'nueva' | 'editada' | 'retirada';
+
+/** El único estado que se muestra, según lo guardado y lo que todavía falta publicar. */
+export function estadoLegible(estado: Estado, accion: Accion | undefined, genero: 'o' | 'a' = 'o') {
+  if (accion === 'retirada') return `${ESTADOS[estado]}, se quita al publicar`;
+  if (accion === 'nueva') return `Nuev${genero}, sin publicar`;
+  if (accion === 'editada') return 'Cambios sin publicar';
+  return estado === 'publicado' ? 'En el sitio' : ESTADOS[estado];
+}
+
+/** El mensaje del servidor, sin nombrar al proveedor. El detalle técnico se muestra aparte. */
+export const mensajeDePublicacion = ({ estado, mensaje }: { estado: string; mensaje: string }) =>
+  estado === 'demorada'
+    ? 'La publicación está tardando más de lo normal. Pide a quien administra el sitio que la revise.'
+    : mensaje;
 
 export const ROLES = {
   administrador: {

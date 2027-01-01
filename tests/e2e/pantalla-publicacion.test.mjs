@@ -99,6 +99,11 @@ enCadaNavegador(
       assert.equal(await js('return document.activeElement.id'), 'menu');
       assert.equal(await js("return document.querySelector('.avance').role"), 'status');
       await s.ver('table[data-historial] tbody tr:first-child', 'En línea');
+      // El identificador queda plegado hasta que se pide el detalle técnico.
+      assert.equal((await s.texto('table[data-historial]')).includes(BUILD), false);
+      await s.pulsarElemento(
+        await s.css('table[data-historial] tbody tr:first-child details summary'),
+      );
       await s.ver('table[data-historial] tbody tr:first-child', BUILD);
       await s.ver('#barra-publicacion', 'El sitio está al día');
       assert.equal((await s.driver.getPageSource()).includes(CLAVE), false);
@@ -107,6 +112,11 @@ enCadaNavegador(
     it('muestra cada estado con texto y quién pidió solo a quien administra', async () => {
       const tabla = 'table[data-historial]';
       await s.ver(tabla, 'No se pudo pedir');
+      await s.ver(tabla, 'El servicio de publicación rechazó la solicitud.');
+      assert.equal((await s.texto(tabla)).includes('Cloudflare'), false);
+      await js(
+        "document.querySelectorAll('[data-historial] details').forEach((d) => (d.open = true))",
+      );
       await s.ver(tabla, 'Cloudflare rechazó la solicitud.');
       await s.ver(tabla, 'Ya estaba en cola.');
       await s.ver(tabla, 'administrador@estudio.example');

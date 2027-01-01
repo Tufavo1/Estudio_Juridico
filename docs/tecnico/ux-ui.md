@@ -131,7 +131,12 @@ automática.
 - La biblioteca permite filtrar por archivo o descripción y cambiar de página sin perder el texto
   alternativo en edición. La prueba `tests/e2e/biblioteca.test.mjs` cubre el cambio de ancho,
   el foco y la recuperación del borrador dentro de la vista.
-- Guardar y publicar son acciones distintas, y cada una lo dice.
+- Guardar y publicar son acciones distintas, y cada una lo dice. El editor avisa si hay algo sin
+  guardar, muestra «Guardando…» y confirma con «Guardado».
+- Cada entrada tiene un solo estado legible, que nunca da por publicado lo que está pendiente.
+- El texto de un área muestra en vivo las situaciones que saldrán en el sitio.
+- La Portada tiene un índice de secciones y las casillas se pulsan en toda su fila.
+- Los nombres de proveedores y los identificadores quedan plegados en «Detalle técnico».
 - Borrar una entrada para siempre pide escribir una palabra. Borrar una imagen para siempre pide
   confirmación, y antes debe estar en la papelera. Ambas son solo de quien administra.
 - Con la sesión vencida o sin acceso, un diálogo avisa sin borrar lo escrito.

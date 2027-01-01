@@ -9,6 +9,9 @@ import {
   mostrarProblemas,
   type Formulario,
 } from '../componentes/formulario';
+import { insignia, leerCambios, type Cambio } from '../componentes/estado';
+import { indice } from '../componentes/indice';
+import { muestraSituaciones } from '../componentes/situaciones';
 import { vistaPrevia } from '../componentes/vista-previa';
 import type { Contexto } from '../contexto';
 import { boton, el } from '../dom';
@@ -21,7 +24,7 @@ import {
 } from '../logica/campos';
 import { cambiosEntre, lineas } from '../logica/diferencias';
 import { fechaHora } from '../logica/fechas';
-import { ESTADOS, type Estado } from '../logica/textos';
+import type { Estado } from '../logica/textos';
 import { avisar, confirmar, dialogo, fallar, intentar, vacio } from '../ui';
 
 type Entrada = {
@@ -48,7 +51,10 @@ export async function editor(c: Contexto) {
     c.vista.replaceChildren(el('h1', {}, seccion.nombre), vacio('No hay nada que mostrar aquí.'));
     return;
   }
-  const [entrada, areas, equipo] = await Promise.all([
+  // Sin la lista de cambios la insignia dice solo cómo está guardada.
+  const pendientes = () => leerCambios().catch((): Cambio[] | null => null);
+  let cambios: Cambio[] | null;
+  const [entrada, areas, equipo, iniciales] = await Promise.all([
     nueva
       ? ({
           slug: '',
@@ -60,7 +66,9 @@ export async function editor(c: Contexto) {
       : pedir<{ entrada: Entrada }>(`${base}/${slug}`).then((r) => r.entrada),
     listar('areas'),
     listar('equipo'),
+    pendientes(),
   ]);
+  cambios = iniciales;
 
   const enPapelera = entrada.estado === 'papelera';
   const lectura = enPapelera || !c.puede(seccion.soloAdministra ? 'administrar' : 'editar');
@@ -118,7 +126,54 @@ export async function editor(c: Contexto) {
       ].map((campo) => `${campo.labels?.[0]?.textContent ?? ''}\n${campo.value}`),
     ].join('\n\n');
 
-  async function guardar(estado: Estado) {
+  const NOTA = 'El sitio cambia cuando usas Publicar.';
+  const estadoGuardado = el('p', { class: 'ayuda estado-guardado', role: 'status' });
+  let guardada = false;
+  let restaurar: (() => void) | undefined;
+  /** Dice si hay algo sin guardar. Solo se reescribe al cambiar, para no repetir el anuncio. */
+  function marcar() {
+    const sucia = foto() !== limpia;
+    if (sucia) restaurar?.();
+    const texto = sucia
+      ? 'Sin guardar. Guardar no publica.'
+      : guardada
+        ? `Guardado. ${NOTA}`
+        : `Guardar no publica. ${NOTA}`;
+    if (estadoGuardado.textContent !== texto) estadoGuardado.textContent = texto;
+    estadoGuardado.toggleAttribute('data-sucia', sucia);
+  }
+
+  /** Cambia el texto de un botón sin que cambie de tamaño y devuelve cómo dejarlo como estaba. */
+  function rotular(destino: HTMLButtonElement, texto: string, medida: DOMRect) {
+    const antes = destino.textContent!;
+    destino.style.width = `${medida.width}px`;
+    destino.style.height = `${medida.height}px`;
+    destino.textContent = texto;
+    return () => {
+      destino.style.width = destino.style.height = '';
+      destino.textContent = antes;
+    };
+  }
+
+  async function guardar(estado: Estado, puesto: number) {
+    restaurar?.();
+    const pulsado = acciones.querySelectorAll('button')[puesto]!;
+    const medida = pulsado.getBoundingClientRect();
+    const volverRotulo = rotular(pulsado, 'Guardando…', medida);
+    pulsado.setAttribute('aria-busy', 'true');
+    /** El botón confirma unos segundos, o hasta que se vuelva a escribir. */
+    const darPorGuardado = () => {
+      const destino =
+        document.querySelectorAll<HTMLButtonElement>('.acciones-editor button')[puesto];
+      if (!destino) return;
+      const deshacer = rotular(destino, 'Guardado', medida);
+      const reloj = setTimeout(() => restaurar?.(), 2500);
+      restaurar = () => {
+        clearTimeout(reloj);
+        restaurar = undefined;
+        deshacer();
+      };
+    };
     const datos = prepararDatos(coleccion, formulario.datos);
     // Solo esto quedará guardado. Lo que se escriba mientras responde sigue pendiente.
     const enviada = foto();
@@ -149,15 +204,24 @@ export async function editor(c: Contexto) {
         papelera: 'Guardado.',
       }[entrada.estado];
       limpia = enviada;
-      if (nueva) return recargar(mensaje);
+      guardada = true;
+      if (nueva) {
+        await recargar(mensaje);
+        return darPorGuardado();
+      }
+      cambios = await pendientes();
       c.vista.querySelector('#resumen-errores')?.remove();
       c.vista.querySelectorAll('.error-campo').forEach((n) => n.remove());
       c.vista.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
       c.vista.querySelector('#historial')?.remove();
       dibujarCabecera();
+      darPorGuardado();
+      marcar();
       avisar(mensaje);
       c.refrescarBarra();
     } catch (error) {
+      volverRotulo();
+      pulsado.removeAttribute('aria-busy');
       form.inert = false;
       if (error instanceof ErrorApi && error.estado === 409 && /guardó antes/.test(error.message)) {
         await conflicto();
@@ -182,28 +246,37 @@ export async function editor(c: Contexto) {
     cabecera.replaceChildren(
       ...(seccion.unica ? [] : [volver]),
       el('h1', { tabindex: '-1' }, titulo),
-      entrada.revision && !seccion.unica
-        ? el('p', { class: `insignia ${entrada.estado}` }, ESTADOS[entrada.estado])
+      entrada.revision
+        ? insignia(
+            entrada.estado,
+            cambios,
+            { coleccion, slug: entrada.slug, genero: seccion.genero },
+            'p',
+          )
         : '',
     );
     if (lectura) return;
     const estado = entrada.estado;
     acciones.replaceChildren(
-      boton(estado === 'borrador' ? 'Guardar borrador' : 'Guardar cambios', () => guardar(estado), {
-        class: 'principal',
-      }),
+      boton(
+        estado === 'borrador' ? 'Guardar borrador' : 'Guardar cambios',
+        () => guardar(estado, 0),
+        { class: 'principal' },
+      ),
       ...(seccion.unica
         ? []
         : [
             estado === 'publicado'
-              ? boton('Guardar y ocultar', () => guardar('oculto'))
-              : boton('Guardar y dejar listo para publicar', () => guardar('publicado')),
+              ? boton('Guardar y ocultar', () => guardar('oculto', 1))
+              : boton('Guardar y dejar listo para publicar', () => guardar('publicado', 1)),
           ]),
-      el('p', { class: 'ayuda' }, 'Guardar no publica. El sitio cambia cuando usas Publicar.'),
+      estadoGuardado,
     );
   }
   dibujarCabecera();
+  marcar();
 
+  const situaciones = coleccion === 'areas' ? muestraSituaciones(cuerpo) : null;
   const form = el(
     'form',
     { novalidate: true, onsubmit: (e: Event) => e.preventDefault() },
@@ -214,31 +287,45 @@ export async function editor(c: Contexto) {
           { class: 'grupo-campos', 'aria-label': seccion.cuerpo.etiqueta },
           editorTexto({
             ...seccion.cuerpo,
+            // Más bajo donde hay una muestra debajo, para que se vea mientras se escribe.
+            ...(situaciones && { renglones: 12 }),
             valor: cuerpo,
             lectura,
             alCambiar: (valor) => {
               cuerpo = valor;
+              situaciones?.actualizar(valor);
+              marcar();
               // Los botones y atajos de formato cambian el texto sin avisar al formulario.
               actualizar();
             },
           }),
+          situaciones?.nodo,
         )
       : null,
     lectura ? null : acciones,
   );
+
+  // Solo los formularios largos llevan índice.
+  const secciones = seccion.grupos.length >= 4 ? indice(seccion.grupos.map((g) => g.titulo)) : null;
 
   // La previa ocupa su propio sitio. Con la pantalla angosta se alterna con el formulario.
   const previa = el('div');
   const verPrevia = boton('Vista previa', () => {
     const viendo = form.hidden;
     form.hidden = !viendo;
+    if (secciones) secciones.hidden = !viendo;
     verPrevia.textContent = viendo ? 'Vista previa' : 'Volver a editar';
     previa.replaceChildren(...(viendo ? [] : [vistaPrevia(formulario, cuerpo)]));
     if (!viendo) previa.querySelector<HTMLElement>('#vista-previa')!.focus();
   });
 
-  // En pantallas grandes la previa va al lado y sigue lo que se escribe.
-  const amplia = matchMedia('(min-width: 100rem)');
+  // Con sitio de sobra la previa va al lado y sigue lo que se escribe. Se mide el espacio en letras,
+  // así el texto ampliado vuelve al botón.
+  const principal = c.vista.parentElement!;
+  const cabeAlLado = () =>
+    principal.clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize) >=
+    (secciones ? 80 : 66);
+  let alLado = false;
   let espera: ReturnType<typeof setTimeout>;
   let dibujada = '';
   function dibujarPrevia() {
@@ -248,7 +335,7 @@ export async function editor(c: Contexto) {
   // Se espera una pausa breve y solo se redibuja si los datos cambiaron.
   function actualizar() {
     clearTimeout(espera);
-    if (!amplia.matches) return;
+    if (!alLado) return;
     espera = setTimeout(() => {
       if (foto() !== dibujada) dibujarPrevia();
     }, 250);
@@ -256,14 +343,16 @@ export async function editor(c: Contexto) {
   // Quitar, mover, elegir imagen o marcar el enfoque cambian datos sin pasar por input ni change.
   for (const suceso of ['input', 'change', 'click', 'cambio-imagen']) {
     form.addEventListener(suceso, actualizar);
+    form.addEventListener(suceso, marcar);
   }
 
   // Al cruzar el ancho no se toca el formulario, así que lo escrito se conserva.
   function acomodar() {
-    const lado = amplia.matches;
+    const lado = (alLado = cabeAlLado());
     clearTimeout(espera);
     c.vista.toggleAttribute('data-lado', lado);
     form.hidden = false;
+    if (secciones) secciones.hidden = false;
     verPrevia.hidden = lado;
     verPrevia.textContent = 'Vista previa';
     // La columna tiene desplazamiento propio y por eso debe poder recibir el foco del teclado.
@@ -279,9 +368,10 @@ export async function editor(c: Contexto) {
     if (lado) dibujarPrevia();
     else previa.replaceChildren();
   }
-  amplia.addEventListener('change', acomodar);
+  const vigia = new ResizeObserver(() => cabeAlLado() !== alLado && acomodar());
+  vigia.observe(principal);
   c.alSalir(() => {
-    amplia.removeEventListener('change', acomodar);
+    vigia.disconnect();
     clearTimeout(espera);
   });
   acomodar();
@@ -390,7 +480,13 @@ export async function editor(c: Contexto) {
       entrada.revision ? boton('Historial', () => intentar(historial)) : null,
     ),
     historia,
-    el('div', { class: 'editor-cuerpo' }, form, previa),
+    el(
+      'div',
+      { class: secciones ? 'editor-cuerpo con-indice' : 'editor-cuerpo' },
+      secciones,
+      form,
+      previa,
+    ),
   );
 
   // Lo que dejó la pantalla de publicación.

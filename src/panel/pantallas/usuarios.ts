@@ -5,7 +5,7 @@ import type { Contexto } from '../contexto';
 import { boton, el, opciones } from '../dom';
 import { fechaHora } from '../logica/fechas';
 import { ROLES, type Rol } from '../logica/textos';
-import { avisar, confirmar, intentar } from '../ui';
+import { avisar, cargando, confirmar, detalleTecnico, intentar } from '../ui';
 
 type Persona = {
   correo: string;
@@ -23,7 +23,7 @@ const aviso = (hecho: string, { acceso }: Respuesta) =>
   avisar(acceso && !acceso.sincronizado ? `${hecho} ${acceso.mensaje}` : hecho);
 
 export async function usuarios(c: Contexto) {
-  const tabla = el('div');
+  const tabla = el('div', {}, cargando());
   let personas: Persona[] = [];
 
   async function cargar() {
@@ -210,8 +210,9 @@ export async function usuarios(c: Contexto) {
     el(
       'p',
       { class: 'nota' },
-      'Una persona Pendiente no ha entrado todavía. Cuando su correo esté en Cloudflare Access, el servicio que protege el ingreso, entra directo y queda activa.',
+      'Una persona Pendiente no ha entrado todavía. Cuando su correo esté autorizado en el servicio de ingreso, entra directo y queda activa.',
     ),
+    detalleTecnico(el('p', {}, 'El servicio que protege el ingreso es Cloudflare Access.')),
     tabla,
     el(
       'form',

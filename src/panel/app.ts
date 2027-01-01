@@ -6,7 +6,7 @@ import type { Permiso } from '../lib/panel/permisos';
 import { alPerderAcceso, ErrorApi, pedir, type Perdida, type Problema } from './api';
 import type { Contexto, Usuario } from './contexto';
 import { el, porId } from './dom';
-import { plural } from './logica/textos';
+import { mensajeDePublicacion, plural } from './logica/textos';
 import { dibujarMarco, enlaceSalida, iniciarMarco, ubicar } from './marco';
 import { actividad } from './pantallas/actividad';
 import { cuenta } from './pantallas/cuenta';
@@ -18,7 +18,7 @@ import { reportes } from './pantallas/reportes';
 import { respaldo } from './pantallas/respaldo';
 import { resumen } from './pantallas/resumen';
 import { usuarios } from './pantallas/usuarios';
-import { confirmar, dialogo, fallar } from './ui';
+import { cargando, confirmar, dialogo, fallar } from './ui';
 
 type Pantalla = (contexto: Contexto) => Promise<void>;
 
@@ -99,7 +99,7 @@ async function barra() {
       pedir<Publicacion>('/api/admin/publicacion'),
     ]);
     const texto = DESTACADOS.includes(estado.estado)
-      ? estado.mensaje
+      ? mensajeDePublicacion(estado)
       : cambios.length
         ? plural(cambios.length, 'cambio sin publicar', 'cambios sin publicar')
         : 'El sitio está al día';
@@ -150,7 +150,7 @@ function vigilar(estado: Publicacion) {
   const terminada = enCurso && estado.estado !== 'publicando';
   enCurso = estado.estado === 'publicando';
   clearTimeout(reloj);
-  if (terminada) alCambiar?.(estado.mensaje);
+  if (terminada) alCambiar?.(mensajeDePublicacion(estado));
   if (enCurso && !document.hidden) reloj = setTimeout(consultar, CADA);
 }
 
@@ -205,7 +205,7 @@ async function mostrar(conFoco: boolean) {
   const vista = el(
     'div',
     { class: 'vista', 'data-tipo': esFormulario(partes) ? 'formulario' : 'datos' },
-    el('p', { class: 'cargando' }, 'Cargando'),
+    cargando(),
   );
   principal.replaceChildren(vista);
   const contexto: Contexto = {
@@ -234,7 +234,7 @@ async function mostrar(conFoco: boolean) {
   } catch (error) {
     vista.replaceChildren(
       el('h1', { tabindex: '-1' }, 'No pudimos cargar esta pantalla'),
-      el('p', {}, error instanceof Error ? error.message : 'Recarga la página.'),
+      el('p', { class: 'nota' }, error instanceof Error ? error.message : 'Recarga la página.'),
     );
   }
   if (mio !== turno) return;

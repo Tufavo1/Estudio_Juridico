@@ -3,9 +3,16 @@
 const numero = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 1 });
 export const enNumero = (valor: number) => numero.format(valor);
 
+// Con menos casos que esto, o si la cifra se multiplicó, un porcentaje exagera: se muestra el
+// número anterior.
+const BASE_MINIMA = 20;
+const SALTO_MAXIMO = 4;
+
 export function comparar(actual: number, anterior: number): string {
   if (actual === anterior) return 'Igual que antes';
   if (!anterior) return 'Antes no hubo';
+  if (anterior < BASE_MINIMA || actual > anterior * SALTO_MAXIMO)
+    return `Antes: ${enNumero(anterior)}`;
   const cambio = Math.round((Math.abs(actual - anterior) / anterior) * 100);
   return `${enNumero(cambio)} % ${actual > anterior ? 'más' : 'menos'} que antes`;
 }

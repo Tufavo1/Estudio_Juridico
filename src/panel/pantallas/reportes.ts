@@ -8,7 +8,7 @@ import { SECCIONES } from '../logica/campos';
 import { fechaCorta } from '../logica/fechas';
 import { comparar, nombreDeMateria, nombreDePagina, sinMediciones } from '../logica/reportes';
 import { titulosPorObjeto } from '../titulos';
-import { fallar, intentar, vacio } from '../ui';
+import { cargando, fallar, intentar, vacio } from '../ui';
 
 type Cifras = { visitas: number; visitantes: number; consultas: number; whatsapp: number };
 type Reporte = {
@@ -95,7 +95,7 @@ export async function reportes(c: Contexto) {
       ),
     );
     // Sin las cifras del período anterior a la vista mientras llegan las nuevas.
-    cuerpo.replaceChildren(el('p', { role: 'status' }, 'Cargando'));
+    cuerpo.replaceChildren(cargando());
     let r: Reporte;
     try {
       r = await pedir<Reporte>(`/api/admin/reportes?dias=${dias}`);

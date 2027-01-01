@@ -247,13 +247,24 @@ function repetidos(f: Formulario, id: string, campo: Campo) {
         filas.map((fila, i) => {
           const partes = campo.partes
             ? campo.partes.map((parte) =>
-                control2(f, `${id}-${i}-${parte.clave}`, parte, fila as Datos),
+                control2(
+                  f,
+                  `${id}-${i}-${parte.clave}`,
+                  { ...parte, etiqueta: `${parte.etiqueta} ${i + 1}` },
+                  fila as Datos,
+                  parte.clave,
+                ),
               )
             : [
                 control2(
                   f,
                   `${id}-${i}`,
-                  { ...campo, tipo: 'texto', etiqueta: `${nombre} ${i + 1}`, ayuda: undefined },
+                  {
+                    ...campo,
+                    tipo: 'texto',
+                    etiqueta: `${campo.uno ?? nombre} ${i + 1}`,
+                    ayuda: undefined,
+                  },
                   filas,
                   String(i),
                 ),

@@ -435,3 +435,39 @@ Las páginas secundarias usan el mismo eje y ningún estado deja a la persona si
   comprobaron volviendo el código fuente al estado anterior.
 - `reports/excelencia-visual/ciclos/8/` con `sitio/`, `estados/`, `extremos/`, `vacio/` y
   `verificar.log`. `capturas.mjs` genera estados y casos.
+
+## Ciclo 9: panel
+
+Quien entra de vez en cuando ve dónde está, si guardó y qué se publicará.
+
+### Decisiones
+
+- Un solo estado por entrada, calculado con su estado guardado y `/api/admin/cambios`. El resumen
+  cuenta «En el sitio» y «Por publicar».
+- Junto al texto del área va la regla de las viñetas y una muestra con `situaciones` y
+  `nombreDeSituacion`. Solo cuenta la primera lista, y si hay más viñetas la muestra lo dice.
+- «Guardando…» y «Guardado» en el botón pulsado, y una línea que dice si hay algo sin guardar.
+- Índice en Portada, rótulos por fila y casillas de 44 px.
+- Proveedores e identificadores plegados en «Detalle técnico».
+- No se agregó el antes y ahora en Publicar: la API no dice qué versión está en el sitio y deducirlo
+  del historial podía mostrar algo falso. Queda pendiente.
+- Vista previa al lado desde 66 rem de columna, medida en letras para que el texto ampliado vuelva
+  al botón. Barra de guardar baja en el teléfono y los avisos sobre ella.
+- Reportes muestra el número anterior si es menor que 20 o la cifra se multiplicó por más de 4.
+
+### Pruebas cambiadas
+
+- `pantalla-claridad`: archivo nuevo, 10 casos en Chrome y Firefox.
+- `pantalla-publicacion`: el identificador y «Cloudflare rechazó la solicitud» se exigían a la vista.
+  Ahora se exige que no se vean, el texto sin proveedor, y el original al abrir el detalle.
+- `pantalla-usuarios`: «Cloudflare Access» se exigía a la vista. Ahora plegado.
+- `pantalla-layout`: el editor no podía pasar de 68 rem bajo 100 rem de ventana. Con la previa al
+  lado desde 1440 px, ahora puede llegar a 94 desde ese ancho. Los campos siguen con tope de 44 rem.
+- `pantalla-datos` y `pantalla-marca`: casos nuevos, sin quitar ninguno.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/9/rojo.log`: las pruebas nuevas en rojo antes de implementar.
+- `npm run verificar`: todo correcto, 1218 pruebas en navegador.
+- `reports/excelencia-visual/ciclos/9/` con `antes/`, `despues/`, `comparacion/` y `verificar.log`.
+  `capturas.mjs` genera pantallas, estados y texto al 175 %.

@@ -7,7 +7,8 @@ import { ErrorApi, pedir, type Problema } from '../api';
 import type { Contexto } from '../contexto';
 import { boton, el } from '../dom';
 import { etiquetaDe, SECCIONES } from '../logica/campos';
-import { avisar, confirmar, intentar, vacio } from '../ui';
+import { mensajeDePublicacion } from '../logica/textos';
+import { avisar, cargando, confirmar, detalleTecnico, intentar, vacio } from '../ui';
 import { historial, type Solicitud } from './historial';
 
 type Cambio = {
@@ -34,7 +35,7 @@ export async function publicar(c: Contexto) {
   const avance = el('p', { role: 'status', class: 'avance' });
   const errores = el('div');
   const situacion = el('div');
-  const lista = el('div');
+  const lista = el('div', {}, cargando());
   const solicitudes = el('div');
   let cambios: Cambio[] = [];
   let revertida = false;
@@ -63,7 +64,8 @@ export async function publicar(c: Contexto) {
     // No se esconde bajo el foco de quien lo acaba de usar.
     enviar.hidden = !cambios.length && !revertida && document.activeElement !== enviar;
     situacion.replaceChildren(
-      el('p', { class: 'bajada' }, estado.mensaje),
+      el('p', { class: 'bajada' }, mensajeDePublicacion(estado)),
+      estado.estado === 'demorada' ? detalleTecnico(estado.mensaje) : '',
       estado.estado === 'sin_activar'
         ? el(
             'p',
@@ -203,10 +205,14 @@ export async function publicar(c: Contexto) {
   const confirmarVuelta = () =>
     confirmar(
       'Volver a publicar',
-      `El sitio muestra una versión anterior, quizá porque alguien la recuperó a propósito en Cloudflare. Se compilará otra vez con el código actual de la rama principal y el contenido aprobado.${
+      `El sitio muestra una versión anterior, quizá porque alguien la recuperó a propósito. Se preparará otra vez con el contenido aprobado y la versión vigente del sitio.${
         cambios.length ? ' También saldrán los cambios sin publicar.' : ''
       }`,
       'Volver a publicar',
+      {
+        detalle:
+          'La versión anterior se recupera en Cloudflare. Al volver a publicar se compila el código actual de la rama principal.',
+      },
     );
 
   const enviar = boton(
@@ -221,7 +227,9 @@ export async function publicar(c: Contexto) {
           do {
             r = await pedir<Estado>('/api/admin/publicar', { metodo: 'POST' });
             avance.textContent =
-              r.codigo === 202 ? `Revisando el contenido. Faltan ${r.faltan}.` : r.mensaje;
+              r.codigo === 202
+                ? `Revisando el contenido. Faltan ${r.faltan}.`
+                : mensajeDePublicacion(r);
           } while (r.codigo === 202);
           await cargar();
           c.refrescarBarra();

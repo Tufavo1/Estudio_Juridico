@@ -13,7 +13,7 @@ import {
   sinMediciones,
 } from '../../src/panel/logica/reportes';
 import { leerRespaldo } from '../../src/panel/logica/respaldo';
-import { describirActividad, ROLES } from '../../src/panel/logica/textos';
+import { describirActividad, estadoLegible, ROLES } from '../../src/panel/logica/textos';
 
 describe('reportes', () => {
   it('compara con el período anterior sin inventar porcentajes', () => {
@@ -22,6 +22,13 @@ describe('reportes', () => {
     expect(comparar(100, 100)).toBe('Igual que antes');
     expect(comparar(5, 0)).toBe('Antes no hubo');
     expect(comparar(0, 0)).toBe('Igual que antes');
+  });
+
+  it('con una base pequeña dice el número anterior en vez de un porcentaje', () => {
+    expect(comparar(133, 4)).toBe('Antes: 4');
+    expect(comparar(2, 19)).toBe('Antes: 19');
+    expect(comparar(30, 20)).toBe('50 % más que antes');
+    expect(comparar(986, 32)).toBe('Antes: 32');
   });
 
   it('nombra páginas y materias, y deja la dirección de lo que ya no existe', () => {
@@ -130,5 +137,17 @@ describe('textos', () => {
       'Restauró desde un respaldo en Áreas: familia',
     );
     expect(describirActividad({ accion: 'algo nuevo', objeto: '' })).toBe('algo nuevo');
+  });
+});
+
+describe('estado de una entrada', () => {
+  it('nunca dice que está en el sitio si tiene cambios pendientes', () => {
+    expect(estadoLegible('publicado', undefined)).toBe('En el sitio');
+    expect(estadoLegible('publicado', 'editada')).toBe('Cambios sin publicar');
+    expect(estadoLegible('publicado', 'nueva', 'a')).toBe('Nueva, sin publicar');
+    expect(estadoLegible('publicado', 'nueva', 'o')).toBe('Nuevo, sin publicar');
+    expect(estadoLegible('oculto', 'retirada')).toBe('Oculto, se quita al publicar');
+    expect(estadoLegible('borrador', undefined)).toBe('Borrador');
+    expect(estadoLegible('papelera', undefined)).toBe('Papelera');
   });
 });

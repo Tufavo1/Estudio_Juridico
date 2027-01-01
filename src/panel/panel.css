@@ -38,6 +38,34 @@
   --rojo-50: #fbeeee;
   --verde-700: #1d6537;
   --verde-50: #ebf5ee;
+
+  /* Espacio, radio y letra con nombre, como en el sitio. */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.25rem;
+  --espacio-6: 1.5rem;
+  --espacio-7: 2rem;
+  --espacio-8: 2.5rem;
+  --radio-s: 0.25rem;
+  --radio-m: 0.375rem;
+  --radio-pastilla: 999px;
+  --letra-xs: 0.75rem;
+  --letra-s: 0.875rem;
+  --letra-m: 0.9375rem;
+  --letra-base: 1rem;
+  --letra-l: 1.125rem;
+  --letra-xl: 1.25rem;
+  --letra-xxl: 1.75rem;
+  --letra-previa: 2rem;
+  --curva-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-mover: cubic-bezier(0.77, 0, 0.175, 1);
+  --duracion-corta: 150ms;
+  --duracion-media: 180ms;
+  /* Lo que ocupan la barra superior y la de guardar. La primera la mide la pantalla. */
+  --alto-barra: 3.5rem;
+  --alto-guardar: 6.5rem;
 }
 
 * {
@@ -51,7 +79,7 @@
 body {
   margin: 0;
   font-family: 'Figtree', system-ui, sans-serif;
-  font-size: 1rem;
+  font-size: var(--letra-base);
   line-height: 1.55;
   color: var(--tinta);
   background: var(--blanco);
@@ -75,14 +103,14 @@ h4 {
   margin: 0 0 0.5rem;
 }
 h1 {
-  font-size: 1.75rem;
+  font-size: min(var(--letra-xxl), 13vw);
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--letra-xl);
   margin-top: 2rem;
 }
 h3 {
-  font-size: 1.0625rem;
+  font-size: var(--letra-l);
 }
 p {
   margin: 0 0 0.75rem;
@@ -99,15 +127,10 @@ a {
 }
 /* Al mover el foco, el navegador deja libre lo que ocupan las barras fijas. */
 html {
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: calc(var(--alto-barra) + var(--espacio-4));
 }
 html:has(.acciones-editor) {
-  scroll-padding-bottom: 8.5rem;
-}
-@media (width < 60rem) {
-  html {
-    scroll-padding-top: 8rem;
-  }
+  scroll-padding-bottom: calc(var(--alto-guardar) + var(--espacio-6));
 }
 
 /* Controles: 44 px como mínimo. */
@@ -129,7 +152,7 @@ button,
   color: var(--marino-900);
   background: var(--blanco);
   border: 1px solid var(--gris-500);
-  border-radius: 0.25rem;
+  border-radius: var(--radio-s);
   cursor: pointer;
 }
 button:hover:not(:disabled),
@@ -153,11 +176,32 @@ button.discreto {
   border-color: transparent;
   text-decoration: underline;
 }
-button:disabled {
+/* Desactivado queda atenuado y sin relleno, para que no se confunda con lo elegido. */
+button:disabled,
+button.principal:disabled,
+button.discreto:disabled {
   cursor: not-allowed;
-  color: var(--gris-700);
-  background: var(--arena);
+  color: var(--gris-500);
+  background: transparent;
   border-color: var(--arena-oscura);
+}
+button.discreto:disabled {
+  border-color: transparent;
+  text-decoration: none;
+}
+/* Guardando conserva su aspecto: está ocupado, no desactivado. */
+button[aria-busy='true'] {
+  cursor: progress;
+}
+button[aria-busy='true']:disabled {
+  color: var(--marino-900);
+  background: var(--marfil);
+  border-color: var(--gris-500);
+}
+button.principal[aria-busy='true']:disabled {
+  color: var(--blanco);
+  background: var(--marino-900);
+  border-color: var(--marino-900);
 }
 button[aria-pressed='true'] {
   color: var(--blanco);
@@ -174,7 +218,7 @@ textarea {
   color: inherit;
   background: var(--blanco);
   border: 1px solid var(--gris-500);
-  border-radius: 0.25rem;
+  border-radius: var(--radio-s);
 }
 textarea {
   resize: vertical;
@@ -243,7 +287,7 @@ input[type='checkbox'] {
 .marca {
   margin: 0;
   font-family: 'Source Serif 4', Georgia, serif;
-  font-size: 1.125rem;
+  font-size: var(--letra-l);
   font-weight: 600;
 }
 #secciones {
@@ -287,7 +331,7 @@ svg.lucide,
 .grupo {
   margin: 1rem 0 0.25rem;
   padding: 0 0.875rem;
-  font-size: 0.8125rem;
+  font-size: var(--letra-s);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -307,11 +351,11 @@ svg.lucide,
   z-index: 25;
   transform: translateY(-50%);
   padding: 0.375rem 0.625rem;
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
   white-space: nowrap;
   color: var(--blanco);
   background: var(--marino-950);
-  border-radius: 0.25rem;
+  border-radius: var(--radio-s);
 }
 
 /* En el teléfono la navegación entra en una ventana sobre el contenido. */
@@ -371,11 +415,13 @@ dialog.cajon {
   font-weight: 400;
   color: var(--gris-700);
 }
-.ubicacion-grupo + span::before {
-  content: '/';
-  margin: 0 0.5rem;
-  font-weight: 400;
-  color: var(--gris-700);
+@media (width >= 75rem) {
+  .ubicacion-grupo + span::before {
+    content: '/';
+    margin: 0 var(--espacio-2);
+    font-weight: 400;
+    color: var(--gris-700);
+  }
 }
 #simulado {
   margin: 0;
@@ -426,7 +472,7 @@ dialog.cajon {
   display: grid;
   max-width: 14rem;
   line-height: 1.2;
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
 }
 .sesion-nombre {
   overflow: hidden;
@@ -435,7 +481,7 @@ dialog.cajon {
 }
 .sesion-rol {
   font-weight: 400;
-  font-size: 0.8125rem;
+  font-size: var(--letra-s);
   color: var(--gris-700);
 }
 #cuenta-menu {
@@ -447,15 +493,15 @@ dialog.cajon {
   padding: 0.75rem;
   background: var(--blanco);
   border: 1px solid var(--gris-500);
-  border-radius: 0.25rem;
+  border-radius: var(--radio-s);
 }
 #cuenta-menu p {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
 }
 #cuenta-menu .cuenta-nombre {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--letra-base);
 }
 #cuenta-menu .cuenta-rol {
   color: var(--gris-700);
@@ -485,14 +531,13 @@ dialog.cajon {
   #barra-publicacion {
     order: 1;
     flex: 1 1 100%;
-    flex-wrap: nowrap;
     gap: 0 0.75rem;
     min-width: 0;
-    font-size: 0.9375rem;
+    font-size: var(--letra-m);
     line-height: 1.25;
   }
   #barra-publicacion p {
-    flex: 1 1 0;
+    flex: 1 1 7rem;
     min-width: 0;
   }
   #barra-publicacion a {
@@ -504,7 +549,7 @@ dialog.cajon {
     flex-basis: 100%;
     padding: 0;
     text-align: center;
-    font-size: 0.75rem;
+    font-size: var(--letra-xs);
     line-height: 1.2;
     border: 0;
   }
@@ -536,15 +581,86 @@ h1:focus {
 .vista[data-tipo='formulario'] .acciones-editor {
   max-width: 44rem;
 }
-/* Con la previa al lado la pantalla se ensancha. Los campos mantienen su ancho. */
-.vista[data-tipo='formulario'][data-lado] {
-  max-width: 94rem;
-}
+/* Con la previa al lado las columnas se reparten y, si sobra, la pantalla se ensancha. */
 .vista[data-lado] .editor-cuerpo {
   display: grid;
-  grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: start;
-  column-gap: 2rem;
+  column-gap: var(--espacio-7);
+}
+@container (width >= 76rem) {
+  .vista[data-tipo='formulario'][data-lado] {
+    max-width: 94rem;
+  }
+  .vista[data-lado] .editor-cuerpo {
+    grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
+  }
+}
+
+/* Índice de la portada: plegado bajo la barra en el teléfono y fijo al lado cuando hay ancho. */
+.indice {
+  position: sticky;
+  top: var(--alto-barra);
+  z-index: 6;
+  margin-bottom: var(--espacio-4);
+  padding: var(--espacio-2) 0;
+  background: var(--blanco);
+}
+.indice button {
+  width: 100%;
+  justify-content: space-between;
+}
+.indice button::after {
+  content: '▾';
+}
+.indice[data-abierto] button::after {
+  content: '▴';
+}
+.indice ul {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indice[data-abierto] ul {
+  display: block;
+  max-height: 60vh;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--gris-500);
+}
+.indice a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-left: 2px solid var(--arena-oscura);
+  text-decoration: none;
+}
+.indice a:hover {
+  background: var(--marfil);
+  border-left-color: var(--bronce-700);
+}
+@container (width >= 54rem) {
+  .editor-cuerpo.con-indice {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 44rem);
+    align-items: start;
+    column-gap: var(--espacio-7);
+  }
+  .vista[data-lado] .editor-cuerpo.con-indice {
+    grid-template-columns: 13rem minmax(0, 44rem) minmax(0, 1fr);
+  }
+  .indice {
+    top: calc(var(--alto-barra) + var(--espacio-4));
+    margin: 0;
+    padding: 0;
+  }
+  .indice button {
+    display: none;
+  }
+  .indice ul {
+    display: block;
+  }
 }
 /* Sin el margen amplio del final, la previa no sube por debajo de la barra superior. */
 main:has(> .vista[data-lado]) {
@@ -553,8 +669,8 @@ main:has(> .vista[data-lado]) {
 /* Queda a la vista bajo la barra superior y se recorre por dentro. */
 .previa-lado {
   position: sticky;
-  top: 4.5rem;
-  max-height: calc(100vh - 5.5rem);
+  top: calc(var(--alto-barra) + var(--espacio-4));
+  max-height: calc(100vh - var(--alto-barra) - var(--espacio-6));
   overflow-y: auto;
 }
 .previa-lado .previa {
@@ -631,10 +747,10 @@ main:has(> .vista[data-lado]) {
 
 @media (prefers-reduced-motion: no-preference) {
   #menu-lateral {
-    transition: width 180ms ease;
+    transition: width var(--duracion-media) var(--curva-mover);
   }
   dialog.cajon[open] {
-    animation: cajon-entra 180ms ease-out;
+    animation: cajon-entra var(--duracion-media) var(--curva-salida);
   }
 }
 @keyframes cajon-entra {
@@ -675,7 +791,7 @@ main:has(> .vista[data-lado]) {
 .ayuda,
 .contador,
 .quien {
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
   color: var(--gris-700);
 }
 .quien {
@@ -683,7 +799,7 @@ main:has(> .vista[data-lado]) {
   font-weight: 400;
 }
 .bajada {
-  font-size: 1.125rem;
+  font-size: var(--letra-l);
 }
 .nota {
   padding: 0.5rem 0.75rem;
@@ -701,7 +817,7 @@ main:has(> .vista[data-lado]) {
   border: 0;
   min-width: 0;
 }
-.campo > label,
+.campo > label:not(.casilla),
 .campo > legend,
 .rotulo {
   display: block;
@@ -725,8 +841,20 @@ main:has(> .vista[data-lado]) {
 .casilla {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--espacio-3);
   min-height: 2.75rem;
+  padding: var(--espacio-2);
+  border-bottom: 1px solid var(--arena-oscura);
+  cursor: pointer;
+}
+.casilla input {
+  flex: none;
+}
+.casilla:hover {
+  background: var(--marfil);
+}
+.casilla:has(:disabled) {
+  cursor: default;
 }
 .grupo-campos {
   max-width: 44rem;
@@ -775,13 +903,37 @@ main:has(> .vista[data-lado]) {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  padding: 0.75rem 0;
+  margin: var(--espacio-3) 0 0;
+  padding: var(--espacio-2) 0;
   background: var(--blanco);
   border-top: 1px solid var(--arena-oscura);
 }
-.acciones-editor .ayuda {
-  margin: 0;
+.vista p.estado-guardado {
   flex-basis: 100%;
+  max-width: none;
+  margin: 0;
+  font-size: var(--letra-s);
+}
+.estado-guardado[data-sucia] {
+  color: var(--bronce-700);
+  font-weight: 600;
+}
+/* En el teléfono los dos botones comparten renglón y la barra queda baja. */
+@media (width < 40rem) {
+  .acciones-editor button {
+    flex: 1 1 0;
+    padding: var(--espacio-1) var(--espacio-2);
+    font-size: var(--letra-m);
+    line-height: 1.2;
+  }
+  .vista p.estado-guardado {
+    font-size: var(--letra-xs);
+    line-height: 1.4;
+  }
+}
+/* Los avisos salen sobre la barra de guardar, sin taparla. */
+body:has(.acciones-editor) .mensajes {
+  bottom: var(--alto-guardar);
 }
 .vistas-editor {
   display: flex;
@@ -806,11 +958,11 @@ main:has(> .vista[data-lado]) {
   padding: 1rem;
   background: var(--rojo-50);
   border: 2px solid var(--rojo-700);
-  border-radius: 0.25rem;
+  border-radius: var(--radio-s);
 }
 .errores h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.125rem;
+  font-size: var(--letra-l);
 }
 .errores ul {
   margin: 0;
@@ -830,6 +982,11 @@ main:has(> .vista[data-lado]) {
 .filtros .campo {
   flex: 1 1 12rem;
   max-width: 20rem;
+}
+@media (width < 40rem) {
+  .filtros .campo {
+    max-width: none;
+  }
 }
 .boton.peligro,
 a.boton.principal {
@@ -856,7 +1013,7 @@ td {
   border-bottom: 1px solid var(--arena-oscura);
 }
 thead th {
-  font-size: 0.875rem;
+  font-size: var(--letra-s);
   color: var(--gris-700);
   border-bottom-color: var(--gris-500);
 }
@@ -879,7 +1036,7 @@ tr[draggable] {
   cursor: grab;
 }
 .fecha {
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
 }
 @container (width >= 52rem) {
   .tabla td.fecha {
@@ -893,6 +1050,16 @@ tr[draggable] {
 td select {
   min-width: 10rem;
 }
+/* En fichas la lista usa el ancho que haya, aunque el texto sea muy grande. */
+@container (width < 16rem) {
+  td select {
+    min-width: 0;
+  }
+}
+/* Una tabla de cifras más ancha que la pantalla se recorre dentro de su bloque. */
+details:has(.tabla-datos) {
+  overflow-x: auto;
+}
 /* En la tabla ancha los correos van enteros. Solo uno muy largo sigue en otro renglón. */
 @container (width >= 44rem) {
   .tabla .quien {
@@ -901,10 +1068,25 @@ td select {
   }
 }
 
+/* Con la tabla en columnas, el estado se lee en un renglón. */
+@container (width >= 44rem) {
+  .tabla .insignia {
+    white-space: nowrap;
+  }
+}
+@container (width >= 52rem) {
+  [data-historial] tbody th {
+    white-space: nowrap;
+  }
+}
+
 /* En el ancho justo de una tableta el historial cede aire para que su estado quede entero. */
 @container (44rem <= width < 52rem) {
   .tabla[data-historial] :is(th, td) {
     padding-right: 0.375rem;
+  }
+  .tabla[data-historial] .quien {
+    min-width: 0;
   }
 }
 
@@ -972,22 +1154,54 @@ td select {
     content: attr(data-rotulo) ': ';
     color: var(--gris-700);
   }
+  /* En las listas de contenido el estado va sin rótulo y las acciones comparten renglón. */
+  .tabla tr[data-slug] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--espacio-2);
+  }
+  .tabla tr[data-slug] > :is(th, td) {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .tabla tr[data-slug] .quien {
+    overflow-wrap: anywhere;
+  }
+  .tabla tr[data-slug] > td:is([data-rotulo='Orden'], .col-acciones) {
+    flex: 0 0 auto;
+  }
+  .tabla tr[data-slug] > td:is([data-rotulo='Estado'], [data-rotulo='Orden'])::before {
+    content: none;
+  }
+  .tabla tr[data-slug] > td.col-acciones:has(.menores:not([hidden])) {
+    flex-basis: 100%;
+  }
+  .tabla tr[data-slug] .quien {
+    display: inline;
+    margin-left: var(--espacio-1);
+  }
 }
 .tabla-datos th,
 .tabla-datos td {
   padding-right: 0.5rem;
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
 }
 
 .insignia {
   display: inline-block;
   margin: 0 0.25rem 0.25rem 0;
   padding: 0.0625rem 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--letra-s);
   font-weight: 600;
-  white-space: nowrap;
+  /* Un estado largo se parte entre palabras antes que salirse. */
+  overflow-wrap: normal;
   border: 1px solid var(--gris-500);
-  border-radius: 999px;
+  border-radius: var(--radio-pastilla);
+}
+#simulado,
+[data-historial] .insignia {
+  white-space: nowrap;
 }
 .insignia.publicado,
 .insignia.activo {
@@ -1079,14 +1293,13 @@ dl dd {
 .cifra dd {
   margin: 0;
   font-family: 'Source Serif 4', Georgia, serif;
-  font-size: 1.75rem;
+  font-size: var(--letra-xxl);
   font-weight: 600;
 }
 .cifra .nota-cifra {
-  font:
-    0.875rem/1.4 'Figtree',
-    system-ui,
-    sans-serif;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: var(--letra-s);
+  line-height: 1.4;
   color: var(--gris-700);
 }
 
@@ -1105,7 +1318,7 @@ dl dd {
   height: auto;
 }
 .grafico text {
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
   fill: var(--gris-700);
 }
 .eje {
@@ -1176,7 +1389,7 @@ summary {
   max-width: 34rem;
   padding: 1rem;
   border: 1px dashed var(--gris-500);
-  border-radius: 0.375rem;
+  border-radius: var(--radio-m);
 }
 .subidor.encima {
   background: var(--marfil);
@@ -1202,7 +1415,7 @@ summary {
   margin-bottom: 0.5rem;
 }
 .usos {
-  font-size: 0.9375rem;
+  font-size: var(--letra-m);
 }
 .galeria {
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
@@ -1251,16 +1464,16 @@ summary {
   margin-bottom: 2rem;
   padding: 1.25rem;
   border: 1px solid var(--arena-oscura);
-  font-size: 1.125rem;
+  font-size: var(--letra-l);
   line-height: 1.7;
 }
 .previa h2 {
   margin-top: 0;
-  font-size: 2rem;
+  font-size: var(--letra-previa);
 }
 .previa h3 {
   margin-top: 1.5rem;
-  font-size: 1.375rem;
+  font-size: var(--letra-xl);
 }
 .previa blockquote {
   margin: 0 0 1rem;
@@ -1284,8 +1497,41 @@ summary {
 }
 .etiqueta {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--letra-s);
   color: var(--bronce-700);
+}
+
+/* Las situaciones que saldrán del texto de un área. */
+.situaciones {
+  margin-bottom: var(--espacio-5);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--marfil);
+  border-left: 3px solid var(--bronce-700);
+}
+.situaciones h3 {
+  margin: 0 0 var(--espacio-2);
+}
+.situaciones ul {
+  margin: 0;
+  padding-left: var(--espacio-5);
+}
+.situaciones p {
+  margin: 0;
+}
+.detalle {
+  font-size: var(--letra-m);
+  color: var(--gris-700);
+}
+.detalle summary {
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.detalle p {
+  margin: 0 0 var(--espacio-2);
+}
+.cargando {
+  color: var(--gris-700);
 }
 
 /* Avisos abajo, sin tapar el centro. */
@@ -1307,7 +1553,7 @@ summary {
   margin: 0.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--verde-700);
-  border-radius: 0.375rem;
+  border-radius: var(--radio-m);
   background: var(--verde-50);
   box-shadow: 0 0.25rem 1rem rgb(20 35 63 / 0.28);
 }
@@ -1326,7 +1572,7 @@ dialog {
   padding: 1.25rem;
   color: var(--tinta);
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--radio-m);
   box-shadow: 0 0.5rem 2rem rgb(20 35 63 / 0.35);
 }
 dialog.amplia {
@@ -1351,7 +1597,13 @@ progress {
 @media (prefers-reduced-motion: no-preference) {
   button,
   .boton {
-    transition: background-color 150ms;
+    transition:
+      background-color var(--duracion-corta) var(--curva-salida),
+      scale var(--duracion-corta) var(--curva-salida);
+  }
+  button:active:not(:disabled),
+  .boton:active {
+    scale: 0.97;
   }
 }
 
@@ -1397,8 +1649,17 @@ progress {
 .resumen-bloques section + section {
   margin-top: 1.5rem;
 }
-.resumen .tabla-datos :is(th, td):not(:first-child) {
-  width: 7rem;
+@container (width >= 36rem) {
+  .resumen .tabla-datos :is(th, td):not(:first-child) {
+    width: 6rem;
+  }
+}
+/* En el teléfono las cinco columnas van con letra chica y menos aire. */
+@container (width < 22rem) {
+  .resumen .tabla-datos :is(th, td) {
+    padding-right: var(--espacio-1);
+    font-size: var(--letra-xs);
+  }
 }
 @container (width >= 62rem) {
   .resumen-bloques {
@@ -1412,7 +1673,7 @@ progress {
     overflow-wrap: anywhere;
   }
 }
-@media (min-width: 75rem) {
+@container (width >= 56rem) {
   .resumen {
     grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
     grid-template-rows: auto 1fr;
@@ -1424,6 +1685,54 @@ progress {
   }
 }
 
+.columna {
+  container-type: inline-size;
+}
+/* Con la columna justa el nombre de quien entró queda en su menú. */
+@container (width < 40rem) {
+  #sesion {
+    display: none;
+  }
+}
+/* Con muy pocas letras por renglón, como al ampliar el texto en un teléfono, las barras dejan de
+   quedar fijas para no ocupar la pantalla. */
+@container (width < 14rem) {
+  .barra,
+  .indice,
+  .acciones-editor {
+    position: static;
+  }
+  .acciones-editor button {
+    flex: 1 1 100%;
+  }
+  /* Menú, pantalla y cuenta siguen en un renglón para que la barra no llene la pantalla. */
+  .barra-fila {
+    gap: var(--espacio-1);
+    padding-inline: var(--espacio-2);
+  }
+  .ubicacion {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: min(var(--letra-s), 6vw);
+  }
+  .ranking thead th,
+  .ranking td {
+    white-space: normal;
+  }
+  .ranking th,
+  .ranking td,
+  .tabla-datos th,
+  .tabla-datos td {
+    overflow-wrap: anywhere;
+  }
+}
+input[type='file']::file-selector-button {
+  max-width: 100%;
+  white-space: normal;
+}
+
 /* Con poco alto, como al ampliar al 200 %, las barras fijas taparían lo que se escribe. */
 @media (height < 30rem) {
   html,
@@ -1431,6 +1740,7 @@ progress {
     scroll-padding-block: 0;
   }
   .barra,
+  .indice,
   .acciones-editor {
     position: static;
   }
