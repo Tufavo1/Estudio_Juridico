@@ -21,8 +21,8 @@ const descripcion = materias
 
 {/* Una fila por persona visible. */}
 <Base titulo="Equipo de abogados" descripcion={descripcion} ruta="/equipo">
-  <EncabezadoPagina amplio titulo="Equipo de abogados" miga="Equipo" bajada={bajada} />
-  <div class="pagina institucional pt-8">
+  <EncabezadoPagina titulo="Equipo de abogados" miga="Equipo" bajada={bajada} />
+  <div class="pagina pt-bloque">
     {equipo.length === 0 && (
       <Aviso titulo="Equipo por definir">Todavía no hay perfiles publicados.</Aviso>
     )}
@@ -40,5 +40,5 @@ const descripcion = materias
       ))}
     </div>
   </div>
-  <LlamadoAccion amplio titulo="¿Quieres hacer una consulta?" />
+  <LlamadoAccion titulo="¿Quieres hacer una consulta?" />
 </Base>

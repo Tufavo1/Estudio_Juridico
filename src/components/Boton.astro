@@ -52,7 +52,7 @@ const estilos = {
   disabled={desactivado}
   {...atributos}
   class:list={[
-    'min-h-toque inline-flex cursor-pointer items-center justify-center py-2 text-center font-medium transition active:translate-y-px',
+    'min-h-toque inline-flex cursor-pointer items-center justify-center py-2 text-center font-medium transition motion-safe:active:scale-98',
     estilos[variante],
     variante !== 'enlace' && (compacto ? 'px-3 @xs:px-4' : 'px-3 @xs:px-6'),
     compacto && 'text-menor',

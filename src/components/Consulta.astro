@@ -9,7 +9,7 @@ import FormularioContacto from './FormularioContacto.astro';
 
 interface Props {
   titulo?: string;
-  // En la portada usa el ancho amplio y en el teléfono queda en dos enlaces.
+  // En la portada el título es parada de la ruta y en el teléfono queda en dos enlaces.
   portada?: boolean;
 }
 
@@ -24,12 +24,7 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
   class:list={['consulta bg-superficie-inversa py-seccion', portada && 'en-ruta linea-ruta']}
   data-resumida={portada ? '' : undefined}
 >
-  <div
-    class:list={[
-      'aparece pagina grid grid-cols-1 gap-8 @lg:grid-cols-5 @lg:gap-12',
-      portada && 'institucional',
-    ]}
-  >
+  <div class="pagina grid grid-cols-1 gap-8 @lg:grid-cols-5 @lg:gap-12">
     <div class="sobre-inverso text-texto-inverso min-w-0 @lg:col-span-2">
       {/* En la portada el título es la última parada de la ruta. */}
       <h2 class={portada ? 'parada' : undefined} data-parada={portada ? '3' : undefined}>

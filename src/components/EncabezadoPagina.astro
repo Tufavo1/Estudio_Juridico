@@ -13,22 +13,15 @@ interface Props {
   bajada?: string;
   padres?: { texto: string; href: string }[];
   foto?: ImageMetadata | undefined;
-  // Los listados usan el ancho amplio de la cabecera.
-  amplio?: boolean;
 }
 
-const { titulo, miga = titulo, bajada, padres = [], foto, amplio = false } = Astro.props;
+const { titulo, miga = titulo, bajada, padres = [], foto } = Astro.props;
 ---
 
 {/* El slot permite añadir datos bajo el título, como la fecha de un artículo. */}
-<div class:list={['pagina pt-4', amplio && 'institucional']}>
+<div class="pagina pt-4">
   <Migas pasos={[{ texto: 'Inicio', href: '/' }, ...padres, { texto: miga }]} />
-  <div
-    class:list={[
-      'mt-4 grid grid-cols-1 gap-6',
-      foto && '@lg:grid-cols-2 @lg:items-center @lg:gap-12',
-    ]}
-  >
+  <div class:list={['mt-4 grid grid-cols-1 gap-6', foto && 'dos-columnas centradas']}>
     <div class="min-w-0">
       <h1 class="text-titulo-interior max-w-titulo">{titulo}</h1>
       {bajada && <p class="text-bajada text-texto-suave max-w-texto mt-4">{bajada}</p>}
@@ -41,8 +34,8 @@ const { titulo, miga = titulo, bajada, padres = [], foto, amplio = false } = Ast
           alt=""
           formats={['avif']}
           fallbackFormat="webp"
-          widths={[480, 800, 1200]}
-          sizes="(min-width: 64rem) 38rem, 100vw"
+          widths={[480, 800, 1200, 1600]}
+          sizes="(min-width: 64rem) min(50vw, 64rem), 100vw"
           loading="eager"
           fetchpriority="high"
         />

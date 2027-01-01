@@ -85,7 +85,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
         />
       </picture>
     )}
-    <div class="portada-texto pagina institucional pt-5 pb-8 @lg:py-10">
+    <div class="portada-texto pagina pt-5 pb-8 @lg:py-10">
       {/* El orden es el del teléfono. En anchos mayores la hoja sube la bajada sobre los botones. */}
       <div class="portada-contenido max-w-portada">
         <h1>{portada.titulo}</h1>
@@ -112,8 +112,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Áreas de práctica: en qué podemos ayudar. */}
   {principal && (
     <section id="areas" class="en-ruta linea-ruta py-seccion">
-      {/* Sin animación: asoma en la primera pantalla y se leería translúcida. */}
-      <div class="pagina institucional">
+      <div class="pagina">
         <div class="flex flex-wrap items-center justify-between gap-x-8">
           <h2 class="parada" data-parada="1">
             ¿Qué te está pasando?
@@ -122,7 +121,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
             Ver todas las áreas
           </Boton>
         </div>
-        <div class="areas mt-6" data-cantidad={areas.length}>
+        <div class="areas mt-bloque" data-cantidad={areas.length}>
           <div class="areas-primeras">
             {[principal].map(({ id, data, body }) => (
               <article class="area-principal tarjeta-foto">
@@ -139,7 +138,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
                   </div>
                 )}
                 <div class="min-w-0">
-                  <h3 class="text-destacado">{data.titulo}</h3>
+                  <h3>{data.titulo}</h3>
                   <p class="mt-2">{data.resumen}</p>
                   <ListaSituaciones area={id} cuerpo={body ?? ''} class="mt-2" />
                   <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
@@ -213,7 +212,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Equipo: retratos del mismo tamaño. En el teléfono, en filas. */}
   {equipo.length > 0 && (
     <section id="equipo" class="en-ruta linea-ruta bg-superficie-suave py-seccion">
-      <div class="aparece pagina institucional">
+      <div class="pagina">
         <div class="ruta-cabeza flex flex-wrap items-baseline justify-between gap-x-8">
           <h2 class="parada" data-parada="2">
             Quién te atiende
@@ -222,7 +221,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
             Conocer al equipo
           </Boton>
         </div>
-        <div class="mt-6">
+        <div class="mt-bloque">
           <ListaEquipo personas={equipo} areas={areas} />
         </div>
       </div>
@@ -233,7 +232,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   <section id="como" class="en-ruta linea-ruta py-seccion">
     <div
       class:list={[
-        'como-rejilla aparece pagina institucional grid grid-cols-1 gap-6 @lg:gap-12',
+        'como-rejilla pagina grid grid-cols-1 gap-6 @lg:gap-12',
         portada.imagenNosotros && 'con-foto @lg:grid-cols-2',
       ]}
     >
@@ -275,14 +274,14 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Artículos: el más reciente con foto y dos en lista. */}
   {destacado && (
     <section id="articulos" class="en-ruta linea-ruta bg-superficie-arena py-seccion">
-      <div class="aparece pagina institucional">
+      <div class="pagina">
         <div class="flex flex-wrap items-baseline justify-between gap-x-8">
           <h2>Para informarte</h2>
           <Boton href="/articulos" variante="enlace">
             Ver todos los artículos
           </Boton>
         </div>
-        <div class="articulos-portada mt-6 grid grid-cols-1 gap-8 @lg:grid-cols-2">
+        <div class="articulos-portada mt-bloque grid grid-cols-1 gap-8 @lg:grid-cols-2">
           <article class="tarjeta-foto">
             {destacado.data.imagen && (
               <div class="foto-marco aspect-2/1 @sm:aspect-3/2">
@@ -348,7 +347,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {/* Preguntas frecuentes, solo si el panel las tiene. */}
   {portada.preguntas.length > 0 && (
     <section id="preguntas" class="en-ruta linea-ruta py-seccion">
-      <div class="aparece pagina institucional grid grid-cols-1 gap-6 @lg:grid-cols-3">
+      <div class="pagina grid grid-cols-1 gap-6 @lg:grid-cols-3">
         <h2>Preguntas frecuentes</h2>
         <div class="@lg:col-span-2">
           <Preguntas preguntas={portada.preguntas} />
@@ -361,7 +360,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
   {testimonio && (
     <section id="testimonios" class="en-ruta linea-ruta pb-seccion">
       {/* Comparte la rejilla de las preguntas para empezar en la misma columna. */}
-      <div class="aparece pagina institucional grid grid-cols-1 gap-6 @lg:grid-cols-3">
+      <div class="pagina grid grid-cols-1 gap-6 @lg:grid-cols-3">
         <h2>Testimonio</h2>
         <figure class="max-w-titulo @lg:col-span-2">
           <blockquote class="text-titulo-3 font-serif">

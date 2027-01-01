@@ -1,4 +1,4 @@
-// Pruebas de la animación de aparición y de la preferencia de movimiento reducido.
+// Pruebas de que las secciones se ven sin animación y de la preferencia de movimiento reducido.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
@@ -6,7 +6,7 @@ import { Browser } from 'selenium-webdriver';
 import { abrirNavegador, fijarTamano } from '../helpers/navegador.mjs';
 import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
-// animation-timeline: view() solo existe en Chrome. En Firefox el contenido se ve siempre.
+// animation-timeline solo existe en Chrome, que es donde una sección podría arrancar oculta.
 let detener;
 let driver;
 before(async () => {
@@ -23,7 +23,7 @@ after(async () => {
 const emular = (features) => driver.sendDevToolsCommand('Emulation.setEmulatedMedia', { features });
 const opacidades = () =>
   driver.executeScript(`
-    return [...document.querySelectorAll('.aparece')].map((e) => ({
+    return [...document.querySelectorAll('main section, main section > div')].map((e) => ({
       id: e.id || e.parentElement.id,
       opacidad: parseFloat(getComputedStyle(e).opacity),
       transformacion: getComputedStyle(e).transform,
@@ -31,20 +31,17 @@ const opacidades = () =>
     }));`);
 
 // El contenido se ve siempre, con o sin animación.
-describe('Aparición de secciones', () => {
-  it('con movimiento normal las secciones bajo el pliegue entran animadas', async () => {
+describe('Secciones a la vista', () => {
+  it('con movimiento normal las secciones se ven siempre y sin animación', async () => {
     await emular([]);
     await driver.get(URL_BASE);
     const secciones = await opacidades();
-    assert.ok(secciones.length >= 6, `solo ${secciones.length} secciones animables`);
-    assert.ok(
-      secciones.some((s) => s.opacidad < 1 && s.animaciones > 0),
-      'ninguna sección arranca oculta: la animación no está activa',
-    );
-    // Al llegar al final todo quedó visible.
-    await driver.executeScript('window.scrollTo(0, document.body.scrollHeight)');
-    await driver.wait(async () => (await opacidades()).every((s) => s.opacidad === 1), 3000);
-    for (const s of await opacidades()) assert.equal(s.opacidad, 1, s.id);
+    assert.ok(secciones.length >= 12, `solo ${secciones.length} bloques medidos`);
+    for (const s of secciones) {
+      assert.equal(s.opacidad, 1, s.id);
+      assert.equal(s.animaciones, 0, s.id);
+      assert.equal(s.transformacion, 'none', s.id);
+    }
   });
 
   it('con movimiento reducido todo se ve de inmediato y sin animaciones', async () => {

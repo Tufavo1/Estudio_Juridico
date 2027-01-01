@@ -413,9 +413,20 @@ describe('Área sin personas publicadas', () => {
           derecha: caja.right - parseFloat(estilo.paddingRight),
           desde: Math.min(...textos.map((c) => c.left)),
           hasta: Math.max(...textos.map((c) => c.right)),
-          ancho: Math.max(...textos.map((c) => c.width)) };`);
+          ancho: Math.max(...textos.map((c) => c.width)),
+          columnas: [...pagina.querySelectorAll('.area-texto > div')]
+            .map((n) => n.getBoundingClientRect().toJSON()) };`);
       assert.equal(m.personas, 0);
-      assert.ok(m.desde - m.izquierda <= 2 && m.derecha - m.hasta <= 2, JSON.stringify(m));
+      assert.ok(m.desde - m.izquierda <= 2, JSON.stringify(m));
+      // Las dos columnas llenan el ancho mientras la línea se lee bien. Más allá se detienen y la
+      // segunda sigue junto a la primera, a 4 o 6 rem.
+      assert.equal(m.columnas.length, 2, JSON.stringify(m));
+      const [primera, segunda] = m.columnas;
+      const hueco = segunda.left - primera.right;
+      assert.ok(hueco >= 63 && hueco <= 97, `${ancho}: hueco de ${hueco}`);
+      assert.ok(Math.abs(primera.width - segunda.width) <= 2, JSON.stringify(m));
+      if (ancho <= 1440) assert.ok(m.derecha - m.hasta <= 2, JSON.stringify(m));
+      else assert.ok(segunda.width >= 600, `${ancho}: columnas de ${segunda.width}`);
       assert.ok(m.ancho <= 720, `${ancho}: líneas de ${m.ancho}`);
       assert.equal((await medirDesborde(driver)).sobra, 0);
       assert.deepEqual(await revisarAccesibilidad(driver), []);

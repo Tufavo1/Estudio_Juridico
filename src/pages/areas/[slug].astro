@@ -55,9 +55,14 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
   />
   {/* Lo propio del área primero: el texto con sus situaciones y, al lado o debajo, quién la
       atiende. */}
-  <div class="pagina pt-4 pb-seccion grid grid-cols-1 gap-8 @sm:pt-10 @lg:grid-cols-3 @lg:gap-16">
+  <div
+    class:list={[
+      'pagina pt-4 pb-seccion grid grid-cols-1 gap-8 @sm:pt-10',
+      abogados.length > 0 && 'dos-columnas con-datos',
+    ]}
+  >
     {abogados.length > 0 ? (
-      <div class="area-texto prosa lectura @lg:col-span-2">
+      <div class="area-texto prosa lectura">
         <SituacionesEnlazadas area={area}>
           <TitulosNivelados minimo={2}>
             <Content />
@@ -65,7 +70,7 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
         </SituacionesEnlazadas>
       </div>
     ) : (
-      <div class="area-texto area-sola prosa lectura @lg:col-span-3">
+      <div class="area-texto area-sola prosa lectura">
         <TextoPartido>
           <SituacionesEnlazadas area={area}>
             <TitulosNivelados minimo={2}>
@@ -78,7 +83,7 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
     {abogados.length > 0 && (
       <section id="abogados" class="@xs:bg-superficie-suave rounded-panel self-start @xs:p-4">
         <h2 class="text-titulo-3">Quiénes trabajan en esta área</h2>
-        <div class="mt-4">
+        <div class="mt-bloque">
           <ListaEquipo personas={abogados} areas={areas} />
         </div>
       </section>
@@ -91,7 +96,7 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
   {relacionados.length > 0 && (
     <section id="relacionados" class="pagina py-seccion">
       <h2>Artículos relacionados</h2>
-      <div class="mt-6">
+      <div class="lista-corta mt-bloque">
         {relacionados.map((articulo) => (
           <TarjetaArticulo {...articulo} />
         ))}

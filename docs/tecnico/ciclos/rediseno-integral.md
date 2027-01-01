@@ -45,3 +45,47 @@ Las carpetas de `reports/` son locales y no se versionan.
 `npm run verificar` terminó con «Todo correcto»: 1380 pruebas unitarias en 68 archivos, 1019 en
 navegador y las del servicio de contacto. La auditoría de dependencias, que es informativa, avisa 8
 vulnerabilidades (2 moderadas y 6 altas). Este ciclo no toca las dependencias.
+
+## Ciclo 1. Fundamentos
+
+Hay un solo borde izquierdo para todo y la ruta vive en ese margen.
+
+### Decisiones
+
+- Un contenedor único, `.pagina`, de hasta 150 rem. El margen izquierdo es 1.25 rem bajo 40 rem,
+  3.5 rem hasta 64 y 4.5 rem desde ahí. Los círculos y la línea cuelgan hacia ese margen.
+- Medida de lectura en una variable, `--medida: 31`. La portada usa líneas algo más largas, porque
+  con la misma medida pasaba el alto máximo que fija la prueba de tableta.
+- Las páginas interiores tienen un segundo eje: foto, índice, personas y datos empiezan en el mismo
+  punto. El índice pasa a la derecha del texto y sigue antes en el documento.
+- La foto de cabecera crece hasta 64 rem de ancho y 36 rem de alto.
+- Se quitaron `destacado`, `lectura` y el tamaño de etiqueta. Quedan las separaciones `seccion` y
+  `bloque`.
+- Se quitaron las apariciones al desplazarse y el acercamiento de las fotos. La línea de avance del
+  artículo se mantiene.
+- Entre 48 y 64 rem «Ingresar» sale de la barra. Está en el pie en todos los anchos, en la misma fila
+  que «Cookies» para que la portada del teléfono no cambie de alto.
+
+### Pruebas cambiadas
+
+- `ancho-portada`: las secciones de la portada comparten el borde de la marca, sin la columna de
+  56 px. La regla del 90 % de áreas conserva sus 56 px de holgura: a 2560 el contenedor de 150 rem
+  con 4.5 rem por lado queda en 88,6 %.
+- `movimiento`: en vez de «las secciones entran animadas», se ven siempre y sin animación.
+- `ingresar`: entre 48 y 64 rem no está en la barra y sí en el pie. En los demás anchos se exige lo de
+  antes, y además el enlace del pie.
+- `ruta-escritorio`, área sin personas: las dos columnas llenan el ancho hasta 1440. A 1920 se
+  detienen en una línea cómoda, con la segunda a 4 o 6 rem de la primera.
+- `turnstile`, script bloqueado: la revisión de accesibilidad se hace desde arriba. Con la nueva
+  composición el botón del mapa quedaba bajo el encabezado fijo en esa posición.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/1/rojo.log`: fundamentos 12 de 12 en rojo antes de implementar.
+- `reports/excelencia-visual/ciclos/1/` con `sitio/`, `medidas/`, `hojas/` y `verificar.log`.
+- Sin desborde con texto al 175 % a 320, 768, 1024, 1440 y 2560 en las doce rutas.
+
+### Verificación
+
+`npm run verificar` terminó con «Todo correcto»: 1031 pruebas en navegador, las unitarias y las del
+servicio de contacto.
