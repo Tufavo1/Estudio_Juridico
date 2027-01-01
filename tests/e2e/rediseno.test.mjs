@@ -64,6 +64,30 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await expandido(), 'false');
     });
 
+    it('el desplegable sale de su botón y solo se anima si no se abre con teclado', async () => {
+      await fijarTamano(driver, 1440);
+      await driver.get(`${URL_BASE}/equipo`);
+      const boton = await driver.findElement(By.css('header .areas-boton'));
+      // La animación se lee al abrir, antes de que termine.
+      const medir = () =>
+        js(`const menu = document.querySelector('#submenu-areas');
+          const [animacion] = menu.getAnimations();
+          const tiempos = animacion?.effect.getTiming();
+          animacion?.finish();
+          return { duracion: tiempos?.duration ?? 0, origen: getComputedStyle(menu).transformOrigin,
+            desvio: menu.getBoundingClientRect().left -
+              document.querySelector('.areas-boton').getBoundingClientRect().left };`);
+      await boton.click();
+      const conPuntero = await medir();
+      assert.ok(conPuntero.duracion >= 150 && conPuntero.duracion <= 200, `${conPuntero.duracion}`);
+      assert.equal(conPuntero.origen, '0px 0px');
+      assert.ok(Math.abs(conPuntero.desvio) <= 1, `desvío de ${conPuntero.desvio}`);
+      await boton.click();
+      await boton.sendKeys(Key.ENTER);
+      assert.equal((await medir()).duracion, 0, 'con teclado no se anima');
+      await driver.actions().sendKeys(Key.ESCAPE).perform();
+    });
+
     it('un artículo con tres o más subtítulos tiene índice: fijo en computador y plegado en teléfono', async () => {
       await fijarTamano(driver, 1280);
       await driver.get(URL_BASE + ARTICULO);

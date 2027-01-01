@@ -24,7 +24,8 @@ los servicios, las personas y el contacto.
 Source Serif 4 en títulos (peso 600) y Figtree en texto e interfaz, ambas libres y servidas desde el
 sitio. Se precargan las dos. El título principal va de 34 a 54 px, el de las páginas interiores
 hasta 48 px y el texto de lectura llega a 18 px en columnas de unos 68 caracteres. La medida es una
-sola variable, `--medida`, en veces el tamaño del texto. La portada admite líneas algo más largas.
+sola variable, `--medida`, en veces el tamaño del texto. La bajada de cabecera llega
+hasta unos 80 caracteres y los párrafos evitan dejar una palabra sola. La portada admite líneas algo más largas.
 Las etiquetas van en texto normal de 16 px con peso 600, sin mayúsculas forzadas.
 
 ## Paleta
@@ -115,7 +116,8 @@ Bajo 18 rem de ancho la línea se retira para dejar el espacio al texto.
 
 Con `position: sticky`, salvo por debajo de 18 rem de ancho o con 30 rem de alto o menos. Ahí se desplaza con el contenido, para dejar espacio al texto ampliado y a los teléfonos en horizontal. Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
 desplazamiento). En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
-Escape o clic fuera. El botón de accesibilidad vive en la barra. «Ingresar» está en la barra desde
+Escape o clic fuera. Sale desde su botón en 150 ms, y con teclado aparece sin animación. Bajo
+22 rem «Menú» va sin su ícono para que el nombre quepa en una línea. El botón de accesibilidad vive en la barra. «Ingresar» está en la barra desde
 64 rem y en el menú bajo 48. Entre ambos queda solo en la lista legal del pie, donde está siempre. Bajo 48 rem el menú es un `<dialog>`
 a pantalla completa en azul marino, con las áreas sobre la línea de la ruta y las dos acciones abajo.
 Con teclado el foco va a «Áreas». Con el dedo entra al panel sin recuadro. Sin JavaScript los enlaces
@@ -130,13 +132,21 @@ pintado y repite las reglas de `src/lib/accesibilidad.ts`; una prueba comprueba 
 
 ## Aviso de cookies
 
-El aviso ocupa todo el ancho. Los tres botones usan la variante `secundaria`. Entre 20 y 40 rem
-aceptar y rechazar comparten la primera fila a partes iguales y la opción de análisis ocupa la
-siguiente. La política y el acceso posterior desde el pie siguen disponibles.
+Un párrafo corrido y tres botones `secundaria` de igual ancho: «Aceptar», «Rechazar» y «Solo
+visitas», que responden la pregunta tal como está escrita. `/privacidad` los nombra igual. El enlace
+a la política va dentro del párrafo con 44 px de zona táctil. Las opciones van en una fila desde
+18 rem de ancho y si no, una bajo otra. Desde 64 rem es una sola franja, con el texto en el eje y los
+botones a la derecha.
 
 El aviso fijo reserva espacio al final de la página, respeta el área segura inferior y limita su
 alto al 70 % de la pantalla. En Contacto por debajo de 48 rem la primera invitación se desplaza
 con la página. Al reabrirla desde el pie vuelve a quedar fija.
+
+## Pie
+
+La marca lo abre en el eje, sin rótulo, con los datos legales debajo. Siguen contacto, áreas y legal,
+con «Ingresar» en esta última. Desde 64 rem son cuatro columnas, desde 17 rem dos, y en el teléfono
+la marca y el contacto usan todo el ancho mientras áreas y legal comparten fila.
 
 ## Consulta y WhatsApp
 

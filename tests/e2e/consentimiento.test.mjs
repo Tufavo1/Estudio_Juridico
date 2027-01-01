@@ -16,10 +16,11 @@ import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 
 const CLAVE = 'consentimiento-cookies';
 const CON_VIDEO = '/articulos/articulo-de-ejemplo-2';
+// Los botones responden a la pregunta del aviso tal como está escrita.
 const BOTONES = {
-  todas: 'Aceptar todas',
+  todas: 'Aceptar',
   rechazadas: 'Rechazar',
-  analisis: 'Solo rendimiento y análisis',
+  analisis: 'Solo visitas',
 };
 // Lo pedido a otros sitios, incluidos los marcos.
 const AJENAS = `return performance.getEntriesByType('resource').map((r) => r.name)
@@ -85,6 +86,58 @@ for (const navegador of NAVEGADORES) {
           assert.equal(await accion.isDisplayed(), false, 'nada se cruza con el aviso');
         }
       }
+    });
+
+    // El aviso deja ver la página desde el primer teléfono, sin tapar el título ni la consulta.
+    it('ocupa poco y en la portada no tapa el título ni «Agenda tu consulta»', async () => {
+      for (const [ancho, alto, parte] of [
+        [320, 568, 0.3],
+        [360, 740, 0.25],
+        [390, 844, 0.25],
+        [1440, 900, 0.25],
+      ]) {
+        await fijarTamano(driver, ancho, alto);
+        await primeraVisita('/');
+        await js('return document.fonts.ready.then(() => true)');
+        const m = await js(`
+          const caja = (s) => document.querySelector(s).getBoundingClientRect();
+          const aviso = caja('#aviso-cookies');
+          const tapa = (s) => { const c = caja(s);
+            return c.bottom > aviso.top && c.top < aviso.bottom && c.top < innerHeight; };
+          return { alto: aviso.height, ventana: innerHeight,
+            titulo: tapa('#inicio h1'), agenda: tapa('#inicio .hero-acciones a') };`);
+        const caso = `${ancho}x${alto}: ${Math.round(m.alto)} de ${m.ventana}`;
+        console.log(navegador, 'aviso', caso);
+        assert.ok(m.alto <= m.ventana * parte, caso);
+        assert.deepEqual([m.titulo, m.agenda], [false, false], caso);
+      }
+    });
+
+    it('las tres opciones van en una fila, con igual forma y 44 px o más', async () => {
+      for (const ancho of [320, 360, 390, 768, 1440]) {
+        await fijarTamano(driver, ancho, 800);
+        await primeraVisita('/');
+        await js('return document.fonts.ready.then(() => true)');
+        const botones = await js(`
+          return [...document.querySelectorAll('#aviso-cookies [data-eleccion]')].map((b) => {
+            const c = b.getBoundingClientRect();
+            return { arriba: Math.round(c.top), ancho: Math.round(c.width), alto: Math.round(c.height),
+              clase: b.className, corta: b.scrollWidth - b.clientWidth }; });`);
+        const caso = `${ancho}: ${JSON.stringify(botones.map((b) => [b.arriba, b.ancho, b.alto, b.corta]))}`;
+        assert.equal(botones.length, 3, caso);
+        for (const b of botones) assert.deepEqual(b, botones[0], caso);
+        assert.ok(botones[0].alto >= 44 && botones[0].alto < 60 && botones[0].corta <= 0, caso);
+      }
+    });
+
+    it('cada botón se llama como la opción que describe la política de privacidad', async () => {
+      await fijarTamano(driver, 1280);
+      await primeraVisita('/privacidad');
+      const [opciones, botones] = await js(`
+        const textos = (s) => [...document.querySelectorAll(s)].map((n) => n.textContent.trim());
+        return [textos('#cookies .opcion-cookies'), textos('#aviso-cookies [data-eleccion]')];`);
+      assert.deepEqual(opciones, botones);
+      assert.deepEqual(botones, Object.values(BOTONES));
     });
 
     // El aviso y la navegación dejan espacio para consultar incluso al ampliar el texto.
@@ -249,7 +302,7 @@ for (const navegador of NAVEGADORES) {
       assert.equal((await marcos()).length, 1, 'al aceptar se muestran sin recargar');
       await reabrir();
       assert.equal(await visible(), true);
-      assert.match(await (await aviso()).getText(), /Elección actual: Aceptar todas\./);
+      assert.match(await (await aviso()).getText(), /Elección actual: Aceptar\./);
       assert.equal(await js('return document.activeElement.id'), 'aviso-cookies');
       await driver.findElement(By.id('aviso-cookies-cerrar')).click();
       assert.equal(await visible(), false);

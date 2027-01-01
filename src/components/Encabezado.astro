@@ -191,7 +191,11 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
       areas.toggleAttribute('data-abierto', abierto);
       botonAreas.setAttribute('aria-expanded', String(abierto));
     };
-    botonAreas.addEventListener('click', () => fijar(!areas.hasAttribute('data-abierto')));
+    botonAreas.addEventListener('click', (evento) => {
+      // Un clic sin puntero viene del teclado, y lo que se hace con teclado no se anima.
+      areas.toggleAttribute('data-teclado', evento.detail === 0);
+      fijar(!areas.hasAttribute('data-abierto'));
+    });
     areas.addEventListener('keydown', (evento) => {
       if (evento.key !== 'Escape' || !areas.hasAttribute('data-abierto')) return;
       evento.preventDefault();

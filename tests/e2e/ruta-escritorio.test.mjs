@@ -19,7 +19,7 @@ import { iniciarVistaPrevia, URL_BASE } from '../helpers/servidor.mjs';
 const SITUACION = '/contacto#consulta-familia--pension-de-alimentos';
 
 // Medidas de la portada a 390 px tomadas antes de la ruta de escritorio: izquierda, arriba, ancho y
-// alto de cada pieza. Dependen del contenido de ejemplo.
+// alto de cada pieza. Dependen del contenido de ejemplo. El alto total baja con el pie más corto.
 const PIEZAS = [
   '#inicio h1',
   '.ruta-situacion .parada',
@@ -38,7 +38,7 @@ const PIEZAS = [
 ];
 const TELEFONO = {
   chrome: {
-    alto: 4342,
+    alto: 4310,
     cajas: [
       [20, 222, 335, 110],
       [20, 350, 335, 32],
@@ -57,7 +57,7 @@ const TELEFONO = {
     ],
   },
   firefox: {
-    alto: 4295,
+    alto: 4263,
     cajas: [
       [20, 229, 350, 110],
       [20, 357, 350, 32],

@@ -99,12 +99,12 @@ automática.
 
 ### Privacidad y patrones prohibidos
 
-| ID    | Principio o patrón                                                             | Página o componente | Estado | Evidencia                                                                                 | Prueba                                                       |
-| ----- | ------------------------------------------------------------------------------ | ------------------- | ------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| UX-49 | Sin cookies propias ni terceros antes de permitirlos                           | Todo el sitio       | Cumple | Mapa y video se cargan al pulsar, o solos con «Aceptar todas»                             | `e2e/paginas.test.mjs`, `e2e/consentimiento.test.mjs`        |
-| UX-50 | Aviso de cookies con elección real y sin preferencia visual                    | Todo el sitio       | Cumple | Aceptar y rechazar tienen igual peso. Se cambia desde el pie. Falta probarlo con personas | `e2e/consentimiento.test.mjs`, `unit/consentimiento.test.ts` |
-| UX-51 | Consentimiento desmarcado y aviso de destino                                   | Contacto            | Cumple | Dice a quién llega en la maqueta                                                          | `e2e/formulario.test.mjs`                                    |
-| UX-52 | Sin urgencia falsa, casillas marcadas, costos ocultos ni promesas de resultado | Textos              | Cumple | Revisión automática de frases y observación experta                                       | `unit/etica.test.ts`, `e2e/salida.test.mjs`                  |
+| ID    | Principio o patrón                                                             | Página o componente | Estado | Evidencia                                                                                | Prueba                                                       |
+| ----- | ------------------------------------------------------------------------------ | ------------------- | ------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| UX-49 | Sin cookies propias ni terceros antes de permitirlos                           | Todo el sitio       | Cumple | Mapa y video se cargan al pulsar, o solos con «Aceptar»                                  | `e2e/paginas.test.mjs`, `e2e/consentimiento.test.mjs`        |
+| UX-50 | Aviso de cookies con elección real y sin preferencia visual                    | Todo el sitio       | Cumple | Las tres opciones tienen igual peso. Se cambia desde el pie. Falta probarlo con personas | `e2e/consentimiento.test.mjs`, `unit/consentimiento.test.ts` |
+| UX-51 | Consentimiento desmarcado y aviso de destino                                   | Contacto            | Cumple | Dice a quién llega en la maqueta                                                         | `e2e/formulario.test.mjs`                                    |
+| UX-52 | Sin urgencia falsa, casillas marcadas, costos ocultos ni promesas de resultado | Textos              | Cumple | Revisión automática de frases y observación experta                                      | `unit/etica.test.ts`, `e2e/salida.test.mjs`                  |
 
 ### Confianza
 

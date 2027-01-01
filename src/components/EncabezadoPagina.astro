@@ -24,7 +24,7 @@ const { titulo, miga = titulo, bajada, padres = [], foto } = Astro.props;
   <div class:list={['mt-4 grid grid-cols-1 gap-6', foto && 'dos-columnas centradas']}>
     <div class="min-w-0">
       <h1 class="text-titulo-interior max-w-titulo">{titulo}</h1>
-      {bajada && <p class="text-bajada text-texto-suave max-w-texto mt-4">{bajada}</p>}
+      {bajada && <p class="bajada-cabecera text-bajada text-texto-suave mt-4">{bajada}</p>}
       <slot />
     </div>
     {foto && (

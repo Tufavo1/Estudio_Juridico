@@ -317,8 +317,8 @@ for (const navegador of NAVEGADORES) {
       assert.ok(parseFloat(duracion) < 0.001, duracion);
     });
 
-    it('a 360, 375 y 390 la marca ocupa una línea y no cambia el alto del encabezado', async () => {
-      for (const util of [360, 375, 390]) {
+    it('a 320, 360, 375 y 390 la marca ocupa una línea y no cambia el alto del encabezado', async () => {
+      for (const util of [320, 360, 375, 390]) {
         await abrir('/', util);
         const barra = await js('return innerWidth - document.documentElement.clientWidth');
         await abrir('/', util + barra);
