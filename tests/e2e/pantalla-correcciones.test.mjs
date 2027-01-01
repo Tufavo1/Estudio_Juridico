@@ -130,9 +130,11 @@ enCadaNavegador(
         await s.escribir('#campo-titulo', `Título ficticio ${metodo}`);
         await demorar(metodo);
         await s.pulsar(metodo === 'POST' ? 'Guardar borrador' : 'Guardar cambios');
+        // Se marca el campo de la pantalla que se deja, para esperar el de la siguiente.
+        await js("document.querySelector('#campo-titulo').dataset.anterior = ''");
         await js("location.hash = '#/contenido/areas/penal'");
         await s.enDialogo('Salir sin guardar');
-        await s.css('#campo-titulo');
+        await s.css('#campo-titulo:not([data-anterior])');
         await respondio();
         await s.driver.sleep(1000);
         assert.equal(await js('return location.hash'), '#/contenido/areas/penal', metodo);
