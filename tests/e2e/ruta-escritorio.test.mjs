@@ -253,7 +253,8 @@ for (const navegador of NAVEGADORES) {
         await driver.wait(
           () =>
             js(`return document.querySelector('#campo-tipo').value === 'familia' &&
-              document.querySelector('#campo-mensaje').value.startsWith('Pensión de alimentos')`),
+              document.querySelector('#formulario [data-actual] [data-resumen]')?.textContent
+                .includes('Pensión de alimentos') === true`),
           5000,
           'Contacto no recibió el área y la situación',
         );

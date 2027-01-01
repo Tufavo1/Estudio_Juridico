@@ -1,7 +1,7 @@
 ---
 // Formulario de consulta: marcado, validación visible y envío desde el navegador.
 
-import { obtenerAreaDeRuta, obtenerContenido, obtenerWhatsapp } from '../datos';
+import { obtenerAreaDeRuta, obtenerContenido, obtenerPortada, obtenerWhatsapp } from '../datos';
 import { PASE_SIMULADO } from '../lib/contacto/adaptadores-simulados';
 import { CLAVE_SITIO } from '../lib/contacto/clave-sitio';
 import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
@@ -20,6 +20,7 @@ const { nivel: Titulo = 'h2' } = Astro.props;
 // Los tipos de consulta son las áreas publicadas más la opción "Otra consulta".
 const { areas } = await obtenerContenido();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
+const { despues } = await obtenerPortada();
 // En la página de un área, o de quien trabaja solo en una, llega elegida.
 const tipo = (await obtenerAreaDeRuta(Astro.url.pathname))?.id;
 // Cada área y cada situación tiene su destino. Por identificador, para no repetir ninguno.
@@ -43,14 +44,27 @@ const tipos = [
 
 {/* Sin JavaScript no hay envío, así que se muestra este aviso con la alternativa de WhatsApp. */}
 <section id="formulario">
+  <Titulo>¿En qué podemos ayudarte?</Titulo>
+  <p id="formulario-indicaciones" class="text-menor">
+    Completa todos los campos. Para responderte basta con un correo o un teléfono.
+  </p>
+
   {/* Con estos destinos el navegador baja hasta aquí, también sin JavaScript. El de la dirección
-      dice además lo que ya se eligió. */}
+      dice además lo que ya se eligió, en el lugar de las indicaciones y sin escribirlo en el
+      mensaje. */}
   {[...destinos].map(([id, { area, titulo, situacion }]) => (
     <div id={id} data-area={area} data-situacion={situacion}>
-      Tu consulta: {titulo}.{situacion && ` ${situacion}.`}
+      <p data-resumen>
+        Tu consulta: {titulo}.{situacion && ` ${situacion}.`}
+      </p>
+      {situacion && (
+        <Boton variante="enlace" atributos={{ 'data-quitar': '' }}>
+          Quitar situación
+        </Boton>
+      )}
     </div>
   ))}
-  <Titulo>¿En qué podemos ayudarte?</Titulo>
+  <p role="status" class="sr-only" />
 
   <div id="sin-formulario" class="mt-6">
     <Aviso titulo="El formulario necesita JavaScript">
@@ -76,9 +90,6 @@ const tipos = [
     data-pase={CLAVE_SITIO ? undefined : SITIO.maqueta ? PASE_SIMULADO : ''}
   >
     {/* El área puede llegar elegida desde la página del servicio. */}
-    <p id="formulario-indicaciones" class="text-menor">
-      Completa todos los campos. Para responderte basta con un correo o un teléfono.
-    </p>
     <Campo
       nombre="tipo"
       valor={tipo}
@@ -132,21 +143,7 @@ const tipos = [
       <p id="campo-contacto-error" class="error-campo text-menor text-error" hidden></p>
     </fieldset>
 
-    {/* Avisos legales y, en la maqueta, a quién llega la consulta. */}
-    <div class="text-menor border-borde-control border-l-4 pl-2 @xs:pl-4">
-      <p>
-        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
-        de tu caso.
-      </p>
-      {SITIO.maqueta && (
-        <p class="mt-2 font-medium">
-          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
-          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
-        </p>
-      )}
-    </div>
-
-    <div>
+    <div class="campo-mensaje min-w-0">
       <Campo
         nombre="mensaje"
         etiqueta="Mensaje"
@@ -158,6 +155,20 @@ const tipos = [
       <p id="contador" class="text-menor text-texto-suave mt-1 text-right">
         0 de 1.000 caracteres
       </p>
+    </div>
+
+    {/* Avisos legales y, en la maqueta, a quién llega la consulta. */}
+    <div data-avisos class="bg-superficie-suave rounded-control text-menor p-3">
+      <p>
+        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
+        de tu caso.
+      </p>
+      {SITIO.maqueta && (
+        <p class="mt-2 font-medium">
+          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
+          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
+        </p>
+      )}
     </div>
 
     <div>
@@ -209,11 +220,9 @@ const tipos = [
       </div>
     )}
 
-    {/* Zona donde se anuncia el resultado del envío. */}
+    {/* Zona donde se anuncia el resultado del envío. Al confirmar ocupa el lugar del
+        formulario y explica qué sigue. */}
     <div id="resultado-formulario" role="alert" tabindex="-1">
-      <Aviso tipo="exito" titulo="" alerta={false} data-caja hidden>
-        <ul data-lista></ul>
-      </Aviso>
       <Aviso tipo="error" titulo="" alerta={false} data-caja hidden>
         <ul data-lista></ul>
         {whatsapp && (
@@ -227,11 +236,35 @@ const tipos = [
           </p>
         )}
       </Aviso>
+      <Aviso tipo="exito" titulo="" alerta={false} data-caja hidden>
+        <ul data-lista></ul>
+        <p class="mt-3 font-medium">Qué pasa después de enviar</p>
+        <ol class="numerada mt-2">
+          {despues.map((texto) => (
+            <li class="py-1">
+              <span>{texto}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="mt-4 flex flex-wrap gap-3">
+          {whatsapp && (
+            <Boton href={whatsapp.enlace} variante="secundaria">
+              Escríbenos por WhatsApp
+            </Boton>
+          )}
+          <Boton variante="enlace" atributos={{ 'data-otra': '' }}>
+            Enviar otra consulta
+          </Boton>
+        </div>
+      </Aviso>
     </div>
 
     <div>
       <Boton tipo="submit" id="enviar" desactivado anchoCompleto>
-        Enviar consulta
+        {/* Los dos textos ocupan el mismo sitio, así el botón no cambia de tamaño al enviar. */}
+        <span class="enviar-textos">
+          <span>Enviar consulta</span> <span>Enviando…</span>
+        </span>
       </Boton>
     </div>
   </form>
@@ -240,20 +273,24 @@ const tipos = [
 <script>
   import { normalizarTelefono } from '../lib/contacto/telefono';
   import { enviarConsulta, type Envio } from '../lib/contacto/cliente';
+  import { mensajeConSituacion } from '../lib/contacto/contexto';
   import { conectarFormulario } from '../lib/contacto/contexto-navegador';
 
   // Referencias a los elementos que el script lee y actualiza.
   const formulario = document.querySelector<HTMLFormElement>('#formulario-contacto')!;
   const resultado = document.querySelector<HTMLElement>('#resultado-formulario')!;
-  const [cajaExito, cajaError] = [...resultado.querySelectorAll<HTMLElement>('[data-caja]')];
+  const [cajaError, cajaExito] = [...resultado.querySelectorAll<HTMLElement>('[data-caja]')];
   const boton = document.querySelector<HTMLButtonElement>('#enviar')!;
   const contador = document.querySelector('#contador')!;
   const campo = (nombre: string) => formulario.elements.namedItem(nombre) as HTMLInputElement;
   const mensaje = campo('mensaje');
   let enviando = false;
 
-  // Contador de caracteres del mensaje.
-  const contar = () => (contador.textContent = `${mensaje.value.length} de 1.000 caracteres`);
+  // Contador de caracteres del mensaje. El máximo baja si hay una situación que se antepondrá.
+  const contar = () => {
+    const maximo = mensaje.maxLength === 1000 ? '1.000' : mensaje.maxLength;
+    contador.textContent = `${mensaje.value.length} de ${maximo} caracteres`;
+  };
   mensaje.addEventListener('input', contar);
 
   // El error general del par correo y teléfono marca ambos campos.
@@ -380,7 +417,11 @@ const tipos = [
       actualizarMedio();
       contar();
       mostrar(formulario.dataset[envio.simulado ? 'simulado' : 'exito']!, true, false);
-      resultado.focus();
+      // La confirmación ocupa el lugar del formulario y no queda ningún envío activo.
+      formulario.dataset['enviado'] = '';
+      boton.disabled = true;
+      resultado.focus({ preventScroll: true });
+      resultado.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (envio.estado === 'validacion') {
@@ -516,7 +557,6 @@ const tipos = [
     boton.setAttribute('aria-disabled', 'true');
     boton.setAttribute('aria-busy', 'true');
     formulario.setAttribute('aria-busy', 'true');
-    boton.textContent = 'Enviando…';
 
     const usado = token;
     const sinCargar = fallida;
@@ -526,6 +566,7 @@ const tipos = [
     campos.delete('medio');
     const datos = {
       ...Object.fromEntries(campos),
+      mensaje: mensajeConSituacion(mensaje.value, contexto.situacion()),
       consentimiento: campo('consentimiento').checked,
       turnstileToken: claveSitio ? usado : formulario.dataset['pase'],
     };
@@ -538,7 +579,6 @@ const tipos = [
     boton.removeAttribute('aria-disabled');
     boton.removeAttribute('aria-busy');
     formulario.removeAttribute('aria-busy');
-    boton.textContent = 'Enviar consulta';
     if (usado) renovar();
     // Sin token el servidor revisa los campos y luego rechaza. Aquí se explica por qué.
     else if (claveSitio && envio.estado === 'rechazado') {
@@ -547,7 +587,15 @@ const tipos = [
     informar(envio);
   });
 
-  conectarFormulario(formulario);
+  const contexto = conectarFormulario(formulario);
+
+  // Vuelve al formulario vacío, con el foco en el primer campo.
+  resultado.querySelector('[data-otra]')!.addEventListener('click', () => {
+    delete formulario.dataset['enviado'];
+    cajaExito!.hidden = true;
+    boton.disabled = false;
+    campo('tipo').focus();
+  });
 
   // Hasta aquí el botón está desactivado, para que no se envíe sin revisar.
   boton.disabled = false;

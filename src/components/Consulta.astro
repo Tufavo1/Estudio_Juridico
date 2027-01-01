@@ -34,8 +34,8 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
   class:list={['consulta bg-superficie-inversa py-seccion', parada && 'en-ruta linea-ruta']}
   data-resumida={portada ? '' : undefined}
 >
-  <div class="pagina grid grid-cols-1 gap-8 @lg:grid-cols-5 @lg:gap-12">
-    <div class="sobre-inverso text-texto-inverso min-w-0 @lg:col-span-2">
+  <div class="pagina consulta-rejilla grid grid-cols-1 gap-6">
+    <div class="consulta-cabeza sobre-inverso text-texto-inverso min-w-0">
       {/* En la portada y en cada área el título es la última parada de la ruta. */}
       <h2 class={parada ? 'parada' : undefined} data-parada={parada ? '3' : undefined}>
         {titulo}
@@ -51,6 +51,14 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
               </li>
             ))}
           </ul>
+        </div>
+      )}
+      {/* El único acceso a WhatsApp antes del formulario. */}
+      {whatsapp && (
+        <div class="consulta-whatsapp mt-4">
+          <Boton href={whatsapp.enlace} variante="inversaSecundaria">
+            Escríbenos por WhatsApp
+          </Boton>
         </div>
       )}
       {/* En el teléfono la portada lleva a la página de contacto en vez de repetir el formulario. */}
@@ -69,48 +77,40 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
           </div>
         </div>
       )}
-      <div class="consulta-detalle">
-        <div class="min-w-0">
-          <h3 class="mt-6">Qué pasa después de enviar</h3>
-          <ol class="numerada mt-3">
-            {despues.map((texto) => (
-              <li class="border-texto-inverso-suave/30 py-1 @lg:border-t @lg:py-4">
-                <span>{texto}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="min-w-0">
-          <dl class="mt-6 grid gap-3">
-            <div>
-              <dt class="text-texto-inverso-suave">Horario</dt>
-              <dd>{ajustes.horario}</dd>
-            </div>
-            <div>
-              <dt class="text-texto-inverso-suave">Dirección</dt>
-              <dd>
-                <address class="not-italic">{ajustes.domicilio}</address>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-texto-inverso-suave">Correo</dt>
-              <dd>
-                <Correo correo={ajustes.correo} />
-              </dd>
-            </div>
-          </dl>
-          {whatsapp && (
-            <div class="mt-6">
-              <Boton href={whatsapp.enlace} variante="inversaSecundaria">
-                Escríbenos por WhatsApp
-              </Boton>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
-    <div class="consulta-formulario bg-superficie rounded-panel min-w-0 self-start p-4 @sm:p-6 @lg:col-span-3">
+    <div class="consulta-formulario bg-superficie rounded-panel min-w-0 self-start p-4 @sm:p-6">
       <FormularioContacto nivel="h3" />
+    </div>
+    {/* Los datos y los pasos acompañan, y en el teléfono van después del formulario. */}
+    <div class="consulta-detalle sobre-inverso text-texto-inverso min-w-0 self-start">
+      <dl class="grid gap-3">
+        <div>
+          <dt class="text-texto-inverso-suave">Horario</dt>
+          <dd>{ajustes.horario}</dd>
+        </div>
+        <div>
+          <dt class="text-texto-inverso-suave">Dirección</dt>
+          <dd>
+            <address class="not-italic">{ajustes.domicilio}</address>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-texto-inverso-suave">Correo</dt>
+          <dd>
+            <Correo correo={ajustes.correo} />
+          </dd>
+        </div>
+      </dl>
+      <div class="min-w-0" data-pasos>
+        <h3 class="mt-6">Qué pasa después de enviar</h3>
+        <ol class="numerada mt-3">
+          {despues.map((texto) => (
+            <li class="border-texto-inverso-suave/30 py-1 @lg:border-t @lg:py-4">
+              <span>{texto}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </div>
 </section>

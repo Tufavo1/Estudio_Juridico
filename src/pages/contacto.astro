@@ -23,9 +23,15 @@ const descripcion = materias
   : bajada;
 ---
 
-{/* Formulario a un lado. Datos, código QR y mapa al otro. */}
+{/* El formulario en el eje, los datos al lado y, con ancho, el mapa y los pasos en otra zona. */}
 <Base titulo={titulo} descripcion={descripcion} ruta="/contacto">
-  <EncabezadoPagina titulo={titulo} miga="Contacto" bajada={bajada}>
+  <EncabezadoPagina
+    titulo={titulo}
+    miga="Contacto"
+    bajada={bajada}
+    parada={3}
+    class="contacto-ruta"
+  >
     {whatsapp && (
       <div class="mt-3">
         <Boton href={whatsapp.enlace} variante="secundaria">
@@ -34,15 +40,17 @@ const descripcion = materias
       </div>
     )}
   </EncabezadoPagina>
-  <div class="consulta dos-columnas pagina py-seccion grid grid-cols-1 gap-12 con-datos">
+  <div class="consulta contacto-zonas pagina py-seccion">
     <div class="min-w-0">
       <FormularioContacto />
     </div>
     <section id="datos" class="grid min-w-0 content-start gap-8">
       <h2>Datos y ubicación</h2>
       <DatosContacto conQr />
+    </section>
+    <div id="mas-contacto" class="grid min-w-0 content-start gap-8">
       <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />
-      <div>
+      <div data-pasos>
         <h3>Qué pasa después de enviar</h3>
         <ol class="numerada mt-3">
           {despues.map((texto) => (
@@ -52,6 +60,6 @@ const descripcion = materias
           ))}
         </ol>
       </div>
-    </section>
+    </div>
   </div>
 </Base>

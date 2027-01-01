@@ -203,7 +203,7 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await contar(driver, '[data-incrustar]'), 0);
       await driver.get(`${URL_BASE}/contacto`);
       assert.equal(await contar(driver, '[role="img"]'), 1);
-      assert.equal(await contar(driver, '#datos [data-incrustar]'), 1);
+      assert.equal(await contar(driver, '#mas-contacto [data-incrustar]'), 1);
       assert.equal(await contar(driver, '#datos address'), 1);
     });
 

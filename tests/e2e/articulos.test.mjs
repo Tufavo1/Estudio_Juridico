@@ -74,6 +74,26 @@ for (const navegador of NAVEGADORES) {
       );
     });
 
+    it('en el teléfono la ruta del artículo muestra solo los niveles superiores', async () => {
+      const medir = () =>
+        js(`const n = document.querySelector('main nav[aria-label="Migas de pan"]');
+          const actual = n.querySelector('[aria-current="page"]');
+          const caja = actual.closest('li').getBoundingClientRect();
+          return { ancho: caja.width, recorte: getComputedStyle(actual.closest('li')).clipPath,
+            texto: actual.textContent.trim(),
+            expuesto: actual.checkVisibility() };`);
+      for (const ancho of [320, 390, 639]) {
+        await abrir(driver, ancho, FAMILIA);
+        const m = await medir();
+        // Recortado entero: no se ve, pero conserva su tamaño y nada se corta ni se angosta.
+        assert.equal(m.recorte, 'inset(50%)', `${ancho} ${JSON.stringify(m)}`);
+        assert.ok(m.expuesto && m.texto.length > 10, JSON.stringify(m));
+      }
+      await abrir(driver, 768, FAMILIA);
+      const visible = await medir();
+      assert.ok(visible.recorte === 'none' && visible.ancho > 100, JSON.stringify(visible));
+    });
+
     it('el área va sobre el título, sin mayúsculas, y la lectura sigue a la cabecera', async () => {
       await abrir(driver, 1440, FAMILIA);
       const m = await cajas(driver, {
@@ -318,6 +338,27 @@ describe('Artículos con otro contenido', () => {
     await sinDesborde('/articulos');
     await sinDesborde('/articulos/caso-largo');
     await sinDesborde('/');
+  });
+
+  it('con más de cuatro, el destacado usa todo el ancho y los demás van en dos columnas', async () => {
+    for (const ancho of [960, 1440, 2560]) {
+      await abrir(driver, ancho, '/articulos');
+      const m = await cajas(driver, {
+        lista: '.lista-articulos',
+        principal: '.articulo-principal',
+        foto: '.articulo-principal .foto-marco',
+        texto: '.articulo-principal .articulo-texto',
+      });
+      const filas = await driver.executeScript(`
+        return [...document.querySelectorAll('.lista-articulos .articulo-fila')].slice(0, 2)
+          .map((a) => { const r = a.getBoundingClientRect(); return { x: r.left, derecha: r.right,
+            y: r.top + scrollY }; });`);
+      const caso = `${ancho} ${JSON.stringify([m, filas])}`;
+      assert.ok(Math.abs(m.principal.ancho - m.lista.ancho) <= 1, caso);
+      assert.ok(m.texto.x >= m.foto.derecha, caso);
+      assert.ok(filas[0].y >= m.principal.abajo && Math.abs(filas[0].y - filas[1].y) <= 1, caso);
+      assert.ok(filas[1].x >= filas[0].derecha, caso);
+    }
   });
 
   it('con doce apartados y 700 px de alto el índice no tapa el texto ni se corta', async () => {

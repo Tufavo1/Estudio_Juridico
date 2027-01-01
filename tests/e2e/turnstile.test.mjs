@@ -247,6 +247,8 @@ for (const navegador of NAVEGADORES) {
     it('pide un token nuevo para cada envío', async () => {
       await abrir();
       for (const vez of [1, 2]) {
+        // Tras confirmar se vuelve al formulario antes de escribir otra consulta.
+        if (vez === 2) await pulsar('#resultado-formulario [data-otra]');
         await completar();
         await estado(/Verificación lista/);
         await pulsar('#enviar');

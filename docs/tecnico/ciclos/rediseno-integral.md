@@ -337,3 +337,57 @@ ya puesta.
 - `reports/excelencia-visual/ciclos/6/rojo.log`: las pruebas nuevas en rojo antes de implementar.
 - `reports/excelencia-visual/ciclos/6/` con `antes/`, `ronda1/`, `sitio/`, `casos/`, `medidas/` y
   `verificar.log`. `casos.mjs` genera los casos con datos inventados en una copia.
+
+## Ciclo 7: contacto y formularios
+
+### Ajustes del ciclo 6
+
+- Con más de cuatro artículos, desde 60 rem el destacado ocupa todo el ancho y los demás van en dos
+  columnas. De dos a cuatro no cambia.
+- Bajo 40 rem las migas de un artículo muestran solo los niveles superiores. La página actual sigue
+  disponible para el lector de pantalla.
+
+### Decisiones
+
+- La situación se muestra sobre los campos, con «Quitar situación», y el mensaje llega vacío. Se
+  antepone al enviar solo si la persona escribió 10 caracteres o más, así el servidor no cambia y
+  sigue pidiendo un mensaje propio. El máximo del campo descuenta esa línea.
+- El resumen ocupa el lugar de las indicaciones. Con fila propia la página saltaba al llegar.
+- Un solo orden en todas las páginas, con los avisos juntos antes del consentimiento y un solo
+  WhatsApp antes del formulario.
+- La confirmación reemplaza al formulario y conserva su alto, para que la página no salte aunque la
+  respuesta tarde. En el bloque de consulta la tarjeta queda transparente.
+- En Contacto el formulario mide lo que la columna de texto, con datos al lado en el segundo eje y
+  una tercera zona desde 100 rem.
+- En pantallas anchas y bajas de la portada, el medio de respuesta y el mensaje van lado a lado para
+  no alargarla.
+- La tarjeta de la consulta deja margen bajo el encabezado al llegar desde un perfil o un área.
+
+### Pruebas cambiadas
+
+- `contacto`: archivo nuevo.
+- `articulos`: dos casos nuevos, migas en el teléfono y listado con más de cuatro.
+- `contexto` (unitaria y de navegador): se exigía la situación escrita en el mensaje. Ahora se exige
+  anunciada, fuera del mensaje y antepuesta al enviar, y que lo escrito no se toque. El caso de envío
+  correcto escribe un mensaje, porque uno vacío ya no basta.
+  En la unitaria, los seis casos de `mensajeDelFormulario`, que ya no existe, pasan a cuatro de
+  `mensajeConSituacion` y `maximoEscrito`. Reemplazar, no duplicar y avisar por largo no aplican
+  porque la situación ya no se escribe en el campo.
+- `formulario`, orientación: los avisos van después del mensaje y antes del consentimiento. Las
+  indicaciones se buscan fuera del `form`. Tras el envío el contador se lee oculto y se exige que no
+  haya botón de envío visible.
+- `interiores`: el resumen se lee sin el botón. Ocupa el lugar de las indicaciones y no del título, y
+  al volver a un área ya sin situación se anuncia el área.
+- `ruta-escritorio`: la situación se busca en el resumen y no en el mensaje.
+- `turnstile`: antes del segundo envío se pulsa «Enviar otra consulta».
+- `paginas`: el mapa de Contacto está en `#mas-contacto`.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/7/rojo.log`: las pruebas nuevas en rojo antes de implementar.
+- `reports/excelencia-visual/ciclos/7/` con `estados/`, `sitio/`, `casos/`, `hojas/` y
+  `verificar.log`. `estados.mjs` genera los estados del formulario.
+- `npm run verificar`: correcto, con 1380 pruebas unitarias y 1168 en navegador. La primera pasada
+  encontró casos en `accesibilidad`, `preferencias`, `articulos` y `fundamentos`, corregidos en el
+  sitio sin cambiar esas pruebas, salvo la medida de las migas en `articulos`, que pasó de 1 px a
+  exigir el recorte completo.
