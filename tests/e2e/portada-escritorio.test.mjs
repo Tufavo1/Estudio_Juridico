@@ -293,7 +293,9 @@ for (const navegador of NAVEGADORES) {
                 if (ancho >= 1024) assert.ok(f.derecha > m.lista.left + m.lista.width * 0.55, caso);
               } else {
                 assert.ok(Math.abs(f.foto.right - f.right) <= 1, caso);
-                assert.ok(f.foto.width / f.foto.height <= 1.51, `${caso}: foto apaisada de más`);
+                // Desde 150 rem la foto se acorta para no dejar un vacío bajo el texto.
+                const tope = ancho >= 2560 ? 2.4 : 1.51;
+                assert.ok(f.foto.width / f.foto.height <= tope, `${caso}: foto apaisada de más`);
                 assert.ok(f.foto.width >= 260, `${caso}: miniatura de ${f.foto.width}`);
               }
             }

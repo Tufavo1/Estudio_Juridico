@@ -3,6 +3,7 @@
 // inicio, en cada área, en cada perfil y en las páginas de error.
 
 import { obtenerAjustes, obtenerPortada, obtenerWhatsapp } from '../datos';
+import { identificadorDeContexto } from '../lib/contacto/contexto';
 import Boton from './Boton.astro';
 import Correo from './Correo.astro';
 import FormularioContacto from './FormularioContacto.astro';
@@ -13,9 +14,16 @@ interface Props {
   portada?: boolean;
   // En la página de un área el título es la última parada.
   parada?: boolean;
+  // Áreas de la persona en su perfil. Con varias se ofrecen para no tener que explicarla.
+  areas?: { id: string; titulo: string }[];
 }
 
-const { titulo = 'Conversemos sobre tu caso', portada = false, parada = portada } = Astro.props;
+const {
+  titulo = 'Conversemos sobre tu caso',
+  portada = false,
+  parada = portada,
+  areas = [],
+} = Astro.props;
 const ajustes = await obtenerAjustes();
 const { despues } = await obtenerPortada();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
@@ -32,6 +40,19 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
       <h2 class={parada ? 'parada' : undefined} data-parada={parada ? '3' : undefined}>
         {titulo}
       </h2>
+      {/* Cada enlace lleva a su destino del formulario, que deja elegida el área y lo dice. */}
+      {areas.length > 1 && (
+        <div class="consulta-areas mt-4">
+          <p id="consulta-areas-titulo">Sobre qué quieres consultar</p>
+          <ul aria-labelledby="consulta-areas-titulo">
+            {areas.map((area) => (
+              <li>
+                <a href={`#${identificadorDeContexto(area.id)}`}>{area.titulo}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {/* En el teléfono la portada lleva a la página de contacto en vez de repetir el formulario. */}
       {portada && (
         <div class="consulta-breve mt-3">

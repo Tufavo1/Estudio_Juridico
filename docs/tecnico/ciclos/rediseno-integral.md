@@ -225,3 +225,62 @@ la consulta con el área puesta.
   Los recorridos del contexto ya pasaban.
 - `reports/excelencia-visual/ciclos/4/` con `sitio/`, `estados/` y `verificar.log`. La verificación
   completa pasa con 1085 pruebas en navegador.
+
+## Ciclo 5. Equipo
+
+El equipo es la segunda parada y desde un perfil se consulta sin volver a explicar el área.
+
+### Correcciones del ciclo 4
+
+- Los enlaces de situaciones de las filas de área llevan aire propio. Los de una y dos líneas quedan
+  igual de separados.
+- En `/areas`, de 60 a 75 rem, las situaciones siguen bajo la descripción y la foto toma la mitad.
+- Desde 150 rem las fotos de las filas de área son 9:4, en el listado y en la portada.
+- En la página de un área se quitó el punto de las personas cuando tienen su columna.
+- Los artículos relacionados de un área terminan en el mismo borde que las otras áreas.
+
+### Decisiones
+
+- `/equipo` lleva el círculo 2 y una línea con un punto hueco por persona. Cada fila responde a su
+  ancho: retrato de hasta 20 rem, nombre como título 2 y cargo con título en una línea. Las áreas van
+  en línea bajo la reseña y, con ancho, en una columna de filas con filete.
+- Desde 110 rem un número par de personas va de a dos y la línea marca cada pareja. Con número impar
+  queda una por fila.
+- En el perfil el retrato parte con el título en el segundo eje y las áreas van bajo la bajada. A 768
+  acompaña a la presentación. En el teléfono va tras el nombre, sin pasar de media pantalla.
+- La consulta de un perfil con varias áreas ofrece «Sobre qué quieres consultar». Usa los destinos
+  que ya existían, sin JavaScript nuevo.
+- El equipo de la portada no cambia.
+
+### Pruebas cambiadas
+
+- `equipo`: archivo nuevo, con 1, 2, 3 y 6 personas en una copia.
+- `areas-pagina`: se agregan la separación de situaciones, el reparto entre 60 y 75 rem, la foto a
+  2560 y el borde de los relacionados. «La ruta va del 1 al 3» exigía un punto en las personas a 768
+  y a 1440. Ahora exige uno a 768 y ninguno a 1440, porque ahí parecía cerrar las situaciones.
+- `rediseno`, página del equipo en teléfono: las áreas compartían el borde del texto junto al retrato.
+  Ahora el texto pasa bajo el retrato y se exige que las áreas partan en el eje, bajo el retrato y el
+  texto. A 1440 se exige lo de antes.
+- `fundamentos`, segunda columna del perfil: se medía el bloque de áreas, que pasó bajo la bajada. Se
+  mide el retrato.
+- `portada-escritorio`, lista de áreas: la foto no podía pasar de 1,51 de proporción. Desde 2560 se
+  admite hasta 2,4, el tope que ya fijan `ancho-portada` y `rediseno`.
+
+### Lo que detectó la primera verificación
+
+`barra-accion` falló en el perfil a 390: la barra contaba los enlaces de área de la consulta como una
+acción y se escondía cuando era lo único a la vista. Ahora no los cuenta. La prueba no cambió. La
+salida quedó en `verificar-fallo-barra.log`.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/5/rojo.log`: las pruebas nuevas en rojo antes de implementar.
+- `reports/excelencia-visual/ciclos/5/` con `antes/`, `sitio/`, `perfil-b/`, `personas/`,
+  `consulta/`, `texto175/`, `medidas/` y `verificar.log`.
+- Portada: 4263 px a 390 (tope 5300), 4707 a 320 (6300), 6848 a 768 (7000) y 5227 a 1440 (5359).
+- Sin desborde en `/equipo` y el perfil con texto al 175 % a 320, 768, 1024, 1440 y 2560.
+
+### Verificación
+
+`npm run verificar` terminó con «Todo correcto»: 1381 pruebas unitarias en 68 archivos, 1111 en
+navegador y las del servicio de contacto.

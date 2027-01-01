@@ -158,7 +158,8 @@ for (const navegador of NAVEGADORES) {
         assert.ok(m.linea.desde + m.linea.alto >= m.finArea - 1, caso);
         assert.ok(m.consulta.dibuja && Math.abs(m.consulta.x - m.uno.centro) <= 1, caso);
         assert.ok(Math.abs(m.consulta.desde - m.consultaArriba) <= 1, caso);
-        assert.equal(m.puntos, 1, caso);
+        // Con las personas en su columna el punto parecía cerrar las situaciones y se quitó.
+        assert.equal(m.puntos, ancho < 960 ? 1 : 0, caso);
         assert.deepEqual(m.cruces, [], caso);
       }
     });
@@ -204,6 +205,104 @@ for (const navegador of NAVEGADORES) {
         if (teclado) await barra.sendKeys(Key.ENTER);
         else await barra.click();
         await llega(`${AREA}#formulario`, `barra ${con}`);
+      }
+    });
+  });
+}
+
+// Alto de cada enlace y aire entre el final de un texto y el comienzo del siguiente.
+const SEPARACION = `return [...document.querySelectorAll(arguments[0])]
+  .filter((lista) => lista.checkVisibility()).map((lista) => {
+    const cajas = [...lista.querySelectorAll('.enlace-situacion')].map((a) => {
+      const r = document.createRange(); r.selectNodeContents(a);
+      const lineas = [...r.getClientRects()];
+      return { alto: a.getBoundingClientRect().height,
+        arriba: Math.min(...lineas.map((l) => l.top)),
+        abajo: Math.max(...lineas.map((l) => l.bottom)),
+        lineas: new Set(lineas.map((l) => Math.round(l.top))).size };
+    });
+    return { altos: cajas.map((c) => c.alto), lineas: cajas.map((c) => c.lineas),
+      aire: cajas.slice(1).map((c, i) => c.arriba - cajas[i].abajo) };
+  });`;
+
+// Columnas de cada fila de área y lo que mide la foto frente a lo que la acompaña.
+const FILAS_DE_AREA = `return [...document.querySelectorAll(arguments[0])].map((f) => {
+  const c = (s) => f.querySelector(s).getBoundingClientRect();
+  const foto = c('.foto-marco'), texto = c('.fila-area-texto'), lista = c('ul'), enlace = c('.area-enlace');
+  return { fila: f.getBoundingClientRect().width, foto: foto.width, alto: foto.height,
+    proporcion: foto.width / foto.height, contenido: Math.max(lista.bottom, enlace.bottom) - texto.top,
+    apiladas: Math.abs(lista.left - texto.left) <= 1 && lista.top >= texto.bottom - 1,
+    medida: texto.width, hueco: foto.left - Math.max(lista.right, texto.right) };
+});`;
+
+for (const navegador of NAVEGADORES) {
+  describe(`Listados de áreas en ${navegador}`, () => {
+    let driver;
+    before(async () => {
+      driver = await abrirNavegador(navegador);
+    });
+    after(() => driver?.quit());
+    const js = (codigo, ...valores) => driver.executeScript(codigo, ...valores);
+
+    it('los enlaces de situaciones guardan la misma separación con una o dos líneas', async () => {
+      let dobles = 0;
+      for (const [ruta, anchos] of [
+        ['/areas', [320, 390, 1024, 1440]],
+        ['/', [768, 1024, 1440]],
+      ]) {
+        for (const ancho of anchos) {
+          await abrir(driver, ancho, ruta);
+          for (const lista of await js(SEPARACION, '.fila-area > ul')) {
+            const caso = `${ancho} ${ruta} ${JSON.stringify(lista)}`;
+            dobles += lista.lineas.filter((n) => n > 1).length;
+            assert.ok(
+              lista.altos.every((alto) => alto >= 43.5),
+              caso,
+            );
+            assert.ok(Math.min(...lista.aire) >= 12, caso);
+            assert.ok(Math.max(...lista.aire) - Math.min(...lista.aire) <= 3, caso);
+          }
+        }
+      }
+      assert.ok(dobles > 0, 'ningún enlace de dos líneas, la prueba no mide nada');
+    });
+
+    it('entre 60 y 75 rem el listado apila texto y situaciones junto a la foto', async () => {
+      for (const ancho of [1024, 1100, 1199]) {
+        await abrir(driver, ancho, '/areas');
+        for (const f of await js(FILAS_DE_AREA, '.bloque-area')) {
+          const caso = `${ancho} ${JSON.stringify(f)}`;
+          assert.ok(f.apiladas && f.medida >= 380 && f.foto / f.fila >= 0.3, caso);
+        }
+      }
+      await abrir(driver, 1280, '/areas');
+      for (const f of await js(FILAS_DE_AREA, '.bloque-area')) {
+        assert.ok(!f.apiladas, JSON.stringify(f));
+      }
+    });
+
+    it('a 2560 la foto no deja un vacío grande bajo el texto', async () => {
+      for (const [ruta, filas] of [
+        ['/areas', '.bloque-area'],
+        ['/', '#areas .fila-area'],
+      ]) {
+        await abrir(driver, 2560, ruta, 1440);
+        for (const f of await js(FILAS_DE_AREA, filas)) {
+          const caso = `${ruta} ${JSON.stringify(f)}`;
+          assert.ok(f.alto - f.contenido <= 180, caso);
+          assert.ok(f.foto / f.fila >= 0.3 && f.proporcion < 2.4 && f.hueco <= 80, caso);
+        }
+      }
+    });
+
+    it('en la página del área los artículos y las otras áreas terminan en el mismo borde', async () => {
+      for (const ancho of [1440, 1920, 2560]) {
+        await abrir(driver, ancho, AREA);
+        const [articulos, otras] = await js(
+          `return ['#relacionados article', '#mas-del-area nav ul > li:last-child']
+            .map((s) => document.querySelector(s).getBoundingClientRect().right);`,
+        );
+        assert.ok(Math.abs(articulos - otras) <= 1, `${ancho}: ${articulos} y ${otras}`);
       }
     });
   });

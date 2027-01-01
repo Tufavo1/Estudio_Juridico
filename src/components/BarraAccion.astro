@@ -44,8 +44,9 @@ const whatsapp = await obtenerWhatsapp(ruta);
   // Los enlaces y campos cuentan solo cuando se ven enteros. Así un resto del formulario asomando
   // arriba no deja la pantalla sin ninguna acción.
   // El correo no cuenta, así la barra sigue ofreciendo la consulta mientras solo se ven datos.
+  // Las áreas que ofrece un perfil tampoco, porque solo dejan elegido el tema.
   const ACCIONES =
-    '#consulta a:not([href^="mailto:"]), #accion a, #sin-formulario a, #formulario :is(input, select, textarea, button)';
+    '#consulta a:not([href^="mailto:"], [href^="#consulta-"]), #accion a, #sin-formulario a, #formulario :is(input, select, textarea, button)';
   const zonas = document.querySelectorAll(`${ZONAS_FLOTANTE}, ${ZONAS_BARRA}, ${ACCIONES}`);
   const visibles = new Set<Element>();
   // Hasta el primer aviso no se sabe qué se ve y la barra espera oculta.
