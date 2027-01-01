@@ -266,6 +266,76 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
+    it('la confirmación queda entera a la vista y el bloque se ajusta a su alto', async () => {
+      for (const [ancho, alto] of [
+        [320, 640],
+        [390, 844],
+        [768, 1024],
+        [1440, 900],
+        [2560, 1440],
+      ]) {
+        for (const ruta of [`/contacto#${SLUG}`, '/areas/familia', '/equipo/socio-a']) {
+          await abrir(ruta, ancho, alto);
+          await completar();
+          await simular({ ok: true }, 200, 900);
+          await pulsar('#enviar');
+          await confirmado();
+          await esperar(400);
+          const m = await js(`
+            const caja = (n) => n.getBoundingClientRect();
+            const r = caja(document.querySelector('#resultado-formulario'));
+            const seccion = document.querySelector('#formulario').closest('.consulta');
+            const estilo = getComputedStyle(seccion);
+            // Lo primero que se ve desde el borde inferior de la confirmación, en cualquier columna.
+            let hueco = Infinity;
+            for (const n of document.querySelectorAll('main :is(h2,h3,p,li,dt,dd,a,button,iframe), footer p')) {
+              const c = caja(n);
+              if (n.closest('#resultado-formulario, .sr-only') || c.height < 2) continue;
+              if (!n.checkVisibility({ visibilityProperty: true }) || c.bottom <= r.bottom + 1) continue;
+              hueco = Math.min(hueco, Math.max(0, c.top - r.bottom));
+            }
+            return { arriba: r.top, abajo: r.bottom, alto: innerHeight, hueco,
+              encabezado: caja(document.querySelector('body > header')).bottom,
+              bloque: caja(document.querySelector('#formulario')).height - r.height,
+              seccion: parseFloat(estilo.paddingTop),
+              foco: document.activeElement.id };`);
+          const caso = `${ancho} ${ruta} ${JSON.stringify(m)}`;
+          assert.equal(m.foco, 'resultado-formulario', caso);
+          assert.ok(m.arriba >= m.encabezado - 1, caso);
+          assert.ok(m.abajo <= m.alto + 1 || m.arriba <= m.encabezado + 24, caso);
+          assert.ok(Math.abs(m.bloque) <= 1, caso);
+          assert.ok(m.hueco <= Math.max(m.seccion, 48) + 1, caso);
+        }
+      }
+    });
+
+    it('los avisos y el resumen tienen el mismo relleno a los lados', async () => {
+      for (const ancho of [320, 390, 1440]) {
+        await abrir(`/contacto#${SLUG}`, ancho);
+        const [avisos, resumen] = await js(
+          `return ['[data-avisos]', '#formulario > [data-actual]'].map((s) => {
+             const e = getComputedStyle(document.querySelector(s));
+             return [parseFloat(e.paddingLeft), parseFloat(e.paddingRight), parseFloat(e.paddingTop)]; });`,
+        );
+        const caso = `${ancho} ${avisos} ${resumen}`;
+        assert.deepEqual(avisos.slice(0, 2), resumen.slice(0, 2), caso);
+        assert.ok(avisos[0] >= 12 && resumen[2] >= 8, caso);
+      }
+    });
+
+    it('en Contacto la última columna llega al borde derecho del contenido', async () => {
+      for (const ancho of [1440, 1920, 2560]) {
+        await abrir('/contacto', ancho, 1080);
+        const [borde, ultima] = await js(
+          `const z = document.querySelector('.contacto-zonas');
+           return [z.getBoundingClientRect().right - parseFloat(getComputedStyle(z).paddingRight),
+             Math.max(...['#datos', '#mas-contacto'].map((s) =>
+               document.querySelector(s).getBoundingClientRect().right))];`,
+        );
+        assert.ok(Math.abs(borde - ultima) <= 1, `${ancho}: ${borde} ${ultima}`);
+      }
+    });
+
     it('hay un solo WhatsApp antes del formulario en Contacto, áreas y perfil', async () => {
       for (const ancho of [390, 1440]) {
         for (const ruta of PAGINAS) {
@@ -301,8 +371,8 @@ for (const navegador of NAVEGADORES) {
         'medio-telefono',
         'campo-correo',
         'campo-telefono',
-        'campo-mensaje',
         'avisos',
+        'campo-mensaje',
         'campo-consentimiento',
         'resultado-formulario',
         'enviar',
@@ -428,20 +498,6 @@ for (const navegador of NAVEGADORES) {
           await abrir(`/contacto#${SLUG}`, ancho);
           await esperar(600);
           assert.deepEqual(await saltos(), [], `a ${ancho}`);
-        }
-      });
-
-      it('confirmar no mueve nada, aunque la respuesta tarde', async () => {
-        for (const ancho of [390, 1440]) {
-          for (const ruta of ['/contacto', '/areas/familia']) {
-            await abrir(ruta, ancho);
-            await completar();
-            await simular({ ok: true }, 200, 900);
-            await pulsar('#enviar');
-            await confirmado();
-            await esperar(400);
-            assert.deepEqual(await saltos(), [], `${ancho} ${ruta}`);
-          }
         }
       });
     }

@@ -15,7 +15,7 @@ interface Props extends HTMLAttributes<'div'> {
 
 const { tipo = 'informacion', titulo, alerta = tipo === 'error', ...resto } = Astro.props;
 const estilos = {
-  informacion: 'border-borde-control bg-superficie-suave',
+  informacion: 'border-transparent bg-superficie-suave',
   error: 'border-error bg-error-superficie',
   exito: 'border-exito bg-exito-superficie',
 };
@@ -27,7 +27,7 @@ const iconos = { informacion: infoIcono, error: errorIcono, exito: exitoIcono };
 <div
   {...resto}
   class:list={[
-    'rounded-control flex flex-col gap-1 border-l-4 p-3 @xs:flex-row @xs:gap-3 @xs:p-4',
+    'rounded-control flex flex-col gap-1 border p-3 @xs:flex-row @xs:gap-3 @xs:p-4',
     estilos[tipo],
   ]}
   role={alerta ? 'alert' : undefined}

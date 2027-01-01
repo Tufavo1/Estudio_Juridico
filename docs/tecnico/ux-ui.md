@@ -262,5 +262,15 @@ La clasificación indica pertinencia en el ámbito señalado. No certifica imple
 | Pico y final      | Formulario vacío y botón activo tras enviar | La confirmación lo reemplaza y dice qué sigue            | `contacto` |
 | Semejanza y Jakob | Cada página ordenaba distinto               | Un solo orden y un solo WhatsApp antes del formulario    | `contacto` |
 
-Los avisos de confidencialidad quedan después del mensaje, antes de aceptar. Falta observar con
-personas si se leen a tiempo.
+Los avisos de confidencialidad van justo antes del mensaje, para que se lean antes de escribir.
+Falta observar con personas si se leen a tiempo.
+
+## Páginas secundarias y estados, 31 de diciembre de 2026
+
+| Ley o principio | Riesgo                                              | Decisión                                  | Prueba        |
+| --------------- | --------------------------------------------------- | ----------------------------------------- | ------------- |
+| Hick            | Las páginas de error ofrecían siete caminos         | Un botón y, aparte, las áreas y Contacto  | `secundarias` |
+| Pico y final    | Un bloque vacío bajo la confirmación                | El bloque toma el alto de la confirmación | `contacto`    |
+| Postel          | Nombres y textos largos rompían el encabezado       | Se reparten en líneas y nada se corta     | `extremos`    |
+| Modelo mental   | Se pedía escribir por un WhatsApp que no existía    | Sin número válido no se menciona          | `extremos`    |
+| Fitts           | Nombres de una letra y la casilla costaban de tocar | Zonas de 44 px                            | `extremos`    |

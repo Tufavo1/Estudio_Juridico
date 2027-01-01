@@ -2,6 +2,10 @@
 // Página que se muestra cuando falla el servidor.
 
 import PaginaError from '../components/PaginaError.astro';
+import { obtenerWhatsapp } from '../datos';
+
+// Sin un número de WhatsApp no se pide escribir allí.
+const whatsapp = await obtenerWhatsapp();
 ---
 
 <PaginaError
@@ -9,5 +13,9 @@ import PaginaError from '../components/PaginaError.astro';
   titulo="Algo falló de nuestro lado"
   tituloPagina="Error del servidor"
   descripcion="El sitio del Estudio tuvo un problema y no pudo completar la solicitud."
-  bajada="Intenta de nuevo en unos minutos. Si sigue pasando, escríbenos por WhatsApp."
+  bajada={
+    whatsapp
+      ? 'Intenta de nuevo en unos minutos. Si sigue pasando, escríbenos por WhatsApp.'
+      : 'Intenta de nuevo en unos minutos.'
+  }
 />

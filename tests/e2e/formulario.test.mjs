@@ -108,8 +108,8 @@ for (const navegador of NAVEGADORES) {
         await js(`const avisos = document.querySelector('[data-avisos]');
         const va = (a, b) => !!(a.compareDocumentPosition(b) & 4);
         return avisos.textContent.includes('No incluyas detalles privados') &&
-          va(document.querySelector('#campo-mensaje'), avisos) &&
-          va(avisos, document.querySelector('#campo-consentimiento'));`),
+          va(document.querySelector('#campo-telefono'), avisos) &&
+          va(avisos, document.querySelector('#campo-mensaje'));`),
       );
     });
 

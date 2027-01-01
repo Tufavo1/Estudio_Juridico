@@ -391,3 +391,47 @@ ya puesta.
   encontró casos en `accesibilidad`, `preferencias`, `articulos` y `fundamentos`, corregidos en el
   sitio sin cambiar esas pruebas, salvo la medida de las migas en `articulos`, que pasó de 1 px a
   exigir el recorte completo.
+
+## Ciclo 8: secundarias y estados
+
+Las páginas secundarias usan el mismo eje y ningún estado deja a la persona sin salida.
+
+### Correcciones del ciclo 7
+
+- Los avisos vuelven a ir justo antes del mensaje, por orden del líder técnico. En la portada ancha quedan sobre el
+  mensaje, al lado del medio de respuesta. Desde 80 rem esa columna es más ancha y el mensaje parte
+  más bajo, para no pasar el alto máximo.
+- Tras enviar, el bloque toma el alto de la confirmación. Reemplaza la decisión de conservar el alto.
+- Avisos y resumen con el mismo relleno. Contacto llega al borde derecho desde 64 rem.
+
+### Decisiones
+
+- Avisos sin filete grueso. Ingresar usa la cabecera común y no nombra al proveedor.
+- 404 y 500: botón «Ir al inicio» y, como filas, las áreas publicadas y Contacto. El cierre y los
+  enlaces a listados se quitaron. El 500 suma WhatsApp porque su bajada lo pide.
+- Sin número de WhatsApp se recortan las frases que lo nombraban en Contacto, la consulta breve, el
+  500 y los mensajes del navegador. Sin JavaScript el aviso ofrece el correo.
+- Sin áreas la portada no numera paradas. Sin equipo la consulta es la segunda.
+- Datos al límite: la marca puede partirse con texto ampliado, un nombre largo va menor, el nombre de
+  cada persona en `/equipo` y el texto de la casilla miden 44 px.
+- Los pasos de la portada los escribe el propietario y pueden nombrar WhatsApp aunque no haya número.
+
+### Pruebas cambiadas
+
+- `secundarias` y `extremos`: archivos nuevos, con `helpers/extremos.mjs`.
+- `contacto`, orden de campos: los avisos pasan antes del mensaje.
+- `formulario`, avisos: se exigían tras el mensaje y ahora entre el medio de respuesta y el mensaje.
+- `contacto`, «confirmar no mueve nada»: conservar el alto era la decisión reemplazada. Ahora exige
+  confirmación a la vista y con foco, bloque de su alto y hueco no mayor que una sección, en cinco
+  anchos y tres páginas. Se mantiene el salto cero al llegar con una situación. Se agregan relleno de
+  avisos y borde derecho de Contacto.
+- `rediseno`, 404 y 500: se exigían cuatro enlaces y el llamado. Ahora un solo botón, las áreas y
+  Contacto una vez cada una y sin cierre.
+- `pantalla-sesion`, ingreso: se exigía «Cloudflare Access». Ahora el texto nuevo y que no se nombre.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/8/rojo.log`: las pruebas en rojo. Las de la segunda ronda se
+  comprobaron volviendo el código fuente al estado anterior.
+- `reports/excelencia-visual/ciclos/8/` con `sitio/`, `estados/`, `extremos/`, `vacio/` y
+  `verificar.log`. `capturas.mjs` genera estados y casos.

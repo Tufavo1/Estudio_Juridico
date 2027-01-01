@@ -324,15 +324,17 @@ for (const navegador of NAVEGADORES) {
       assert.equal(await giro(), '180deg');
     });
 
-    it('404 y 500 ofrecen un botón principal, enlaces y el llamado', async () => {
+    it('404 y 500 ofrecen un botón principal y las áreas y Contacto, sin repetir el cierre', async () => {
       for (const ruta of ['/no-existe', '/500']) {
         await driver.get(URL_BASE + ruta);
-        for (const destino of ['/', '/areas', '/equipo']) {
-          assert.ok((await contar(`main a[href="${destino}"]`)) >= 1, `${ruta} ${destino}`);
+        for (const destino of ['/', '/areas/penal', '/areas/familia', '/contacto']) {
+          assert.equal(await contar(`main a[href="${destino}"]`), 1, `${ruta} ${destino}`);
         }
         assert.equal(await contar('.salidas a.bg-accion'), 1, ruta);
-        assert.equal(await contar('.salidas a.underline'), 4, ruta);
-        assert.equal(await contar('#accion a'), 2, ruta);
+        assert.equal(await contar('main a.bg-accion'), 1, ruta);
+        // Las tres áreas publicadas y Contacto. El error del servidor suma WhatsApp, que nombra.
+        assert.equal(await contar('.salidas-otras a'), ruta === '/500' ? 5 : 4, ruta);
+        assert.equal(await contar('#accion'), 0, ruta);
         assert.equal(await contar('form'), 0, ruta);
       }
     });
