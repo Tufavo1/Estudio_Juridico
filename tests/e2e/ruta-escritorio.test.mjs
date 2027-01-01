@@ -1,5 +1,5 @@
-// Pruebas de la ruta en tableta y escritorio: tres paradas unidas por una línea, situaciones que
-// llevan al formulario y páginas de área sin huecos.
+// Pruebas de la ruta en tableta y escritorio: tres paradas unidas por una línea desde la portada,
+// situaciones que llevan al formulario y páginas de área sin huecos.
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -95,23 +95,31 @@ const paradas = [...document.querySelectorAll('main .parada')]
     return { numero: p.dataset.parada, titulo: p.textContent.trim(), x: caja.left + 16,
       arriba: caja.top + scrollY, circulo: parseFloat(getComputedStyle(p, '::before').width) };
   });
-const tramos = [...document.querySelectorAll('#areas, #areas ~ section')].map((s) => {
-  const linea = getComputedStyle(s, '::before'), caja = s.getBoundingClientRect();
-  const inicio = caja.top + scrollY + parseFloat(linea.top);
+// En la portada la línea cuelga del bloque de la primera parada y la sección recorta lo que sobra.
+const tramos = [...document.querySelectorAll('#inicio, #areas, #areas ~ section')].map((s) => {
+  const dueno = s.id === 'inicio' ? s.querySelector('.linea-ruta') : s;
+  const linea = getComputedStyle(dueno, '::before'), caja = s.getBoundingClientRect();
+  const propia = dueno.getBoundingClientRect();
+  const inicio = propia.top + scrollY + parseFloat(linea.top);
+  const abajo = caja.bottom + scrollY;
+  const fin = inicio + parseFloat(linea.height);
   return { id: s.id, grosor: parseFloat(linea.borderLeftWidth), color: linea.borderLeftColor,
-    fondo: fondo(s), x: caja.left + parseFloat(linea.left) + 1, inicio,
-    fin: inicio + parseFloat(linea.height), arriba: caja.top + scrollY,
-    abajo: caja.bottom + scrollY };
+    fondo: fondo(s), x: propia.left + parseFloat(linea.left) + 1, inicio,
+    fin: s.id === 'inicio' ? Math.min(fin, abajo) : fin, arriba: caja.top + scrollY, abajo };
 });
 return { paradas, tramos };`;
 
 // Textos, imágenes y campos que la línea no debe tocar.
 const CRUCES = `
 const x = arguments[0], cruces = [];
+let desde = -Infinity;
 const revisar = (caja, que) => {
-  if (caja.width > 1 && caja.height > 1 && caja.left < x + 4 && caja.right > x - 4) cruces.push(que);
+  // En la portada la línea nace en el primer círculo, así que la foto de más arriba no la cruza.
+  if (caja.bottom > desde && caja.width > 1 && caja.height > 1 && caja.left < x + 4 && caja.right > x - 4) cruces.push(que);
 };
-for (const seccion of document.querySelectorAll('#areas, #areas ~ section')) {
+for (const seccion of document.querySelectorAll('#inicio, #areas, #areas ~ section')) {
+  desde = seccion.id === 'inicio'
+    ? seccion.querySelector('.linea-ruta').getBoundingClientRect().top : -Infinity;
   const textos = document.createTreeWalker(seccion, NodeFilter.SHOW_TEXT);
   for (let n = textos.nextNode(); n; n = textos.nextNode()) {
     if (!n.textContent.trim() || !n.parentElement.checkVisibility()) continue;
@@ -220,6 +228,7 @@ for (const navegador of NAVEGADORES) {
         const enCirculo = (y, parada) => y >= parada.arriba && y <= parada.arriba + 40;
         assert.ok(enCirculo(tramos[0].inicio, paradas[0]), `${ancho} inicio`);
         assert.ok(enCirculo(tramos.at(-1).fin, paradas[2]), `${ancho} final`);
+        assert.equal(tramos[0].id, 'inicio');
         assert.equal(tramos.at(-1).id, 'consulta');
         assert.deepEqual(await js(CRUCES, x), [], String(ancho));
       }

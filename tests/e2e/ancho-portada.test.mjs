@@ -194,7 +194,7 @@ for (const navegador of NAVEGADORES) {
           };
           // El alto se compara con las cantidades del contenido de ejemplo: lo que el panel
           // agregue sobre tres áreas, personas o preguntas se retira antes de medir.
-          for (const s of ['#areas .areas-resto', '#equipo li:nth-child(n+4)',
+          for (const s of ['#areas article:nth-child(n+4)', '#equipo li:nth-child(n+4)',
             '#preguntas details:nth-of-type(n+6)', 'body > footer nav:first-of-type li:nth-child(n+4)'])
             document.querySelectorAll(s).forEach(n => n.remove());
           resultado.alto = document.documentElement.scrollHeight;
@@ -213,14 +213,14 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
-    it('en pantallas anchas la foto principal de áreas no queda en franja', async () => {
+    it('en pantallas anchas ninguna foto de áreas queda en franja', async () => {
       for (const ancho of [1280, 1920, 2560]) {
         await abrir(driver, ancho, '/');
         const proporcion = await js(`
-          const r = document.querySelector('#areas .area-principal .foto-marco')
-            .getBoundingClientRect();
-          return r.width / r.height;`);
-        assert.ok(proporcion < 2.4, `${ancho}: ${proporcion}`);
+          return Math.max(...[...document.querySelectorAll('#areas .fila-area .foto-marco')]
+            .map((n) => n.getBoundingClientRect())
+            .map((r) => r.width / r.height));`);
+        assert.ok(proporcion > 0 && proporcion < 2.4, `${ancho}: ${proporcion}`);
       }
     });
 
@@ -253,14 +253,14 @@ for (const navegador of NAVEGADORES) {
       await abrir(driver, 768, '/');
       // Mismo método que en el teléfono: se mide con las cantidades del contenido de ejemplo.
       const m = await js(`
-        for (const s of ['#areas .areas-resto', '#equipo li:nth-child(n+4)',
+        for (const s of ['#areas article:nth-child(n+4)', '#equipo li:nth-child(n+4)',
           '#preguntas details:nth-of-type(n+6)', 'body > footer nav:first-of-type li:nth-child(n+4)'])
           document.querySelectorAll(s).forEach(n => n.remove());
         const lado = (a, b) => document.querySelector(b).getBoundingClientRect().left >=
           document.querySelector(a).getBoundingClientRect().right - 1;
         return { alto: document.documentElement.scrollHeight,
           columnas: [
-            lado('#areas .area-principal .foto-marco', '#areas .area-principal h3'),
+            lado('#areas .fila-area h3', '#areas .fila-area .foto-marco'),
             lado('#como .foto-columna', '#como h2'),
             lado('#articulos .articulos-portada > article', '#articulos .articulos-otros')] };`);
       console.log(navegador, 768, m.alto);

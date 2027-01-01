@@ -132,3 +132,51 @@ El aviso de cookies deja ver la página desde 320×568 y sus botones responden l
 
 `npm run verificar` terminó con «Todo correcto»: 1045 pruebas en navegador, las unitarias y las del
 servicio de contacto.
+
+## Ciclo 3. Portada
+
+Quien llega ve en tableta y computador lo mismo que en el teléfono: la pregunta y las áreas dentro
+de la portada.
+
+### Decisiones
+
+- Un solo orden en todos los anchos: título, pregunta, áreas, botones y descripción. Las filas usan
+  serif, miden 56 px y empiezan en el eje. Círculo, línea y puntos quedan en el margen.
+- Desde 60 rem, panel liso a la izquierda y foto a la derecha. El corte es menor que 64 rem porque
+  una ventana de 1024 con barra de desplazamiento mide 1009 y quedaba con la foto arriba.
+- La foto ancha se sirve desde 40 rem y se genera sin velo ni desenfoque. Solo con el degradado, la
+  zona oscurecida dejaba una mancha entre el panel y el abogado y ocultaba a las dos personas que
+  consultan.
+- `#areas` pasa a «En qué te ayudamos», una lista con `FilaArea`. `/areas` conserva sus bloques que
+  alternan, porque una prueba fija ese orden. El ciclo 4 puede partir del componente nuevo.
+- El cierre queda en 737 px a 1440: menos separación, pasos sin filetes, datos en una línea y la
+  forma de respuesta junto a los avisos. El formulario no cambia sus campos.
+- Para no alargar la portada, `seccion` baja a 3 rem en computador y 2 rem en tableta. El encargo
+  pedía subirla solo si el tope lo permitía y no lo permitía.
+
+- Con el teléfono acostado las áreas van de a dos y sin puntos, para que los botones sigan en la
+  primera pantalla. Lo detectó `horizontal` en la primera verificación y no se cambió la prueba.
+
+### Pruebas cambiadas
+
+- `portada-escritorio`: archivo nuevo, 8 casos en Chrome y Firefox.
+- `portada-imagen`: la versión ancha se exigía oscura a la izquierda y ahora se exige sin velo. Se
+  agrega el límite de 2400 de ancho.
+- `ruta-escritorio`: la línea se exige desde la portada, en el primer círculo. La revisión de cruces
+  no cuenta lo que queda sobre ese inicio, que es la foto.
+- `ancho-portada`: lo que se medía en la foto del área principal se mide en todas las filas y la foto
+  va a la derecha del nombre. Antes de medir el alto se quita la cuarta área en vez de la fila
+  `areas-resto`.
+- `rediseno`, portada sin foto: el tope de 520 px a 1440 pasa a 720, porque ahora incluye la ruta. Se
+  agrega a 1440 la medida de huecos que solo se hacía en el teléfono.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/3/rojo.log`: 13 de 16 en rojo y la prueba de la foto.
+- `reports/excelencia-visual/ciclos/3/` con `sitio/`, `estados/`, `medidas/`, `hojas/` y
+  `verificar.log`. La primera corrida, con el fallo en horizontal, quedó en
+  `verificar-fallo-horizontal.log`.
+- Portada a 390: mismas cajas que antes. Alto a 1440: 5241 px, con tope de 5359.
+- Rendimiento contra el ciclo 0: LCP 80 ms a 1440 y 64 ms a 390, CLS 0. Las imágenes a 1440 pasan de
+  94 a 105 kB y a 390 no cambian.
+- Sin desborde con texto al 175 % a 320, 768, 1024, 1440 y 2560.

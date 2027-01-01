@@ -1,6 +1,5 @@
-// Genera al compilar las dos versiones de la foto de portada que se suba en el panel: la ancha, con
-// el lado del texto desenfocado y oscurecido, y el recorte para teléfono. Así el navegador no
-// calcula filtros y el propietario no tiene que preparar nada.
+// Genera al compilar las versiones de la foto de portada que se suba en el panel: la ancha, el
+// recorte para teléfono y la de compartir. Así el propietario no tiene que preparar nada.
 
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm } from 'node:fs/promises';
@@ -10,8 +9,6 @@ import { raizContenido } from './origen';
 
 export const PORTADA_YAML = `${raizContenido()}/content/portada/index.yaml`;
 const SALIDA = 'src/generado';
-// Azul marino de la marca con la opacidad que deja leer el texto blanco sobre cualquier foto.
-const VELO = { r: 20, g: 35, b: 63, alpha: 0.84 };
 
 interface Enfoque {
   x: number;
@@ -76,28 +73,9 @@ export async function prepararPortada(raiz = process.cwd()): Promise<void> {
     .toBuffer();
   const { width = 0, height = 0 } = await sharp(base).metadata();
 
-  const velada = await sharp(base)
-    .blur(11)
-    .composite([{ input: { create: { width, height, channels: 4, background: VELO } } }])
-    .removeAlpha()
-    .toBuffer();
-  const mascara = Buffer.from(
-    `<svg width="${width}" height="${height}"><defs><linearGradient id="g">
-    <stop offset="0.43" stop-color="white" stop-opacity="1"/>
-    <stop offset="0.6" stop-color="white" stop-opacity="0"/>
-    </linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
-  );
-  const lado = await sharp(velada)
-    .ensureAlpha()
-    .composite([{ input: mascara, blend: 'dest-in' }])
-    .png()
-    .toBuffer();
-
   const jpg = { quality: 82, mozjpeg: true };
-  await sharp(base)
-    .composite([{ input: lado }])
-    .jpeg(jpg)
-    .toFile(salida('portada-ancha.jpg'));
+  // El panel del texto y su fundido los dibuja la hoja, así que la foto va limpia.
+  await sharp(base).jpeg(jpg).toFile(salida('portada-ancha.jpg'));
   await sharp(base)
     .extract(recorte(width, height, 4 / 3, 0.65, enfoque))
     .jpeg(jpg)
