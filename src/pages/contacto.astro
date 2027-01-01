@@ -34,11 +34,11 @@ const descripcion = materias
       </div>
     )}
   </EncabezadoPagina>
-  <div class="consulta pagina py-seccion grid grid-cols-1 gap-12 @lg:grid-cols-5">
-    <div class="min-w-0 @lg:col-span-3">
+  <div class="consulta dos-columnas pagina py-seccion grid grid-cols-1 gap-12 con-datos">
+    <div class="min-w-0">
       <FormularioContacto />
     </div>
-    <section id="datos" class="grid min-w-0 content-start gap-8 @lg:col-span-2">
+    <section id="datos" class="grid min-w-0 content-start gap-8">
       <h2>Datos y ubicación</h2>
       <DatosContacto conQr />
       <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />

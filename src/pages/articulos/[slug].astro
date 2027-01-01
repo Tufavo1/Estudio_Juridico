@@ -77,7 +77,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
         { texto: titulo },
       ]}
     />
-    <div class="mt-4 grid grid-cols-1 gap-6 @lg:grid-cols-2 @lg:items-center @lg:gap-12">
+    <div class="dos-columnas centradas mt-4 grid grid-cols-1 gap-6">
       <header class="min-w-0">
         {area && (
           <a href={`/areas/${area.id}`} class="indice-enlace">
@@ -98,8 +98,8 @@ const compartida = await getImage({ src: imagen, width: 1200 });
           alt=""
           formats={['avif']}
           fallbackFormat="webp"
-          widths={[480, 800, 1200]}
-          sizes="(min-width: 64rem) 38rem, 100vw"
+          widths={[480, 800, 1200, 1600]}
+          sizes="(min-width: 64rem) min(50vw, 64rem), 100vw"
           loading="eager"
           fetchpriority="high"
         />
@@ -152,7 +152,7 @@ const compartida = await getImage({ src: imagen, width: 1200 });
   {relacionados.length > 0 && (
     <section id="relacionados" class="pagina">
       <h2>Para seguir leyendo</h2>
-      <div class="mt-4">
+      <div class="lista-corta mt-bloque">
         {relacionados.map((otro) => (
           <TarjetaArticulo {...otro} />
         ))}

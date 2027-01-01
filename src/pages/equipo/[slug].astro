@@ -48,8 +48,8 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
     bajada={`${cargo}. ${tituloProfesional}`}
     padres={[{ texto: 'Equipo', href: '/equipo' }]}
   />
-  <div class="pagina pt-8 pb-seccion grid grid-cols-1 gap-10 @lg:grid-cols-3 @lg:gap-16">
-    <div class="min-w-0">
+  <div class="perfil dos-columnas pagina pt-bloque pb-seccion grid grid-cols-1 gap-10">
+    <div class="segunda min-w-0">
       <div class="foto-marco bg-superficie-arena aspect-4/5 max-w-80">
         {foto ? (
           <Picture
@@ -85,7 +85,7 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
         </div>
       )}
     </div>
-    <div class="min-w-0 @lg:col-span-2">
+    <div class="primera min-w-0">
       <p class="text-bajada max-w-texto">{bioBreve}</p>
       <section id="curriculum" class="mt-10">
         <h2>Currículum</h2>

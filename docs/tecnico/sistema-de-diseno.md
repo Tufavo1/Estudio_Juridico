@@ -23,7 +23,9 @@ los servicios, las personas y el contacto.
 
 Source Serif 4 en títulos (peso 600) y Figtree en texto e interfaz, ambas libres y servidas desde el
 sitio. Se precargan las dos. El título principal va de 34 a 54 px, el de las páginas interiores
-hasta 48 px y el texto de lectura llega a 18 px en columnas de unos 68 caracteres.
+hasta 48 px y el texto de lectura llega a 18 px en columnas de unos 68 caracteres. La medida es una
+sola variable, `--medida`, en veces el tamaño del texto. La portada admite líneas algo más largas.
+Las etiquetas van en texto normal de 16 px con peso 600, sin mayúsculas forzadas.
 
 ## Paleta
 
@@ -58,13 +60,13 @@ porque es decorativo. Un par nuevo de colores debe agregarse a la prueba.
 
 ## Medidas y composición
 
-| Grupo     | Nombres                                                                                               |
-| --------- | ----------------------------------------------------------------------------------------------------- |
-| Texto     | `menor`, `cuerpo`, `bajada`, `lectura`, `titulo-3` a `titulo-1`, `titulo-interior`                    |
-| Espaciado | `margen`, `seccion`, `toque` (44 px), `flotante`                                                      |
-| Anchos    | `texto` (40 rem), `titulo` (52 rem), `portada` (31 rem), `pagina` (80 rem), `institucional` (150 rem) |
-| Radios    | `control`, `panel`, `redondo`                                                                         |
-| Sombra    | `flotante`                                                                                            |
+| Grupo     | Nombres                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| Texto     | `menor`, `cuerpo`, `bajada`, `titulo-3`, `titulo-2`, `titulo-interior`, `titulo-1`, `marca`       |
+| Espaciado | `margen`, `seccion` (entre secciones), `bloque` (título y contenido), `toque` (44 px), `flotante` |
+| Anchos    | `texto` (la medida de lectura), `titulo` (52 rem), `portada` (31 rem), `pagina` (150 rem)         |
+| Radios    | `control`, `panel`, `redondo`                                                                     |
+| Sombra    | `flotante`                                                                                        |
 
 El diseño responde al ancho del contenedor, así que el texto ampliado reacomoda igual que una
 pantalla angosta. Las composiciones dependen de cuántas entradas hay:
@@ -77,19 +79,35 @@ pantalla angosta. Las composiciones dependen de cuántas entradas hay:
 - **Cierre:** bloque de llamado con «Agenda tu consulta» y WhatsApp, o la consulta completa en
   inicio, área y perfil.
 
-Los fondos ocupan todo el ancho. `.pagina.institucional` amplía el encabezado, el pie, la portada y
-los listados. Hasta 80 rem tiene el margen de cualquier página y desde ahí crece hasta 3 rem. La
-lectura, los textos legales, las fichas y Contacto siguen a 80 rem. Dentro del ancho amplio los
-párrafos no pasan de 40 rem ni el formulario de 48. La frase principal conserva el límite de `portada`. En escritorio
-la altura mínima de la foto sigue el 35 % del ancho del contenedor entre 38 y 56 rem. En móvil se
-mantienen el resumen y el enlace de cada área. Los ejemplos y el desarrollo de los artículos
-secundarios se consultan en las páginas de detalle. Bajo 40 rem la consulta de la portada queda en
-dos enlaces y el pie no los repite. Entre 44 y 64 rem las secciones usan dos columnas.
+Los fondos ocupan todo el ancho y todas las páginas usan un solo contenedor, `.pagina`, de hasta
+150 rem. Marca, migas, título, texto, secciones, consulta, cierre y pie parten en el mismo borde
+izquierdo, `--eje`:
+
+| Ancho útil     | Izquierda | Derecha  | Círculo de la ruta             |
+| -------------- | --------- | -------- | ------------------------------ |
+| Bajo 40 rem    | 1.25 rem  | igual    | dentro del contenido           |
+| De 40 a 64 rem | 3.5 rem   | 1.25 rem | de 2 rem, a 0.75 rem del borde |
+| Desde 64 rem   | 4.5 rem   | 4.5 rem  | de 2 rem, a 1 rem del borde    |
+
+Las páginas interiores tienen un segundo eje desde 64 rem. La columna de texto mide la lectura y lo
+que la acompaña (foto, índice, personas o datos) empieza siempre en el mismo punto, a 4 o 6 rem
+(`.dos-columnas` y `.con-indice`). El índice va antes del texto en el documento y se dibuja a su
+derecha. La foto de cabecera llega hasta 64 rem de ancho y 36 rem de alto. En esas páginas
+`seccion` sube a 5 rem.
+
+Dentro de `.pagina` los párrafos no pasan de la medida ni el formulario de 48 rem. La frase
+principal conserva el límite de `portada`. En escritorio la altura mínima de la foto de portada sigue
+el 35 % del ancho del contenedor entre 38 y 56 rem. En móvil se mantienen el resumen y el enlace de
+cada área. Los ejemplos y el desarrollo de los artículos secundarios se consultan en las páginas de
+detalle. Bajo 40 rem la consulta de la portada queda en dos enlaces y el pie no los repite. Entre 44
+y 64 rem las secciones usan dos columnas.
 
 ## La ruta
 
 Una línea bronce une tres paradas numeradas: tu situación, quién te atiende y tu consulta. Es el signo
-propio del sitio y siempre indica un lugar del recorrido, nunca adorna. `.linea-ruta` y `.punto-ruta`
+propio del sitio y siempre indica un lugar del recorrido, nunca adorna. Desde 40 rem vive en el
+margen: círculos y línea quedan a la izquierda del eje, sin mover títulos ni contenido.
+`.linea-ruta` y `.punto-ruta`
 le dan forma y `.parada` numera los títulos. El punto lleno es el área abierta o la que se está viendo.
 Bajo 18 rem de ancho la línea se retira para dejar el espacio al texto.
 
@@ -97,7 +115,8 @@ Bajo 18 rem de ancho la línea se retira para dejar el espacio al texto.
 
 Con `position: sticky`, salvo por debajo de 18 rem de ancho o con 30 rem de alto o menos. Ahí se desplaza con el contenido, para dejar espacio al texto ampliado y a los teléfonos en horizontal. Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
 desplazamiento). En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
-Escape o clic fuera. El botón de accesibilidad vive en la barra. Bajo 48 rem el menú es un `<dialog>`
+Escape o clic fuera. El botón de accesibilidad vive en la barra. «Ingresar» está en la barra desde
+64 rem y en el menú bajo 48. Entre ambos queda solo en la lista legal del pie, donde está siempre. Bajo 48 rem el menú es un `<dialog>`
 a pantalla completa en azul marino, con las áreas sobre la línea de la ruta y las dos acciones abajo.
 Con teclado el foco va a «Áreas». Con el dedo entra al panel sin recuadro. Sin JavaScript los enlaces
 quedan a la vista.
@@ -142,7 +161,9 @@ muestra el código QR y las instrucciones de escaneo a partir de 40 rem.
 
 ## Movimiento
 
-Las secciones aparecen al llegar a ellas y las fotos se acercan un 3 % al pasar el cursor. El
+Las secciones están a la vista desde el inicio y las fotos no se mueven. El movimiento usa
+`--curva-salida`, `--curva-mover`, `--duracion-corta` (150 ms) y `--duracion-media` (220 ms) en el
+encabezado, los desplegables y las transiciones. Los botones se achican a 0.98 al presionarlos. El
 artículo muestra una línea de avance. Todo es CSS, y se anula con movimiento reducido o «Lectura
 fácil». No hay movimiento continuo ni efectos que sigan al cursor.
 

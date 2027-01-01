@@ -1,4 +1,5 @@
 // El botón Ingresar del sitio público: discreto, a la vista en cada ancho y sin romper la barra.
+// Siempre está en el pie, y además en la barra o en el menú salvo en el primer tramo de tableta.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
@@ -33,6 +34,9 @@ for (const navegador of NAVEGADORES) {
       for (const ancho of [...ANCHOS, 775, 800, 900]) {
         await fijarTamano(driver, ancho);
         assert.deepEqual(await medirDesborde(driver), { ancho, sobra: 0 }, `ancho ${ancho}`);
+        // El del pie se revisa antes de abrir el menú, que bloquea el desplazamiento.
+        const [pie] = await driver.findElements(By.css('body > footer a[href="/ingresar"]'));
+        assert.ok(pie && (await pie.isDisplayed()), `pie ${ancho}`);
         // La barra de desplazamiento cuenta: el menú decide por el ancho útil, no el de la ventana.
         const movil = await driver.findElement(By.css('.menu-boton')).isDisplayed();
         if (movil) {
@@ -47,7 +51,11 @@ for (const navegador of NAVEGADORES) {
         for (const enlace of await driver.findElements(By.css('header a[href="/ingresar"]'))) {
           if (await enlace.isDisplayed()) visibles.push(enlace);
         }
-        assert.equal(visibles.length, 1, `ancho ${ancho}`);
+        // En el primer tramo de tableta, de 48 a 64 rem, sale de la barra y queda en el pie.
+        const util = await driver.executeScript('return document.documentElement.clientWidth');
+        const enPie = !movil && util < 64 * 16;
+        assert.equal(visibles.length, enPie ? 0 : 1, `ancho ${ancho}`);
+        if (enPie) visibles.push(pie);
         assert.equal(await visibles[0].getAttribute('rel'), 'nofollow');
         assert.equal(await visibles[0].getAttribute('data-astro-prefetch'), 'false');
         assert.match(await visibles[0].getAttribute('textContent'), /Ingresar/);

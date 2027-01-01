@@ -305,6 +305,9 @@ for (const navegador of NAVEGADORES) {
       assert.ok(await (await el('#resultado-formulario a[href^="https://wa.me/"]')).isDisplayed());
       assert.equal(visto.correos, 0);
       assert.match(await mensaje(), /desde el navegador/);
+      // Se revisa desde arriba: el encabezado fijo tapa lo que quede bajo él según el desplazamiento,
+      // y eso se contaría como un control demasiado chico.
+      await js("window.scrollTo({ top: 0, behavior: 'instant' })");
       assert.deepEqual(await revisarAccesibilidad(driver), []);
     });
 

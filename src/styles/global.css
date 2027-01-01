@@ -59,6 +59,17 @@
   --paleta-rojo-50: #fbeeee;
   --paleta-verde-700: #1d6537;
   --paleta-verde-50: #ebf5ee;
+
+  /* Curvas y tiempos del movimiento, con nombre para que todo se mueva igual. */
+  --curva-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-mover: cubic-bezier(0.77, 0, 0.175, 1);
+  --duracion-corta: 150ms;
+  --duracion-media: 220ms;
+
+  /*
+   * Medida de lectura, en veces el tamaño del texto. Da unos 68 caracteres por línea con Figtree.
+   */
+  --medida: 31;
 }
 
 /* Variables de Tailwind (design tokens). Los nombres describen la función, no el color. */
@@ -97,34 +108,26 @@
   --text-menor--line-height: 1.5;
   --text-cuerpo: clamp(1rem, 0.9rem + 0.2cqi, 1.0625rem);
   --text-cuerpo--line-height: 1.65;
-  --text-bajada: 1.125rem;
+  --text-bajada: min(1.125rem, 6.5cqi);
   --text-bajada--line-height: 1.65;
   --text-titulo-3: min(clamp(1.375rem, 1.25rem + 0.4cqi, 1.5rem), 8cqi);
   --text-marca: clamp(1.375rem, 0.5rem + 1.5cqi, 1.5rem);
   --text-marca--line-height: 1.25;
-  --text-destacado: 1.75rem;
-  --text-destacado--line-height: 1.25;
   --text-titulo-3--line-height: 1.35;
   /* Con cqi el titular se ajusta al ancho disponible aunque el texto esté ampliado. */
   --text-titulo-2: min(clamp(1.75rem, 1.45rem + 1cqi, 2.25rem), 8.8cqi);
   --text-titulo-2--line-height: 1.2;
   --text-titulo-interior: min(clamp(2rem, 1.6rem + 1.8cqi, 3rem), 10.5cqi);
   --text-titulo-interior--line-height: 1.12;
-  --text-lectura: min(1.125rem, 6.5cqi);
-  --text-lectura--line-height: 1.7;
   --text-titulo-1: min(clamp(2.125rem, 1.4rem + 2.6cqi, 3.375rem), 11.5cqi);
   --text-titulo-1--line-height: 1.08;
-  --text-etiqueta: 0.75rem;
-  --text-etiqueta--line-height: 1.4;
-  --tracking-etiqueta: 0.12em;
 
   /* Espaciado base, márgenes y tamaño mínimo para tocar. */
   --spacing: 0.25rem;
   --spacing-margen: 1.25rem;
-  /* Margen lateral de las páginas y de las composiciones anchas. La ruta suma su columna. */
-  --borde-pagina: min(var(--spacing-margen), 6cqi);
-  --borde-institucional: min(6cqi, clamp(var(--spacing-margen), 5cqi - 2.75rem, 3rem));
+  /* Separación entre secciones y entre un título y lo que encabeza. */
   --spacing-seccion: clamp(2.75rem, 2rem + 3vw, 3.75rem);
+  --spacing-bloque: 1.5rem;
   --spacing-toque: 2.75rem;
   --spacing-flotante: 6rem;
   /* Alto del encabezado, en reposo y compacto. Lo usa también scroll-padding-top. */
@@ -141,12 +144,10 @@
   --container-sm: 40rem;
   --container-md: 48rem;
   --container-lg: 64rem;
-  --container-texto: 40rem;
+  --container-texto: calc(var(--medida) * 1em);
   --container-portada: 31rem;
   --container-titulo: 52rem;
-  --container-pagina: 80rem;
-  /* Las composiciones con fotografía pueden crecer más que las columnas de lectura. */
-  --container-institucional: 150rem;
+  --container-pagina: 150rem;
 
   /* Esquinas, sombras y duración de las transiciones. */
   --radius-*: initial;
@@ -158,7 +159,8 @@
   --shadow-flotante: 0 0.25rem 1rem rgb(20 35 63 / 0.28);
   --shadow-encabezado: 0 0.25rem 0.75rem rgb(15 31 58 / 0.06);
 
-  --default-transition-duration: 150ms;
+  --default-transition-duration: var(--duracion-corta);
+  --default-transition-timing-function: var(--curva-salida);
 }
 
 /* Estilos base de los elementos HTML. */
@@ -220,27 +222,45 @@
 
 /* Clases propias que comparten varias páginas. */
 @layer components {
-  /* Ancho máximo y márgenes laterales del contenido. */
+  /*
+   * Un solo borde izquierdo para todo. Desde la tableta el margen de la izquierda es el de la ruta:
+   * ahí cuelgan sus círculos y su línea, sin mover el título ni el texto.
+   */
+  body > * {
+    --eje: min(var(--spacing-margen), 6cqi);
+    --eje-fin: var(--eje);
+  }
+
+  @container (width >= 40rem) {
+    body > * {
+      --eje: 3.5rem;
+      --eje-fin: var(--spacing-margen);
+      /* Distancia del círculo de la ruta al borde del contenedor. */
+      --circulo-x: 0.75rem;
+    }
+  }
+
+  @container (width >= 64rem) {
+    body > * {
+      --eje: 4.5rem;
+      --eje-fin: 4.5rem;
+      --circulo-x: 1rem;
+    }
+  }
+
+  /* Contenedor único de todas las páginas. */
   .pagina {
     width: 100%;
     max-width: var(--container-pagina);
     margin-inline: auto;
-    padding-inline: var(--borde-pagina);
-  }
-
-  /*
-   * Ancho amplio de la cabecera, el pie, la portada y los listados. Hasta 80 rem el margen es el de
-   * cualquier página y desde ahí crece de a poco hasta 3 rem.
-   */
-  .institucional {
-    max-width: var(--container-institucional);
-    padding-inline: var(--borde-institucional);
+    padding-left: var(--eje);
+    padding-right: var(--eje-fin);
 
     /*
-     * En pantallas muy anchas los párrafos conservan una línea cómoda. El formulario y los que
-     * tienen alineación propia siguen el ancho de su bloque.
+     * En pantallas anchas los párrafos conservan una línea cómoda. Los que tienen alineación
+     * propia siguen el ancho de su bloque.
      */
-    & p:not(:where(#formulario p, .text-right, .text-center)) {
+    & p:not(:where(.text-right, .text-center)) {
       max-width: var(--container-texto);
     }
   }
@@ -282,14 +302,11 @@
     }
   }
 
-  /* Etiqueta de sección: pequeña, en versalitas y con el acento. */
+  /* Etiqueta que nombra un bloque: texto normal, con peso y el acento. */
   .etiqueta {
     color: var(--color-acento);
-    font-size: var(--text-etiqueta);
-    line-height: var(--text-etiqueta--line-height);
+    font-size: var(--text-menor);
     font-weight: 600;
-    letter-spacing: var(--tracking-etiqueta);
-    text-transform: uppercase;
   }
 
   .sobre-inverso .etiqueta {
@@ -338,14 +355,14 @@ header .menu-accion a[aria-current] {
  */
 .encabezado-fila {
   min-height: calc(var(--encabezado-alto) - 1px);
-  transition: min-height 200ms ease;
+  transition: min-height var(--duracion-media) var(--curva-mover);
 }
 
 .encabezado {
   transition:
-    margin-bottom 200ms ease,
-    box-shadow 200ms ease,
-    border-color 200ms ease;
+    margin-bottom var(--duracion-media) var(--curva-mover),
+    box-shadow var(--duracion-media) var(--curva-salida),
+    border-color var(--duracion-media) var(--curva-salida);
 }
 
 .encabezado[data-compacto] {
@@ -467,7 +484,7 @@ header .menu-accion a[aria-current] {
 
     .menu-panel[open] {
       display: block;
-      animation: submenu-entra 150ms ease-out;
+      animation: submenu-entra var(--duracion-corta) var(--curva-salida);
     }
 
     .menu-panel-cuerpo {
@@ -514,10 +531,8 @@ header .menu-accion a[aria-current] {
     /* «Áreas» es un rótulo y las áreas son lo principal. */
     .menu-panel .areas-titulo {
       color: var(--color-acento-inverso);
-      font-size: var(--text-etiqueta);
+      font-size: var(--text-menor);
       font-weight: 600;
-      letter-spacing: var(--tracking-etiqueta);
-      text-transform: uppercase;
     }
 
     .menu-panel .submenu {
@@ -913,28 +928,6 @@ html[data-animaciones='detenidas'] {
   }
 }
 
-/*
- * Aparición de las secciones al entrar en pantalla, solo con CSS. Sin soporte de
- * animation-timeline, con movimiento reducido o con "Detener animaciones" el contenido se ve
- * siempre, en su sitio y con opacidad 1.
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-animaciones='detenidas']) .aparece {
-      animation: aparece linear both;
-      animation-timeline: view();
-      animation-range: entry 0 entry 8rem;
-    }
-  }
-}
-
-@keyframes aparece {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
 /* Errores de campo y envío: el icono acompaña al texto, así no dependen solo del color. */
 .error-campo::before {
   content: '';
@@ -1145,7 +1138,7 @@ html[data-contraste='alto'] {
 
     .menu-areas[data-abierto] .submenu {
       display: block;
-      animation: submenu-entra 150ms ease-out;
+      animation: submenu-entra var(--duracion-corta) var(--curva-salida);
     }
 
     .areas-todas {
@@ -1196,6 +1189,13 @@ html[data-contraste='alto'] {
 @container (48rem <= width < 56rem) {
   .encabezado-fila {
     column-gap: 0.5rem;
+  }
+}
+
+/* En el primer tramo de tableta la marca y el menú necesitan el ancho: «Ingresar» queda en el pie. */
+@container (48rem <= width < 64rem) {
+  .ingresar {
+    display: none;
   }
 }
 
@@ -1269,7 +1269,7 @@ html[data-contraste='alto'] {
   }
 }
 
-/* Las fotos con enlace se acercan un 3 % al pasar el cursor o enfocar. */
+/* Marco de las fotografías. */
 .foto-marco {
   overflow: hidden;
   border-radius: var(--radius-panel);
@@ -1282,17 +1282,12 @@ html[data-contraste='alto'] {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 400ms ease;
   }
 }
 
+/* La tarjeta entera es el enlace de su título. */
 .tarjeta-foto {
   position: relative;
-
-  &:hover .foto-marco img,
-  &:focus-within .foto-marco img {
-    transform: scale(1.03);
-  }
 }
 
 /* Lista numerada con el número en su propia columna: el texto y las líneas quedan alineados. */
@@ -1611,6 +1606,17 @@ html[data-contraste='alto'] {
   }
 }
 
+/* En la lista legal los dos enlaces cortos comparten fila, así el pie no se alarga. */
+.pie-legal {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+
+  & > li:not(.pie-corto) {
+    flex: 1 0 100%;
+  }
+}
+
 /* Pie en dos columnas donde quepan. */
 @container (22rem <= width < 64rem) {
   body > footer > .pagina.grid {
@@ -1792,6 +1798,8 @@ html[data-contraste='alto'] {
 @container (width >= 64rem) {
   .cabecera-foto {
     aspect-ratio: 4 / 3;
+    max-height: 36rem;
+    width: 100%;
   }
 }
 
@@ -1908,11 +1916,11 @@ html[data-contraste='alto'] {
   }
 }
 
-/* Lectura: columna de unos 68 caracteres a 18 px, con aire entre apartados. */
+/* Lectura: texto a 18 px con su medida y aire entre apartados. */
 .lectura {
-  max-width: 68ch;
-  font-size: var(--text-lectura);
-  line-height: var(--text-lectura--line-height);
+  max-width: var(--container-texto);
+  font-size: var(--text-bajada);
+  line-height: var(--text-bajada--line-height);
 
   &.prosa h2 {
     margin-top: 3rem;
@@ -1933,6 +1941,21 @@ html[data-contraste='alto'] {
     border-left: 2px solid var(--color-borde-control);
     padding-left: 1.25rem;
   }
+}
+
+/* La portada se recorre más que se lee: sus párrafos admiten líneas algo más largas. */
+main:has(> #inicio) {
+  --container-texto: 37em;
+
+  /* Las notas del formulario siguen el ancho de su tarjeta para no alargar la portada. */
+  & #formulario p:not(.text-right) {
+    max-width: 40rem;
+  }
+}
+
+/* La cita va en serif grande, así que su línea se mide aparte. */
+#testimonios blockquote p {
+  max-width: min(29em, 40rem);
 }
 
 /* Situación de un área que lleva al formulario: se toca sin apuntar. */
@@ -1960,13 +1983,23 @@ html[data-contraste='alto'] {
   margin-top: 1rem;
 }
 
+/* Las listas que siguen a la consulta no se estiran más allá de las dos columnas. */
+.lista-corta {
+  max-width: calc(var(--columna-texto) + var(--entre-columnas) + 30rem);
+}
+
 @container (width >= 64rem) {
   .area-sola:has(> div + div) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    column-gap: 4rem;
-    max-width: none;
+    column-gap: var(--entre-columnas);
+    /* Dos columnas como máximo, cada una con una línea que todavía se lee sin esfuerzo. */
+    max-width: calc(70em + var(--entre-columnas));
+
+    & p {
+      max-width: none;
+    }
 
     & > div {
       margin-top: 0;
@@ -2105,13 +2138,67 @@ html[data-contraste='alto'] {
   gap: 2rem;
 }
 
+/*
+ * Segundo eje de las páginas interiores. La columna de texto mide lo que mide la lectura y la que
+ * sigue, sea foto, índice, personas o datos, empieza siempre en el mismo punto.
+ */
+.pagina,
+.con-indice {
+  --columna-texto: calc(var(--medida) * var(--text-bajada));
+  --entre-columnas: clamp(4rem, 6cqi, 6rem);
+}
+
 @container (width >= 64rem) {
+  .dos-columnas {
+    display: grid;
+    /* La segunda conserva un ancho útil y el texto toma hasta su medida. */
+    grid-template-columns: minmax(0, var(--columna-texto)) minmax(var(--segunda-minima, 18rem), 1fr);
+    align-items: start;
+    column-gap: var(--entre-columnas);
+  }
+
+  .dos-columnas > .segunda,
+  .dos-columnas > :last-child:not(.primera) {
+    max-width: var(--segunda, 48rem);
+  }
+
+  /*
+   * En las cabeceras la foto puede crecer hasta las 64 rem, que con su tope de alto es la
+   * proporción apaisada de las fotos.
+   */
+  .dos-columnas.centradas {
+    --segunda: 64rem;
+    --segunda-minima: 24rem;
+    align-items: center;
+  }
+
+  /* Personas y datos son columnas más angostas que una foto. */
+  .dos-columnas.con-datos {
+    --segunda: 32rem;
+    --segunda-minima: 20rem;
+  }
+
+  /* La segunda columna puede ir antes en el documento, para el teléfono y el teclado. */
+  .dos-columnas > .primera {
+    grid-area: 1 / 1;
+  }
+
+  .dos-columnas > .segunda {
+    grid-area: 1 / 2;
+  }
+
+  /* El índice va primero en el documento y se dibuja a la derecha del texto. */
   .con-indice {
-    grid-template-columns: 16rem minmax(0, 1fr);
-    gap: 4rem;
+    grid-template-columns: minmax(0, var(--columna-texto)) 16rem;
+    column-gap: var(--entre-columnas);
+
+    & > div {
+      grid-area: 1 / 1;
+    }
   }
 
   .indice-fijo {
+    grid-area: 1 / 2;
     display: block;
     position: sticky;
     top: calc(var(--encabezado-alto) + 1rem);
@@ -2174,10 +2261,10 @@ html[data-contraste='alto'] {
   padding-inline: min(1rem, 3cqi);
 }
 
-/* Lo que sigue al texto del artículo mide lo mismo que la columna de lectura. */
+/* Lo que rodea al texto de un artículo mide lo mismo que la columna de lectura. */
 .ancho-lectura {
-  max-width: 68ch;
-  font-size: var(--text-lectura);
+  max-width: var(--container-texto);
+  font-size: var(--text-bajada);
 }
 
 /* La flecha del índice plegado gira al abrirlo. */
@@ -2237,7 +2324,7 @@ html[data-contraste='alto'] {
  */
 @container (width >= 80rem) {
   /* Con tres personas, retrato a un lado y datos al otro, a todo el ancho. */
-  .institucional .equipo:has(> li:nth-child(3):last-child) {
+  .pagina .equipo:has(> li:nth-child(3):last-child) {
     grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
 
     & li {
@@ -2259,16 +2346,16 @@ html[data-contraste='alto'] {
   }
 
   /* La foto principal de áreas crece con el ancho para no quedar en una franja. */
-  .institucional .areas:not([data-cantidad='1']) .area-principal .foto-marco {
+  .pagina .areas:not([data-cantidad='1']) .area-principal .foto-marco {
     flex-basis: clamp(22rem, 22cqi, 32rem);
   }
 
   /* El artículo destacado toma un tercio y los demás van en columnas a su lado. */
-  .institucional .articulos-portada {
+  .pagina .articulos-portada {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
-  .institucional .articulos-otros {
+  .pagina .articulos-otros {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     align-content: start;
@@ -2284,7 +2371,7 @@ html[data-contraste='alto'] {
   }
 
   /* El formulario se queda en 48 rem y la explicación ocupa el resto. */
-  .consulta > .institucional {
+  .consulta > .pagina {
     grid-template-columns: minmax(0, 1fr) minmax(0, 48rem);
 
     & > * {
@@ -2293,16 +2380,16 @@ html[data-contraste='alto'] {
   }
 
   /* En el listado el texto mantiene su medida y la foto toma el resto, alternando el lado. */
-  .institucional .bloque-area:has(.foto-marco) {
+  .pagina .bloque-area:has(.foto-marco) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
   }
 
-  .institucional .bloques-area > .bloque-area:nth-child(even):has(.foto-marco) {
+  .pagina .bloques-area > .bloque-area:nth-child(even):has(.foto-marco) {
     grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
   }
 
   /* El artículo más reciente va en una columna y los anteriores en la otra. */
-  .institucional .lista-articulos {
+  .pagina .lista-articulos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -2328,14 +2415,14 @@ html[data-contraste='alto'] {
   }
 
   /* En la portada la foto del destacado es más baja y empareja las columnas de texto. */
-  .institucional .articulos-portada .foto-marco {
+  .pagina .articulos-portada .foto-marco {
     aspect-ratio: 2 / 1;
   }
 }
 
 @container (width >= 96rem) {
   /* Desde cuatro personas, la misma composición cuando caben cuatro columnas. */
-  .institucional .equipo:has(> li:nth-child(4)) {
+  .pagina .equipo:has(> li:nth-child(4)) {
     grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
 
     & li {
@@ -2357,7 +2444,7 @@ html[data-contraste='alto'] {
   }
 
   /* Foto, presentación y pasos en tres columnas parejas. */
-  .institucional.como-rejilla.con-foto {
+  .pagina.como-rejilla.con-foto {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 
     & .foto-columna {
@@ -2365,7 +2452,7 @@ html[data-contraste='alto'] {
     }
   }
 
-  .institucional .consulta-detalle {
+  .pagina .consulta-detalle {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -2373,7 +2460,7 @@ html[data-contraste='alto'] {
   }
 
   /* Las áreas pasan a columnas con la foto arriba. */
-  .institucional .bloques-area {
+  .pagina .bloques-area {
     grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
     column-gap: 2rem;
 
@@ -2382,7 +2469,7 @@ html[data-contraste='alto'] {
     }
   }
 
-  .institucional .bloques-area > .bloque-area:nth-child(n):has(.foto-marco) {
+  .pagina .bloques-area > .bloque-area:nth-child(n):has(.foto-marco) {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 1.25rem;
@@ -2397,7 +2484,7 @@ html[data-contraste='alto'] {
     }
   }
 
-  .institucional .filas-equipo {
+  .pagina .filas-equipo {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
     column-gap: 3rem;
@@ -2478,6 +2565,13 @@ html[data-contraste='alto'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     column-gap: 1.5rem;
+  }
+}
+
+/* En computador las páginas interiores separan más sus secciones. La portada no crece. */
+@container (width >= 64rem) {
+  main:not(:has(> #inicio)) {
+    --spacing-seccion: 5rem;
   }
 }
 
@@ -2764,18 +2858,14 @@ details[open] > .punto-ruta::before {
  */
 @container (width >= 40rem) {
   .en-ruta {
-    --columna-ruta: 3.5rem;
     /* Altura del centro de un círculo, que acompaña a la primera línea de su título. */
     --centro-parada: calc(var(--spacing-seccion) + var(--text-titulo-2) * 0.6);
     position: relative;
 
-    & > .pagina {
-      padding-left: calc(var(--borde-institucional) + var(--columna-ruta));
-    }
-
+    /* El círculo cuelga hacia el margen y el título queda en el eje. */
     & .parada {
-      margin-left: calc(-1 * var(--columna-ruta));
-      column-gap: calc(var(--columna-ruta) - 2rem);
+      margin-left: calc(var(--circulo-x) - var(--eje));
+      column-gap: calc(var(--eje) - var(--circulo-x) - 2rem);
 
       &::before {
         margin-top: calc(var(--text-titulo-2) * 0.6 - 1rem);
@@ -2789,10 +2879,7 @@ details[open] > .punto-ruta::before {
     content: '';
     top: 0;
     bottom: 0;
-    left: calc(
-      max(0px, (100% - var(--container-institucional)) / 2) + var(--borde-institucional) + 1rem -
-        1px
-    );
+    left: calc(max(0px, (100% - var(--container-pagina)) / 2) + var(--circulo-x) + 1rem - 1px);
     border-color: var(--color-acento);
   }
 
@@ -2992,11 +3079,6 @@ details[open] > .punto-ruta::before {
     & > a + a {
       flex: 2 1 6.5rem;
     }
-  }
-
-  /* El equipo continúa la ruta sin separación ni aparición que corte la línea. */
-  #equipo > .aparece {
-    animation: none;
   }
 
   #equipo .ruta-cabeza {
