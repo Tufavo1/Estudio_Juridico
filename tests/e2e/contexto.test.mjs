@@ -117,11 +117,17 @@ for (const navegador of NAVEGADORES) {
       js(`return { tipo: document.querySelector('#campo-tipo').value,
         mensaje: document.querySelector('#campo-mensaje').value,
         contador: document.querySelector('#contador').textContent.trim() };`);
-    const esperarMensaje = (inicio) =>
+    // La situación se anuncia sobre los campos y no se escribe en el mensaje.
+    const esperarSituacion = (situacion) =>
       driver.wait(
-        async () => (await campos()).mensaje.startsWith(inicio),
+        () =>
+          js(
+            `return !!document.querySelector('#formulario [data-actual]:not([data-distinto]) [data-resumen]')
+               ?.textContent.includes(arguments[0])`,
+            situacion,
+          ),
         5000,
-        `el mensaje no empieza con ${inicio}`,
+        `no se anuncia ${situacion}`,
       );
     const elegirTipo = (valor) =>
       js(
@@ -157,11 +163,11 @@ for (const navegador of NAVEGADORES) {
       await abrir('/');
       await pulsar('#inicio details[name="situacion"]:nth-of-type(3) summary');
       await pulsar(`#inicio a[href="/contacto#${SLUG}"]`);
-      await esperarMensaje(PRIMERA);
+      await esperarSituacion(PRIMERA);
       assert.deepEqual(await campos(), {
         tipo: 'familia',
-        mensaje: `${PRIMERA}\n`,
-        contador: `${PRIMERA.length + 1} de 1.000 caracteres`,
+        mensaje: '',
+        contador: `0 de ${1000 - `Situación: ${PRIMERA}\n`.length} caracteres`,
       });
       await formularioALaVista();
       assert.equal(await js('return document.activeElement.tagName'), 'BODY');
@@ -211,22 +217,22 @@ for (const navegador of NAVEGADORES) {
         SITUACIONES.length,
       );
       await pulsar(`.prosa a[href="#${SLUG}"]`);
-      await esperarMensaje(PRIMERA);
+      await esperarSituacion(PRIMERA);
       assert.equal(new URL(await driver.getCurrentUrl()).pathname, '/areas/familia');
       assert.equal((await campos()).tipo, 'familia');
       await formularioALaVista();
       await todosDicen(conSituacion);
     });
 
-    it('lo escrito no se pierde al elegir otra situación, y la situación se reemplaza', async () => {
+    it('lo escrito no se toca al elegir otra situación, y la situación se reemplaza', async () => {
       await abrir('/areas/familia');
       await pulsar(`.prosa a[href="#${SLUG}"]`);
-      await esperarMensaje(PRIMERA);
+      await esperarSituacion(PRIMERA);
       const escrito = 'Tengo dos hijos & "dudas" <varias>.';
       await driver.findElement(By.id('campo-mensaje')).sendKeys(escrito);
       await pulsar(`.prosa a[href="#${OTRA}"]`);
-      await esperarMensaje(SEGUNDA);
-      assert.equal((await campos()).mensaje, `${SEGUNDA}\n${escrito}`);
+      await esperarSituacion(SEGUNDA);
+      assert.equal((await campos()).mensaje, escrito);
       await todosDicen(`${conArea}\nSituación: ${SEGUNDA}`);
     });
 
@@ -236,7 +242,7 @@ for (const navegador of NAVEGADORES) {
       await elegirTipo('familia');
       await todosDicen(conArea);
       await abrir(`/contacto#${SLUG}`);
-      await esperarMensaje(PRIMERA);
+      await esperarSituacion(PRIMERA);
       await elegirTipo('penal');
       await todosDicen(`${BASE}\nÁrea: ${AREAS.get('penal').titulo}`);
       for (const vacio of ['otra', '']) {
@@ -247,9 +253,10 @@ for (const navegador of NAVEGADORES) {
 
     it('tras un envío correcto el formulario queda limpio y WhatsApp con su mensaje base', async () => {
       await abrir(`/contacto#${SLUG}`);
-      await esperarMensaje(PRIMERA);
+      await esperarSituacion(PRIMERA);
       await driver.findElement(By.id('campo-nombre')).sendKeys('Persona de ejemplo');
       await driver.findElement(By.id('campo-correo')).sendKeys('persona@example.com');
+      await driver.findElement(By.id('campo-mensaje')).sendKeys('Consulta de ejemplo.');
       await pulsar('#campo-consentimiento');
       await pulsar('#enviar');
       await driver.wait(async () => (await campos()).mensaje === '', 10000, 'no se limpió');
@@ -302,7 +309,7 @@ for (const navegador of NAVEGADORES) {
         const antes = await guardado();
         await pulsar('#inicio details[name="situacion"]:nth-of-type(3) summary');
         await pulsar(`#inicio a[href="/contacto#${SLUG}"]`);
-        await esperarMensaje(PRIMERA);
+        await esperarSituacion(PRIMERA);
         await driver.sleep(500);
         assert.deepEqual(await guardado(), antes);
         assert.deepEqual(await driver.manage().getCookies(), []);

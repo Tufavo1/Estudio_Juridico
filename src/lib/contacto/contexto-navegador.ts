@@ -4,7 +4,7 @@
 import {
   enlaceConContexto,
   identificadorDeContexto,
-  mensajeDelFormulario,
+  maximoEscrito,
   type Contexto,
 } from './contexto';
 
@@ -17,10 +17,20 @@ function actualizarWhatsapp(contexto: Contexto) {
   }
 }
 
-/** Llena el formulario al llegar con un contexto conocido y sigue el área que se elija. */
+/**
+ * Aplica el contexto al llegar con uno conocido y sigue el área que se elija. La situación no se
+ * escribe en el mensaje: se muestra aparte y solo se antepone al enviar.
+ */
 export function conectarFormulario(formulario: HTMLFormElement) {
+  const seccion = formulario.closest<HTMLElement>('#formulario')!;
   const tipo = formulario.elements.namedItem('tipo') as HTMLSelectElement;
   const mensaje = formulario.elements.namedItem('mensaje') as HTMLTextAreaElement;
+  const anuncio = seccion.querySelector<HTMLElement>('[role="status"]')!;
+  const destinos = [...seccion.querySelectorAll<HTMLElement>(':scope > [data-area]')];
+  let situacion = '';
+  // El destino que se está mostrando. Aunque se oculte, conserva su lugar.
+  let actual: HTMLElement | null = null;
+
   // «Otra consulta» y la opción vacía no son un área.
   const area = () =>
     tipo.value && tipo.value !== 'otra' ? tipo.selectedOptions[0]?.text.trim() : undefined;
@@ -31,52 +41,102 @@ export function conectarFormulario(formulario: HTMLFormElement) {
     const destino = document.getElementById(location.hash.slice(1));
     return destino?.matches(DESTINOS) ? destino : null;
   };
+  const soloArea = (id: string) =>
+    destinos.find((d) => d.dataset['area'] === id && !d.dataset['situacion']) ?? null;
 
-  // WhatsApp sigue al campo, y el resumen de la consulta se oculta mientras diga otra área.
-  function seguirArea() {
-    actualizarWhatsapp({ area: area() });
-    const destino = destinoActual();
-    destino?.toggleAttribute('data-distinto', destino.dataset['area'] !== tipo.value);
+  function fijar(nueva: string) {
+    situacion = nueva;
+    mensaje.maxLength = maximoEscrito(situacion);
+    avisar(mensaje, 'input');
   }
 
-  function recibir() {
-    const destino = destinoActual();
-    if (!destino) return;
-    const { area: elegida = '', situacion = '' } = destino.dataset;
-    tipo.value = elegida;
-    avisar(tipo, 'change');
-    if (!situacion) return;
-    const conocidas = [...document.querySelectorAll<HTMLElement>(DESTINOS)]
-      .map((otro) => otro.dataset['situacion'] ?? '')
-      .filter(Boolean);
-    const nuevo = mensajeDelFormulario(mensaje.value, situacion, conocidas, mensaje.maxLength);
-    // Si no cabe queda solo el área, y el resumen no anuncia lo que el mensaje no dice.
-    if (nuevo === null) {
-      destino.toggleAttribute('data-distinto', true);
-      return;
+  function pintar(visible: HTMLElement | null, oculto: HTMLElement | null = null) {
+    for (const destino of destinos) {
+      destino.toggleAttribute('data-actual', destino === visible || destino === oculto);
+      destino.toggleAttribute('data-distinto', destino === oculto);
     }
-    if (nuevo !== mensaje.value) {
-      mensaje.value = nuevo;
-      avisar(mensaje, 'input');
+    actual = oculto ?? visible;
+  }
+
+  // Un área distinta quita la situación. Al volver a la de la llegada se anuncia solo el área.
+  function seguirArea() {
+    if (actual) {
+      const propia = soloArea(actual.dataset['area']!);
+      if (tipo.value !== actual.dataset['area']) {
+        if (situacion) fijar('');
+        pintar(null, actual);
+      } else if (!situacion && actual.dataset['situacion']) {
+        pintar(propia, actual);
+      } else {
+        pintar(actual);
+      }
     }
     actualizarWhatsapp({ area: area(), situacion });
   }
 
+  function recibir() {
+    const destino = destinoActual();
+    if (!destino) {
+      // Volver atrás deja la dirección sin fragmento. Otras anclas no cambian lo elegido.
+      if (!location.hash && actual) {
+        pintar(null);
+        if (situacion) fijar('');
+        actualizarWhatsapp({ area: area() });
+      }
+      return;
+    }
+    const { area: elegida = '', situacion: nueva = '' } = destino.dataset;
+    const volver = destino.hasAttribute('data-quitado');
+    destino.removeAttribute('data-quitado');
+    actual = null;
+    tipo.value = elegida;
+    avisar(tipo, 'change');
+    const cabe = mensaje.value.length <= maximoEscrito(nueva);
+    fijar(cabe ? nueva : '');
+    // Si no cabe queda solo el área, y el resumen no anuncia lo que no se enviará.
+    if (cabe) pintar(destino);
+    else pintar(null, destino);
+    // Tras quitarla, el navegador no encontraba dónde bajar.
+    if (volver) destino.scrollIntoView();
+    actualizarWhatsapp({ area: area(), situacion });
+  }
+
+  function quitar(destino: HTMLElement) {
+    destino.setAttribute('data-quitado', '');
+    history.replaceState(history.state, '', location.pathname + location.search);
+    fijar('');
+    pintar(soloArea(destino.dataset['area']!));
+    actualizarWhatsapp({ area: area() });
+    anuncio.textContent = 'Situación quitada.';
+    mensaje.focus();
+  }
+
+  for (const destino of destinos) {
+    destino.querySelector('[data-quitar]')?.addEventListener('click', () => quitar(destino));
+  }
   tipo.addEventListener('change', seguirArea);
   // El aviso de reinicio llega antes de que los campos cambien.
   formulario.addEventListener('reset', () =>
     setTimeout(() => {
-      seguirArea();
-      destinoActual()?.toggleAttribute('data-distinto', true);
+      fijar('');
+      pintar(null, actual);
+      actualizarWhatsapp({ area: area() });
     }),
   );
-  addEventListener('hashchange', recibir);
+  addEventListener('hashchange', () => {
+    anuncio.textContent = '';
+    recibir();
+  });
   // Pulsar otra vez la misma situación no cambia el fragmento, así que se aplica al pulsarla.
   document.addEventListener('click', (evento) => {
     const enlace = (evento.target as Element).closest('a');
     if (enlace?.getAttribute('href') === location.hash) recibir();
   });
   recibir();
+  // Desde aquí manda lo que marca el sitio y no solo el destino de la dirección.
+  seccion.dataset['listo'] = '';
+
+  return { situacion: () => situacion };
 }
 
 /** En la portada, los botones principales y la barra llevan el área que esté abierta. */

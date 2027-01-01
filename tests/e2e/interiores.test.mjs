@@ -81,7 +81,7 @@ function ayudas(obtener) {
   const tipo = () => js("return document.querySelector('#campo-tipo').value");
   // Lo que se lee de los destinos del formulario. Un destino oculto no aporta nada.
   const resumen = () =>
-    js(`return [...document.querySelectorAll('#formulario > [data-area]')]
+    js(`return [...document.querySelectorAll('#formulario > [data-area] [data-resumen]')]
       .filter((d) => d.checkVisibility({ visibilityProperty: true }))
       .map((d) => d.innerText.trim());`);
   const whatsapp = () =>
@@ -181,16 +181,18 @@ for (const navegador of NAVEGADORES) {
       await driver.wait(async () => (await tipo()) === 'familia', 5000);
       const arriba = () => js("return document.querySelector('#campo-tipo').offsetTop");
       const antes = await arriba();
-      // Mientras coincide, el resumen ocupa el lugar del título. Después vuelve el título.
-      const titulo = () =>
-        js("return getComputedStyle(document.querySelector('#formulario h2')).opacity");
-      assert.equal(await titulo(), '0');
+      // Mientras coincide, el resumen ocupa el lugar de las indicaciones. Después vuelven.
+      const indicaciones = () =>
+        js("return getComputedStyle(document.querySelector('#formulario-indicaciones')).opacity");
+      assert.equal(await indicaciones(), '0');
       await elegirTipo('penal');
       assert.deepEqual(await resumen(), []);
-      assert.equal(await titulo(), '1');
+      assert.equal(await indicaciones(), '1');
       assert.equal(await arriba(), antes);
+      // La situación ya se quitó, así que al volver se anuncia solo el área.
       await elegirTipo('familia');
-      assert.deepEqual(await resumen(), [RESUMEN]);
+      assert.deepEqual(await resumen(), ['Tu consulta: Familia.']);
+      assert.equal(await arriba(), antes);
     });
 
     it('en la página del área la misma situación vuelve a aplicarse tras cambiar el campo', async () => {

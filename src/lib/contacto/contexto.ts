@@ -36,18 +36,19 @@ export function enlaceConContexto(enlace: string, contexto: Contexto): string {
   return `${origin}${pathname}?text=${encodeURIComponent(mensaje)}`;
 }
 
+// Los mismos límites que valida el servidor, que sigue siendo quien decide.
+const MINIMO = 10;
+const MAXIMO = 1000;
+
+const lineaDeSituacion = (situacion: string) => (situacion ? `Situación: ${situacion}\n` : '');
+
+/** Caracteres que puede escribir la persona, descontada la línea de la situación. */
+export const maximoEscrito = (situacion: string) => MAXIMO - lineaDeSituacion(situacion).length;
+
 /**
- * Pone la situación en la primera línea del mensaje del formulario, en lugar de otra conocida, y
- * conserva lo escrito. Si no cabe, devuelve null.
+ * Antepone la situación elegida al mensaje que se envía. Si lo escrito no llega al mínimo va tal
+ * cual, así el servidor responde su error de siempre.
  */
-export function mensajeDelFormulario(
-  mensaje: string,
-  situacion: string,
-  conocidas: string[],
-  maximo = 1000,
-): string | null {
-  const [primera = '', ...resto] = mensaje.split('\n');
-  const escrito = conocidas.includes(primera.trim()) ? resto.join('\n') : mensaje;
-  const nuevo = `${situacion}\n${escrito}`;
-  return nuevo.length > maximo ? null : nuevo;
+export function mensajeConSituacion(mensaje: string, situacion: string): string {
+  return mensaje.trim().length < MINIMO ? mensaje : lineaDeSituacion(situacion) + mensaje;
 }

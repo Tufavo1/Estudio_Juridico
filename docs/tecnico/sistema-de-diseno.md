@@ -143,12 +143,14 @@ varias áreas, la consulta las ofrece junto a su título y la elegida queda en e
 
 En la lista manda el más reciente: foto grande, título 2, resumen y sus datos. Los demás son filas
 con filete, título 3, área, fecha y una foto menor a la derecha, miniatura bajo 40 rem. Desde 64 rem
-el principal va a la izquierda y las filas a la derecha. Si es el único usa todo el ancho. La misma
+el principal va a la izquierda y las filas a la derecha. Si es el único usa todo el ancho. Con más de cuatro
+artículos, desde 60 rem el principal ocupa todo el ancho y las filas van debajo en dos columnas. La misma
 fila sirve para anterior, siguiente, relacionados, perfil y área. «Para informarte» sigue la misma
 jerarquía y en el teléfono queda en texto. Cada dato tiene su lugar, sin puntos medios, salvo en la
 portada del teléfono.
 
-En un artículo el área va sobre el título. Desde 60 rem la cabecera y la lectura comparten columna
+En un artículo el área va sobre el título. Bajo 40 rem las migas muestran solo los niveles
+superiores y la página actual queda para el lector de pantalla. Desde 60 rem la cabecera y la lectura comparten columna
 y al lado van la foto y el índice, que queda fijo y marca con bronce el apartado que se lee
 (`aria-current`). El autor va bajo el índice si la pantalla tiene 50 rem de alto o 96 rem de ancho.
 Si no, va al terminar el texto. Desde 110 rem el autor y la consulta toman una tercera zona. Con área
@@ -224,14 +226,27 @@ la marca y el contacto usan todo el ancho mientras áreas y legal comparten fila
 
 ## Consulta y WhatsApp
 
-El formulario usa una sola pantalla. Área y nombre comparten fila a partir de 64 rem. El grupo
-de respuesta presenta dos opciones que se ajustan al ancho disponible. Solo se muestra y habilita
-el campo del medio elegido. El aviso de confidencialidad precede al mensaje. La advertencia de
-maqueta, el consentimiento y los errores tienen texto visible.
+El formulario usa una sola pantalla y el mismo orden en todas las páginas: título, lo elegido,
+área, nombre, medio de respuesta, mensaje, avisos, consentimiento, verificación, resultado y botón.
+Área y nombre comparten fila a partir de 64 rem. Solo se muestra y habilita el campo del medio
+elegido. Cada campo lleva su etiqueta pegada, la ayuda antes, el error debajo con icono y 48 px de
+alto. Los avisos van juntos en un bloque suave, sin borde lateral.
 
-Área y situación viajan en la dirección, por ejemplo `/contacto#consulta-familia--pension-de-alimentos`.
-El formulario las recibe y muestra «Tu consulta: …» en el lugar de su título. WhatsApp lleva lo mismo en
-su mensaje. Nada se guarda en el navegador.
+Antes del formulario hay un solo acceso a WhatsApp. Los datos, el código QR, el mapa y lo que pasa
+después van aparte y en el teléfono quedan después. En Contacto el formulario mide lo que la
+columna de texto, con los datos al lado en el segundo eje y, desde 100 rem, una tercera zona con mapa y pasos. El título lleva
+el círculo 3.
+
+Área y situación viajan en la dirección, por ejemplo
+`/contacto#consulta-familia--pension-de-alimentos`. El formulario muestra «Tu consulta: …» bajo su
+título, en el lugar de las indicaciones para que nada se mueva, con «Quitar situación». El mensaje
+llega vacío y la situación se antepone al enviar, solo con 10 caracteres escritos o más. El máximo
+del campo descuenta esa línea. Cambiar de área también la quita. WhatsApp lleva lo mismo en su
+mensaje. Nada se guarda en el navegador.
+
+Al confirmar, el resultado ocupa el lugar del formulario con los pasos, WhatsApp y «Enviar otra
+consulta». El formulario conserva su alto, así la página no salta, y en el bloque de consulta la
+tarjeta queda transparente. El botón no cambia de tamaño mientras envía.
 
 `BarraAccion` acompaña la lectura según el ancho:
 

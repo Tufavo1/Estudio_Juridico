@@ -6,7 +6,8 @@ import {
   enlaceConContexto,
   identificadorDeContexto,
   mensajeConContexto,
-  mensajeDelFormulario,
+  maximoEscrito,
+  mensajeConSituacion,
   nombreDeSituacion,
 } from '../../src/lib/contacto/contexto';
 import { enlazarSituaciones } from '../../src/lib/contacto/enlazar-situaciones';
@@ -95,42 +96,27 @@ describe('enlaceConContexto', () => {
   });
 });
 
-describe('mensajeDelFormulario', () => {
-  const conocidas = ['Pensión de alimentos', 'Divorcio y sus efectos'];
-  const poner = (mensaje: string, situacion = 'Pensión de alimentos') =>
-    mensajeDelFormulario(mensaje, situacion, conocidas)!;
-
-  it('en un mensaje vacío deja la situación y una línea para escribir', () => {
-    expect(poner('')).toBe('Pensión de alimentos\n');
+describe('mensajeConSituacion', () => {
+  it('antepone la situación en su propia línea', () => {
+    expect(
+      mensajeConSituacion('Necesito <ayuda> & "orientación"\nGracias', 'Pensión de alimentos'),
+    ).toBe('Situación: Pensión de alimentos\nNecesito <ayuda> & "orientación"\nGracias');
   });
 
-  it('conserva lo escrito debajo de la situación', () => {
-    expect(poner('Necesito <ayuda> & "orientación"\nGracias')).toBe(
-      'Pensión de alimentos\nNecesito <ayuda> & "orientación"\nGracias',
-    );
+  it('sin situación deja lo escrito', () => {
+    expect(mensajeConSituacion('Necesito orientación.', '')).toBe('Necesito orientación.');
   });
 
-  it('reemplaza otra situación conocida de la primera línea', () => {
-    expect(poner('Divorcio y sus efectos\nTengo dos hijos')).toBe(
-      'Pensión de alimentos\nTengo dos hijos',
-    );
+  it('bajo el mínimo del servidor no agrega nada, así su validación no cambia', () => {
+    for (const corto of ['', '123456789', '   corto      ']) {
+      expect(mensajeConSituacion(corto, 'Pensión de alimentos')).toBe(corto);
+    }
   });
 
-  it('no duplica la misma situación', () => {
-    expect(poner(poner('Tengo dos hijos'))).toBe('Pensión de alimentos\nTengo dos hijos');
-  });
-
-  it('no reemplaza una línea que solo se parece a una situación', () => {
-    expect(poner('Divorcio y sus efectos en mis hijos')).toBe(
-      'Pensión de alimentos\nDivorcio y sus efectos en mis hijos',
-    );
-  });
-
-  it('llega hasta 1000 caracteres y, si no cabe, avisa para dejar el mensaje como estaba', () => {
-    const cabeza = 'Pensión de alimentos\n'.length;
-    const justo = 'a'.repeat(1000 - cabeza);
-    expect(poner(justo)).toHaveLength(1000);
-    expect(poner(`${justo}a`)).toBeNull();
+  it('descuenta la línea del máximo', () => {
+    const maximo = maximoEscrito('Pensión de alimentos');
+    expect(mensajeConSituacion('a'.repeat(maximo), 'Pensión de alimentos')).toHaveLength(1000);
+    expect(maximoEscrito('')).toBe(1000);
   });
 });
 

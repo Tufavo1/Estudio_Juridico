@@ -89,7 +89,7 @@ for (const navegador of NAVEGADORES) {
       }
     };
 
-    it('alterna medios sin enviar el oculto y orienta antes de escribir el mensaje', async () => {
+    it('alterna medios sin enviar el oculto y reúne los avisos antes de aceptar', async () => {
       assert.equal(await el('#campo-telefono').isDisplayed(), false);
       await el('#campo-correo').sendKeys('prueba@ejemplo', Key.TAB);
       assert.match(await el('#campo-correo-error').getText(), /correo válido/);
@@ -105,8 +105,11 @@ for (const navegador of NAVEGADORES) {
       await pulsar('#medio-correo');
       assert.equal(await el('#campo-correo').getAttribute('value'), 'prueba@ejemplo');
       assert.ok(
-        await js(`return [...document.querySelectorAll('#formulario-contacto p')].some(p =>
-        p.textContent.includes('No incluyas detalles privados') && p.compareDocumentPosition(document.querySelector('#campo-mensaje')) & 4)`),
+        await js(`const avisos = document.querySelector('[data-avisos]');
+        const va = (a, b) => !!(a.compareDocumentPosition(b) & 4);
+        return avisos.textContent.includes('No incluyas detalles privados') &&
+          va(document.querySelector('#campo-mensaje'), avisos) &&
+          va(avisos, document.querySelector('#campo-consentimiento'));`),
       );
     });
 
@@ -191,7 +194,7 @@ for (const navegador of NAVEGADORES) {
       const [primero, leyenda, descripcion] = await js(`
         const grupo = document.querySelector('#formulario-contacto fieldset');
         const id = grupo.getAttribute('aria-describedby');
-        return [document.querySelector('#formulario-contacto p')?.textContent.trim(),
+        return [document.querySelector('#formulario p[id="formulario-indicaciones"]')?.textContent.trim(),
           grupo.querySelector('legend').textContent.trim(),
           id && document.getElementById(id).textContent.trim()];`);
       const frase =
@@ -311,7 +314,9 @@ for (const navegador of NAVEGADORES) {
         assert.equal(await el(`#campo-${campo}`).getAttribute('value'), '', campo);
       }
       assert.equal(await el('#campo-consentimiento').isSelected(), false);
-      assert.match(await el('#contador').getText(), /^0 de/);
+      // El formulario queda oculto tras la confirmación, así que el contador se lee del documento.
+      assert.match(await el('#contador').getAttribute('textContent'), /^\s*0 de/);
+      assert.equal(await el('#enviar').isDisplayed(), false);
       await sinProblemas();
     });
 

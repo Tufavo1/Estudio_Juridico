@@ -13,8 +13,9 @@ interface Props {
   bajada?: string;
   padres?: { texto: string; href: string }[];
   foto?: ImageMetadata | undefined;
-  // Número de la parada cuando el título abre un tramo de la ruta: 1 en el área y 2 en el equipo.
-  parada?: 1 | 2;
+  // Número de la parada cuando el título abre un tramo de la ruta: 1 en el área, 2 en el equipo y
+  // 3 en contacto.
+  parada?: 1 | 2 | 3;
   class?: string | undefined;
   rejilla?: string | false;
 }
