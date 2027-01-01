@@ -3,8 +3,8 @@
 
 import Aviso from '../../components/Aviso.astro';
 import Base from '../../components/Base.astro';
-import { enumerar } from '../../lib/presentacion';
-import BloqueArea from '../../components/BloqueArea.astro';
+import { enumerar, primerParrafo } from '../../lib/presentacion';
+import FilaArea from '../../components/FilaArea.astro';
 import EncabezadoPagina from '../../components/EncabezadoPagina.astro';
 import LlamadoAccion from '../../components/LlamadoAccion.astro';
 import { obtenerContenido } from '../../datos';
@@ -18,20 +18,23 @@ const descripcion = materias
   : bajada;
 ---
 
-{/* Un bloque por área, o un aviso mientras no haya ninguna publicada. */}
+{/* Una fila por área, o un aviso mientras no haya ninguna publicada. */}
 <Base titulo="Áreas de práctica" descripcion={descripcion} ruta="/areas">
   <EncabezadoPagina titulo="Áreas de práctica" miga="Áreas" bajada={bajada} />
   <div class="pagina pt-bloque">
     {areas.length === 0 && (
       <Aviso titulo="Áreas por definir">Todavía no hay áreas publicadas.</Aviso>
     )}
-    <div class="bloques-area">
+    <div class="areas bloques-area">
       {areas.map(({ id, data, body }) => (
-        <BloqueArea
+        <FilaArea
           id={id}
           titulo={data.titulo}
           resumen={data.resumen}
           cuerpo={body ?? ''}
+          parrafo={primerParrafo(body ?? '')}
+          cuantas={4}
+          class="bloque-area"
           imagen={data.imagen}
           nivel="h2"
         />

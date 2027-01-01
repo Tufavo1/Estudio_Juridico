@@ -13,17 +13,32 @@ interface Props {
   resumen: string;
   cuerpo: string;
   imagen?: ImageMetadata | undefined;
+  // El listado suma el primer párrafo del área y muestra una situación más.
+  parrafo?: string;
+  cuantas?: number;
+  class?: string;
 }
 
-const { id, titulo, resumen, cuerpo, imagen, nivel: Titulo = 'h3' } = Astro.props;
+const {
+  id,
+  titulo,
+  resumen,
+  cuerpo,
+  imagen,
+  nivel: Titulo = 'h3',
+  parrafo,
+  cuantas,
+  class: clase,
+} = Astro.props;
 ---
 
-<article class="fila-area tarjeta-foto">
+<article class:list={['fila-area tarjeta-foto', clase]}>
   <div class="fila-area-texto">
     <Titulo>{titulo}</Titulo>
     <p class="mt-2">{resumen}</p>
+    {parrafo && <p class="text-texto-suave mt-2">{parrafo}</p>}
   </div>
-  <ListaSituaciones area={id} cuerpo={cuerpo} />
+  <ListaSituaciones area={id} cuerpo={cuerpo} {...(cuantas ? { cuantas } : {})} />
   <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
     Ver {titulo}
   </a>
@@ -35,7 +50,7 @@ const { id, titulo, resumen, cuerpo, imagen, nivel: Titulo = 'h3' } = Astro.prop
         formats={['avif']}
         fallbackFormat="webp"
         widths={[480, 800, 1200, 1600]}
-        sizes="(min-width: 64rem) 34vw, 42vw"
+        sizes="(min-width: 96rem) 50vw, (min-width: 64rem) 34vw, (min-width: 40rem) 42vw, 100vw"
       />
     </div>
   )}

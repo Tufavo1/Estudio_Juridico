@@ -76,8 +76,10 @@ pantalla angosta. Las composiciones dependen de cuántas entradas hay:
   enlace; con tres o más, retratos en fila.
 - **Áreas en el inicio:** una lista con una fila por área (`FilaArea`). Nombre y resumen en el eje,
   situaciones en su columna desde 64 rem y foto al borde derecho, cuadrada en tableta y 3:2 en
-  computador. Sin foto, texto a un lado y situaciones al otro. En el teléfono no se repiten.
-- **Listado de áreas:** bloques que alternan el lado de la foto.
+  computador. Desde 96 rem la foto crece con el ancho y las situaciones son filas con filete que llenan su columna.
+  Sin foto, texto a un lado y situaciones al otro. En el teléfono la portada no las repite.
+- **Listado de áreas:** la misma fila, con el primer párrafo del área y cuatro situaciones. En el
+  teléfono la foto abre cada fila.
 - **Páginas interiores:** migas, título, bajada y foto propia si existe.
 - **Cierre:** bloque de llamado con «Agenda tu consulta» y WhatsApp, o la consulta completa en
   inicio, área y perfil.
@@ -92,6 +94,9 @@ izquierdo, `--eje`:
 | De 40 a 64 rem | 3.5 rem   | 1.25 rem | de 2 rem, a 0.75 rem del borde |
 | Desde 64 rem   | 4.5 rem   | 4.5 rem  | de 2 rem, a 1 rem del borde    |
 
+En las cabeceras con foto, desde 60 rem van lado a lado, el título y la foto parten arriba y la foto a la altura de las
+mayúsculas. Con la letra muy grande el nombre del encabezado toma su propia fila antes que partirse.
+
 Las páginas interiores tienen un segundo eje desde 64 rem. La columna de texto mide la lectura y lo
 que la acompaña (foto, índice, personas o datos) empieza siempre en el mismo punto, a 4 o 6 rem
 (`.dos-columnas` y `.con-indice`). El índice va antes del texto en el documento y se dibuja a su
@@ -103,6 +108,19 @@ principal conserva el límite de `portada`. En móvil se mantienen el resumen y 
 área. Los ejemplos y el desarrollo de los artículos secundarios se consultan en las páginas de
 detalle. Bajo 40 rem la consulta de la portada queda en dos enlaces y el pie no los repite. Entre 44
 y 64 rem las secciones usan dos columnas.
+
+## Página de un área
+
+Es la primera parada de la ruta. Desde 40 rem el título lleva el círculo 1 en el margen, la línea
+baja desde él y el título de la consulta es el 3. Un punto marca la altura de las personas. En el
+teléfono el título queda en el eje, sin círculos ni línea.
+
+El texto sigue a la bajada en el orden escrito. Las situaciones son filas a lo ancho de la columna,
+de 56 px o más, con filete y una flecha, y el texto no se mueve al señalarlas. Si el texto no trae
+lista queda «Agenda tu consulta» con el área elegida. Desde 60 rem la foto y las personas van a la
+derecha, y desde 100 rem llegan al margen sin pasar de 36 rem de alto. Bajo 60 rem, también en el teléfono, bajan después del texto. La foto se recorta desde
+arriba. Después de la consulta van los artículos y las otras áreas,
+sin fondo propio.
 
 ## Portada
 
@@ -120,6 +138,9 @@ desplazamiento. Al lado del texto la portada llena lo que queda de pantalla (`--
 menos el 33 % del ancho). Abrir un área alarga la sección hacia abajo y no mueve el título ni cambia
 la foto. En una ventana baja de 40 a 60 rem, las áreas van de a dos al lado de la foto. La foto se
 genera limpia: el panel y el fundido los dibuja la hoja.
+
+Sin fotografía, desde 60 rem el título usa el ancho, la pregunta queda a la izquierda con su línea
+y los botones y la descripción la acompañan a la derecha.
 
 En computador la portada separa menos sus secciones (`seccion` de 3 rem) y el cierre va compacto.
 
@@ -202,7 +223,7 @@ fácil». No hay movimiento continuo ni efectos que sigan al cursor.
 
 Están en `src/components` y se ven en `/muestra` durante el desarrollo. `ListaEquipo` y
 `TarjetaPersona` arman el equipo del inicio y de cada área; `FilaPersona`, el de `/equipo`;
-`BloqueArea`, la lista de áreas; `Consulta`, el formulario con lo que pasa después; `LlamadoAccion`,
+`FilaArea`, las filas de áreas del inicio y del listado; `Consulta`, el formulario con lo que pasa después; `LlamadoAccion`,
 el bloque de cierre; `RutaSituacion`, la primera parada; `BarraAccion`, las acciones que acompañan; `Indice`, el índice de artículos y textos legales. `.tarjeta-enlace` es la base
 de las tarjetas con enlace que cubre todo el bloque.
 

@@ -1,6 +1,8 @@
 ---
 // Las situaciones de la lista escrita en el texto del área llevan al formulario de la misma
-// página, sin repetir la lista.
+// página, sin repetir la lista. Si el texto no trae ninguna queda un acceso con el área elegida.
+
+import flecha from 'lucide-static/icons/arrow-right.svg?raw';
 
 import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
 import { enlazarSituaciones } from '../lib/contacto/enlazar-situaciones';
@@ -17,6 +19,16 @@ const destinos = new Map(
     .map((situacion) => [situacion, identificadorDeContexto(id, situacion)]),
 );
 const texto = await Astro.slots.render('default');
+const senal = `<span aria-hidden="true">${flecha}</span>`;
+const enlazado = enlazarSituaciones(texto, destinos, senal);
+const sinLista = !enlazado.includes('class="enlace-situacion"');
 ---
 
-<Fragment set:html={enlazarSituaciones(texto, destinos)} />
+<Fragment set:html={enlazado} />
+{sinLista && (
+  <p>
+    <a href={`#${identificadorDeContexto(id)}`} class="area-enlace">
+      Agenda tu consulta
+    </a>
+  </p>
+)}

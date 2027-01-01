@@ -341,6 +341,29 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
+    it('a 320 con el texto al 175 % el nombre se parte solo entre palabras', async () => {
+      // Con la preferencia del sitio y con la letra del navegador ampliada.
+      for (const modo of ['preferencia', 'navegador']) {
+        await abrir('/', 320);
+        await js(
+          modo === 'preferencia'
+            ? "document.documentElement.dataset.texto = '175'"
+            : "document.documentElement.style.fontSize = '175%'",
+        );
+        const partidas = await js(`
+          const nodo = document.querySelector('body > header a[href="/"] span').firstChild;
+          return [...nodo.textContent.matchAll(/\\S+/g)].filter(({ 0: palabra, index }) => {
+            const rango = document.createRange();
+            rango.setStart(nodo, index);
+            rango.setEnd(nodo, index + palabra.length);
+            return rango.getClientRects().length > 1;
+          }).map(([palabra]) => palabra);`);
+        assert.deepEqual(partidas, [], modo);
+        assert.equal((await medirDesborde(driver)).sobra, 0, modo);
+      }
+      await js('localStorage.clear()');
+    });
+
     it('un nombre largo se parte sin desbordar el encabezado ni el panel', async () => {
       await abrir('/', 360);
       await js(`for (const n of document.querySelectorAll(

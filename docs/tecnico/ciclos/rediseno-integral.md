@@ -180,3 +180,48 @@ de la portada.
 - Rendimiento contra el ciclo 0: LCP 80 ms a 1440 y 64 ms a 390, CLS 0. Las imágenes a 1440 pasan de
   94 a 105 kB y a 390 no cambian.
 - Sin desborde con texto al 175 % a 320, 768, 1024, 1440 y 2560.
+
+## Ciclo 4. Áreas
+
+La página de un área se lee como la primera parada: el nombre, sus situaciones, quién las atiende y
+la consulta con el área puesta.
+
+### Decisiones
+
+- El texto sigue a la bajada sin cambiar el orden que se escribió. La foto y las personas van en la
+  segunda columna desde 60 rem, el mismo corte de la portada, también en el artículo. Desde 100 rem
+  llegan al margen sin pasar de 36 rem de alto.
+- Bajo 60 rem, incluido el teléfono, la foto y las personas bajan después del texto. Con la foto
+  arriba, en Penal económico la primera situación terminaba a 805 px a 390. La foto se recorta desde
+  arriba y la cara se ve completa a 320, 360, 390 y 430.
+- Las situaciones son filas con filete y flecha. Sin lista queda «Agenda tu consulta» con el área.
+- La ruta va del 1 del título al 3 de la consulta, desde 40 rem. El punto de las personas está en el
+  margen, a la altura de su título.
+- Un área sin personas publicadas mantiene el texto en dos columnas.
+- `/areas` usa `FilaArea` con el primer párrafo y cuatro situaciones. Se quitó `BloqueArea`. Desde
+  96 rem la foto crece hasta 48 rem sin pasar de 3:2 y las situaciones son filas con filete, en el
+  listado y en la portada.
+- En el artículo el enlace a su área pasa bajo los datos, así el título parte junto a las migas y la
+  foto. Queda para su ciclo el aire bajo la cabecera.
+- Portada sin foto: la pregunta a la izquierda con su línea y los botones con la descripción a la
+  derecha.
+- Con la letra muy grande el nombre toma su propia fila, y en la tableta la foto de la portada cede
+  alto para que la pregunta se vea al llegar.
+
+### Pruebas cambiadas
+
+- `areas-pagina`: archivo nuevo.
+- `rediseno`, «alternando el lado de la foto»: el plan pide la foto siempre a la derecha. Se exige al
+  borde, con el texto en el eje, y se conservan foto, situaciones y enlace. Se agregan el reparto a
+  1920 y 2560 y la portada sin foto en dos columnas.
+- `interiores`, «las personas acompañan al texto»: partían a la altura del texto. Ahora van en su
+  columna bajo la foto, y se exige además que el texto siga a la bajada.
+- `menu` y `portada-escritorio`: se agregan la marca sin partir palabras a 320 y el título y la
+  pregunta en la primera pantalla a 1440 con texto al 175 %.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/4/rojo.log`: las pruebas nuevas en rojo antes de implementar.
+  Los recorridos del contexto ya pasaban.
+- `reports/excelencia-visual/ciclos/4/` con `sitio/`, `estados/` y `verificar.log`. La verificación
+  completa pasa con 1085 pruebas en navegador.
