@@ -236,6 +236,7 @@ const tipos = [
         <ul data-lista></ul>
         {whatsapp && (
           <p data-whatsapp hidden>
+            <span data-antes />
             <a
               href={whatsapp.enlace}
               class="text-accion min-h-toque inline-flex items-center underline"
@@ -293,12 +294,15 @@ const tipos = [
   const contador = document.querySelector('#contador')!;
   const campo = (nombre: string) => formulario.elements.namedItem(nombre) as HTMLInputElement;
   const mensaje = campo('mensaje');
+  const ayudaMensaje = document.querySelector('#campo-mensaje-ayuda')!;
   let enviando = false;
 
   // Contador de caracteres del mensaje. El máximo baja si hay una situación que se antepondrá.
   const contar = () => {
     const maximo = mensaje.maxLength === 1000 ? '1.000' : mensaje.maxLength;
     contador.textContent = `${mensaje.value.length} de ${maximo} caracteres`;
+    // La ayuda se lee junto al campo, así que dice el mismo máximo.
+    ayudaMensaje.textContent = `Entre 10 y ${maximo} caracteres.`;
   };
   mensaje.addEventListener('input', contar);
 
@@ -404,6 +408,17 @@ const tipos = [
     caja.hidden = false;
   }
 
+  // En el fallo de envío el enlace cierra una frase que primero invita a probar de nuevo.
+  function invitar(reintento: boolean) {
+    const zona = cajaError!.querySelector('[data-whatsapp]');
+    if (!zona) return;
+    zona.querySelector('[data-antes]')!.textContent = reintento ? 'Prueba de nuevo o ' : '';
+    const enlace = zona.querySelector('a')!;
+    enlace.textContent = reintento ? 'escríbenos por WhatsApp' : 'Escríbenos por WhatsApp';
+    enlace.nextSibling?.remove();
+    if (reintento) enlace.after('.');
+  }
+
   // Sin un número de WhatsApp ningún mensaje puede mandar a escribir allí.
   const hayWhatsapp = !!resultado.querySelector('[data-whatsapp]');
 
@@ -413,9 +428,9 @@ const tipos = [
     tiempo: 'El envío tardó demasiado y no sabemos si llegó. Intenta de nuevo.',
     inesperado: 'No pudimos procesar la respuesta. Intenta de nuevo.',
     rechazado: 'No pudimos verificar tu envío. Intenta de nuevo.',
-    fallo: hayWhatsapp
-      ? 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.'
-      : 'No pudimos enviar tu consulta. Intenta de nuevo.',
+    fallo: `No pudimos enviar tu consulta. Lo que escribiste sigue aquí.${
+      hayWhatsapp ? '' : ' Prueba de nuevo.'
+    }`,
     demasiado_larga: 'El mensaje es demasiado largo. Acórtalo e intenta de nuevo.',
     tipo_no_admitido:
       'No pudimos enviar el formulario desde este navegador. Recarga la página e intenta de nuevo.',
@@ -427,6 +442,7 @@ const tipos = [
 
   // Traduce la respuesta del envío a lo que ve la persona y mueve el foco allí.
   function informar(envio: Envio) {
+    invitar(envio.estado === 'fallo');
     if (envio.estado === 'exito') {
       formulario.reset();
       actualizarMedio();
@@ -480,7 +496,8 @@ const tipos = [
       ).focus();
       return;
     }
-    const delServidor = 'mensaje' in envio ? envio.mensaje : undefined;
+    // El fallo de envío se explica aquí, porque el formulario sabe que lo escrito sigue en él.
+    const delServidor = 'mensaje' in envio && envio.estado !== 'fallo' ? envio.mensaje : undefined;
     mostrar(delServidor ?? AVISOS[envio.estado], false, true);
     resultado.focus();
   }

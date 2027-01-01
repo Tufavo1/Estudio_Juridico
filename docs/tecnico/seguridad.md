@@ -345,7 +345,7 @@ El sitio no instala cookies a las visitas. Quien usa el panel recibe `sin_medir`
 - `panel-menu`: si el menú del panel está plegado.
 - `visita-dia`: la fecha de la última visita, solo con permiso de análisis. Se borra al retirarlo.
 
-El mapa y los videos se cargan al pulsar su botón, o solos con «Aceptar todas». La medición propia
+El mapa y los videos se cargan al pulsar su botón, o solos con «Aceptar». La medición propia
 pregunta `permiteAnalisis()` antes de enviar nada. La versión del consentimiento subió a 2 porque
 la opción de análisis ahora mide, así que se vuelve a preguntar. El recuadro no lleva aviso de
 conexión, por decisión del propietario; la explicación está en `/privacidad`.

@@ -324,6 +324,16 @@ input[type='checkbox'] {
   border-left-color: var(--bronce-300);
   background: var(--marino-950);
 }
+/* Con colores forzados un borde transparente se pinta y todas parecerían elegidas. */
+@media (forced-colors: active) {
+  #secciones a {
+    border-left-color: Canvas;
+  }
+
+  #secciones a[aria-current] {
+    border-left-color: Highlight;
+  }
+}
 svg.lucide,
 #menu svg,
 #cuenta-boton svg,

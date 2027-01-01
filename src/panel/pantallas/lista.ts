@@ -2,7 +2,7 @@
 
 import type { Coleccion } from '../../lib/d1/colecciones';
 import { pedir } from '../api';
-import { insignia, leerCambios, type Cambio } from '../componentes/estado';
+import { insignia, leerCambios, leerConfirmada, type Cambio } from '../componentes/estado';
 import { listarImagenes, type Imagen } from '../componentes/selector-imagen';
 import type { Contexto } from '../contexto';
 import { boton, el, opciones } from '../dom';
@@ -34,6 +34,7 @@ export async function lista(c: Contexto) {
   let filas: Fila[] = [];
   let hayMas = false;
   let cambios: Cambio[] = [];
+  let enSitio = false;
   let abierta = '';
   let turno = 0;
 
@@ -237,7 +238,12 @@ export async function lista(c: Contexto) {
       el(
         'td',
         { 'data-rotulo': 'Estado' },
-        insignia(fila.estado, cambios, { coleccion, slug: fila.slug, genero: seccion.genero }),
+        insignia(
+          fila.estado,
+          cambios,
+          { coleccion, slug: fila.slug, genero: seccion.genero },
+          enSitio,
+        ),
       ),
       el(
         'td',
@@ -308,14 +314,16 @@ export async function lista(c: Contexto) {
     if (!seguir) pagina = 0;
     const consulta = new URLSearchParams({ coleccion, buscar, pagina: String(pagina) });
     if (estado) consulta.set('estado', estado);
-    const [r, pendientes] = await Promise.all([
+    const [r, pendientes, confirmado] = await Promise.all([
       pedir<{ entradas: Fila[]; hayMas: boolean }>(`/api/admin/contenido?${consulta}`),
       leerCambios(),
+      leerConfirmada(),
     ]);
     if (mio !== turno) return;
     filas = seguir ? [...filas, ...r.entradas] : r.entradas;
     hayMas = r.hayMas;
     cambios = pendientes;
+    enSitio = confirmado;
     dibujar();
   }
 

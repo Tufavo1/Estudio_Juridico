@@ -1,7 +1,9 @@
 // Manejo de los navegadores de prueba con Selenium.
 
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { capturarAlFallar } from './capturas-fallos.mjs';
 import { Browser, Builder, logging } from 'selenium-webdriver';
 import BrowsingContext from 'selenium-webdriver/bidi/browsingContext.js';
@@ -43,6 +45,28 @@ async function dejarEleccion(driver, navegador) {
   await guiones.addPreloadScript(ELECCION);
 }
 
+const BORRAR = { recursive: true, force: true, maxRetries: 10, retryDelay: 100 };
+let carpeta;
+
+/**
+ * Carpeta temporal de esta corrida, donde los navegadores dejan sus perfiles. Se borra al salir,
+ * también si la corrida falla o se interrumpe. El nombre es corto porque Chrome crea ahí un
+ * conector con un límite de largo.
+ */
+function carpetaDeLaCorrida() {
+  if (carpeta) return carpeta;
+  carpeta = mkdtempSync(join(tmpdir(), 'nav-'));
+  const borrar = () => rmSync(carpeta, BORRAR);
+  process.on('exit', borrar);
+  for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.once(senal, () => {
+      borrar();
+      process.kill(process.pid, senal);
+    });
+  }
+  return carpeta;
+}
+
 /**
  * Abre Chrome o Firefox sin ventana, con o sin JavaScript. Salvo `conAviso`, la visita llega con
  * las cookies opcionales rechazadas.
@@ -57,10 +81,13 @@ export async function abrirNavegador(navegador, { sinJavaScript = false, conAvis
     opcionesChrome.setUserPreferences({ 'profile.managed_default_content_settings.javascript': 2 });
     opcionesFirefox.setPreference('javascript.enabled', false);
   }
+  const entorno = { ...process.env, TMPDIR: carpetaDeLaCorrida() };
   const constructor = new Builder()
     .forBrowser(navegador)
     .setChromeOptions(opcionesChrome)
-    .setFirefoxOptions(opcionesFirefox);
+    .setChromeService(new chrome.ServiceBuilder().setEnvironment(entorno))
+    .setFirefoxOptions(opcionesFirefox)
+    .setFirefoxService(new firefox.ServiceBuilder().setEnvironment(entorno));
   if (navegador === Browser.CHROME) constructor.setLoggingPrefs(registros);
   const driver = await constructor.build();
   if (!conAviso && !sinJavaScript) await dejarEleccion(driver, navegador);

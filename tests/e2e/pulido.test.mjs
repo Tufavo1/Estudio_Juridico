@@ -56,8 +56,8 @@ for (const navegador of NAVEGADORES) {
       for (const ancho of [390, 1440]) {
         await abrir('/', ancho);
         const [cookies, ingresar] = await js(
-          `return [...document.querySelectorAll('.pie-corto a')].map((a) =>
-             a.getBoundingClientRect().toJSON())`,
+          `return ['/privacidad#cookies', '/ingresar'].map((h) =>
+             document.querySelector('footer a[href="' + h + '"]').getBoundingClientRect().toJSON())`,
         );
         const separados = ingresar.top >= cookies.bottom - 1 || ingresar.left - cookies.right >= 40;
         assert.ok(separados, `${ancho}: ${ingresar.left - cookies.right}`);
@@ -128,7 +128,10 @@ for (const navegador of NAVEGADORES) {
       const medio = await caja('#consulta fieldset');
       const avisos = await caja('#consulta [data-avisos]');
       assert.ok(leyenda.height < 40, `${leyenda.height}`);
-      assert.ok(avisos.left >= medio.right, 'los avisos siguen al lado');
+      assert.ok(avisos.top >= medio.bottom, 'los avisos van debajo, a todo el ancho');
+      assert.ok(
+        Math.abs(avisos.left - medio.left) <= 1 && Math.abs(avisos.right - medio.right) <= 1,
+      );
     });
 
     it('al confirmar desde un área queda aire bajo el encabezado', async () => {

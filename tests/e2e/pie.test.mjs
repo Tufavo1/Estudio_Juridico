@@ -23,7 +23,8 @@ return {
   bajos: [...document.querySelectorAll('body > footer :is(a, button)')]
     .filter((n) => n.checkVisibility({ visibilityProperty: true }) && caja(n).height < 44)
     .map((n) => n.textContent.trim()),
-  ingresar: !!document.querySelector('body > footer nav[aria-label="Información legal"] a[href="/ingresar"]'),
+  ingresar: document.querySelectorAll('body > footer > .pie-final a[href="/ingresar"]').length,
+  enLegal: document.querySelectorAll('body > footer nav a[href="/ingresar"]').length,
 };`;
 
 let detener;
@@ -57,7 +58,7 @@ for (const navegador of NAVEGADORES) {
           `${ancho}: ${pie.marca} ${pie.cabecera}`,
         );
         assert.deepEqual(pie.bajos, [], String(ancho));
-        assert.ok(pie.ingresar, 'Ingresar va en Legal');
+        assert.deepEqual([pie.ingresar, pie.enLegal], [1, 0], 'Ingresar va en la línea final');
         assert.equal((await medirDesborde(driver)).sobra, 0, String(ancho));
       }
     });

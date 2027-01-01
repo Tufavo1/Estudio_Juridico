@@ -367,7 +367,11 @@ export const dibujarGrupos = (f: Formulario) =>
       { class: 'grupo-campos', 'aria-labelledby': `titulo-grupo-${i}` },
       el('h2', { id: `titulo-grupo-${i}` }, grupo.titulo),
       grupo.ayuda ? el('p', { class: 'ayuda' }, grupo.ayuda) : null,
-      grupo.campos.map((campo) => dibujarCampo(f, campo)),
+      grupo.campos.map((campo) => {
+        if (!campo.sinUso) return dibujarCampo(f, campo);
+        if (!leerValor(f.datos, campo.clave)) return null;
+        return el('details', {}, el('summary', {}, campo.sinUso), dibujarCampo(f, campo));
+      }),
     ),
   );
 

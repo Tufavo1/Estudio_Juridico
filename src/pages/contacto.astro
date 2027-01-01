@@ -25,7 +25,7 @@ const descripcion = materias
   : bajada;
 ---
 
-{/* El formulario en el eje, los datos al lado y, con ancho, el mapa y los pasos en otra zona. */}
+{/* El formulario en el eje, los pasos y los datos al lado y, con más ancho, el mapa en otra zona. */}
 <Base titulo={titulo} descripcion={descripcion} ruta="/contacto">
   <EncabezadoPagina
     titulo={titulo}
@@ -46,22 +46,23 @@ const descripcion = materias
     <div class="min-w-0">
       <FormularioContacto />
     </div>
+    {/* Los pasos van justo tras enviar, también para el teclado y el lector. */}
+    <div data-pasos class="min-w-0">
+      <h3>Qué pasa después de enviar</h3>
+      <ol class="numerada mt-3">
+        {despues.map((texto) => (
+          <li class="py-1">
+            <span>{texto}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
     <section id="datos" class="grid min-w-0 content-start gap-8">
       <h2>Datos y ubicación</h2>
       <DatosContacto conQr />
     </section>
-    <div id="mas-contacto" class="grid min-w-0 content-start gap-8">
+    <div id="mas-contacto" class="min-w-0">
       <Mapa mapa={ajustes.mapa} titulo="Ubicación del Estudio" />
-      <div data-pasos>
-        <h3>Qué pasa después de enviar</h3>
-        <ol class="numerada mt-3">
-          {despues.map((texto) => (
-            <li class="py-1">
-              <span>{texto}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
     </div>
   </div>
 </Base>

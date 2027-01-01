@@ -312,17 +312,6 @@
     }
   }
 
-  /* Etiqueta que nombra un bloque: texto normal, con peso y el acento. */
-  .etiqueta {
-    color: var(--color-acento);
-    font-size: var(--text-menor);
-    font-weight: 600;
-  }
-
-  .sobre-inverso .etiqueta {
-    color: var(--color-acento-inverso);
-  }
-
   /* Enlace que cubre toda la tarjeta. El bloque que la contiene está en posición relativa. */
   .tarjeta-enlace::after {
     content: '';
@@ -414,7 +403,18 @@ header .menu-accion a[aria-current] {
   }
 }
 
-/* Móvil sin JavaScript: los enlaces quedan a la vista bajo la marca y el encabezado no se fija. */
+/* Sin JavaScript los enlaces del menú quedan a la vista, el encabezado crece y no se fija. */
+@media (scripting: none) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  body > header {
+    position: static;
+  }
+}
+
+/* En el teléfono el destino de un enlace queda arriba del todo. */
 @media (width < 48rem) and (scripting: none) {
   html {
     scroll-padding-top: 0;
@@ -910,6 +910,14 @@ body:has(.menu-panel[open]) .barra-accion {
   }
 }
 
+/* En el teléfono más angosto la franja cede margen para que las opciones no queden apretadas. */
+@container (width < 22rem) {
+  .cookies-franja {
+    --eje: 0.75rem;
+    --eje-fin: 0.75rem;
+  }
+}
+
 @container (width >= 18rem) {
   .cookies-opciones {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1029,9 +1037,10 @@ html[data-animaciones='detenidas'] {
  */
 .a11y-panel {
   position: fixed;
-  inset: calc(var(--encabezado-alto) + 0.5rem) 1rem auto auto;
+  /* El borde inferior del botón lo mide el menú al abrirse, porque depende de la maqueta. */
+  inset: var(--a11y-desde, calc(var(--encabezado-alto) + 0.5rem)) 1rem auto auto;
   width: min(19rem, 100vw - 2rem);
-  max-height: calc(100dvh - 6rem);
+  max-height: calc(100dvh - var(--a11y-desde, 5rem) - 1rem);
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -1225,7 +1234,7 @@ html[data-contraste='alto'] {
   }
 }
 
-/* Ingresar: en la barra desde tableta y dentro del menú en el teléfono. */
+/* Ingresar: en la barra desde computador y dentro del menú en el teléfono. */
 .ingresar {
   display: inline-flex;
 }
@@ -1235,10 +1244,6 @@ html[data-contraste='alto'] {
 }
 
 @container (width < 48rem) {
-  .ingresar {
-    display: none;
-  }
-
   .menu-ingresar {
     display: flex;
   }
@@ -1267,8 +1272,8 @@ html[data-contraste='alto'] {
   }
 }
 
-/* En el primer tramo de tableta la marca y el menú necesitan el ancho: «Ingresar» queda en el pie. */
-@container (48rem <= width < 64rem) {
+/* Bajo computador la marca y el menú necesitan el ancho: «Ingresar» sale de la barra. */
+@container (width < 64rem) {
   .ingresar {
     display: none;
   }
@@ -1722,19 +1727,6 @@ html[data-contraste='alto'] {
       min-width: 0;
       grid-column: auto;
     }
-  }
-}
-
-/* En la lista legal los dos enlaces cortos comparten fila, así el pie no se alarga. */
-.pie-legal {
-  display: flex;
-  flex-wrap: wrap;
-  /* «Ingresar» queda en el otro extremo, para que no se lea como pareja de «Cookies». */
-  justify-content: space-between;
-  column-gap: 1.5rem;
-
-  & > li:not(.pie-corto) {
-    flex: 1 0 100%;
   }
 }
 
@@ -2919,6 +2911,14 @@ button[aria-busy='true'] .enviar-textos {
   }
 }
 
+/* En el teléfono el título del formulario baja un nivel, para que mande el de la página. */
+@container (width < 40rem) {
+  .contacto-zonas #formulario > h2 {
+    font-size: var(--text-titulo-3);
+    line-height: 2rem;
+  }
+}
+
 /*
  * Contacto. En computador el formulario queda en el eje y lo demás a su derecha. En pantallas muy
  * anchas el mapa y los pasos toman una tercera zona.
@@ -2933,11 +2933,11 @@ button[aria-busy='true'] .enviar-textos {
 @container (width >= 64rem) {
   .contacto-zonas {
     grid-template-columns: minmax(0, var(--columna-texto)) minmax(20rem, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     column-gap: var(--entre-columnas);
 
     & > :first-child {
-      grid-area: 1 / 1 / span 2;
+      grid-area: 1 / 1 / span 3;
     }
 
     & > :not(:first-child) {
@@ -2951,7 +2951,7 @@ button[aria-busy='true'] .enviar-textos {
     grid-template-columns: minmax(0, var(--columna-texto)) repeat(2, minmax(20rem, 1fr));
 
     & > #mas-contacto {
-      grid-area: 1 / 3;
+      grid-area: 1 / 3 / span 3;
     }
   }
 }
@@ -3001,7 +3001,7 @@ button[aria-busy='true'] .enviar-textos {
  * Página de un área, la primera parada de la ruta. El título lleva el círculo en el margen y la
  * línea baja desde él.
  */
-:is(.area-ruta, .equipo-ruta) {
+:is(.area-ruta, .equipo-ruta, .contacto-ruta) {
   & h1.parada {
     position: relative;
     font-size: var(--text-titulo-interior);
@@ -3232,22 +3232,48 @@ button[aria-busy='true'] .enviar-textos {
     left: calc(max(0px, (100% - var(--container-pagina)) / 2) + var(--circulo-x) + 1rem - 1px);
   }
 
-  /* En una columna las personas siguen al texto y el punto acompaña a su título. */
-  #abogados > h2.punto-ruta {
-    position: relative;
+  /* En una columna las personas siguen al texto y su título es la segunda parada. */
+  #abogados > h2.parada::before {
+    margin-top: calc(var(--text-titulo-3) * 0.675 - 1rem);
+  }
 
-    &::before {
-      content: '';
-      left: calc(var(--circulo-x) + 0.625rem - var(--eje));
-      background: var(--color-superficie);
-      border-color: var(--color-acento);
-    }
+  /* Sin personas sobre la línea no hay segunda parada, así que las otras van sin número. */
+  .area-ruta:not(:has(#abogados)) :is(h1.parada)::before,
+  .area-ruta:not(:has(#abogados)) ~ .consulta .parada::before {
+    content: '';
+  }
+
+  .area-ruta:not(:has(#abogados)) h1.parada::before {
+    background: var(--color-superficie);
+  }
+
+  .area-ruta:not(:has(#abogados)) ~ .consulta .parada::before {
+    background: var(--color-superficie-inversa);
   }
 }
 
+/* Con las personas al lado del texto salen de la línea y los hitos quedan como anillos. */
 @container (width >= 60rem) {
-  #abogados > h2.punto-ruta::before {
-    display: none;
+  #abogados > h2.parada {
+    display: block;
+    margin-left: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .area-ruta h1.parada::before,
+  .area-ruta ~ .consulta .parada::before {
+    content: '';
+  }
+
+  .area-ruta h1.parada::before {
+    background: var(--color-superficie);
+  }
+
+  .area-ruta ~ .consulta .parada::before {
+    background: var(--color-superficie-inversa);
   }
 }
 
@@ -3257,8 +3283,10 @@ button[aria-busy='true'] .enviar-textos {
  */
 @container (width < 40rem) {
   :is(.area-ruta, .equipo-ruta, .contacto-ruta) h1.parada,
+  #abogados > h2.parada,
   .area-ruta ~ .consulta .parada {
     display: block;
+    margin-left: 0;
 
     &::before {
       display: none;
@@ -3313,23 +3341,13 @@ button[aria-busy='true'] .enviar-textos {
   .dos-columnas {
     display: grid;
     /* La segunda conserva un ancho útil y el texto toma hasta su medida. */
-    grid-template-columns: minmax(0, var(--columna-texto)) minmax(var(--segunda-minima, 18rem), 1fr);
+    grid-template-columns: minmax(0, var(--columna-texto)) minmax(18rem, 1fr);
     align-items: start;
     column-gap: var(--entre-columnas);
   }
 
-  .dos-columnas > .segunda,
-  .dos-columnas > :last-child:not(.primera) {
-    max-width: var(--segunda, 48rem);
-  }
-
-  /* La segunda columna puede ir antes en el documento, para el teléfono y el teclado. */
-  .dos-columnas > .primera {
-    grid-area: 1 / 1;
-  }
-
-  .dos-columnas > .segunda {
-    grid-area: 1 / 2;
+  .dos-columnas > :last-child {
+    max-width: 48rem;
   }
 
   /* El índice va primero en el documento y se dibuja a la derecha del texto. */
@@ -3719,29 +3737,13 @@ button[aria-busy='true'] .enviar-textos {
     }
   }
 
-  /* Pasos con número simple y sin filetes. El círculo queda solo para las paradas de la ruta. */
+  /* Pasos juntos y sin filetes. Los números quedan solo para las paradas de la ruta. */
   #como .pasos {
     margin-top: 1rem;
-    counter-reset: paso;
 
     & li {
-      display: grid;
-      grid-template-columns: 1rem minmax(0, 1fr);
-      align-content: start;
-      column-gap: 0.75rem;
       border: 0;
       padding-block: 0.375rem;
-      counter-increment: paso;
-
-      &::before {
-        content: counter(paso);
-        grid-row: 1 / span 2;
-        color: var(--color-acento);
-        font-family: var(--font-serif);
-        font-size: var(--text-titulo-3);
-        font-weight: 600;
-        line-height: 1.2;
-      }
     }
 
     & h3 {
@@ -3749,28 +3751,12 @@ button[aria-busy='true'] .enviar-textos {
     }
 
     & p {
-      grid-column: 2;
       margin-top: 0;
     }
   }
 
   #testimonios blockquote {
     font-size: var(--text-bajada);
-  }
-}
-
-/* Con el texto muy ampliado el número va sobre el paso, para que las palabras tengan ancho. */
-@container (width < 18rem) {
-  #como .pasos li {
-    grid-template-columns: minmax(0, 1fr);
-
-    &::before {
-      grid-row: auto;
-    }
-
-    & p {
-      grid-column: 1;
-    }
   }
 }
 
@@ -4033,8 +4019,8 @@ details[open] > .punto-ruta::before {
 }
 
 /*
- * Desde la tableta las secciones entre la primera y la última parada dejan una columna a la
- * izquierda. Ahí van los círculos y la línea, y títulos y contenido comparten el borde que sigue.
+ * Desde la tableta los círculos y la línea van en el margen de las secciones, y títulos y contenido
+ * conservan el borde común.
  */
 @container (width >= 40rem) {
   .en-ruta {
@@ -4125,6 +4111,15 @@ details[open] > .punto-ruta::before {
         margin-top: 1rem;
       }
 
+      /* El título del formulario no necesita el aire que separa a los demás. */
+      & #formulario > h3 {
+        margin-top: 0;
+      }
+
+      & #formulario > :is(#formulario-indicaciones, [data-area]) {
+        margin-top: 0.25rem;
+      }
+
       & .numerada li {
         border: 0;
         padding-block: 0.25rem;
@@ -4135,47 +4130,91 @@ details[open] > .punto-ruta::before {
       }
 
       & #formulario-contacto {
+        margin-top: 0.25rem;
         row-gap: 0.5rem;
       }
 
       & textarea {
-        height: 4.5rem;
+        height: 5.5rem;
       }
     }
   }
 }
 
 /*
- * Con la tarjeta ancha la forma de respuesta va al lado de los avisos y el mensaje, en su orden.
- * Angosta, cada uno usa todo el ancho.
+ * En computador el cierre de la portada se llena en orden: área y nombre, el medio de respuesta
+ * junto a su campo, y los avisos y el mensaje a todo el ancho.
  */
-@container (width >= 75rem) {
+@container (width >= 64rem) {
   main:has(> #inicio) #consulta {
-    & #formulario-contacto > :is(fieldset, [data-avisos], .campo-mensaje) {
-      grid-column: auto;
-      align-self: start;
+    & #formulario-contacto {
+      column-gap: 1.25rem;
+    }
+
+    /* El resumen de lo elegido cabe en una línea, así que no hace falta reservar dos. */
+    & #formulario > #formulario-indicaciones {
+      min-height: 2.5rem;
     }
 
     & #formulario-contacto > fieldset {
-      grid-row: span 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      column-gap: 1.25rem;
+
+      /* Flotada, la leyenda pasa a ser una celda más y comparte altura con la etiqueta del campo. */
+      & > legend {
+        float: left;
+        grid-column: 1;
+      }
+
+      & > p {
+        grid-column: 1 / -1;
+      }
+
+      & > [id^='grupo-'] {
+        grid-area: 1 / 2 / 3;
+      }
     }
-  }
-}
 
-/* Con más ancho, la columna de los avisos crece para que ocupen menos líneas. */
-@container (width >= 80rem) {
-  /* La columna de la forma de respuesta no baja de lo que mide su pregunta. */
-  main:has(> #inicio) #formulario-contacto:not([data-enviado]) {
-    grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr);
-    column-gap: 0.5rem;
-  }
+    & [data-avisos] {
+      padding-block: 0.25rem;
 
-  main:has(> #inicio) #consulta [data-avisos] {
-    padding-block: 0.5rem;
-  }
+      & p + p {
+        margin-top: 0.25rem;
+      }
+    }
 
-  main:has(> #inicio) #consulta textarea {
-    height: 3.5rem;
+    /* El contador va en el renglón de la etiqueta y no suma alto bajo el mensaje. */
+    & .campo-mensaje {
+      position: relative;
+    }
+
+    & #contador {
+      position: absolute;
+      inset: 0 0 auto auto;
+      margin: 0;
+    }
+
+    /*
+     * Sin errores que mostrar, la casilla y el botón comparten fila. Con ellos, el resumen ocupa su
+     * lugar entre ambos.
+     */
+    & #formulario-contacto:not(:has([data-caja]:not([hidden]), #verificacion)) {
+      & > #resultado-formulario {
+        position: absolute;
+      }
+
+      & > div:has(> #enviar) {
+        grid-column: 2;
+        align-self: end;
+        justify-self: end;
+      }
+
+      & > div:has(#campo-consentimiento) {
+        grid-column: 1;
+      }
+    }
   }
 }
 
@@ -4196,7 +4235,7 @@ details[open] > .punto-ruta::before {
   }
 }
 
-/* En la tableta la columna de la línea alarga la portada, así que las secciones van más juntas. */
+/* En la tableta la portada se alarga, así que las secciones van más juntas. */
 @container (40rem <= width < 64rem) {
   main:has(> #inicio) {
     --spacing-seccion: 2rem;
@@ -4412,5 +4451,27 @@ details[open] > .punto-ruta::before {
       margin-top: 0;
       padding-top: 1.25rem;
     }
+  }
+}
+
+/* En papel no hay dónde pulsar, así que salen la marca y el contenido. */
+@media print {
+  #barra-accion,
+  #aviso-cookies,
+  body > header nav,
+  body > header button,
+  body > header .ingresar,
+  body > header a[href^='/contacto'],
+  #accion,
+  body > footer {
+    display: none !important;
+  }
+
+  body > header {
+    position: static;
+  }
+
+  .campo-mensaje {
+    break-inside: avoid;
   }
 }

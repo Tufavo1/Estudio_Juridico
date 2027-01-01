@@ -31,7 +31,11 @@ const MOTIVOS = {
   ],
 } as const;
 
-const detalle = ({ build, reutilizada, motivo }: Solicitud) => [
+const detalle = ({ estado, build, reutilizada, motivo }: Solicitud) => [
+  // Primero qué hacer. No se sabe si el sitio cambió, así que se pide mirarlo.
+  estado === 'fallida'
+    ? el('p', {}, 'El pedido no se completó. Mira el sitio y prueba de nuevo.')
+    : null,
   motivo ? MOTIVOS[motivo][0] : null,
   reutilizada ? el('span', { class: 'quien' }, 'Ya estaba en cola.') : null,
   build || motivo

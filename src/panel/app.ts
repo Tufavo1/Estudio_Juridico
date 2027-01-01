@@ -4,6 +4,12 @@
 import './panel.css';
 import type { Permiso } from '../lib/panel/permisos';
 import { alPerderAcceso, ErrorApi, pedir, type Perdida, type Problema } from './api';
+import {
+  olvidarPublicacion,
+  pedirPublicacion,
+  publicacionPedida,
+  type Publicacion,
+} from './componentes/estado';
 import type { Contexto, Usuario } from './contexto';
 import { boton, el, porId } from './dom';
 import { mensajeDePublicacion, plural } from './logica/textos';
@@ -87,7 +93,6 @@ function avisarPerdida(tipo: Perdida) {
 }
 alPerderAcceso(avisarPerdida);
 
-type Publicacion = { estado: string; mensaje: string };
 // Estados cuyo mensaje importa más que la cuenta de cambios.
 const DESTACADOS = ['publicando', 'demorada', 'revertida', 'sin_verificar'];
 
@@ -98,12 +103,12 @@ const recargar = () =>
     boton('Recargar', () => location.reload(), { class: 'principal' }),
   );
 
-async function barra() {
+async function barra(consulta: Promise<Publicacion> = pedirPublicacion()) {
   const zona = porId('barra-publicacion');
   try {
     const [{ cambios }, estado] = await Promise.all([
       pedir<{ cambios: unknown[] }>('/api/admin/cambios'),
-      pedir<Publicacion>('/api/admin/publicacion'),
+      consulta,
     ]);
     const texto = DESTACADOS.includes(estado.estado)
       ? mensajeDePublicacion(estado)
@@ -148,7 +153,7 @@ function reintentar(error: unknown) {
     ),
   );
   enCurso = repetir;
-  if (repetir && !document.hidden) reloj = setTimeout(barra, CADA);
+  if (repetir && !document.hidden) reloj = setTimeout(() => void barra(), CADA);
 }
 let alCambiar: ((mensaje: string) => unknown) | null = null;
 
@@ -163,7 +168,7 @@ function vigilar(estado: Publicacion) {
 
 async function consultar() {
   try {
-    const estado = await pedir<Publicacion>('/api/admin/publicacion');
+    const estado = await pedirPublicacion();
     if (estado.estado === 'publicando') return vigilar(estado);
     await barra();
   } catch (error) {
@@ -215,6 +220,7 @@ async function mostrar(conFoco: boolean) {
     cargando(),
   );
   principal.replaceChildren(vista);
+  olvidarPublicacion();
   const contexto: Contexto = {
     usuario,
     puede,
@@ -253,7 +259,7 @@ async function mostrar(conFoco: boolean) {
   titulo?.setAttribute('tabindex', '-1');
   // Si la pantalla ya puso el foco en algo, se respeta.
   if (conFoco && !vista.contains(document.activeElement)) titulo?.focus();
-  void barra();
+  void barra(publicacionPedida());
 }
 
 window.addEventListener('hashchange', async () => {

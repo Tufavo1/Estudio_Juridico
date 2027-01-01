@@ -535,7 +535,7 @@ simulado», que solo existe en local, y no se reservó.
 
 ### Detector
 
-Detector automático de diseño, sin red y sobre una copia. Sitio compilado: 9 avisos, código 2. Plantillas,
+El detector automático de diseño corrió sin red y sobre una copia. Sitio compilado: 9 avisos, código 2. Plantillas,
 panel y hojas: 0 avisos, código 0. No se repitió la pasada renderizada de la crítica, así que el largo
 de línea y las líneas huérfanas no se volvieron a medir.
 
@@ -567,3 +567,72 @@ tocó ninguna prueba existente.
   sitio nació en verde porque las páginas públicas no saltaban.
 - En la misma carpeta, `sitio/`, `panel/`, `estados/`, `comparacion/`, `peor-caso/`, `detector/`,
   `cls-antes.json`, `cls-despues.json` y `verificar.log`.
+
+## Ciclo 11: auditoría final
+
+Revisar el sitio completo de punta a punta, medirlo y corregir lo encontrado.
+
+### Decisiones
+
+- Se hicieron las 18 correcciones aprobadas. No se hizo lo de «No se hacen» del encargo.
+- La portada no pasó de su tope de alto: en computador el formulario comparte filas para recuperar lo
+  que ocupan el orden nuevo y los avisos a todo el ancho.
+- En el teléfono la portada mide 24 px más, por «Ingresar» en la línea final del pie.
+- El aviso de fallo del navegador es propio. El mensaje del servidor no se tocó.
+- Las viñetas de las listas siguientes conservan su nota, que solo aparece cuando corresponde.
+- El botón vacío de `formulario-fallo-390-completa` era de la captura: en Chrome y Firefox la barra se
+  ve bien y se oculta tras fallar el envío.
+- La revisión a mano mostró tres defectos que se corrigieron: al imprimir, la barra fija se
+  repetía en cada hoja y el pie salía ilegible; con colores forzados todas las secciones del panel
+  parecían elegidas; y sin JavaScript en computador el encabezado fijo tapaba la lectura.
+
+- Sin JavaScript en computador las áreas siguen listadas abiertas en el encabezado. Ya no se fija,
+  pero queda alto.
+- Con una carpeta temporal de ruta larga, Chrome no abre en las pruebas anidadas. La verificación se
+  corrió con una ruta corta.
+
+### Rendimiento
+
+Red «Slow 4G» y procesador cuatro veces más lento, primera visita, mediana de tres corridas. La
+vista previa local no comprime, así que se repitió comprimiendo el texto para acercarse a Cloudflare.
+CLS y TBT quedaron en 0 en todos los casos.
+
+| Página        | LCP sin comprimir | LCP comprimido | Peso sin comprimir | Peso comprimido | Pedidos |
+| ------------- | ----------------- | -------------- | ------------------ | --------------- | ------- |
+| Portada 390   | 3,08 s            | 2,70 s         | 271 KB             | 141 KB          | 23      |
+| Área 390      | 3,05 s            | 2,59 s         | 227 KB             | 114 KB          | 19      |
+| Artículo 390  | 3,01 s            | 2,57 s         | 199 KB             | 102 KB          | 17      |
+| Contacto 390  | 2,35 s            | 1,91 s         | 208 KB             | 97 KB           | 17      |
+| Portada 1440  | 3,36 s            | 2,96 s         | 376 KB             | 246 KB          | 28      |
+| Área 1440     | 3,09 s            | 2,61 s         | 241 KB             | 128 KB          | 19      |
+| Artículo 1440 | 3,05 s            | 2,60 s         | 216 KB             | 119 KB          | 18      |
+| Contacto 1440 | 2,36 s            | 1,92 s         | 208 KB             | 97 KB           | 17      |
+
+La meta de LCP de 2,5 s solo se cumple en Contacto. La de CLS se cumple. Pesan las fuentes, 57 KB en
+cuatro pedidos, y la hoja de estilos antes del primer pintado. No se comprobó en el sitio publicado.
+
+La referencia de `antes/` se midió sin frenar la red y solo en la portada. Medida igual, el LCP pasó
+de 60 a 60 ms a 390 y de 76 a 88 ms a 1440, y la hoja de estilos de 64 a 86 KB sin comprimir.
+
+La regresión visual da las ocho vistas distintas de las referencias oficiales, como se esperaba del
+rediseño, y ninguna diferencia entre dos corridas del estado actual. Las referencias no se tocaron.
+
+### Pruebas cambiadas
+
+- `e2e/pie` y `e2e/pulido`: «Ingresar» pasó de la lista legal a la línea final.
+- `e2e/comunes` y `e2e/ancho-portada`: la línea final del pie ya no es un párrafo suelto.
+- `e2e/pulido`: en la portada ancha los avisos van bajo el medio de respuesta, a todo el ancho.
+- `e2e/contacto` y `e2e/formulario`: la segunda columna abre con lo que pasa después de enviar.
+- `e2e/pantalla-claridad`: texto nuevo de la ayuda de las viñetas.
+- `e2e/ruta-escritorio`: alto del teléfono, 4334 en Chrome y 4287 en Firefox. Las cajas no cambiaron.
+- `e2e/rediseno`: el tope de aire vuelve a 48 px, sin margen de redondeo.
+- `e2e/rediseno`: la animación del desplegable se lee en el mismo clic. En GitHub terminaba antes de
+  leerla y la prueba falló sin que hubiera un defecto.
+- Archivos nuevos: `e2e/correcciones`, `e2e/pantalla-correcciones` y `e2e/temporales`.
+- `e2e/consentimiento`: un caso nuevo a 320 px.
+
+### Evidencias
+
+En `reports/excelencia-visual/ciclos/11/`: `rojo.log`, `visual.txt`, `rendimiento*.{txt,json}`,
+`remates/` (impresión, colores forzados, texto al 200 %, sin JavaScript y recorrido), `sitio/`,
+`panel/`, `estados/`, `comparacion/` y `verificar.log`.

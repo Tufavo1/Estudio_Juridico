@@ -30,7 +30,7 @@ for (const navegador of NAVEGADORES) {
           };
           return {
             titulo: borde('#inicio h1'),
-            bordes: ['body > header a', 'body > footer > .grid', 'body > footer > p'].map(borde),
+            bordes: ['body > header a', 'body > footer > .grid', 'body > footer > .pie-final'].map(borde),
             ancho: document.documentElement.clientWidth,
             alto: document.documentElement.scrollHeight,
             hero: document.querySelector('#inicio').offsetHeight,
@@ -85,7 +85,7 @@ return arguments[0].map(selector => {
 
 // Holgura de la regla del 90 % de las áreas, en píxeles.
 const COLUMNA = 56;
-const MARCO = ['body > header > div', 'body > footer > .grid', 'body > footer > p'];
+const MARCO = ['body > header > div', 'body > footer > .grid', 'body > footer > .pie-final'];
 const LISTADO = ['main > div:first-child', 'main > div:nth-child(2)', '#accion'];
 const SECCIONES = {
   '/': [

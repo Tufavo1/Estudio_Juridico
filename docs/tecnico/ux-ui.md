@@ -231,7 +231,7 @@ Las medidas son de Chrome con contenido de ejemplo. Las pruebas están en `tests
 | Continuidad              | Dos márgenes izquierdos a 1920            | Inicio                 | Un solo borde en cada ancho, 72 px desde 64 rem     | `ancho-portada` | Cumple  |
 | Consistencia             | La marca cambiaba de lugar entre páginas  | Encabezado             | Misma posición en todas las páginas                 | `ancho-portada` | Cumple  |
 | Semejanza y Von Restorff | Todas las secciones con el mismo patrón   | Inicio en teléfono     | Pasos numerados, filas de equipo y lista de títulos | Captura a 390   | Parcial |
-| Reconocer, no recordar   | Vista previa y campos nunca a la vez      | Editor desde 1600 px   | Vista previa al lado, ocupa 94 % en vez de 44 %     | `editor-amplio` | Cumple  |
+| Reconocer, no recordar   | Vista previa y campos nunca a la vez      | Editor desde 1440 px   | Vista previa al lado, ocupa 94 % en vez de 44 %     | `editor-amplio` | Cumple  |
 | Control y libertad       | Encabezado fijo en pantallas bajas        | Teléfono en horizontal | Se desplaza con la página                           | `horizontal`    | Cumple  |
 | Tesler                   | La consulta de un artículo salía sin área | Artículo               | Todos los accesos llevan el área del texto          | `articulos`     | Cumple  |
 | Posición en serie        | Los artículos pesaban parecido            | Lista e inicio         | El más reciente en grande y los demás en filas      | `articulos`     | Cumple  |

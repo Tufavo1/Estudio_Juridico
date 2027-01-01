@@ -439,15 +439,16 @@ for (const navegador of NAVEGADORES) {
     it('Contacto reparte tres zonas en pantallas anchas y el título es la tercera parada', async () => {
       for (const ancho of [1920, 2560]) {
         await abrir('/contacto', ancho, 1080);
-        const [formulario, datos, mas] = await js(
-          `return ['#formulario', '#datos', '#mas-contacto'].map((s) => {
+        const [formulario, datos, mas, pasos] = await js(
+          `return ['#formulario', '#datos', '#mas-contacto', 'main [data-pasos]'].map((s) => {
              const c = document.querySelector(s).getBoundingClientRect();
              return { x: c.left, derecha: c.right, y: c.top, ancho: c.width }; });`,
         );
-        const caso = JSON.stringify([formulario, datos, mas]);
+        const caso = JSON.stringify([formulario, datos, mas, pasos]);
         assert.ok(formulario.ancho <= 44 * 16 + 1, caso);
         assert.ok(datos.x >= formulario.derecha && mas.x >= datos.derecha, caso);
-        assert.ok(Math.abs(mas.y - datos.y) <= 1, caso);
+        // La columna del medio abre con los pasos y el mapa parte a su misma altura.
+        assert.ok(Math.abs(mas.y - pasos.y) <= 1 && Math.abs(datos.x - pasos.x) <= 1, caso);
       }
       for (const [ancho, numero] of [
         [390, false],

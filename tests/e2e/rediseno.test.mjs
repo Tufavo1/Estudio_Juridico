@@ -68,13 +68,15 @@ for (const navegador of NAVEGADORES) {
       await fijarTamano(driver, 1440);
       await driver.get(`${URL_BASE}/equipo`);
       const boton = await driver.findElement(By.css('header .areas-boton'));
-      // La animación se lee al abrir, antes de que termine.
+      // La animación se anota en el mismo clic, porque en un equipo lento termina antes de leerla.
+      await js(`document.addEventListener('click', () => {
+        const [animacion] = document.querySelector('#submenu-areas').getAnimations();
+        window.duracionMenu = animacion?.effect.getTiming().duration ?? 0;
+        animacion?.finish();
+      });`);
       const medir = () =>
         js(`const menu = document.querySelector('#submenu-areas');
-          const [animacion] = menu.getAnimations();
-          const tiempos = animacion?.effect.getTiming();
-          animacion?.finish();
-          return { duracion: tiempos?.duration ?? 0, origen: getComputedStyle(menu).transformOrigin,
+          return { duracion: window.duracionMenu, origen: getComputedStyle(menu).transformOrigin,
             desvio: menu.getBoundingClientRect().left -
               document.querySelector('.areas-boton').getBoundingClientRect().left };`);
       await boton.click();
@@ -427,10 +429,7 @@ describe('Portada con y sin foto', () => {
           .map((c) => c.bottom);
         return { arriba: s.querySelector('h1').getBoundingClientRect().top - caja.top,
           abajo: caja.bottom - Math.max(...fines) };`);
-      assert.ok(
-        huecos.arriba <= 48.5 && huecos.abajo <= 48.5,
-        `${ancho} ${JSON.stringify(huecos)}`,
-      );
+      assert.ok(huecos.arriba <= 48 && huecos.abajo <= 48, `${ancho} ${JSON.stringify(huecos)}`);
       assert.equal((await medirDesborde(driver)).sobra, 0);
     }
   });

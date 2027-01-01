@@ -114,9 +114,10 @@ y 64 rem las secciones usan dos columnas.
 ## Página de un área
 
 Es la primera parada de la ruta. Desde 40 rem el título lleva el círculo 1 en el margen, la línea
-baja desde él y el título de la consulta es el 3. Bajo 60 rem un punto marca la altura de las
-personas. En el teléfono
-el título queda en el eje, sin círculos ni línea.
+baja desde él hasta la consulta. Bajo 60 rem las personas están sobre la línea y las tres paradas se
+numeran 1, 2 y 3. Desde 60 rem las personas van al lado, o no hay, y el título y la consulta quedan
+como anillos sin número, así la línea no salta ninguno. En el teléfono el título queda en el eje, sin
+círculos ni línea.
 
 El texto sigue a la bajada en el orden escrito. Las situaciones son filas a lo ancho de la columna,
 de 56 px o más, con filete y una flecha, y el texto no se mueve al señalarlas. Si el texto no trae
@@ -192,10 +193,10 @@ Bajo 18 rem de ancho la línea se retira para dejar el espacio al texto.
 ## Encabezado
 
 Con `position: sticky`, salvo por debajo de 18 rem de ancho o con 30 rem de alto o menos. Ahí se desplaza con el contenido, para dejar espacio al texto ampliado y a los teléfonos en horizontal. Se compacta al desplazarse (`IntersectionObserver`, sin escuchar el
-desplazamiento). En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
+desplazamiento). Sin JavaScript tampoco se fija, porque los enlaces quedan a la vista y crece. En computador, **Áreas** es un desplegable que abre con clic o teclado y cierra con
 Escape o clic fuera. Sale desde su botón en 150 ms, y con teclado aparece sin animación. Bajo
 22 rem «Menú» va sin su ícono para que el nombre quepa en una línea. El botón de accesibilidad vive en la barra. «Ingresar» está en la barra desde
-64 rem y en el menú bajo 48. Entre ambos queda solo en la lista legal del pie, donde está siempre. Bajo 48 rem el menú es un `<dialog>`
+64 rem y en el menú bajo 48. Entre ambos queda solo en la línea final del pie, donde está siempre. Bajo 48 rem el menú es un `<dialog>`
 a pantalla completa en azul marino, con las áreas sobre la línea de la ruta y las dos acciones abajo.
 Con teclado el foco va a «Áreas». Con el dedo entra al panel sin recuadro. Sin JavaScript los enlaces
 quedan a la vista.
@@ -204,7 +205,7 @@ quedan a la vista.
 
 El botón de la barra abre un menú no modal (`popover`) con tres controles: tamaño del texto (100,
 125, 150 y 175 %), «Más contraste» y «Lectura fácil». Se guarda en `localStorage` solo cuando la
-persona cambia algo. `public/preferencias-accesibilidad.js` aplica lo guardado antes del primer
+persona cambia algo. El menú abre bajo el borde de su botón, sin taparlo. `public/preferencias-accesibilidad.js` aplica lo guardado antes del primer
 pintado y repite las reglas de `src/lib/accesibilidad.ts`; una prueba comprueba que coinciden.
 
 ## Aviso de cookies
@@ -222,23 +223,28 @@ con la página. Al reabrirla desde el pie vuelve a quedar fija.
 ## Pie
 
 La marca lo abre en el eje, sin rótulo, con los datos legales debajo. Siguen contacto, áreas y legal,
-con «Ingresar» en esta última, al otro extremo de la fila de «Cookies» para que no parezcan pareja. Desde 64 rem son cuatro columnas, desde 17 rem dos, y en el teléfono
+y la línea final lleva los derechos y «Ingresar», con 44 px. Desde 64 rem son cuatro columnas, desde 17 rem dos, y en el teléfono
 la marca y el contacto usan todo el ancho mientras áreas y legal comparten fila.
 
 ## Consulta y WhatsApp
 
 El formulario usa una sola pantalla y el mismo orden en todas las páginas: título, lo elegido,
 área, nombre, medio de respuesta, avisos, mensaje, consentimiento, verificación, resultado y botón.
-Área y nombre comparten fila a partir de 64 rem. Solo se muestra y habilita el campo del medio
-elegido. Cada campo lleva su etiqueta pegada, la ayuda antes, el error debajo con icono y 48 px de
-alto. Los avisos van juntos en un bloque suave justo antes del mensaje, sin borde lateral. El texto de la
-casilla mide 44 px. En la portada ancha van desde 75 rem al lado del medio de respuesta, sobre el mensaje, y desde 80 rem la primera columna
-guarda 18 rem para que la pregunta del medio de respuesta quepa en una línea.
+Área y nombre comparten fila a partir de 64 rem.
+En el cierre de la portada desde 64 rem la leyenda del medio de respuesta comparte fila con la
+etiqueta de su campo, y los avisos y el mensaje, de 88 px de alto, usan todo el ancho. El contador va
+en el renglón de la etiqueta y, sin errores, la casilla y el botón comparten fila. Solo se muestra y
+habilita el campo del medio elegido. Cada campo lleva su etiqueta pegada, la ayuda antes, el error
+debajo con icono y 48 px de alto. Los avisos van juntos en un bloque suave justo antes del mensaje,
+sin borde lateral. El texto de la casilla mide 44 px.
 
 Antes del formulario hay un solo acceso a WhatsApp. Los datos, el código QR, el mapa y lo que pasa
 después van aparte y en el teléfono quedan después. En Contacto el formulario mide lo que la
-columna de texto, con los datos al lado en el segundo eje y, desde 100 rem, una tercera zona con mapa y pasos. El título lleva
-el círculo 3.
+columna de texto y lo que pasa después lo sigue en el código y a la vista, antes de los datos y del
+mapa. En computador van al lado en el segundo eje y, desde 100 rem, el mapa toma una tercera zona. El
+título usa el tamaño de los títulos interiores y lleva el círculo 3. La ayuda del mensaje y su
+contador dicen el mismo máximo. Si el envío falla se dice que lo escrito sigue y se invita a probar
+de nuevo o escribir por WhatsApp, con un solo enlace.
 
 Área y situación viajan en la dirección, por ejemplo
 `/contacto#consulta-familia--pension-de-alimentos`. El formulario muestra «Tu consulta: …» bajo su
@@ -261,6 +267,12 @@ mientras envía.
 
 En Contacto se oculta el acceso flotante porque ya hay un enlace directo. El bloque de WhatsApp
 muestra el código QR y las instrucciones de escaneo a partir de 40 rem.
+
+## Papel y colores forzados
+
+Al imprimir salen la marca y el contenido. La barra fija, los menús, la franja final y el pie no se
+imprimen, y el mensaje del formulario no se parte entre dos hojas. Con colores forzados, en la barra
+del panel solo la sección actual lleva marca.
 
 ## Páginas secundarias y estados
 
@@ -317,11 +329,15 @@ del sitio. Lo desactivado queda atenuado y sin relleno, para que no se lea como 
 
 Cada entrada tiene un solo estado, igual en la lista y en el editor: «En el sitio», «Cambios sin
 publicar», «Nueva, sin publicar», «Borrador», «Oculto» o «Papelera», con «se quita al publicar» si
-el sitio todavía la muestra. Sale de cómo está guardada y de la lista de cambios pendientes. En el
+el sitio todavía la muestra. Sale de cómo está guardada y de la lista de cambios pendientes. Si el
+sitio muestra una versión anterior o no se pudo comprobar, lo que diría «En el sitio» dice «Sin
+confirmar», también en el resumen. En el
 editor, el botón dice «Guardando…» y luego «Guardado» sin cambiar de tamaño, y bajo los botones se
 lee si hay algo sin guardar. Al guardar, esa línea calla para el lector de pantalla y habla el
 aviso, así se oye una vez. Ante cambios sin guardar el botón lleno es «Seguir editando». Si una
-pantalla no carga, se ofrece «Recargar». Los identificadores y los nombres de proveedores van plegados en
+pantalla no carga, se ofrece «Recargar». Guardar deja el foco en su botón, y salir mientras se
+guarda no devuelve al editor. Una solicitud de publicación que falló dice «El pedido no se completó.
+Mira el sitio y prueba de nuevo.» Los identificadores y los nombres de proveedores van plegados en
 «Detalle técnico».
 
 ### Marco

@@ -130,6 +130,35 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
+    // En el teléfono más angosto el texto no toca el borde de su botón y el aviso no crece.
+    it('a 320 cada opción deja 6 px o más a cada lado, en un renglón y sin crecer', async () => {
+      // Los teléfonos no reservan ancho para la barra de desplazamiento.
+      const barra = (hidden) =>
+        navegador === Browser.CHROME &&
+        driver.sendDevToolsCommand('Emulation.setScrollbarsHidden', { hidden });
+      await barra(true);
+      try {
+        await fijarTamano(driver, 320, 568);
+        await primeraVisita('/');
+        await js('return document.fonts.ready.then(() => true)');
+        const m = await js(`
+          const aviso = document.querySelector('#aviso-cookies');
+          return { alto: aviso.getBoundingClientRect().height,
+            botones: [...aviso.querySelectorAll('[data-eleccion]')].map((b) => {
+              const rango = document.createRange();
+              rango.selectNodeContents(b);
+              const c = b.getBoundingClientRect(), t = rango.getBoundingClientRect();
+              return { texto: b.textContent.trim(), renglones: rango.getClientRects().length,
+                aire: Math.floor(Math.min(t.left - c.left, c.right - t.right) * 10) / 10 }; }) };`);
+        const caso = JSON.stringify(m);
+        for (const b of m.botones) assert.ok(b.renglones === 1 && b.aire >= 6, caso);
+        // Lo que medía antes de dar más aire a los botones.
+        assert.ok(m.alto <= 152, caso);
+      } finally {
+        await barra(false);
+      }
+    });
+
     it('cada botón se llama como la opción que describe la política de privacidad', async () => {
       await fijarTamano(driver, 1280);
       await primeraVisita('/privacidad');
