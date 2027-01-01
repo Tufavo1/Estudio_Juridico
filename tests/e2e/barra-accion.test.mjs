@@ -240,7 +240,8 @@ for (const navegador of NAVEGADORES) {
         [AREA, '#formulario', conFamilia],
         [PERFIL, '#formulario', BASE],
         ['/contacto', '#formulario', BASE],
-        [ARTICULO, '/contacto#formulario', BASE],
+        // El artículo lleva su área a la consulta.
+        [ARTICULO, '/contacto#consulta-familia', conFamilia],
         ['/equipo', '/contacto#formulario', BASE],
         ['/no-existe', '/contacto#formulario', BASE],
         ['/', '/contacto#formulario', BASE],

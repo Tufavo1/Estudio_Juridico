@@ -284,3 +284,56 @@ salida quedó en `verificar-fallo-barra.log`.
 
 `npm run verificar` terminó con «Todo correcto»: 1381 pruebas unitarias en 68 archivos, 1111 en
 navegador y las del servicio de contacto.
+
+## Ciclo 6. Artículos
+
+Quien lee un artículo lo hace con su medida y sin distracciones, y al terminar consulta con el área
+ya puesta.
+
+### Ajustes del ciclo 5
+
+- A 1440 el retrato del perfil termina en el borde derecho del contenido, sin pasar de 28 rem.
+- Los artículos que escribió van bajo las dos columnas, de a dos desde 80 rem. Con tercera zona no
+  cambian.
+- El texto del artículo sigue a su cabecera sin esperar a la foto.
+
+### Decisiones
+
+- El área es un enlace sobre el título. La foto parte a la altura de las mayúsculas, como en las
+  demás cabeceras.
+- Desde 60 rem la cabecera y la lectura comparten columna, y al lado van la foto, el índice fijo y el
+  autor. El autor acompaña con 50 rem de alto o 96 rem de ancho. Si no, va tras el texto. Desde
+  110 rem el autor y la consulta toman una tercera zona.
+- El índice marca el apartado que se lee con `aria-current="location"`, un tramo bronce y el texto
+  más marcado, sin cambiar de ancho. Si no cabe, se desplaza por dentro.
+- Con área publicada, «Agenda tu consulta» del encabezado, el menú, la barra y el cierre lleva a
+  `/contacto#consulta-<área>` y WhatsApp la nombra. El servidor no cambia.
+- En las listas el más reciente va en grande. Las filas dicen título, área y fecha, con la foto a la
+  derecha, y dejan el resumen y el autor a la página del artículo. Las usan el listado, anterior y
+  siguiente, los relacionados, el perfil y el área.
+- En la portada el destacado lleva título 2 desde 40 rem y su foto es 9:4 desde 80 rem, para no
+  alargarla. La entrevista conserva su texto. En el teléfono se ve como antes y une sus datos con
+  puntos medios.
+- El esquema exige foto en cada artículo, así que la página sin foto solo se simuló quitándola del
+  documento.
+
+### Pruebas cambiadas
+
+- `articulos`: archivo nuevo, con 1, 2, 3 y 12 artículos en una copia.
+- `presentacion` (unitaria): se agrega el destino con área.
+- `rediseno`, índice del artículo: se exigía `position: sticky` en el índice. Ahora es fijo el bloque
+  que lo contiene junto al autor, así que se exige que con el último apartado arriba el índice siga
+  entero bajo el encabezado.
+- `rediseno`, llamado al final de las listas: el artículo de Familia lleva a `#consulta-familia`.
+- `rediseno`, lo que sigue al texto: se miden solo las piezas que se dibujan, porque la copia del
+  autor bajo el texto se oculta cuando va al lado.
+- `barra-accion`, destino por página: el artículo lleva su área en la consulta y en WhatsApp.
+- `fundamentos`, segunda columna: el retrato del perfil ya no parte en el eje a 1440. Se exige que
+  termine en el borde del contenido y quede a 63 px o más del texto. A 2560 se sigue exigiendo el
+  eje.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/6/rojo.log`: las pruebas nuevas en rojo antes de implementar.
+- `reports/excelencia-visual/ciclos/6/` con `antes/`, `ronda1/`, `sitio/`, `casos/`, `medidas/` y
+  `verificar.log`. `casos.mjs` genera los casos con datos inventados en una copia.

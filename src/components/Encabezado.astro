@@ -7,7 +7,7 @@ import menu from 'lucide-static/icons/menu.svg?raw';
 import abajo from 'lucide-static/icons/chevron-down.svg?raw';
 import accesibilidad from 'lucide-static/icons/accessibility.svg?raw';
 import ingresar from 'lucide-static/icons/log-in.svg?raw';
-import { obtenerContenido, obtenerWhatsapp } from '../datos';
+import { obtenerAreaDeRuta, obtenerContenido, obtenerWhatsapp } from '../datos';
 import Boton from './Boton.astro';
 
 interface Props {
@@ -17,6 +17,10 @@ interface Props {
 // Secciones del menú principal. A contacto se llega con el botón, que marca si ya se está ahí.
 const { areas } = await obtenerContenido();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
+const consulta = destinoConsulta(
+  Astro.url.pathname,
+  (await obtenerAreaDeRuta(Astro.url.pathname))?.id,
+);
 const enContacto = estadoEnlace(Astro.url.pathname, '/contacto');
 const enAreas = estadoEnlace(Astro.url.pathname, '/areas');
 const enlaces = [
@@ -126,7 +130,7 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
         <div class="menu-acciones">
           <div class="menu-accion">
             <Boton
-              href={destinoConsulta(Astro.url.pathname)}
+              href={consulta}
               compacto
               atributos={enContacto ? { 'aria-current': enContacto } : {}}
             >
