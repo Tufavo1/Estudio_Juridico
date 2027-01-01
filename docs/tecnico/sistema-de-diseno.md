@@ -74,8 +74,10 @@ pantalla angosta. Las composiciones dependen de cuántas entradas hay:
 
 - **Equipo** (inicio y área): con una o dos personas, cada una ocupa media grilla o más, con reseña y
   enlace; con tres o más, retratos en fila.
-- **Áreas:** bloques que alternan el lado de la foto. Sin foto, texto a un lado y situaciones al
-  otro.
+- **Áreas en el inicio:** una lista con una fila por área (`FilaArea`). Nombre y resumen en el eje,
+  situaciones en su columna desde 64 rem y foto al borde derecho, cuadrada en tableta y 3:2 en
+  computador. Sin foto, texto a un lado y situaciones al otro. En el teléfono no se repiten.
+- **Listado de áreas:** bloques que alternan el lado de la foto.
 - **Páginas interiores:** migas, título, bajada y foto propia si existe.
 - **Cierre:** bloque de llamado con «Agenda tu consulta» y WhatsApp, o la consulta completa en
   inicio, área y perfil.
@@ -97,16 +99,35 @@ derecha. La foto de cabecera llega hasta 64 rem de ancho y 36 rem de alto. En es
 `seccion` sube a 5 rem.
 
 Dentro de `.pagina` los párrafos no pasan de la medida ni el formulario de 48 rem. La frase
-principal conserva el límite de `portada`. En escritorio la altura mínima de la foto de portada sigue
-el 35 % del ancho del contenedor entre 38 y 56 rem. En móvil se mantienen el resumen y el enlace de
-cada área. Los ejemplos y el desarrollo de los artículos secundarios se consultan en las páginas de
+principal conserva el límite de `portada`. En móvil se mantienen el resumen y el enlace de cada
+área. Los ejemplos y el desarrollo de los artículos secundarios se consultan en las páginas de
 detalle. Bajo 40 rem la consulta de la portada queda en dos enlaces y el pie no los repite. Entre 44
 y 64 rem las secciones usan dos columnas.
+
+## Portada
+
+El orden es el mismo en todos los anchos: título, pregunta, áreas que se abren, los dos botones y la
+descripción.
+
+| Ancho útil     | Composición                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| Bajo 40 rem    | recorte de la foto arriba, fundido con el azul, y el título apoyado en el fundido         |
+| De 40 a 60 rem | foto completa arriba y el panel debajo, sin que el texto la pise                          |
+| Desde 60 rem   | panel azul liso a la izquierda y la foto desde donde termina la columna de texto, fundida |
+
+El corte de 60 rem deja la composición de dos lados en una ventana de 1024 con barra de
+desplazamiento. Al lado del texto la portada llena lo que queda de pantalla (`--alto-portada`, al
+menos el 33 % del ancho). Abrir un área alarga la sección hacia abajo y no mueve el título ni cambia
+la foto. En una ventana baja de 40 a 60 rem, las áreas van de a dos al lado de la foto. La foto se
+genera limpia: el panel y el fundido los dibuja la hoja.
+
+En computador la portada separa menos sus secciones (`seccion` de 3 rem) y el cierre va compacto.
 
 ## La ruta
 
 Una línea bronce une tres paradas numeradas: tu situación, quién te atiende y tu consulta. Es el signo
-propio del sitio y siempre indica un lugar del recorrido, nunca adorna. Desde 40 rem vive en el
+propio del sitio y siempre indica un lugar del recorrido, nunca adorna. Parte en la portada, con
+la primera parada, y atraviesa las secciones hasta la consulta. Desde 40 rem vive en el
 margen: círculos y línea quedan a la izquierda del eje, sin mover títulos ni contenido.
 `.linea-ruta` y `.punto-ruta`
 le dan forma y `.parada` numera los títulos. El punto lleno es el área abierta o la que se está viendo.

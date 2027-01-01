@@ -6,8 +6,8 @@ import type { ImageMetadata } from 'astro';
 import Base from '../components/Base.astro';
 import Boton from '../components/Boton.astro';
 import Consulta from '../components/Consulta.astro';
+import FilaArea from '../components/FilaArea.astro';
 import ListaEquipo from '../components/ListaEquipo.astro';
-import ListaSituaciones from '../components/ListaSituaciones.astro';
 import Preguntas from '../components/Preguntas.astro';
 import RutaSituacion from '../components/RutaSituacion.astro';
 import { formatearFecha } from '../lib/presentacion';
@@ -22,12 +22,7 @@ const { entrevista } = portada;
 const [testimonio] = testimonios;
 const isoFecha = (fecha: Date) => fecha.toISOString().slice(0, 10);
 
-// La primera área va grande, dos la acompañan y el resto se reparte en una fila.
-const [principal, ...demas] = areas;
-const secundarias = demas.slice(0, 2);
-const resto = demas.slice(2);
-
-// Versiones de la portada: foto ancha ya desenfocada a la izquierda y recorte para el teléfono.
+// Versiones de la portada: foto ancha y recorte para el teléfono.
 const variantes = async (src: ImageMetadata, anchos: number[], format: 'avif' | 'webp') =>
   (await getImage({ src, widths: anchos, format })).srcSet.attribute;
 // Las dos versiones se generan al compilar a partir de la foto del panel. Sin foto no existen.
@@ -57,7 +52,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
     {ancha && angosta && (
       <picture>
         <source
-          media="(min-width: 64rem)"
+          media="(min-width: 40rem)"
           type="image/avif"
           srcset={ancha.avif}
           sizes="100vw"
@@ -65,7 +60,7 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
           height={ancha.alto}
         />
         <source
-          media="(min-width: 64rem)"
+          media="(min-width: 40rem)"
           type="image/webp"
           srcset={ancha.webp}
           sizes="100vw"
@@ -85,8 +80,8 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
         />
       </picture>
     )}
-    <div class="portada-texto pagina pt-5 pb-8 @lg:py-10">
-      {/* El orden es el del teléfono. En anchos mayores la hoja sube la bajada sobre los botones. */}
+    <div class="portada-texto pagina pt-5 pb-8">
+      {/* El mismo orden en todos los anchos: la pregunta y sus áreas van antes que la descripción. */}
       <div class="portada-contenido max-w-portada">
         <h1>{portada.titulo}</h1>
         <div class="ruta-tramo linea-ruta">
@@ -109,101 +104,26 @@ const formatos: ('avif' | 'webp')[] = ['avif'];
     </div>
   </section>
 
-  {/* Áreas de práctica: en qué podemos ayudar. */}
-  {principal && (
+  {/* Áreas de práctica: la pregunta ya está en la portada, aquí se comparan una bajo otra. */}
+  {areas.length > 0 && (
     <section id="areas" class="en-ruta linea-ruta py-seccion">
       <div class="pagina">
-        <div class="flex flex-wrap items-center justify-between gap-x-8">
-          <h2 class="parada" data-parada="1">
-            ¿Qué te está pasando?
-          </h2>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-8">
+          <h2>En qué te ayudamos</h2>
           <Boton href="/areas" variante="enlace">
             Ver todas las áreas
           </Boton>
         </div>
-        <div class="areas mt-bloque" data-cantidad={areas.length}>
-          <div class="areas-primeras">
-            {[principal].map(({ id, data, body }) => (
-              <article class="area-principal tarjeta-foto">
-                {data.imagen && (
-                  <div class="foto-marco">
-                    <Picture
-                      src={data.imagen}
-                      alt=""
-                      formats={formatos}
-                      fallbackFormat="webp"
-                      widths={[480, 800, 1200]}
-                      sizes="(min-width: 64rem) 44vw, 100vw"
-                    />
-                  </div>
-                )}
-                <div class="min-w-0">
-                  <h3>{data.titulo}</h3>
-                  <p class="mt-2">{data.resumen}</p>
-                  <ListaSituaciones area={id} cuerpo={body ?? ''} class="mt-2" />
-                  <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
-                    Ver {data.titulo}
-                  </a>
-                </div>
-              </article>
-            ))}
-            {secundarias.length > 0 && (
-              <div class="areas-secundarias">
-                {secundarias.map(({ id, data, body }) => (
-                  <article class="area-secundaria tarjeta-foto">
-                    {data.imagen && (
-                      <div class="foto-marco">
-                        <Picture
-                          src={data.imagen}
-                          alt=""
-                          formats={formatos}
-                          fallbackFormat="webp"
-                          widths={[240, 480, 800]}
-                          sizes="(min-width: 64rem) 21vw, (min-width: 40rem) 40vw, 6rem"
-                        />
-                      </div>
-                    )}
-                    <div class="area-cabeza">
-                      <h3>{data.titulo}</h3>
-                      <p class="mt-1">{data.resumen}</p>
-                    </div>
-                    <div class="area-detalle">
-                      <ListaSituaciones area={id} cuerpo={body ?? ''} />
-                      <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
-                        Ver {data.titulo}
-                      </a>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-          {resto.length > 0 && (
-            <div class="areas-resto">
-              {resto.map(({ id, data, body }) => (
-                <article class="tarjeta-foto border-borde border-t pt-4">
-                  {data.imagen && (
-                    <div class="foto-marco mb-3 aspect-3/2">
-                      <Picture
-                        src={data.imagen}
-                        alt=""
-                        formats={formatos}
-                        fallbackFormat="webp"
-                        widths={[320, 480, 800]}
-                        sizes="(min-width: 40rem) 22rem, 100vw"
-                      />
-                    </div>
-                  )}
-                  <h3>{data.titulo}</h3>
-                  <p class="mt-2">{data.resumen}</p>
-                  <ListaSituaciones area={id} cuerpo={body ?? ''} class="mt-2" />
-                  <a href={`/areas/${id}`} class="area-enlace tarjeta-enlace">
-                    Ver {data.titulo}
-                  </a>
-                </article>
-              ))}
-            </div>
-          )}
+        <div class="areas mt-bloque">
+          {areas.map(({ id, data, body }) => (
+            <FilaArea
+              id={id}
+              titulo={data.titulo}
+              resumen={data.resumen}
+              cuerpo={body ?? ''}
+              imagen={data.imagen}
+            />
+          ))}
         </div>
       </div>
     </section>

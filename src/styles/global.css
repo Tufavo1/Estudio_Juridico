@@ -1295,10 +1295,15 @@ html[data-contraste='alto'] {
 }
 
 /*
- * Portada. En pantallas angostas la foto va arriba y el texto debajo sobre azul. Desde 64 rem la
- * foto ocupa todo el ancho y el texto se apoya en su lado izquierdo, ya oscurecido.
+ * Portada. En pantallas angostas la foto va arriba y el texto debajo sobre azul. Desde 60 rem el
+ * texto va en un panel liso a la izquierda y la foto toma el resto.
  */
 .portada {
+  position: relative;
+}
+
+.portada > picture {
+  display: block;
   position: relative;
 }
 
@@ -1309,26 +1314,87 @@ html[data-contraste='alto'] {
   aspect-ratio: 9 / 4;
   max-height: 24rem;
   object-fit: cover;
-  object-position: 55% 20%;
+  object-position: 55% 30%;
 }
 
-@container (width >= 64rem) {
+/* En la tableta la foto se funde hacia el panel sin que el texto la pise. */
+@container (40rem <= width < 60rem) {
+  .portada-foto {
+    /* Con el texto agrandado la foto no empuja el título fuera de la primera pantalla. */
+    height: min(42cqi, 24rem, 45svh);
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .portada > picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-superficie-inversa), transparent 6rem);
+  }
+
+  .portada-contenido.max-w-portada {
+    max-width: 38rem;
+  }
+}
+
+@container (width >= 40rem) {
+  /* La línea de la ruta baja hasta el final de la portada aunque el texto termine antes. */
+  .portada {
+    overflow: clip;
+  }
+}
+
+/* El corte es algo menor que el del computador para que quepa una ventana de 1024 con su barra. */
+@container (width >= 60rem) {
+  .portada {
+    /* Lo que queda de pantalla bajo el aviso de maqueta y el encabezado, sin crecer sin fin. */
+    /* En pantallas muy anchas y bajas manda el ancho, para que la foto no quede en una franja. */
+    --alto-portada: max(33cqi, clamp(36rem, 100svh - 7.0625rem, 62rem));
+    /* Borde donde termina la columna de texto. Desde ahí empieza la foto. */
+    --fin-texto: calc(
+      max(0px, (100% - var(--container-pagina)) / 2) + var(--eje) + var(--container-portada)
+    );
+  }
+
   .portada-texto {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    /* Conserva más encuadre vertical en monitores anchos. */
-    min-height: clamp(38rem, 35cqi, 56rem);
+    min-height: var(--alto-portada);
+  }
+
+  /* El aire de arriba no depende del texto, así al abrir un área nada se corre. */
+  .portada-texto.pagina {
+    padding-block: max(2rem, (var(--alto-portada) - 38rem) / 2) 2rem;
+  }
+
+  /* La foto mantiene su alto aunque un área abierta alargue la portada. */
+  .portada > picture {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--fin-texto);
+    height: var(--alto-portada);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, var(--color-superficie-inversa), transparent 9rem),
+        linear-gradient(to top, var(--color-superficie-inversa), transparent 4rem);
+    }
   }
 
   .portada-foto {
-    position: absolute;
-    inset: 0;
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
-    object-position: 60% 32%;
+    object-position: 80% 30%;
+  }
+}
+
+@container (width >= 80rem) {
+  .portada-foto {
+    object-position: 68% 30%;
   }
 }
 
@@ -1379,25 +1445,10 @@ html[data-contraste='alto'] {
 }
 
 /*
- * Áreas: fotos al ras y texto apoyado en la grilla. La principal a la izquierda y las dos
- * siguientes apiladas a la derecha, con la misma altura total.
+ * Áreas como lista: una fila por área con su filete, el texto en el eje y la foto al borde derecho.
  */
-.areas,
-.areas-primeras,
-.areas-secundarias {
+.areas {
   display: grid;
-  gap: 2rem;
-}
-
-.areas-resto {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-
-  & > * {
-    position: relative;
-    flex: 1 1 18rem;
-  }
 }
 
 .area-enlace {
@@ -1410,109 +1461,72 @@ html[data-contraste='alto'] {
   text-underline-offset: 0.25em;
 }
 
-.area-principal {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  & .foto-marco {
-    aspect-ratio: 3 / 2;
-  }
-}
-
-/*
- * En el teléfono las áreas menores son una fila: foto pequeña junto al nombre. Con el texto
- * agrandado el nombre baja solo, para no quedar en una columna angosta.
- */
-.area-secundaria {
-  display: flex;
-  flex-wrap: wrap;
+.fila-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 2rem;
   align-content: start;
-  gap: 0.5rem 1rem;
+  border-top: 1px solid var(--color-borde);
+  padding-block: 1.5rem;
 
-  & .foto-marco {
-    flex: 0 0 min(6rem, 30%);
-    align-self: flex-start;
-    aspect-ratio: 1;
+  & h3 {
+    font-size: var(--text-titulo-2);
+    line-height: var(--text-titulo-2--line-height);
   }
 
-  & .area-cabeza {
-    flex: 1 1 10rem;
-    min-width: 0;
+  & > a {
+    justify-self: start;
+    align-self: start;
   }
 
-  & .area-detalle {
-    flex: 1 1 100%;
+  & > ul {
+    margin-top: 0.5rem;
   }
 }
 
 @container (width >= 40rem) {
-  .area-secundaria,
-  .areas[data-cantidad='1'] .area-principal {
-    display: grid;
-    grid-template:
-      'foto cabeza' auto
-      'foto detalle' 1fr
-      / 40% minmax(0, 1fr);
-    gap: 0.5rem 1.5rem;
+  .fila-area:has(.foto-marco) {
+    grid-template-columns: minmax(0, 1fr) 40%;
 
     & .foto-marco {
-      position: relative;
-      grid-area: foto;
-      align-self: stretch;
-      aspect-ratio: auto;
-
-      & img {
-        position: absolute;
-        inset: 0;
-      }
-    }
-  }
-
-  .areas[data-cantidad='1'] .area-principal {
-    grid-template: 'foto texto' auto / 45% minmax(0, 1fr);
-
-    & .foto-marco {
-      min-height: 18rem;
+      grid-area: 1 / 2 / -1 / 3;
+      align-self: start;
+      aspect-ratio: 3 / 2;
     }
   }
 }
 
+/* En la tableta la foto es cuadrada y acompaña mejor el alto de las situaciones. */
+@container (40rem <= width < 64rem) {
+  .fila-area:has(.foto-marco) .foto-marco {
+    aspect-ratio: 1;
+  }
+}
+
+/* Desde el computador las situaciones tienen su columna y la foto crece con el ancho. */
 @container (width >= 64rem) {
-  .areas:not([data-cantidad='1']) .areas-primeras {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-  }
+  .fila-area {
+    padding-block: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
 
-  .areas-secundarias {
-    grid-auto-rows: 1fr;
-  }
+    & > ul {
+      grid-area: 1 / 2 / -1 / 3;
+      margin-top: 0;
+    }
 
-  /* La foto grande toma el alto que sobra, así las dos columnas terminan parejas y sin huecos. */
-  .areas:not([data-cantidad='1']) .area-principal .foto-marco {
-    position: relative;
-    flex: 1 1 18rem;
-    aspect-ratio: auto;
-
-    & img {
-      position: absolute;
-      inset: 0;
+    & > a {
+      grid-column: 1;
     }
   }
 
-  /* Con dos áreas la segunda ocupa toda la columna, así que vuelve a ser vertical. */
-  .areas[data-cantidad='2'] .area-secundaria {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-
-    & .area-cabeza,
-    & .area-detalle {
-      flex: none;
-    }
+  .fila-area:has(.foto-marco) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) clamp(20rem, 26cqi, 40rem);
 
     & .foto-marco {
-      flex: 1 1 14rem;
-      align-self: stretch;
+      grid-area: 1 / 3 / -1 / 4;
     }
   }
 }
@@ -1748,20 +1762,9 @@ html[data-contraste='alto'] {
 
 @container (width < 40rem) {
   body {
-    & .areas,
-    & .areas-primeras,
-    & .areas-secundarias {
-      gap: 1.5rem;
-    }
-
-    /* Los ejemplos se leen en cada área y el resumen de cada artículo en su página. */
-    & #areas article ul,
+    /* El resumen de cada artículo se lee en su página. */
     & #articulos article.border-t .resumen {
       display: none;
-    }
-
-    & #areas .area-principal .foto-marco {
-      aspect-ratio: 9 / 4;
     }
 
     & #articulos article.border-t {
@@ -1780,20 +1783,6 @@ html[data-contraste='alto'] {
     & .consulta h3 {
       margin-top: 1rem;
     }
-  }
-}
-
-/*
- * En el escritorio angosto el texto de la portada no pasa de la zona oscurecida de la foto, y los
- * botones bajan antes que partir su texto.
- */
-@container (64rem <= width < 80rem) {
-  .portada-texto > div {
-    max-width: 27rem;
-  }
-
-  .portada-texto .hero-acciones {
-    flex-wrap: wrap;
   }
 }
 
@@ -2326,6 +2315,7 @@ main:has(> #inicio) {
 @container (width >= 64rem) {
   .portada:not(:has(.portada-foto)) .portada-texto {
     min-height: 24rem;
+    padding-block: 3rem;
   }
 }
 
@@ -2357,17 +2347,8 @@ main:has(> #inicio) {
   rotate: 180deg;
 }
 
-/* Sin foto, un área sola usa todo el ancho: presentación a un lado y situaciones al otro. */
-@container (width >= 40rem) {
-  .areas .area-secundaria:not(:has(.foto-marco)),
-  .areas[data-cantidad='1'] .area-principal:not(:has(.foto-marco)) {
-    display: block;
-  }
-}
-
 @container (width >= 64rem) {
-  .bloque-area:not(:has(.foto-marco)) > div,
-  .areas[data-cantidad='1'] .area-principal:not(:has(.foto-marco)) > div {
+  .bloque-area:not(:has(.foto-marco)) > div {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto 1fr;
@@ -2428,11 +2409,6 @@ main:has(> #inicio) {
         margin-top: 0;
       }
     }
-  }
-
-  /* La foto principal de áreas crece con el ancho para no quedar en una franja. */
-  .pagina .areas:not([data-cantidad='1']) .area-principal .foto-marco {
-    flex-basis: clamp(22rem, 22cqi, 32rem);
   }
 
   /* El artículo destacado toma un tercio y los demás van en columnas a su lado. */
@@ -2603,22 +2579,6 @@ main:has(> #inicio) {
  * contenedor, así con el texto ampliado todo vuelve a una columna.
  */
 @container (44rem <= width < 64rem) {
-  .areas:not([data-cantidad='1']) .area-principal:has(.foto-marco) {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 1.5rem;
-
-    & .foto-marco {
-      position: relative;
-      aspect-ratio: auto;
-
-      & img {
-        position: absolute;
-        inset: 0;
-      }
-    }
-  }
-
   /* Foto y presentación comparten fila y los pasos van debajo a todo el ancho. */
   .como-rejilla.con-foto {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2810,24 +2770,68 @@ main:has(> #inicio) {
   }
 
   /* Acostado, el texto va a la izquierda y la foto a la derecha con el alto del bloque. */
-  @container (40rem <= width < 64rem) {
+  @container (40rem <= width < 60rem) {
     .portada {
       display: grid;
-      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      grid-template-columns: minmax(0, 12fr) minmax(0, 9fr);
 
       /* Botones más angostos para que cada uno quede en una línea. */
       & .hero-acciones a {
-        padding-inline: 0.75rem;
+        padding-inline: 0.5rem;
       }
 
       & > picture {
-        display: block;
-        position: relative;
         order: 2;
+
+        &::after {
+          display: none;
+        }
       }
 
       & h1 {
         font-size: 1.75rem;
+      }
+
+      & .parada {
+        font-size: var(--text-titulo-3);
+      }
+
+      /*
+       * La ventana no alcanza para una fila por área sobre los botones: van de a dos, sin los puntos,
+       * y la abierta usa todo el ancho.
+       */
+      & .ruta-situacion {
+        margin-top: 0.5rem;
+      }
+
+      & .ruta-areas {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+        column-gap: 1rem;
+      }
+
+      & .ruta-area {
+        border-top: 1px solid color-mix(in srgb, var(--color-texto-inverso-suave) 25%, transparent);
+      }
+
+      & .ruta-area[open] {
+        grid-column: 1 / -1;
+      }
+
+      & .ruta-area summary {
+        min-height: var(--spacing-toque);
+
+        & h3 {
+          font-size: var(--text-bajada);
+        }
+
+        &::before {
+          display: none;
+        }
+      }
+
+      & .hero-acciones {
+        margin-top: 0.5rem;
       }
     }
 
@@ -2837,6 +2841,8 @@ main:has(> #inicio) {
       height: 100%;
       max-height: none;
       aspect-ratio: auto;
+      /* La columna es angosta, así que el encuadre sigue la cara. */
+      object-position: 85% 30%;
     }
 
     .portada-texto {
@@ -2854,11 +2860,79 @@ main:has(> #inicio) {
 }
 
 /*
- * La ruta de tu caso. Parte por la situación de la persona y una línea bronce une las tres
- * paradas. En el teléfono la primera parada va en la portada y desde la tableta en las áreas.
+ * La ruta de tu caso. Parte por la situación de la persona, en la portada, y una línea bronce une
+ * las tres paradas.
  */
 .ruta-situacion {
-  display: none;
+  margin-top: 1.125rem;
+
+  /* La pregunta es menor que el título principal para que no compitan. */
+  & .parada {
+    align-items: center;
+  }
+}
+
+.ruta-tramo {
+  position: relative;
+}
+
+.ruta-tramo:has(.ruta-situacion)::before {
+  content: '';
+  top: 2rem;
+}
+
+.ruta-areas {
+  margin-top: 0.25rem;
+}
+
+.ruta-area + .ruta-area {
+  border-top: 1px solid color-mix(in srgb, var(--color-texto-inverso-suave) 25%, transparent);
+}
+
+/* Cada área es una fila que se abre, con su signo a la derecha. */
+.ruta-area summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & h3 {
+    font-size: var(--text-bajada);
+  }
+
+  &::before {
+    content: '';
+  }
+}
+
+.ruta-detalle {
+  padding-bottom: 0.5rem;
+
+  /* Cada situación queda separada de la siguiente aunque ocupe dos líneas. */
+  & li + li {
+    margin-top: 0.5rem;
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    min-height: var(--spacing-toque);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  & .ruta-ver {
+    color: var(--color-acento-inverso);
+    font-weight: 600;
+  }
 }
 
 /* Forma de la línea y los puntos de la ruta. Cada lugar decide si los dibuja y hasta dónde. */
@@ -2922,21 +2996,6 @@ details[open] > .punto-ruta::before {
   flex-direction: column;
 }
 
-/* Desde la tableta el tramo no crea caja y la bajada vuelve a ir sobre los botones. */
-@container (width >= 40rem) {
-  .ruta-tramo {
-    display: contents;
-  }
-
-  .portada-bajada {
-    order: 1;
-  }
-
-  .hero-acciones {
-    order: 2;
-  }
-}
-
 /*
  * Desde la tableta las secciones entre la primera y la última parada dejan una columna a la
  * izquierda. Ahí van los círculos y la línea, y títulos y contenido comparten el borde que sigue.
@@ -2946,16 +3005,45 @@ details[open] > .punto-ruta::before {
     /* Altura del centro de un círculo, que acompaña a la primera línea de su título. */
     --centro-parada: calc(var(--spacing-seccion) + var(--text-titulo-2) * 0.6);
     position: relative;
+  }
 
-    /* El círculo cuelga hacia el margen y el título queda en el eje. */
-    & .parada {
-      margin-left: calc(var(--circulo-x) - var(--eje));
-      column-gap: calc(var(--eje) - var(--circulo-x) - 2rem);
+  /* El círculo cuelga hacia el margen y el título queda en el eje. */
+  :is(.en-ruta, .portada) .parada {
+    margin-left: calc(var(--circulo-x) - var(--eje));
+    column-gap: calc(var(--eje) - var(--circulo-x) - 2rem);
+    align-items: start;
 
-      &::before {
-        margin-top: calc(var(--text-titulo-2) * 0.6 - 1rem);
-      }
+    &::before {
+      margin-top: calc(var(--text-titulo-2) * 0.6 - 1rem);
     }
+  }
+
+  /* En la portada la línea y los puntos van en el margen y las filas empiezan en el eje. */
+  .ruta-situacion {
+    margin-top: 1.5rem;
+  }
+
+  .ruta-tramo:has(.ruta-situacion)::before {
+    left: calc(var(--circulo-x) + 1rem - 1px - var(--eje));
+    /* La portada recorta lo que sobra. */
+    bottom: -100rem;
+  }
+
+  .ruta-area summary {
+    min-height: 3.5rem;
+
+    & h3 {
+      font-size: var(--text-titulo-3);
+    }
+
+    &::before {
+      left: calc(var(--circulo-x) + 0.625rem - var(--eje));
+    }
+  }
+
+  /* Con espacio de sobra las situaciones van juntas y siguen midiendo lo mismo al tocar. */
+  .ruta-detalle li + li {
+    margin-top: 0;
   }
 
   /* Cada sección dibuja su tramo bajo los círculos. En pantallas muy anchas suma el margen. */
@@ -2966,10 +3054,6 @@ details[open] > .punto-ruta::before {
     bottom: 0;
     left: calc(max(0px, (100% - var(--container-pagina)) / 2) + var(--circulo-x) + 1rem - 1px);
     border-color: var(--color-acento);
-  }
-
-  #areas::before {
-    top: var(--centro-parada);
   }
 
   #areas ~ .consulta::before {
@@ -2985,10 +3069,85 @@ details[open] > .punto-ruta::before {
   }
 }
 
+/*
+ * La portada es larga por naturaleza: en computador separa menos que las páginas interiores y el
+ * cierre va compacto, con los pasos sin filetes y los datos juntos.
+ */
+@container (width >= 64rem) {
+  main:has(> #inicio) {
+    --spacing-seccion: 3rem;
+
+    & #consulta {
+      --spacing-seccion: 2rem;
+
+      & h3 {
+        margin-top: 1rem;
+      }
+
+      & .numerada li {
+        border: 0;
+        padding-block: 0.25rem;
+      }
+
+      & dl + div {
+        margin-top: 1rem;
+      }
+
+      & .consulta-formulario {
+        padding: 1rem;
+      }
+
+      & #formulario-contacto {
+        row-gap: 0.5rem;
+      }
+
+      & textarea {
+        height: 4.5rem;
+      }
+
+      /* La forma de respuesta y los avisos van lado a lado. */
+      & #formulario-contacto > :is(fieldset, .border-l-4) {
+        grid-column: auto;
+        align-self: start;
+      }
+    }
+  }
+}
+
+/* Desde la tableta los datos del cierre van juntos, cada uno en su línea. */
+@container (width >= 40rem) {
+  main:has(> #inicio) #consulta {
+    & dl {
+      margin-top: 1rem;
+      gap: 0.25rem;
+    }
+
+    & dl > div {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 0.5rem;
+    }
+  }
+}
+
 /* En la tableta la columna de la línea alarga la portada, así que las secciones van más juntas. */
 @container (40rem <= width < 64rem) {
   main:has(> #inicio) {
-    --spacing-seccion: 2.5rem;
+    --spacing-seccion: 2rem;
+  }
+
+  /* Área y nombre comparten fila, como en computador, para acortar el cierre. */
+  .consulta #formulario-contacto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    & > div:has(:is(#campo-tipo, #campo-nombre)) {
+      min-width: 0;
+      grid-column: auto;
+    }
   }
 }
 
@@ -2999,21 +3158,16 @@ details[open] > .punto-ruta::before {
   }
 
   /* La foto se funde en el azul y la primera línea del título se apoya en esa zona. */
-  .portada > picture {
-    display: block;
-    position: relative;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        var(--color-superficie-inversa) 2rem,
-        color-mix(in srgb, var(--color-superficie-inversa) 88%, transparent) 3.6rem,
-        transparent 5.25rem
-      );
-    }
+  .portada > picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      var(--color-superficie-inversa) 2rem,
+      color-mix(in srgb, var(--color-superficie-inversa) 88%, transparent) 3.6rem,
+      transparent 5.25rem
+    );
   }
 
   .portada-foto {
@@ -3046,22 +3200,10 @@ details[open] > .punto-ruta::before {
     padding-bottom: 1.5rem;
   }
 
-  .ruta-situacion {
-    display: block;
-    margin-top: 1.125rem;
-
-    /* La pregunta es menor que el título principal para que no compitan. */
-    & .parada {
-      align-items: center;
-      font-size: var(--text-titulo-3);
-    }
-  }
-
   /*
    * La línea se dibuja con un borde para que siga visible con los colores forzados. Cada tramo
    * continúa donde termina el anterior.
    */
-  .ruta-tramo,
   #equipo .ruta-cabeza,
   #equipo .equipo li {
     position: relative;
@@ -3077,8 +3219,6 @@ details[open] > .punto-ruta::before {
   }
 
   .ruta-tramo:has(.ruta-situacion)::before {
-    content: '';
-    top: 2rem;
     bottom: -1.5rem;
   }
 
@@ -3095,57 +3235,8 @@ details[open] > .punto-ruta::before {
     padding-left: 2.75rem;
   }
 
-  .ruta-areas {
-    margin-top: 0.25rem;
-  }
-
-  .ruta-area + .ruta-area {
-    border-top: 1px solid color-mix(in srgb, var(--color-texto-inverso-suave) 25%, transparent);
-  }
-
-  .ruta-area summary {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 3.25rem;
-    list-style: none;
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    & h3 {
-      font-size: var(--text-bajada);
-    }
-
-    &::before {
-      content: '';
-    }
-  }
-
-  .ruta-detalle {
-    padding-bottom: 0.5rem;
-
-    /* Cada situación queda separada de la siguiente aunque ocupe dos líneas. */
-    & li + li {
-      margin-top: 0.5rem;
-    }
-
-    & a {
-      display: flex;
-      align-items: center;
-      min-height: var(--spacing-toque);
-      text-decoration: underline;
-      text-underline-offset: 0.25em;
-    }
-
-    & .ruta-ver {
-      color: var(--color-acento-inverso);
-      font-weight: 600;
-    }
+  .ruta-situacion .parada {
+    font-size: var(--text-titulo-3);
   }
 
   /* Los dos botones comparten fila y se apilan solo si no caben. */

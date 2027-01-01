@@ -377,21 +377,23 @@ describe('Portada con y sin foto', () => {
       await driver.get(URL_BASE);
       const { fotos, alto } = await portada();
       assert.deepEqual(fotos, []);
-      // En el teléfono la portada ahora incluye la ruta, así que el hueco se mide de forma directa.
-      assert.ok(alto < (ancho === 390 ? 560 : 520), `a ${ancho} la portada sin foto mide ${alto}`);
-      if (ancho === 390) {
-        const huecos = await driver.executeScript(`
-          const s = document.querySelector('#inicio');
-          const caja = s.getBoundingClientRect();
-          const fines = [...s.querySelectorAll('*')]
-            .filter((n) => (n.matches('a') || !n.children.length) && n.checkVisibility())
-            .map((n) => n.getBoundingClientRect())
-            .filter((c) => c.height > 0)
-            .map((c) => c.bottom);
-          return { arriba: s.querySelector('h1').getBoundingClientRect().top - caja.top,
-            abajo: caja.bottom - Math.max(...fines) };`);
-        assert.ok(huecos.arriba <= 48 && huecos.abajo <= 48, JSON.stringify(huecos));
-      }
+      // La portada incluye la ruta en todos los anchos, así que el hueco se mide de forma directa y
+      // el alto queda en lo que ocupa su contenido.
+      assert.ok(alto < (ancho === 390 ? 560 : 720), `a ${ancho} la portada sin foto mide ${alto}`);
+      const huecos = await driver.executeScript(`
+        const s = document.querySelector('#inicio');
+        const caja = s.getBoundingClientRect();
+        const fines = [...s.querySelectorAll('*')]
+          .filter((n) => (n.matches('a') || !n.children.length) && n.checkVisibility())
+          .map((n) => n.getBoundingClientRect())
+          .filter((c) => c.height > 0)
+          .map((c) => c.bottom);
+        return { arriba: s.querySelector('h1').getBoundingClientRect().top - caja.top,
+          abajo: caja.bottom - Math.max(...fines) };`);
+      assert.ok(
+        huecos.arriba <= 48.5 && huecos.abajo <= 48.5,
+        `${ancho} ${JSON.stringify(huecos)}`,
+      );
       assert.equal((await medirDesborde(driver)).sobra, 0);
     }
   });

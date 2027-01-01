@@ -59,14 +59,15 @@ describe('archivos generados', () => {
   });
   afterEach(() => rmSync(raiz, { recursive: true, force: true }));
 
-  it('crea la versión ancha oscurecida a la izquierda y el recorte de teléfono', async () => {
+  it('crea la versión ancha sin velo, con el ancho limitado, y el recorte de teléfono', async () => {
     portada('imagenHero: ../../assets/contenido/portada/foto.jpg\n');
     await prepararPortada(raiz);
     const ancha = sharp(generado('portada-ancha.jpg'));
     expect(await ancha.metadata()).toMatchObject({ width: 1200, height: 800 });
     const { data } = await ancha.raw().toBuffer({ resolveWithObject: true });
     const rojo = (x: number) => data[(400 * 1200 + x) * 3]!;
-    expect(rojo(60)).toBeLessThan(80);
+    // El panel liso del texto lo dibuja la hoja, así que la foto no se oscurece ni se desenfoca.
+    expect(rojo(60)).toBeGreaterThan(240);
     expect(rojo(1140)).toBeGreaterThan(240);
     expect(await sharp(generado('portada-movil.jpg')).metadata()).toMatchObject({
       width: 693,
@@ -75,6 +76,18 @@ describe('archivos generados', () => {
     expect(await sharp(generado('portada-compartir.jpg')).metadata()).toMatchObject({
       width: 1200,
       height: 630,
+    });
+  });
+
+  it('una foto más grande se sirve a 2400 de ancho como mucho', async () => {
+    await sharp({ create: { width: 3000, height: 2000, channels: 3, background: 'white' } })
+      .jpeg()
+      .toFile(join(raiz, 'src/assets/contenido/portada/foto.jpg'));
+    portada('imagenHero: ../../assets/contenido/portada/foto.jpg\n');
+    await prepararPortada(raiz);
+    expect(await sharp(generado('portada-ancha.jpg')).metadata()).toMatchObject({
+      width: 2400,
+      height: 1600,
     });
   });
 
