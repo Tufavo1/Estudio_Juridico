@@ -59,6 +59,18 @@ function ayudas(obtener) {
     await js('arguments[0].scrollIntoView({ block: "center", behavior: "instant" })', elemento);
     await elemento.click();
   };
+  // El resumen aparece por CSS apenas cambia el fragmento, antes de que el sitio procese el cambio.
+  // La marca la pone un oyente registrado después del sitio, así que confirma que ya terminó.
+  const pulsarSituacion = async (selector) => {
+    await js(`window.__situacionAplicada = false;
+      addEventListener('hashchange', () => { window.__situacionAplicada = true; }, { once: true });`);
+    await pulsar(selector);
+    await obtener().wait(
+      () => js('return window.__situacionAplicada'),
+      5000,
+      'no se procesó el cambio de situación',
+    );
+  };
   const elegirTipo = (valor) =>
     js(
       `const tipo = document.querySelector('#campo-tipo');
@@ -75,7 +87,7 @@ function ayudas(obtener) {
   const whatsapp = () =>
     js(`return [...document.querySelectorAll('a[href^="https://wa.me/"]')]
       .map((a) => new URL(a.href).searchParams.get('text'));`);
-  return { js, abrir, pulsar, elegirTipo, tipo, resumen, whatsapp };
+  return { js, abrir, pulsar, pulsarSituacion, elegirTipo, tipo, resumen, whatsapp };
 }
 
 /** Posición de cada parte de la página de área, en coordenadas del documento. */
@@ -96,7 +108,9 @@ for (const navegador of NAVEGADORES) {
       driver = await abrirNavegador(navegador);
     });
     after(() => driver?.quit());
-    const { js, abrir, pulsar, elegirTipo, tipo, resumen, whatsapp } = ayudas(() => driver);
+    const { js, abrir, pulsarSituacion, pulsar, elegirTipo, tipo, resumen, whatsapp } = ayudas(
+      () => driver,
+    );
 
     it('el área va de lo propio a lo demás: texto, personas, consulta y el resto', async () => {
       await abrir('/areas/familia');
@@ -175,7 +189,7 @@ for (const navegador of NAVEGADORES) {
     it('en la página del área la misma situación vuelve a aplicarse tras cambiar el campo', async () => {
       await abrir('/areas/familia');
       const enlace = `.prosa a[href="#${SLUG}"]`;
-      await pulsar(enlace);
+      await pulsarSituacion(enlace);
       await driver.wait(async () => (await resumen())[0] === RESUMEN, 5000);
       await elegirTipo('penal');
       assert.deepEqual(await resumen(), []);
@@ -187,7 +201,7 @@ for (const navegador of NAVEGADORES) {
     it('si la nueva situación no cabe en el mensaje, el resumen y WhatsApp no la anuncian', async () => {
       await abrir('/areas/familia');
       await js("document.querySelector('#campo-mensaje').value = 'a'.repeat(995)");
-      await pulsar(`.prosa a[href="#${SLUG}"]`);
+      await pulsarSituacion(`.prosa a[href="#${SLUG}"]`);
       await driver.wait(async () => (await tipo()) === 'familia', 5000);
       assert.equal(await js("return document.querySelector('#campo-mensaje').value.length"), 995);
       assert.deepEqual(await resumen(), []);
@@ -196,7 +210,7 @@ for (const navegador of NAVEGADORES) {
 
     it('al limpiarse el formulario en la página del área, el resumen se va', async () => {
       await abrir('/areas/familia');
-      await pulsar(`.prosa a[href="#${SLUG}"]`);
+      await pulsarSituacion(`.prosa a[href="#${SLUG}"]`);
       await driver.wait(async () => (await resumen())[0] === RESUMEN, 5000);
       await js("document.querySelector('#formulario-contacto').reset()");
       await driver.wait(async () => (await resumen()).length === 0, 5000, 'el resumen quedó');
