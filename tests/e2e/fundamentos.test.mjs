@@ -190,6 +190,25 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
+    it('la bajada de cabecera entra en una línea cuando puede', async () => {
+      await fijarTamano(driver, 1440, 900);
+      await driver.get(`${URL_BASE}/equipo`);
+      const [lineas, ajuste] = await driver.executeAsyncScript(`
+        const listo = arguments[arguments.length - 1];
+        document.fonts.ready.then(() => {
+          const bajada = document.querySelector('main h1 + p');
+          const rango = document.createRange();
+          rango.selectNodeContents(bajada);
+          listo([new Set([...rango.getClientRects()].map((c) => Math.round(c.top))).size,
+            getComputedStyle(bajada).textWrapStyle || getComputedStyle(bajada).textWrap]);
+        });`);
+      assert.equal(lineas, 1);
+      // Firefox todavía no conoce el ajuste y deja el normal.
+      if (await driver.executeScript("return CSS.supports('text-wrap', 'pretty')")) {
+        assert.equal(ajuste, 'pretty');
+      }
+    });
+
     it('en las páginas interiores la segunda columna sigue a la de texto', async () => {
       // La foto de la cabecera, el índice, las personas y los datos parten en el mismo punto.
       const PARES = [

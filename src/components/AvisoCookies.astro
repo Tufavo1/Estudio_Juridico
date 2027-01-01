@@ -1,15 +1,15 @@
 ---
-// Aviso inferior para aceptar, rechazar o aceptar solo rendimiento y análisis. No es modal: la
+// Aviso inferior para aceptar, rechazar o permitir solo el conteo de visitas. No es modal: la
 // página se puede usar sin decidir, y mientras tanto nada opcional se carga.
 
 import { estadoEnlace } from '../lib/presentacion';
 import Boton from './Boton.astro';
 
-// Los tres botones se dibujan igual, para que ninguna opción pese más que otra.
+// Responden a la pregunta del aviso y se dibujan igual, para que ninguna opción pese más que otra.
 const opciones = [
-  ['todas', 'Aceptar todas'],
+  ['todas', 'Aceptar'],
   ['rechazadas', 'Rechazar'],
-  ['analisis', 'Solo rendimiento y análisis'],
+  ['analisis', 'Solo visitas'],
 ];
 ---
 
@@ -23,27 +23,22 @@ const opciones = [
   class="aviso-cookies bg-superficie border-borde-control shadow-flotante fixed inset-x-0 bottom-0 z-40 border-t"
   hidden
 >
-  <div class="pagina flex flex-col gap-1 py-2 @lg:flex-row @lg:items-center @lg:gap-8">
-    <div class="text-menor min-w-0 @lg:flex-1">
-      {/* El enlace comparte la línea del título para que el aviso ocupe poco en el teléfono. */}
-      <div class="flex flex-wrap items-center justify-between gap-x-4">
-        <p id="aviso-cookies-titulo" class="font-semibold">
-          Cookies
-        </p>
-        <a href="/privacidad#cookies" class="min-h-toque inline-flex items-center underline">
+  <div class="cookies-franja pagina">
+    <div class="cookies-texto text-menor">
+      {/* Todo en un párrafo corrido para que el aviso ocupe poco en el teléfono. */}
+      <p>
+        <strong id="aviso-cookies-titulo">Cookies</strong>
+        <strong>.</strong> ¿Permites contar visitas anónimas y mostrar mapas y videos externos?
+        Puedes cambiarlo al pie.{' '}
+        <a href="/privacidad#cookies" class="cookies-politica underline">
           Política de privacidad
         </a>
-      </div>
-      <p>
-        ¿Permites contar visitas anónimas y mostrar mapas y videos externos? Cambia tu elección al
-        pie.
       </p>
       <p id="aviso-cookies-actual" hidden>
         Elección actual: <strong></strong>.
       </p>
     </div>
-    {/* Aceptar y rechazar comparten la primera fila móvil y conservan el orden de tabulación. */}
-    <div class="cookies-opciones grid gap-2 @sm:grid-cols-3 @lg:flex-1">
+    <div class="cookies-opciones">
       {opciones.map(([eleccion, texto]) => (
         <Boton variante="secundaria" compacto atributos={{ 'data-eleccion': eleccion! }}>
           {texto}

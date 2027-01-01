@@ -89,3 +89,46 @@ Hay un solo borde izquierdo para todo y la ruta vive en ese margen.
 
 `npm run verificar` terminó con «Todo correcto»: 1031 pruebas en navegador, las unitarias y las del
 servicio de contacto.
+
+## Ciclo 2. Estructura compartida
+
+El aviso de cookies deja ver la página desde 320×568 y sus botones responden lo que pregunta.
+
+### Decisiones
+
+- Aviso en un párrafo y tres botones iguales: «Aceptar», «Rechazar» y «Solo visitas». Los valores
+  guardados y lo que permite cada uno no cambian. `/privacidad` usa los mismos nombres.
+- Alto medido en la portada, en Chrome: 165 px a 320×568, 151 a 360×740, 130 a 390×844 y 69 a
+  1440×900. En el primer tamaño antes ocupaba 285.
+- La zona táctil del enlace crece sobre todo hacia arriba, para no montarse sobre los botones.
+- Bajo 22 rem «Menú» va sin ícono y el nombre de ejemplo cabe en una línea a 320.
+- El pie abre con la marca, sin el rótulo «Estudio», y sigue contacto, áreas y legal.
+- El desplegable de Áreas sale desde su botón, alineado con él, en 150 ms. Con teclado no se anima.
+- La bajada de cabecera admite unos 80 caracteres y los párrafos usan `text-wrap: pretty`, que
+  Firefox todavía no aplica.
+
+### Pruebas cambiadas
+
+- `consentimiento`: los nombres de los botones y «Elección actual» pasan a los nuevos. Se agregan el
+  alto del aviso sin tapar título ni consulta, la fila de botones iguales y la coincidencia con la
+  política.
+- `menu`: la marca en una línea se exige también a 320.
+- `rediseno`: origen, alineación y duración del desplegable, sin animación con teclado.
+- `fundamentos`: la bajada de `/equipo` entra en una línea a 1440.
+- `pie`: archivo nuevo con el orden, el borde común, la fila del teléfono y los 44 px.
+- `ruta-escritorio`, portada a 390: el alto total pasa de 4342 a 4310 en Chrome y a 4263 en Firefox
+  por el pie más corto. Las cajas de cada pieza se exigen iguales.
+- `helpers/navegador`: solo se corrige un comentario.
+
+### Evidencias
+
+- `reports/excelencia-visual/ciclos/2/rojo.log`: las pruebas nuevas en rojo antes de implementar.
+- `reports/excelencia-visual/ciclos/2/` con `sitio/`, `estados/`, `medidas/`, `hojas/` y
+  `verificar.log`.
+- Las capturas anotan tres estados a 1440 que no se alcanzan, los mismos que ya fallaban en la
+  partida.
+
+### Verificación
+
+`npm run verificar` terminó con «Todo correcto»: 1045 pruebas en navegador, las unitarias y las del
+servicio de contacto.

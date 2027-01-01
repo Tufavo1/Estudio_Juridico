@@ -90,7 +90,7 @@ const correrAxe = async (driver, opciones) => {
   const resultado = await driver.executeAsyncScript(
     `const listo = arguments[arguments.length - 1];
      ${AXE}
-     // La aparición de secciones deja el contenido translúcido mientras entra: axe se mide ya visible.
+     // Las entradas de menús dejan el contenido translúcido un instante: axe se mide ya quieto.
      const raiz = document.documentElement;
      const antes = raiz.dataset.animaciones;
      raiz.dataset.animaciones = 'detenidas';

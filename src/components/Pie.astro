@@ -27,13 +27,12 @@ const anio = new Date().getFullYear();
 const enlace = 'min-h-toque flex items-center underline underline-offset-4';
 ---
 
-{/* Cuatro columnas que se apilan cuando falta ancho, y la línea de derechos. */}
+{/* Marca, contacto, áreas y legal, que se apilan cuando falta ancho, y la línea de derechos. */}
 <footer class="sobre-inverso bg-accion-activa text-texto-inverso pt-seccion pb-flotante">
-  <div class="pagina grid grid-cols-1 gap-x-8 gap-y-10 @sm:grid-cols-2 @lg:grid-cols-4">
+  <div class="pagina grid grid-cols-1 gap-x-8 gap-y-bloque @sm:grid-cols-2 @lg:grid-cols-4">
     <div>
-      <p class="font-semibold">Estudio</p>
-      <p class="text-bajada mt-3 font-serif font-semibold">{ajustes.nombre}</p>
-      <dl class="text-menor mt-4 grid gap-2">
+      <p class="text-bajada font-serif font-semibold">{ajustes.nombre}</p>
+      <dl class="text-menor mt-3 grid gap-2">
         {legales.map(([rotulo, valor]) => (
           <div class="flex flex-wrap gap-x-2">
             <dt class="text-texto-inverso-suave">{rotulo}:</dt>
@@ -44,20 +43,6 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
         ))}
       </dl>
     </div>
-    {areas.length > 0 && (
-      <nav aria-label="Áreas de práctica en el pie">
-        <p class="font-semibold">Áreas</p>
-        <ul class="text-menor mt-3">
-          {areas.map(({ id, data }) => (
-            <li>
-              <a href={`/areas/${id}`} class={enlace}>
-                {data.titulo}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
     <div>
       <p class="font-semibold">Contacto</p>
       <dl class="text-menor mt-3 grid gap-2">
@@ -77,6 +62,20 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
         </a>
       )}
     </div>
+    {areas.length > 0 && (
+      <nav aria-label="Áreas de práctica en el pie">
+        <p class="font-semibold">Áreas</p>
+        <ul class="text-menor mt-3">
+          {areas.map(({ id, data }) => (
+            <li>
+              <a href={`/areas/${id}`} class={enlace}>
+                {data.titulo}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <nav aria-label="Información legal">
       <p class="font-semibold">Legal</p>
       <ul class="pie-legal text-menor mt-3">
@@ -120,7 +119,7 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
       </button>
     </nav>
   </div>
-  <p class="pagina text-menor text-texto-inverso-suave mt-12">
+  <p class="pagina text-menor text-texto-inverso-suave mt-bloque">
     © {anio} Dinovance. Todos los derechos reservados. Sitio desarrollado por Dinovance
   </p>
 </footer>
