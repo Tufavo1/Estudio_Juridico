@@ -211,6 +211,19 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
+    it('a 1440 con el texto al 175 % el título y la pregunta caben en la primera pantalla', async () => {
+      await abrir(1440, 900);
+      await js("document.documentElement.dataset.texto = '175'");
+      // El cambio de tamaño se asienta en dos cuadros.
+      await driver.executeAsyncScript(
+        'const listo = arguments[0]; setTimeout(() => requestAnimationFrame(listo), 400);',
+      );
+      const fines = await js(`return ['#inicio h1', '#inicio .ruta-situacion .parada']
+        .map((s) => document.querySelector(s).getBoundingClientRect().bottom);`);
+      assert.ok(Math.max(...fines) <= (await js('return innerHeight')), `${fines}`);
+      await js('localStorage.clear()');
+    });
+
     it('la foto conserva la cara completa y las manos con los papeles', async (t) => {
       if (!CON_FOTO_DE_EJEMPLO) return t.skip('la portada usa otra foto');
       for (const [ancho, alto] of [

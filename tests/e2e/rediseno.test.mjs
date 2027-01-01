@@ -155,20 +155,41 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
-    it('cada área es un bloque con foto, situaciones y enlace, alternando el lado de la foto', async () => {
+    it('cada área es una fila con foto a la derecha, situaciones y enlace, y el texto en el eje', async () => {
       await fijarTamano(driver, 1280);
       await driver.get(`${URL_BASE}/areas`);
-      const bloques = await js(`return [...document.querySelectorAll('.bloque-area')].map((b) => ({
-        foto: b.querySelector('img')?.getBoundingClientRect().left,
-        texto: b.querySelector('h2').getBoundingClientRect().left,
-        situaciones: b.querySelectorAll('li').length,
-        enlace: b.querySelector('a[href^="/areas/"]')?.textContent.trim() }));`);
+      const bloques = await js(`return [...document.querySelectorAll('.bloque-area')].map((b) => {
+        const foto = b.querySelector('.foto-marco')?.getBoundingClientRect();
+        const caja = b.getBoundingClientRect();
+        return { foto: foto?.left, finFoto: foto?.right, borde: caja.right,
+          texto: b.querySelector('h2').getBoundingClientRect().left, eje: caja.left,
+          situaciones: b.querySelectorAll('li').length,
+          enlace: b.querySelector('a[href^="/areas/"]')?.textContent.trim() }; });`);
       assert.equal(bloques.length, 3);
-      assert.deepEqual(
-        bloques.map((b) => b.foto < b.texto),
-        [true, false, true],
-      );
+      for (const b of bloques) {
+        assert.ok(b.foto > b.texto, JSON.stringify(b));
+        assert.ok(Math.abs(b.finFoto - b.borde) <= 1, JSON.stringify(b));
+        assert.ok(Math.abs(b.texto - b.eje) <= 1, JSON.stringify(b));
+      }
       assert.ok(bloques.every((b) => b.situaciones >= 3 && /^Ver /.test(b.enlace)));
+    });
+
+    it('a 1920 y 2560 las filas reparten el ancho y la foto crece, sin vacío antes de ella', async () => {
+      for (const ancho of [1920, 2560]) {
+        await fijarTamano(driver, ancho);
+        await driver.get(`${URL_BASE}/areas`);
+        const filas = await js(`return [...document.querySelectorAll('.bloque-area')].map((b) => {
+          const foto = b.querySelector('.foto-marco').getBoundingClientRect();
+          const lista = b.querySelector('ul').getBoundingClientRect();
+          return { foto: foto.width / b.getBoundingClientRect().width,
+            hueco: foto.left - lista.right, proporcion: foto.width / foto.height }; });`);
+        for (const f of filas) {
+          assert.ok(
+            f.foto >= 0.3 && f.hueco <= 80 && f.proporcion < 2.4,
+            `${ancho} ${JSON.stringify(f)}`,
+          );
+        }
+      }
     });
 
     it('la consulta acompaña al área con el tipo elegido y a cada perfil', async () => {
@@ -395,6 +416,23 @@ describe('Portada con y sin foto', () => {
         `${ancho} ${JSON.stringify(huecos)}`,
       );
       assert.equal((await medirDesborde(driver)).sobra, 0);
+    }
+  });
+
+  it('sin foto, desde 60 rem la descripción y los botones acompañan a la pregunta', async () => {
+    for (const ancho of [1440, 2560]) {
+      await fijarTamano(driver, ancho);
+      await driver.get(URL_BASE);
+      const m = await driver.executeScript(`
+        const c = (s) => document.querySelector('#inicio ' + s).getBoundingClientRect();
+        const pregunta = c('.ruta-situacion'), botones = c('.hero-acciones'), bajada = c('.portada-bajada');
+        return { fin: pregunta.right, arriba: pregunta.top, botones: botones.left,
+          bajada: bajada.left, desde: Math.min(botones.top, bajada.top), ancho: innerWidth,
+          derecha: Math.max(botones.right, bajada.right) };`);
+      const caso = `${ancho} ${JSON.stringify(m)}`;
+      assert.ok(m.botones >= m.fin && m.bajada >= m.fin, caso);
+      assert.ok(Math.abs(m.desde - m.arriba) <= 24, caso);
+      assert.ok(m.derecha >= m.ancho * 0.7, caso);
     }
   });
 });

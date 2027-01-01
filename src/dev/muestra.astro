@@ -10,7 +10,7 @@ import Mapa from '../components/Mapa.astro';
 import Migas from '../components/Migas.astro';
 import Notificacion from '../components/Notificacion.astro';
 import Preguntas from '../components/Preguntas.astro';
-import BloqueArea from '../components/BloqueArea.astro';
+import FilaArea from '../components/FilaArea.astro';
 import ListadoArticulos from '../components/ListadoArticulos.astro';
 import ListaEquipo from '../components/ListaEquipo.astro';
 import Testimonio from '../components/Testimonio.astro';
@@ -114,9 +114,9 @@ const opciones = [
     <section aria-labelledby="areas">
       <h2 id="areas">{secciones.areas.titulo}</h2>
       <p class="mt-2">{secciones.areas.uso}</p>
-      <div class="bloques-area mt-6">
+      <div class="areas mt-6">
         {areas.map((a) => (
-          <BloqueArea id={a.id} {...a.data} cuerpo={a.body ?? ''} />
+          <FilaArea id={a.id} {...a.data} cuerpo={a.body ?? ''} />
         ))}
       </div>
     </section>

@@ -45,12 +45,12 @@ automática.
 
 ### Gestalt
 
-| ID    | Principio o patrón                   | Página o componente        | Estado              | Evidencia                                                                | Prueba                                                         |
-| ----- | ------------------------------------ | -------------------------- | ------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| UX-20 | Proximidad, semejanza y región común | Secciones y tarjetas       | Cumple parcialmente | Ver la fila de leyes. Observación experta                                | —                                                              |
-| UX-21 | Continuidad, cierre y conexión       | Línea de la ruta y filetes | Cumple parcialmente | La línea parte en la portada, une paradas y el punto lleno marca el área | `e2e/ruta-portada.test.mjs`, `e2e/portada-escritorio.test.mjs` |
-| UX-22 | Figura y fondo                       | Color y menús              | Cumple              | Contraste medido; el menú móvil ocupa la pantalla                        | `unit/diseno.test.ts`, `e2e/menu.test.mjs`                     |
-| UX-23 | Destino común                        | Movimiento                 | No aplica           | No hay grupos que se muevan juntos                                       | —                                                              |
+| ID    | Principio o patrón                   | Página o componente        | Estado              | Evidencia                                                                                        | Prueba                                                                                      |
+| ----- | ------------------------------------ | -------------------------- | ------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| UX-20 | Proximidad, semejanza y región común | Secciones y tarjetas       | Cumple parcialmente | Ver la fila de leyes. Observación experta                                                        | —                                                                                           |
+| UX-21 | Continuidad, cierre y conexión       | Línea de la ruta y filetes | Cumple parcialmente | La línea parte en la portada o en el título del área, une paradas y el punto lleno marca el área | `e2e/ruta-portada.test.mjs`, `e2e/portada-escritorio.test.mjs`, `e2e/areas-pagina.test.mjs` |
+| UX-22 | Figura y fondo                       | Color y menús              | Cumple              | Contraste medido; el menú móvil ocupa la pantalla                                                | `unit/diseno.test.ts`, `e2e/menu.test.mjs`                                                  |
+| UX-23 | Destino común                        | Movimiento                 | No aplica           | No hay grupos que se muevan juntos                                                               | —                                                                                           |
 
 ### Heurísticas de Nielsen
 

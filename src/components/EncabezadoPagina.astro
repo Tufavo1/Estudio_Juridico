@@ -13,17 +13,35 @@ interface Props {
   bajada?: string;
   padres?: { texto: string; href: string }[];
   foto?: ImageMetadata | undefined;
+  // En el área el título es la primera parada de la ruta y el texto sigue en la misma rejilla.
+  parada?: boolean;
+  class?: string | undefined;
+  rejilla?: string | false;
 }
 
-const { titulo, miga = titulo, bajada, padres = [], foto } = Astro.props;
+const {
+  titulo,
+  miga = titulo,
+  bajada,
+  padres = [],
+  foto,
+  parada,
+  class: clase,
+  rejilla,
+} = Astro.props;
 ---
 
 {/* El slot permite añadir datos bajo el título, como la fecha de un artículo. */}
-<div class="pagina pt-4">
+<div class:list={['pagina pt-4', clase]}>
   <Migas pasos={[{ texto: 'Inicio', href: '/' }, ...padres, { texto: miga }]} />
-  <div class:list={['mt-4 grid grid-cols-1 gap-6', foto && 'dos-columnas centradas']}>
-    <div class="min-w-0">
-      <h1 class="text-titulo-interior max-w-titulo">{titulo}</h1>
+  <div class:list={['mt-4 grid grid-cols-1 gap-6', foto && 'dos-columnas con-foto-lado', rejilla]}>
+    <div class="cabecera-texto min-w-0">
+      <h1
+        class:list={['text-titulo-interior max-w-titulo', parada && 'parada']}
+        data-parada={parada ? '1' : undefined}
+      >
+        {titulo}
+      </h1>
       {bajada && <p class="bajada-cabecera text-bajada text-texto-suave mt-4">{bajada}</p>}
       <slot />
     </div>
@@ -35,11 +53,16 @@ const { titulo, miga = titulo, bajada, padres = [], foto } = Astro.props;
           formats={['avif']}
           fallbackFormat="webp"
           widths={[480, 800, 1200, 1600]}
-          sizes="(min-width: 64rem) min(50vw, 64rem), 100vw"
+          sizes={
+            parada
+              ? '(min-width: 100rem) 60vw, (min-width: 64rem) 50vw, 100vw'
+              : '(min-width: 64rem) min(50vw, 64rem), 100vw'
+          }
           loading="eager"
           fetchpriority="high"
         />
       </div>
     )}
+    <slot name="despues" />
   </div>
 </div>

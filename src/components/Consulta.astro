@@ -11,9 +11,11 @@ interface Props {
   titulo?: string;
   // En la portada el título es parada de la ruta y en el teléfono queda en dos enlaces.
   portada?: boolean;
+  // En la página de un área el título es la última parada.
+  parada?: boolean;
 }
 
-const { titulo = 'Conversemos sobre tu caso', portada = false } = Astro.props;
+const { titulo = 'Conversemos sobre tu caso', portada = false, parada = portada } = Astro.props;
 const ajustes = await obtenerAjustes();
 const { despues } = await obtenerPortada();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
@@ -21,13 +23,13 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 
 <section
   id="consulta"
-  class:list={['consulta bg-superficie-inversa py-seccion', portada && 'en-ruta linea-ruta']}
+  class:list={['consulta bg-superficie-inversa py-seccion', parada && 'en-ruta linea-ruta']}
   data-resumida={portada ? '' : undefined}
 >
   <div class="pagina grid grid-cols-1 gap-8 @lg:grid-cols-5 @lg:gap-12">
     <div class="sobre-inverso text-texto-inverso min-w-0 @lg:col-span-2">
-      {/* En la portada el título es la última parada de la ruta. */}
-      <h2 class={portada ? 'parada' : undefined} data-parada={portada ? '3' : undefined}>
+      {/* En la portada y en cada área el título es la última parada de la ruta. */}
+      <h2 class={parada ? 'parada' : undefined} data-parada={parada ? '3' : undefined}>
         {titulo}
       </h2>
       {/* En el teléfono la portada lleva a la página de contacto en vez de repetir el formulario. */}

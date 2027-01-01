@@ -121,15 +121,22 @@ for (const navegador of NAVEGADORES) {
       });
     });
 
-    it('en escritorio las personas acompañan al texto, sin hueco al lado', async () => {
+    it('en escritorio las personas acompañan al texto bajo la foto, sin hueco al lado', async () => {
       for (const area of AREAS) {
         await abrir(`/areas/${area}`, 1440);
-        const [, texto, personas, consulta] = await js(`const s = (x) => document.querySelector(x);
-          return ['h1', 'main .prosa', '#abogados', '#consulta'].map((x) => {
+        const [foto, texto, personas, consulta] =
+          await js(`const s = (x) => document.querySelector(x);
+          return ['main .cabecera-foto', 'main .prosa', '#abogados', '#consulta'].map((x) => {
             const c = s(x).getBoundingClientRect();
             return { arriba: c.top, abajo: c.bottom, izquierda: c.left, derecha: c.right }; });`);
         assert.ok(personas.izquierda >= texto.derecha, area);
-        assert.ok(Math.abs(personas.arriba - texto.arriba) < 2, area);
+        assert.ok(Math.abs(personas.izquierda - foto.izquierda) <= 1, area);
+        assert.ok(personas.arriba >= foto.abajo && personas.arriba - foto.abajo <= 64, area);
+        // El texto sigue a la bajada sin esperar a que termine la foto.
+        const bajada = await js(
+          "return document.querySelector('main h1 + p').getBoundingClientRect().bottom",
+        );
+        assert.ok(texto.arriba - bajada <= 48, `${area}: ${texto.arriba - bajada}`);
         assert.ok(consulta.arriba >= Math.max(texto.abajo, personas.abajo), area);
       }
     });
