@@ -13,8 +13,8 @@ interface Props {
   bajada?: string;
   padres?: { texto: string; href: string }[];
   foto?: ImageMetadata | undefined;
-  // En el área el título es la primera parada de la ruta y el texto sigue en la misma rejilla.
-  parada?: boolean;
+  // Número de la parada cuando el título abre un tramo de la ruta: 1 en el área y 2 en el equipo.
+  parada?: 1 | 2;
   class?: string | undefined;
   rejilla?: string | false;
 }
@@ -38,7 +38,7 @@ const {
     <div class="cabecera-texto min-w-0">
       <h1
         class:list={['text-titulo-interior max-w-titulo', parada && 'parada']}
-        data-parada={parada ? '1' : undefined}
+        data-parada={parada}
       >
         {titulo}
       </h1>

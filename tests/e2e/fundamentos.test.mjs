@@ -218,7 +218,7 @@ for (const navegador of NAVEGADORES) {
         ['/aviso-legal', '.lectura', '.indice-fijo'],
         ['/areas/familia', '.area-texto', '#abogados'],
         ['/areas/familia', 'main h1', '.cabecera-foto'],
-        ['/equipo/socio-a', '#curriculum .prosa', '#areas-del-perfil'],
+        ['/equipo/socio-a', '#curriculum .prosa', '.perfil-retrato'],
         ['/contacto', '#formulario-contacto', '#datos'],
       ];
       for (const ancho of [1440, 2560]) {

@@ -19,9 +19,15 @@ const descripcion = materias
   : bajada;
 ---
 
-{/* Una fila por persona visible. */}
+{/* Segunda parada de la ruta: la línea baja desde el título y une a cada persona visible. */}
 <Base titulo="Equipo de abogados" descripcion={descripcion} ruta="/equipo">
-  <EncabezadoPagina titulo="Equipo de abogados" miga="Equipo" bajada={bajada} />
+  <EncabezadoPagina
+    titulo="Equipo de abogados"
+    miga="Equipo"
+    bajada={bajada}
+    class="equipo-ruta"
+    {...(equipo.length > 0 && { parada: 2 as const, rejilla: 'equipo-cabecera' })}
+  />
   <div class="pagina pt-bloque">
     {equipo.length === 0 && (
       <Aviso titulo="Equipo por definir">Todavía no hay perfiles publicados.</Aviso>

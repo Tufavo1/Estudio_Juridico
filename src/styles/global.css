@@ -1461,6 +1461,11 @@ html[data-contraste='alto'] {
   text-underline-offset: 0.25em;
 }
 
+/* El aire va dentro de cada enlace, así los de dos líneas no quedan pegados. */
+.fila-area .enlace-situacion {
+  padding-block: 0.5rem;
+}
+
 .fila-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1532,6 +1537,27 @@ html[data-contraste='alto'] {
 
     & .foto-marco {
       grid-area: 1 / 3 / -1 / 4;
+    }
+  }
+}
+
+/*
+ * En el listado, hasta 75 rem tres columnas dejan el texto en líneas muy cortas: las situaciones
+ * siguen bajo la descripción y la foto toma la otra mitad.
+ */
+@container (60rem <= width < 75rem) {
+  .bloques-area .fila-area:has(.foto-marco) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+
+    & > ul {
+      grid-area: auto;
+      margin-top: 0.5rem;
+    }
+
+    & .foto-marco {
+      grid-area: 1 / 2 / -1 / 3;
+      aspect-ratio: 4 / 3;
     }
   }
 }
@@ -1905,43 +1931,327 @@ html[data-contraste='alto'] {
   }
 }
 
-/* Equipo: una fila por persona, con retrato, presentación y áreas. */
+/*
+ * Equipo: una fila por persona. Cada fila responde a su propio ancho. Angosta, el retrato acompaña
+ * al nombre. Con más ancho toma su columna y las áreas quedan bajo la reseña o en la suya.
+ */
 .filas-equipo > article {
   border-top: 1px solid var(--color-borde);
   padding-block: 2rem;
 }
 
 .fila-persona {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1rem 2rem;
+  position: relative;
+}
+
+.fila-ancho {
+  container: fila / inline-size;
+}
+
+.fila-rejilla {
+  display: grid;
+  grid-template-columns: min(7rem, 35%) minmax(0, 1fr);
+  grid-template-areas:
+    'retrato nombre'
+    'texto texto'
+    'areas areas';
+  align-items: start;
+  gap: 1rem 1.25rem;
 
   & .retrato {
-    flex: 0 0 min(18rem, 40%);
-  }
-
-  & .fila-cuerpo {
-    display: flex;
-    flex: 1 1 11rem;
-    flex-wrap: wrap;
-    gap: 1rem 3rem;
-    min-width: 0;
-  }
-
-  & .fila-texto {
-    flex: 1 1 24rem;
-  }
-
-  /* Las áreas van al borde derecho. Si no caben, bajan y quedan alineadas con el texto. */
-  & .fila-areas {
-    flex: 0 1 14rem;
+    grid-area: retrato;
   }
 }
 
-@container (width < 40rem) {
-  .fila-persona .retrato {
-    flex-basis: min(7rem, 40%);
+.fila-nombre {
+  grid-area: nombre;
+}
+
+.fila-texto {
+  grid-area: texto;
+}
+
+/* Las áreas van en línea tras su rótulo y bajan si no caben. */
+.fila-areas {
+  grid-area: areas;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+  }
+
+  & a {
+    min-width: var(--spacing-toque);
+  }
+}
+
+/* En línea, las áreas quedan cerca del enlace al perfil. */
+@container fila (width < 72rem) {
+  .fila-areas {
+    margin-top: -0.5rem;
+  }
+}
+
+/* En una fila angosta el nombre comparte línea con el retrato, así que baja un tamaño. */
+@container fila (width < 34rem) {
+  .fila-nombre h2 {
+    font-size: var(--text-titulo-3);
+    line-height: var(--text-titulo-3--line-height);
+  }
+}
+
+/* Con la letra muy grande el nombre ya no cabe al lado del retrato. */
+@container fila (width < 14rem) {
+  .fila-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'retrato' 'nombre' 'texto' 'areas';
+
+    & .retrato {
+      width: min(7rem, 100%);
+    }
+  }
+}
+
+@container fila (width >= 34rem) {
+  .fila-rejilla {
+    grid-template-columns: min(20rem, 40%) minmax(0, 1fr);
+    grid-template-areas:
+      'retrato nombre'
+      'retrato texto'
+      'retrato areas';
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2.5rem;
+  }
+}
+
+/* En su columna las áreas son filas con filete, como las situaciones de un área. */
+@container fila (width >= 72rem) {
+  .fila-rejilla {
+    grid-template-columns: 20rem minmax(0, 1fr) 17rem;
+    grid-template-areas:
+      'retrato nombre areas'
+      'retrato texto areas';
+    grid-template-rows: auto 1fr;
+  }
+
+  .fila-areas {
+    display: block;
+
+    & ul {
+      display: block;
+      margin-top: 0.5rem;
+      border-bottom: 1px solid var(--color-borde);
+    }
+
+    & li {
+      border-top: 1px solid var(--color-borde);
+    }
+
+    & a {
+      min-height: 3.5rem;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Desde 40 rem la línea baja desde el título y marca a cada persona con un punto hueco. */
+@container (width >= 40rem) {
+  .equipo-cabecera {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--text-titulo-interior) * 0.56);
+      bottom: calc(-1 * var(--spacing-bloque));
+      left: calc(var(--circulo-x) + 1rem - 1px - var(--eje));
+      border-left: 2px solid var(--color-acento);
+      pointer-events: none;
+    }
+  }
+
+  .filas-equipo > article {
+    &::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      bottom: 0;
+      left: calc(var(--circulo-x) + 1rem - 1px - var(--eje));
+      border-left: 2px solid var(--color-acento);
+      pointer-events: none;
+    }
+
+    /* La línea termina en el punto de la última persona. */
+    &:last-child::before {
+      bottom: auto;
+      height: calc(2rem + var(--text-titulo-2) * 0.6);
+    }
+
+    /* El punto queda a la altura del nombre. */
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(2rem + var(--text-titulo-2) * 0.6 - 0.375rem);
+      left: calc(var(--circulo-x) + 0.625rem - var(--eje));
+      width: 0.75rem;
+      height: 0.75rem;
+      background: var(--color-superficie);
+      border: 2px solid var(--color-acento);
+      border-radius: var(--radius-redondo);
+    }
+  }
+}
+
+/*
+ * En pantallas muy anchas, un número par de personas va de a dos. La línea queda en el margen de
+ * la primera columna y marca cada pareja.
+ */
+@container (width >= 110rem) {
+  .filas-equipo:has(> article:nth-child(even):last-child) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+
+    & > article:nth-child(even) {
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+
+    & > article:nth-last-child(2)::before {
+      bottom: auto;
+      height: calc(2rem + var(--text-titulo-2) * 0.6);
+    }
+  }
+}
+
+/*
+ * Cabecera del perfil. En el teléfono el retrato va tras el nombre y no pasa de media pantalla.
+ * Desde la tableta acompaña a la presentación, y desde el computador va en el segundo eje.
+ */
+.perfil-retrato {
+  width: min(100%, 20rem, 40svh);
+  min-width: min(100%, 10rem);
+}
+
+#areas-del-perfil {
+  /* La zona táctil de los enlaces ya separa las áreas de la bajada. */
+  margin-top: -0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+
+  & h2 {
+    font-family: var(--font-sans);
+    font-size: var(--text-cuerpo);
+    line-height: var(--text-cuerpo--line-height);
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+  }
+
+  & a {
+    min-width: var(--spacing-toque);
+  }
+}
+
+#curriculum,
+#escritos {
+  margin-top: 1rem;
+}
+
+@container (width >= 40rem) {
+  .perfil-rejilla {
+    grid-template-columns: minmax(0, 1fr) min(18rem, 40%);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: 2rem;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    & > .cabecera-texto {
+      grid-area: 1 / 1;
+    }
+
+    & > .perfil-presentacion {
+      grid-area: 2 / 1;
+    }
+
+    & > .perfil-retrato {
+      grid-area: 1 / 2 / 3 / 3;
+      width: 100%;
+    }
+  }
+}
+
+@container (width >= 64rem) {
+  .perfil-rejilla.dos-columnas {
+    grid-template-columns: minmax(0, var(--columna-texto)) minmax(18rem, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--entre-columnas);
+
+    & > * {
+      grid-column: 1;
+    }
+
+    & > .perfil-retrato {
+      grid-area: 1 / 2 / -1 / 3;
+      max-width: 28rem;
+      margin-top: calc(var(--text-titulo-interior) * 0.16);
+    }
+
+    & > .cabecera-texto {
+      grid-area: 1 / 1;
+    }
+
+    & > .perfil-presentacion {
+      grid-area: 2 / 1;
+    }
+  }
+}
+
+/* En pantallas muy anchas los artículos que escribió ocupan la tercera zona. */
+@container (width >= 110rem) {
+  .perfil-rejilla.dos-columnas:has(> #escritos) {
+    grid-template-columns: minmax(0, var(--columna-texto)) 28rem minmax(0, 1fr);
+
+    & > #escritos {
+      grid-area: 1 / 3 / -1 / 4;
+      margin-top: 0;
+    }
+  }
+}
+
+/* Áreas que se ofrecen en la consulta de un perfil. */
+.consulta-areas ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--spacing-toque);
+    min-height: var(--spacing-toque);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      color: var(--color-acento-inverso);
+    }
   }
 }
 
@@ -2049,7 +2359,7 @@ main:has(> #inicio) {
   margin-top: 1rem;
 }
 
-/* Las listas que siguen a la consulta no se estiran más allá de las dos columnas. */
+/* Los relacionados de un artículo no se estiran más allá de sus dos columnas. */
 .lista-corta {
   max-width: calc(var(--columna-texto) + var(--entre-columnas) + 30rem);
 }
@@ -2135,7 +2445,7 @@ main:has(> #inicio) {
  * Página de un área, la primera parada de la ruta. El título lleva el círculo en el margen y la
  * línea baja desde él.
  */
-.area-ruta {
+:is(.area-ruta, .equipo-ruta) {
   & h1.parada {
     position: relative;
     font-size: var(--text-titulo-interior);
@@ -2297,21 +2607,6 @@ main:has(> #inicio) {
       grid-area: 1 / 2 / 5 / 3;
       margin-top: 0;
     }
-
-    /* El punto de la línea queda a la altura del título de las personas. */
-    &:has(> .cabecera-foto)::after {
-      content: '';
-      grid-area: 3 / 1;
-      position: relative;
-      z-index: 1;
-      width: 0.75rem;
-      height: 0.75rem;
-      margin-top: calc(2rem + var(--text-titulo-3) * 0.675 - 0.375rem);
-      margin-left: calc(var(--circulo-x) + 0.625rem - var(--eje));
-      background: var(--color-superficie);
-      border: 2px solid var(--color-acento);
-      border-radius: var(--radius-redondo);
-    }
   }
 }
 
@@ -2353,7 +2648,7 @@ main:has(> #inicio) {
 }
 
 @container (width >= 40rem) {
-  .area-ruta h1.parada {
+  :is(.area-ruta, .equipo-ruta) h1.parada {
     &::before {
       margin-top: calc(var(--text-titulo-interior) * 0.56 - 1rem);
     }
@@ -2405,7 +2700,7 @@ main:has(> #inicio) {
  * del sitio para que la primera situación se vea al llegar.
  */
 @container (width < 40rem) {
-  .area-ruta h1.parada,
+  :is(.area-ruta, .equipo-ruta) h1.parada,
   .area-ruta ~ .consulta .parada {
     display: block;
 
@@ -2758,15 +3053,12 @@ main:has(> #inicio) {
       }
     }
   }
+}
 
-  .pagina .filas-equipo {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
-    column-gap: 3rem;
-
-    & .fila-persona .retrato {
-      flex-basis: min(16rem, 40%);
-    }
+/* Con 48 rem de ancho, una foto 3:2 dejaba un vacío grande bajo el texto de su fila. */
+@container (width >= 150rem) {
+  .fila-area:has(.foto-marco) .foto-marco {
+    aspect-ratio: 9 / 4;
   }
 }
 
@@ -3222,7 +3514,7 @@ details[open] > .punto-ruta::before {
   }
 
   /* El círculo cuelga hacia el margen y el título queda en el eje. */
-  :is(.en-ruta, .portada, .area-ruta) .parada {
+  :is(.en-ruta, .portada, .area-ruta, .equipo-ruta) .parada {
     margin-left: calc(var(--circulo-x) - var(--eje));
     column-gap: calc(var(--eje) - var(--circulo-x) - 2rem);
     align-items: start;

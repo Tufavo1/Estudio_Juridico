@@ -55,7 +55,7 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
       bajada={resumen}
       padres={[{ texto: 'Áreas', href: '/areas' }]}
       foto={imagen}
-      parada
+      parada={1}
       class="pb-seccion"
       rejilla={abogados.length > 0 ? 'area-rejilla con-personas dos-columnas' : 'area-rejilla'}
     >
@@ -97,7 +97,7 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
   {relacionados.length > 0 && (
     <section id="relacionados" class="pagina py-seccion">
       <h2>Artículos relacionados</h2>
-      <div class="lista-corta mt-bloque">
+      <div class="mt-bloque">
         {relacionados.map((articulo) => (
           <TarjetaArticulo {...articulo} />
         ))}

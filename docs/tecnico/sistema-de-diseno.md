@@ -78,7 +78,9 @@ pantalla angosta. Las composiciones dependen de cuántas entradas hay:
   situaciones en su columna desde 64 rem y foto al borde derecho, cuadrada en tableta y 3:2 en
   computador. Desde 96 rem la foto crece con el ancho y las situaciones son filas con filete que llenan su columna.
   Sin foto, texto a un lado y situaciones al otro. En el teléfono la portada no las repite.
-- **Listado de áreas:** la misma fila, con el primer párrafo del área y cuatro situaciones. En el
+- **Listado de áreas:** la misma fila, con el primer párrafo del área y cuatro situaciones. De 60 a
+  75 rem las situaciones siguen bajo la descripción, junto a la foto. Desde 150 rem la foto es 9:4,
+  también en el inicio. Los enlaces de situaciones llevan aire propio, así no se pegan. En el
   teléfono la foto abre cada fila.
 - **Páginas interiores:** migas, título, bajada y foto propia si existe.
 - **Cierre:** bloque de llamado con «Agenda tu consulta» y WhatsApp, o la consulta completa en
@@ -112,8 +114,9 @@ y 64 rem las secciones usan dos columnas.
 ## Página de un área
 
 Es la primera parada de la ruta. Desde 40 rem el título lleva el círculo 1 en el margen, la línea
-baja desde él y el título de la consulta es el 3. Un punto marca la altura de las personas. En el
-teléfono el título queda en el eje, sin círculos ni línea.
+baja desde él y el título de la consulta es el 3. Bajo 60 rem un punto marca la altura de las
+personas. En el teléfono
+el título queda en el eje, sin círculos ni línea.
 
 El texto sigue a la bajada en el orden escrito. Las situaciones son filas a lo ancho de la columna,
 de 56 px o más, con filete y una flecha, y el texto no se mueve al señalarlas. Si el texto no trae
@@ -121,6 +124,19 @@ lista queda «Agenda tu consulta» con el área elegida. Desde 60 rem la foto y 
 derecha, y desde 100 rem llegan al margen sin pasar de 36 rem de alto. Bajo 60 rem, también en el teléfono, bajan después del texto. La foto se recorta desde
 arriba. Después de la consulta van los artículos y las otras áreas,
 sin fondo propio.
+
+## Equipo y perfil
+
+`/equipo` es la segunda parada. Desde 40 rem el título lleva el círculo 2 y una línea une a cada
+persona con un punto hueco. Cada fila responde a su propio ancho: angosta, el retrato acompaña al
+nombre y lo demás va debajo. Desde 34 rem el retrato tiene su columna, de hasta 20 rem, y las áreas
+van en línea bajo la reseña. Desde 72 rem las áreas tienen su columna, como filas con filete. Desde
+110 rem de página, un número par de personas va de a dos y la línea marca cada pareja.
+
+En el perfil las áreas son enlaces bajo la bajada. El retrato va tras el nombre en el teléfono, sin
+pasar de media pantalla. Desde 40 rem acompaña a la presentación y desde 64 rem va en el segundo
+eje, alineado con el título. Desde 110 rem los artículos que escribió ocupan una tercera zona. Con
+varias áreas, la consulta las ofrece junto a su título y la elegida queda en el formulario.
 
 ## Portada
 

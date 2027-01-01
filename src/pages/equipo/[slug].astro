@@ -36,7 +36,8 @@ const { Content } = await render(persona);
 const compartida = foto && (await getImage({ src: foto, width: 1200 }));
 ---
 
-{/* Retrato y áreas a un lado. Presentación, currículum y artículos al otro. */}
+{/* El retrato parte junto al nombre. Las áreas van antes del currículum y la consulta las ofrece
+    como contexto. */}
 <Base
   titulo={nombre}
   descripcion={`${nombre}, ${cargo}. ${bioBreve}`}
@@ -47,19 +48,21 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
     titulo={nombre}
     bajada={`${cargo}. ${tituloProfesional}`}
     padres={[{ texto: 'Equipo', href: '/equipo' }]}
-  />
-  <div class="perfil dos-columnas pagina pt-bloque pb-seccion grid grid-cols-1 gap-10">
-    <div class="segunda min-w-0">
-      <div class="foto-marco bg-superficie-arena aspect-4/5 max-w-80">
+    class="pb-seccion"
+    rejilla="perfil-rejilla dos-columnas"
+  >
+    <Fragment slot="despues">
+      <div class="perfil-retrato foto-marco bg-superficie-arena aspect-4/5">
         {foto ? (
           <Picture
             src={foto}
             alt={`Retrato ${SITIO.maqueta ? 'ficticio ' : ''}de ${nombre}`}
             formats={['avif']}
             fallbackFormat="webp"
-            widths={[320, 576]}
-            sizes="20rem"
+            widths={[320, 576, 900]}
+            sizes="(min-width: 64rem) 28rem, (min-width: 40rem) 18rem, 20rem"
             loading="eager"
+            fetchpriority="high"
           />
         ) : (
           <span
@@ -70,24 +73,24 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
           </span>
         )}
       </div>
-      {areas.length > 0 && (
-        <div id="areas-del-perfil" class="mt-6">
-          <h2 class="text-titulo-3">Áreas en que trabaja</h2>
-          <ul class="mt-1">
-            {areas.map(({ id, data }) => (
-              <li>
-                <a href={`/areas/${id}`} class="indice-enlace">
-                  {data.titulo}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-    <div class="primera min-w-0">
-      <p class="text-bajada max-w-texto">{bioBreve}</p>
-      <section id="curriculum" class="mt-10">
+      <div class="perfil-presentacion min-w-0">
+        {areas.length > 0 && (
+          <div id="areas-del-perfil">
+            <h2>Áreas en que trabaja</h2>
+            <ul>
+              {areas.map(({ id, data }) => (
+                <li>
+                  <a href={`/areas/${id}`} class="indice-enlace">
+                    {data.titulo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p class="text-bajada max-w-texto mt-2">{bioBreve}</p>
+      </div>
+      <section id="curriculum" class="min-w-0">
         <h2>Currículum</h2>
         <div class="prosa mt-4">
           <TitulosNivelados minimo={3} maximo={3}>
@@ -96,7 +99,7 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
         </div>
       </section>
       {escritos.length > 0 && (
-        <section id="escritos" class="mt-12">
+        <section id="escritos" class="min-w-0">
           <h2>Artículos que escribió</h2>
           <div class="mt-4">
             {escritos.map((articulo) => (
@@ -105,7 +108,10 @@ const compartida = foto && (await getImage({ src: foto, width: 1200 }));
           </div>
         </section>
       )}
-    </div>
-  </div>
-  <Consulta titulo="¿Quieres hacer una consulta?" />
+    </Fragment>
+  </EncabezadoPagina>
+  <Consulta
+    titulo="¿Quieres hacer una consulta?"
+    areas={areas.map(({ id, data }) => ({ id, titulo: data.titulo }))}
+  />
 </Base>

@@ -242,11 +242,13 @@ for (const navegador of NAVEGADORES) {
       }
     });
 
-    it('en la página del equipo las áreas llegan al borde y en teléfono van junto al texto', async () => {
+    it('en la página del equipo las áreas llegan al borde y en teléfono van bajo el texto, en el eje', async () => {
       const medir = () =>
         js(`const fila = document.querySelector('.fila-persona');
           const caja = (s) => fila.querySelector(s).getBoundingClientRect();
-          return { fila: fila.getBoundingClientRect().right, foto: caja('.retrato').right,
+          return { fila: fila.getBoundingClientRect().right, foto: caja('.retrato').bottom,
+            eje: fila.getBoundingClientRect().left, finTexto: caja('.fila-texto').bottom,
+            arriba: caja('.fila-areas').top,
             texto: caja('.fila-texto').left, ancho: caja('.fila-texto').width,
             areas: caja('.fila-areas').left, borde: caja('.fila-areas').right };`);
       await fijarTamano(driver, 1440);
@@ -257,7 +259,11 @@ for (const navegador of NAVEGADORES) {
       await fijarTamano(driver, 390);
       const chica = await medir();
       assert.ok(Math.abs(chica.areas - chica.texto) < 2, JSON.stringify(chica));
-      assert.ok(chica.areas >= chica.foto, JSON.stringify(chica));
+      assert.ok(Math.abs(chica.areas - chica.eje) < 2, JSON.stringify(chica));
+      assert.ok(
+        chica.arriba >= chica.foto && chica.arriba >= chica.finTexto - 9,
+        JSON.stringify(chica),
+      );
     });
 
     it('las listas terminan con un llamado: agendar en bronce a la derecha y WhatsApp', async () => {
