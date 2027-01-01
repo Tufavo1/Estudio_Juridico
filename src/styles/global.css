@@ -1261,7 +1261,6 @@ html[data-contraste='alto'] {
 /* El aviso de sesión cerrada aparece solo cuando la dirección termina en #salida. */
 .aviso-salida {
   display: none;
-  margin-bottom: 1.5rem;
   scroll-margin-top: 8rem;
 }
 
@@ -1805,6 +1804,19 @@ html[data-contraste='alto'] {
 }
 
 /*
+ * Un nombre largo va algo menor y, desde la tableta, se reparte en líneas junto al menú en vez de
+ * empujarlo a otra fila.
+ */
+.encabezado-fila > a.marca-larga {
+  flex: 1 1 11em;
+
+  & .text-marca {
+    font-size: 1.125rem;
+    text-wrap: balance;
+  }
+}
+
+/*
  * En el teléfono el nombre va a 20 px cuando cabe y baja hasta 17 px. Sigue el ancho que dejan
  * los botones, así entra en una línea desde los 360 px.
  */
@@ -1812,6 +1824,10 @@ html[data-contraste='alto'] {
   header .text-marca {
     font-size: clamp(1.0625rem, 10cqi - 1.1875rem, 1.25rem);
     letter-spacing: -0.01em;
+  }
+
+  header .marca-larga .text-marca {
+    font-size: 1rem;
   }
 }
 
@@ -1826,6 +1842,13 @@ html[data-contraste='alto'] {
     & .text-marca {
       overflow-wrap: break-word;
     }
+  }
+}
+
+/* Un nombre largo en la pantalla más angosta haría un encabezado fijo demasiado alto. */
+@container (width < 22rem) {
+  .encabezado:has(.marca-larga) {
+    position: static;
   }
 }
 
@@ -1850,13 +1873,19 @@ html[data-contraste='alto'] {
  */
 @container (width < 48rem) {
   :root:is([data-texto='150'], [data-texto='175']) {
+    /* Un nombre largo se parte entre palabras solo cuando ni su fila entera le alcanza. */
     & header a.font-serif {
       flex: 1 0 auto;
+      max-width: 100%;
     }
 
     & header .text-marca {
       font-size: min(1.25rem, 6.4cqi);
-      white-space: nowrap;
+    }
+
+    /* La tarjeta angosta cede relleno, el mismo en los avisos y en lo elegido. */
+    & .consulta #formulario :is([data-avisos], [data-area]) {
+      padding-inline: 0.25rem;
     }
 
     /* En el menú la marca baja «Cerrar» si no caben juntos, y puede partirse. */
@@ -1894,6 +1923,13 @@ html[data-contraste='alto'] {
 /* La casilla y su texto quedan a la altura del enlace a la política. */
 .consulta div:has(> #campo-consentimiento) {
   align-items: center;
+}
+
+/* El texto de la casilla también se toca, así que mide lo mismo que un control. */
+.consulta #campo-consentimiento + label {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-toque);
 }
 
 /* Encabezado interior: la foto propia de la página va a la derecha en computador. */
@@ -2694,7 +2730,7 @@ main:has(> #inicio) {
 
   & > #formulario-indicaciones {
     /* El resumen de dos líneas cabe sin estirar la celda. */
-    min-height: 2.75rem;
+    min-height: 3.25rem;
   }
 
   & > [data-area] {
@@ -2705,7 +2741,7 @@ main:has(> #inicio) {
     &:target:not([data-quitado]),
     &[data-actual] {
       display: block;
-      padding: 0.25rem 0.75rem;
+      padding: 0.5rem 0.75rem;
       background: var(--color-superficie-suave);
       border-radius: var(--radius-control);
       font-size: var(--text-menor);
@@ -2741,7 +2777,7 @@ main:has(> #inicio) {
 /* En una tarjeta angosta la frase con su botón ocupa más líneas. */
 @container (width < 40rem) {
   #formulario > #formulario-indicaciones {
-    min-height: 4.5rem;
+    min-height: 4.75rem;
   }
 }
 
@@ -2754,31 +2790,36 @@ main:has(> #inicio) {
 }
 
 /*
- * Confirmación. El título y los campos guardan su alto y quedan invisibles, así nada de lo que
- * sigue se mueve, y el resultado toma su lugar desde arriba de la tarjeta.
+ * Confirmación. El resultado ocupa el lugar del formulario y el bloque toma su alto. La
+ * verificación sigue dibujada fuera de la vista para que pueda preparar el envío siguiente.
  */
 #formulario:has(> #formulario-contacto[data-enviado]) {
-  position: relative;
-
   & > *:not(#formulario-contacto),
-  & > #formulario-contacto > * {
+  & > #formulario-contacto > *:not(#resultado-formulario, #verificacion) {
+    display: none;
+  }
+
+  & > #formulario-contacto {
+    position: relative;
+    margin-top: 0;
+  }
+
+  & > #formulario-contacto > #verificacion {
+    position: absolute;
+    inset: 0 0 auto;
     visibility: hidden;
   }
 
   & > #formulario-contacto > #resultado-formulario {
-    position: absolute;
-    inset: 0 0 auto;
+    grid-column: 1 / -1;
     margin: 0;
-    visibility: visible;
   }
 }
 
-/*
- * En el bloque de consulta el alto reservado se ve como parte de la sección y no como una tarjeta
- * vacía.
- */
+/* En el bloque de consulta la confirmación se apoya en el azul, sin una tarjeta alrededor. */
 .consulta .consulta-formulario:has([data-enviado]) {
   background: transparent;
+  padding: 0;
 
   & :focus-visible {
     outline-color: var(--color-foco-inverso);
@@ -2794,16 +2835,9 @@ main:has(> #inicio) {
   padding-block: 0.375rem;
 }
 
-/* En la tarjeta angosta del teléfono los avisos dejan menos aire a los lados. */
-@container (width < 40rem) {
-  .consulta #formulario [data-avisos] {
-    padding-inline: 0.25rem;
-  }
-}
-
-/* Los pasos ya están en la confirmación, así que la otra lista se oculta sin mover nada. */
+/* Los pasos ya están en la confirmación, así que la otra lista se retira. */
 .consulta:has(#formulario-contacto[data-enviado]) [data-pasos] {
-  visibility: hidden;
+  display: none;
 }
 
 #enviar {
@@ -2872,18 +2906,16 @@ button[aria-busy='true'] .enviar-textos {
 
     & > :not(:first-child) {
       grid-column: 2;
-      max-width: 36rem;
     }
   }
 }
 
 @container (width >= 100rem) {
   .contacto-zonas {
-    grid-template-columns: minmax(0, var(--columna-texto)) minmax(20rem, 30rem) minmax(20rem, 1fr);
+    grid-template-columns: minmax(0, var(--columna-texto)) repeat(2, minmax(20rem, 1fr));
 
     & > #mas-contacto {
       grid-area: 1 / 3;
-      max-width: 40rem;
     }
   }
 }
@@ -3383,6 +3415,11 @@ button[aria-busy='true'] .enviar-textos {
       content: ' · ';
     }
   }
+}
+
+/* En las legales el índice plegado mide lo que la columna de lectura. */
+.con-indice .indice-plegable {
+  max-width: var(--columna-texto);
 }
 
 /* El índice plegado cede margen cuando el texto está agrandado. */
@@ -4072,12 +4109,31 @@ details[open] > .punto-ruta::before {
         height: 4.5rem;
       }
 
-      /* La forma de respuesta y el mensaje van lado a lado, en su orden. */
-      & #formulario-contacto > :is(fieldset, .campo-mensaje) {
+      /* La forma de respuesta va al lado de los avisos y el mensaje, en su orden. */
+      & #formulario-contacto > :is(fieldset, [data-avisos], .campo-mensaje) {
         grid-column: auto;
         align-self: start;
       }
+
+      & #formulario-contacto > fieldset {
+        grid-row: span 2;
+      }
     }
+  }
+}
+
+/* Con más ancho, la columna de los avisos crece para que ocupen menos líneas. */
+@container (width >= 80rem) {
+  main:has(> #inicio) #formulario-contacto:not([data-enviado]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  main:has(> #inicio) #consulta [data-avisos] {
+    padding-block: 0.5rem;
+  }
+
+  main:has(> #inicio) #consulta textarea {
+    height: 3.5rem;
   }
 }
 
@@ -4197,7 +4253,7 @@ details[open] > .punto-ruta::before {
 
   /* Todo lo que cuelga de la línea deja libre su columna. */
   .ruta-area,
-  .ruta-tramo > :is(.hero-acciones, .portada-bajada),
+  .ruta-tramo:has(.ruta-situacion) > :is(.hero-acciones, .portada-bajada),
   #equipo .equipo li,
   #equipo .ruta-cabeza > a {
     padding-left: 2.75rem;
@@ -4274,7 +4330,7 @@ details[open] > .punto-ruta::before {
 /* Con el texto muy agrandado la columna de la línea dejaría las palabras sin ancho, así que sale. */
 @container (width < 18rem) {
   .ruta-area,
-  .ruta-tramo > :is(.hero-acciones, .portada-bajada),
+  .ruta-tramo:has(.ruta-situacion) > :is(.hero-acciones, .portada-bajada),
   #equipo .equipo li,
   #equipo .ruta-cabeza > a {
     padding-left: 0;

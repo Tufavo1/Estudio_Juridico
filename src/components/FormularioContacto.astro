@@ -1,7 +1,13 @@
 ---
 // Formulario de consulta: marcado, validación visible y envío desde el navegador.
 
-import { obtenerAreaDeRuta, obtenerContenido, obtenerPortada, obtenerWhatsapp } from '../datos';
+import {
+  obtenerAjustes,
+  obtenerAreaDeRuta,
+  obtenerContenido,
+  obtenerPortada,
+  obtenerWhatsapp,
+} from '../datos';
 import { PASE_SIMULADO } from '../lib/contacto/adaptadores-simulados';
 import { CLAVE_SITIO } from '../lib/contacto/clave-sitio';
 import { identificadorDeContexto, nombreDeSituacion } from '../lib/contacto/contexto';
@@ -10,6 +16,7 @@ import { SITIO } from '../lib/sitio';
 import Aviso from './Aviso.astro';
 import Boton from './Boton.astro';
 import Campo from './Campo.astro';
+import Correo from './Correo.astro';
 
 // En el inicio va dentro de una sección que ya tiene su h2.
 interface Props {
@@ -21,6 +28,7 @@ const { nivel: Titulo = 'h2' } = Astro.props;
 const { areas } = await obtenerContenido();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
 const { despues } = await obtenerPortada();
+const ajustes = await obtenerAjustes();
 // En la página de un área, o de quien trabaja solo en una, llega elegida.
 const tipo = (await obtenerAreaDeRuta(Astro.url.pathname))?.id;
 // Cada área y cada situación tiene su destino. Por identificador, para no repetir ninguno.
@@ -69,6 +77,7 @@ const tipos = [
   <div id="sin-formulario" class="mt-6">
     <Aviso titulo="El formulario necesita JavaScript">
       <p>Si no aparece, puedes escribirnos directamente.</p>
+      {!whatsapp && <Correo correo={ajustes.correo} />}
       {whatsapp && (
         <a href={whatsapp.enlace} class="text-accion min-h-toque flex items-center underline">
           Escríbenos por WhatsApp
@@ -143,6 +152,20 @@ const tipos = [
       <p id="campo-contacto-error" class="error-campo text-menor text-error" hidden></p>
     </fieldset>
 
+    {/* Se leen antes de escribir: los avisos legales y, en la maqueta, a quién llega la consulta. */}
+    <div data-avisos class="bg-superficie-suave rounded-control text-menor p-3">
+      <p>
+        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
+        de tu caso.
+      </p>
+      {SITIO.maqueta && (
+        <p class="mt-2 font-medium">
+          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
+          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
+        </p>
+      )}
+    </div>
+
     <div class="campo-mensaje min-w-0">
       <Campo
         nombre="mensaje"
@@ -155,20 +178,6 @@ const tipos = [
       <p id="contador" class="text-menor text-texto-suave mt-1 text-right">
         0 de 1.000 caracteres
       </p>
-    </div>
-
-    {/* Avisos legales y, en la maqueta, a quién llega la consulta. */}
-    <div data-avisos class="bg-superficie-suave rounded-control text-menor p-3">
-      <p>
-        Enviar este formulario no crea una relación abogado-cliente. No incluyas detalles privados
-        de tu caso.
-      </p>
-      {SITIO.maqueta && (
-        <p class="mt-2 font-medium">
-          Maqueta: este es un formulario de prueba. Si el envío está activo, la consulta la recibe
-          Dinovance, que desarrolla el sitio, y no el Estudio. No incluyas datos de un caso real.
-        </p>
-      )}
     </div>
 
     <div>
@@ -395,19 +404,25 @@ const tipos = [
     caja.hidden = false;
   }
 
+  // Sin un número de WhatsApp ningún mensaje puede mandar a escribir allí.
+  const hayWhatsapp = !!resultado.querySelector('[data-whatsapp]');
+
   // Mensajes para cada estado que no trae un texto propio del servidor.
   const AVISOS = {
     sin_conexion: 'No hay conexión. Revisa tu internet e intenta de nuevo.',
     tiempo: 'El envío tardó demasiado y no sabemos si llegó. Intenta de nuevo.',
     inesperado: 'No pudimos procesar la respuesta. Intenta de nuevo.',
     rechazado: 'No pudimos verificar tu envío. Intenta de nuevo.',
-    fallo: 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.',
+    fallo: hayWhatsapp
+      ? 'No pudimos enviar tu consulta. Escríbenos por WhatsApp.'
+      : 'No pudimos enviar tu consulta. Intenta de nuevo.',
     demasiado_larga: 'El mensaje es demasiado largo. Acórtalo e intenta de nuevo.',
     tipo_no_admitido:
       'No pudimos enviar el formulario desde este navegador. Recarga la página e intenta de nuevo.',
     limite: 'Hay demasiadas solicitudes. Intenta de nuevo en unos minutos.',
-    no_disponible:
-      'El servicio no está disponible por ahora. Intenta en unos minutos o escríbenos por WhatsApp.',
+    no_disponible: hayWhatsapp
+      ? 'El servicio no está disponible por ahora. Intenta en unos minutos o escríbenos por WhatsApp.'
+      : 'El servicio no está disponible por ahora. Intenta en unos minutos.',
   };
 
   // Traduce la respuesta del envío a lo que ve la persona y mueve el foco allí.
@@ -421,7 +436,12 @@ const tipos = [
       formulario.dataset['enviado'] = '';
       boton.disabled = true;
       resultado.focus({ preventScroll: true });
-      resultado.scrollIntoView({ block: 'nearest' });
+      // Al acortarse la página puede quedar fuera de la vista o bajo el encabezado.
+      const { top, bottom } = resultado.getBoundingClientRect();
+      const tope = document.querySelector('body > header')!.getBoundingClientRect().bottom;
+      if (top < tope || bottom > innerHeight) {
+        resultado.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
       return;
     }
     if (envio.estado === 'validacion') {
@@ -474,8 +494,9 @@ const tipos = [
   const claveSitio = formulario.dataset['turnstile'];
   const zona = document.querySelector<HTMLElement>('#verificacion');
   const turnstile = () => (window as unknown as { turnstile: Turnstile }).turnstile;
-  const SIN_CARGAR =
-    'No se pudo cargar la verificación. Revisa tu conexión o tu bloqueador, o escríbenos por WhatsApp.';
+  const SIN_CARGAR = `No se pudo cargar la verificación. Revisa tu conexión o tu bloqueador${
+    hayWhatsapp ? ', o escríbenos por WhatsApp' : ''
+  }.`;
   const PENDIENTE =
     'La verificación todavía no termina. Espera unos segundos, marca la casilla si aparece y vuelve a enviar.';
   let token = '';

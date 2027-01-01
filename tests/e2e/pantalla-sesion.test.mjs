@@ -171,9 +171,10 @@ enCadaNavegador(
       await s.driver.get(`${BASE}/ingresar`);
       await s.ver('h1', 'Acceso privado');
       assert.equal(await s.existe('input:not([type="checkbox"]), textarea, form[action]'), false);
-      for (const texto of ['correo autorizado', 'Cloudflare Access', 'nunca pide tu contraseña']) {
+      for (const texto of ['correo autorizado', 'y un código', 'nunca pide tu contraseña']) {
         await s.ver('main', texto);
       }
+      assert.doesNotMatch(await s.texto('main'), /Cloudflare/);
       assert.equal(await s.existe('meta[name="robots"][content="noindex"]'), true);
       assert.equal((await s.driver.findElements(By.css('main a[href="/admin"]'))).length, 1);
       const aviso = await s.driver.findElement(By.id('salida'));

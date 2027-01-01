@@ -227,10 +227,12 @@ la marca y el contacto usan todo el ancho mientras áreas y legal comparten fila
 ## Consulta y WhatsApp
 
 El formulario usa una sola pantalla y el mismo orden en todas las páginas: título, lo elegido,
-área, nombre, medio de respuesta, mensaje, avisos, consentimiento, verificación, resultado y botón.
+área, nombre, medio de respuesta, avisos, mensaje, consentimiento, verificación, resultado y botón.
 Área y nombre comparten fila a partir de 64 rem. Solo se muestra y habilita el campo del medio
 elegido. Cada campo lleva su etiqueta pegada, la ayuda antes, el error debajo con icono y 48 px de
-alto. Los avisos van juntos en un bloque suave, sin borde lateral.
+alto. Los avisos van juntos en un bloque suave justo antes del mensaje, sin borde lateral. El texto de la
+casilla mide 44 px. En la portada ancha van
+al lado del medio de respuesta, sobre el mensaje, y desde 80 rem esa columna es más ancha.
 
 Antes del formulario hay un solo acceso a WhatsApp. Los datos, el código QR, el mapa y lo que pasa
 después van aparte y en el teléfono quedan después. En Contacto el formulario mide lo que la
@@ -245,8 +247,9 @@ del campo descuenta esa línea. Cambiar de área también la quita. WhatsApp lle
 mensaje. Nada se guarda en el navegador.
 
 Al confirmar, el resultado ocupa el lugar del formulario con los pasos, WhatsApp y «Enviar otra
-consulta». El formulario conserva su alto, así la página no salta, y en el bloque de consulta la
-tarjeta queda transparente. El botón no cambia de tamaño mientras envía.
+consulta», y el bloque toma su alto. Si queda fuera de la vista o bajo el encabezado, la página baja o
+sube hasta él. En el bloque de consulta la tarjeta queda transparente. El botón no cambia de tamaño
+mientras envía.
 
 `BarraAccion` acompaña la lectura según el ancho:
 
@@ -257,6 +260,17 @@ tarjeta queda transparente. El botón no cambia de tamaño mientras envía.
 
 En Contacto se oculta el acceso flotante porque ya hay un enlace directo. El bloque de WhatsApp
 muestra el código QR y las instrucciones de escaneo a partir de 40 rem.
+
+## Páginas secundarias y estados
+
+Los avisos (`Aviso`) van sobre fondo suave con icono. Error y éxito suman un borde fino de su color.
+En las legales el texto queda en el eje y el índice al lado. Ingresar usa la cabecera de las demás
+páginas. En 404 y 500 el texto y un botón van en el eje y las salidas, áreas publicadas y Contacto,
+son filas en el segundo eje. El 500 suma WhatsApp porque su texto lo nombra.
+
+Sin un número de WhatsApp válido ningún texto de la interfaz lo ofrece. Sin áreas la portada no
+numera paradas. Un nombre de estudio de más de 32 caracteres va algo menor y se reparte en líneas
+junto al menú. Bajo 22 rem ese encabezado se desplaza con la página.
 
 ## Movimiento
 

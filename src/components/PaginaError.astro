@@ -1,9 +1,9 @@
 ---
 // Contenido común de las páginas de error.
 
+import { obtenerContenido, obtenerWhatsapp } from '../datos';
 import Base from './Base.astro';
 import Boton from './Boton.astro';
-import LlamadoAccion from './LlamadoAccion.astro';
 
 // Base de las páginas de error que genera el sitio (404 y 500). Los demás códigos los entrega la
 // infraestructura. Ver docs/tecnico/arquitectura.md.
@@ -16,39 +16,37 @@ interface Props {
 }
 
 const { codigo, titulo, tituloPagina, descripcion, bajada } = Astro.props;
+
+// Las salidas son las áreas publicadas y Contacto. El error del servidor suma WhatsApp porque su
+// texto pide escribir ahí.
+const { areas } = await obtenerContenido();
+const whatsapp = codigo === 500 ? await obtenerWhatsapp() : null;
+const salidas = [
+  ...areas.map(({ id, data }) => ({ href: `/areas/${id}`, texto: data.titulo })),
+  { href: '/contacto', texto: 'Contacto' },
+  ...(whatsapp ? [{ href: whatsapp.enlace, texto: 'Escríbenos por WhatsApp' }] : []),
+];
 ---
 
-{/* Código, explicación, un botón principal, otras salidas y el llamado. */}
+{/* Qué pasó y qué hacer en el eje, con un botón. Las salidas van al lado, como filas. */}
 <Base titulo={tituloPagina} descripcion={descripcion} ruta={`/${codigo}`} sinIndice>
-  <div class="pagina py-seccion">
-    <p class="text-texto-suave">Error {codigo}</p>
-    <h1 class="text-titulo-interior mt-2">{titulo}</h1>
-    <p class="text-bajada text-texto-suave max-w-texto mt-4">{bajada}</p>
-    <ul class="salidas mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <li>
+  <div class="pagina dos-columnas py-seccion grid grid-cols-1 gap-y-bloque">
+    <div class="salidas min-w-0">
+      <p class="text-texto-suave">Error {codigo}</p>
+      <h1 class="text-titulo-interior mt-2">{titulo}</h1>
+      <p class="text-bajada text-texto-suave mt-4">{bajada}</p>
+      <div class="mt-6">
         <Boton href="/">Ir al inicio</Boton>
-      </li>
-      <li>
-        <Boton href="/contacto" variante="enlace">
-          Ir a contacto
-        </Boton>
-      </li>
-      <li>
-        <Boton href="/areas" variante="enlace">
-          Ver las áreas
-        </Boton>
-      </li>
-      <li>
-        <Boton href="/equipo" variante="enlace">
-          Conocer al equipo
-        </Boton>
-      </li>
-      <li>
-        <Boton href="/articulos" variante="enlace">
-          Leer artículos
-        </Boton>
-      </li>
+      </div>
+    </div>
+    <ul class="salidas-otras border-borde min-w-0 self-start border-b">
+      {salidas.map(({ href, texto }) => (
+        <li class="border-borde border-t">
+          <a href={href} class="indice-enlace">
+            {texto}
+          </a>
+        </li>
+      ))}
     </ul>
   </div>
-  <LlamadoAccion titulo="¿Necesitas ayuda?" />
 </Base>

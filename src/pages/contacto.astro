@@ -13,13 +13,15 @@ import { obtenerAjustes, obtenerContenido, obtenerPortada, obtenerWhatsapp } fro
 const ajustes = await obtenerAjustes();
 const { despues } = await obtenerPortada();
 const whatsapp = await obtenerWhatsapp();
-const bajada = 'Usa el formulario o WhatsApp, y revisa dónde y cuándo atiende el Estudio.';
+// Sin un número válido no se ofrece WhatsApp en el texto.
+const canal = whatsapp ? ' o WhatsApp,' : '';
+const bajada = `Usa el formulario${canal} y revisa dónde y cuándo atiende el Estudio.`;
 const { areas } = await obtenerContenido();
 const materias = enumerar(areas.map((area) => area.data.titulo.toLowerCase()));
 const titulo = 'Agenda tu consulta con un abogado';
 // Sin áreas publicadas queda el texto visible de la página.
 const descripcion = materias
-  ? `Consulta sobre ${materias} por formulario o WhatsApp. Horario y dirección del Estudio.`
+  ? `Consulta sobre ${materias} por formulario${whatsapp ? ' o WhatsApp' : ''}. Horario y dirección del Estudio.`
   : bajada;
 ---
 

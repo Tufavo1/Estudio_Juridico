@@ -45,7 +45,8 @@ const { id, nombre, cargo, tituloProfesional, bioBreve, areas, foto } = Astro.pr
       </div>
       <div class="fila-nombre min-w-0">
         <h2>
-          <a href={`/equipo/${id}`} class="hover:underline">
+          {/* La zona táctil crece sin separar el nombre de su cargo, aunque sea de una letra. */}
+          <a href={`/equipo/${id}`} class="min-w-toque -my-2 inline-block py-2 hover:underline">
             {nombre}
           </a>
         </h2>

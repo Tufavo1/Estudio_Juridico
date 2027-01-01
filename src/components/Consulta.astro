@@ -2,7 +2,7 @@
 // Consulta: qué pasa después de enviar, datos del Estudio y el formulario. Es la misma en el
 // inicio, en cada área, en cada perfil y en las páginas de error.
 
-import { obtenerAjustes, obtenerPortada, obtenerWhatsapp } from '../datos';
+import { obtenerAjustes, obtenerContenido, obtenerPortada, obtenerWhatsapp } from '../datos';
 import { identificadorDeContexto } from '../lib/contacto/contexto';
 import Boton from './Boton.astro';
 import Correo from './Correo.astro';
@@ -21,9 +21,13 @@ interface Props {
 const {
   titulo = 'Conversemos sobre tu caso',
   portada = false,
-  parada = portada,
+  parada: enRuta = portada,
   areas = [],
 } = Astro.props;
+// La ruta de la portada parte con las áreas: sin ellas no hay paradas, y sin equipo es la segunda.
+const contenido = await obtenerContenido();
+const parada = enRuta && (!portada || contenido.areas.length > 0);
+const numero = portada && contenido.equipo.length === 0 ? '2' : '3';
 const ajustes = await obtenerAjustes();
 const { despues } = await obtenerPortada();
 const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
@@ -37,7 +41,7 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
   <div class="pagina consulta-rejilla grid grid-cols-1 gap-6">
     <div class="consulta-cabeza sobre-inverso text-texto-inverso min-w-0">
       {/* En la portada y en cada área el título es la última parada de la ruta. */}
-      <h2 class={parada ? 'parada' : undefined} data-parada={parada ? '3' : undefined}>
+      <h2 class={parada ? 'parada' : undefined} data-parada={parada ? numero : undefined}>
         {titulo}
       </h2>
       {/* Cada enlace lleva a su destino del formulario, que deja elegida el área y lo dice. */}
@@ -64,7 +68,7 @@ const whatsapp = await obtenerWhatsapp(Astro.url.pathname);
       {/* En el teléfono la portada lleva a la página de contacto en vez de repetir el formulario. */}
       {portada && (
         <div class="consulta-breve mt-3">
-          <p>Cuéntanos tu caso por el formulario de contacto o por WhatsApp.</p>
+          <p>Cuéntanos tu caso por el formulario de contacto{whatsapp && ' o por WhatsApp'}.</p>
           <div class="mt-4 grid gap-3">
             <Boton href="/contacto#formulario" variante="bronce">
               Agenda tu consulta

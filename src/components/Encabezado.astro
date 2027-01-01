@@ -37,7 +37,11 @@ const enlace = 'hover:text-accion min-h-toque flex items-center transition-color
     {/* Para usar un logo, reemplazar el texto de este enlace. */}
     <a
       href="/"
-      class="min-h-toque flex min-w-0 flex-1 items-center py-2 font-serif leading-tight @md:flex-none"
+      class:list={[
+        'min-h-toque flex min-w-0 flex-1 items-center py-2 font-serif leading-tight @md:flex-none',
+        // Desde este largo el nombre no cabe en una línea junto al menú.
+        Astro.props.nombre.length > 32 && 'marca-larga',
+      ]}
     >
       <span class="text-marca font-semibold">{Astro.props.nombre}</span>
     </a>

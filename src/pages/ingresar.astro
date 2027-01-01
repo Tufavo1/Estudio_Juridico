@@ -4,6 +4,7 @@
 
 import Base from '../components/Base.astro';
 import Boton from '../components/Boton.astro';
+import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 ---
 
 <Base
@@ -12,30 +13,26 @@ import Boton from '../components/Boton.astro';
   ruta="/ingresar"
   sinIndice
 >
-  <div class="pagina py-seccion">
-    <div class="max-w-texto">
-      {/* Solo se ve al volver de cerrar la sesión. El texto es fijo, no sale de la dirección. */}
-      <p
-        id="salida"
-        class="aviso-salida bg-superficie-suave border-borde rounded-control border p-4"
-      >
-        Cerraste la sesión del panel.
-      </p>
-      <h1 class="text-titulo-interior">Acceso privado</h1>
-      <p class="text-bajada text-texto-suave mt-4">
-        Este es el ingreso al panel para las personas del estudio.
-      </p>
-      <p class="mt-4">
-        Se entra con tu correo autorizado y un código, u otro mecanismo, que verifica Cloudflare
-        Access. El estudio nunca pide tu contraseña en esta página.
-      </p>
-      <div class="mt-6">
-        <Boton href="/admin" atributos={{ rel: 'nofollow', 'data-astro-prefetch': 'false' }}>
-          Ingresar al panel
-        </Boton>
-      </div>
-      <h2 class="text-titulo-3 mt-10">Si no puedes entrar</h2>
-      <p class="mt-2">Pide a quien administra el panel que revise tu acceso.</p>
+  <EncabezadoPagina
+    titulo="Acceso privado"
+    bajada="Este es el ingreso al panel para las personas del estudio."
+  >
+    {/* Solo se ve al volver de cerrar la sesión. El texto es fijo, no sale de la dirección. */}
+    <p id="salida" class="aviso-salida bg-superficie-suave rounded-control max-w-texto mt-6 p-4">
+      Cerraste la sesión del panel.
+    </p>
+  </EncabezadoPagina>
+  <div class="pagina pt-bloque pb-seccion">
+    <p class="max-w-texto">
+      Se entra con tu correo autorizado y un código. El estudio nunca pide tu contraseña en esta
+      página.
+    </p>
+    <div class="mt-6">
+      <Boton href="/admin" atributos={{ rel: 'nofollow', 'data-astro-prefetch': 'false' }}>
+        Ingresar al panel
+      </Boton>
     </div>
+    <h2 class="text-titulo-3 mt-10">Si no puedes entrar</h2>
+    <p class="max-w-texto mt-2">Pide a quien administra el panel que revise tu acceso.</p>
   </div>
 </Base>
