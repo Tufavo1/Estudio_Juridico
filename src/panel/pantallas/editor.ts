@@ -9,7 +9,7 @@ import {
   mostrarProblemas,
   type Formulario,
 } from '../componentes/formulario';
-import { insignia, leerCambios, type Cambio } from '../componentes/estado';
+import { insignia, leerCambios, leerConfirmada, type Cambio } from '../componentes/estado';
 import { indice } from '../componentes/indice';
 import { muestraSituaciones } from '../componentes/situaciones';
 import { vistaPrevia } from '../componentes/vista-previa';
@@ -54,7 +54,7 @@ export async function editor(c: Contexto) {
   // Sin la lista de cambios la insignia dice solo cómo está guardada.
   const pendientes = () => leerCambios().catch((): Cambio[] | null => null);
   let cambios: Cambio[] | null;
-  const [entrada, areas, equipo, iniciales] = await Promise.all([
+  const [entrada, areas, equipo, iniciales, enSitio] = await Promise.all([
     nueva
       ? ({
           slug: '',
@@ -67,6 +67,7 @@ export async function editor(c: Contexto) {
     listar('areas'),
     listar('equipo'),
     pendientes(),
+    leerConfirmada(),
   ]);
   cambios = iniciales;
 
@@ -168,6 +169,8 @@ export async function editor(c: Contexto) {
   async function guardar(estado: Estado, puesto: number) {
     restaurar?.();
     const pulsado = acciones.querySelectorAll('button')[puesto]!;
+    // Al desactivarse o redibujarse, el botón pierde el foco del teclado.
+    const conFoco = document.activeElement === pulsado;
     const medida = pulsado.getBoundingClientRect();
     const volverRotulo = rotular(pulsado, 'Guardando…', medida);
     pulsado.setAttribute('aria-busy', 'true');
@@ -213,6 +216,11 @@ export async function editor(c: Contexto) {
         oculto: 'Guardado y oculto. Dejará de verse cuando publiques.',
         papelera: 'Guardado.',
       }[entrada.estado];
+      // Quien ya salió no vuelve al editor ni ve marcada la entrada que abrió después.
+      if (!c.vista.isConnected) {
+        avisar(mensaje);
+        return c.refrescarBarra();
+      }
       limpia = enviada;
       guardada = true;
       if (nueva) {
@@ -235,6 +243,7 @@ export async function editor(c: Contexto) {
       volverRotulo();
       pulsado.removeAttribute('aria-busy');
       form.inert = false;
+      if (!c.vista.isConnected) return fallar(error);
       if (error instanceof ErrorApi && error.estado === 409 && /guardó antes/.test(error.message)) {
         await conflicto();
       } else if (error instanceof ErrorApi && error.problemas.length) {
@@ -244,6 +253,11 @@ export async function editor(c: Contexto) {
       c.vista
         .querySelectorAll<HTMLButtonElement>('.acciones-editor button')
         .forEach((b) => (b.disabled = false));
+      // Una entrada nueva ya está dibujada de nuevo, así que el botón se busca en el documento.
+      if (conFoco && document.activeElement === document.body) {
+        const botones = document.querySelectorAll<HTMLButtonElement>('.acciones-editor button');
+        botones[puesto]?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -263,6 +277,7 @@ export async function editor(c: Contexto) {
             entrada.estado,
             cambios,
             { coleccion, slug: entrada.slug, genero: seccion.genero },
+            enSitio,
             'p',
           )
         : '',

@@ -79,7 +79,7 @@ enCadaNavegador(
       await s.abrir('administrador', 'contenido/areas/familia');
       await s.ver(
         'main form',
-        'Cada viñeta de este texto aparece en el sitio como una situación que lleva a la consulta.',
+        'Cada viñeta de la primera lista aparece en el sitio como una situación que lleva a la consulta.',
       );
       const salen = () =>
         js("return [...document.querySelectorAll('#situaciones li')].map((l) => l.textContent)");

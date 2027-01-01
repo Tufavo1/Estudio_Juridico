@@ -78,7 +78,7 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
     )}
     <nav aria-label="Información legal">
       <p class="font-semibold">Legal</p>
-      <ul class="pie-legal text-menor mt-3">
+      <ul class="text-menor mt-3">
         {legal.map(([texto, href]) => (
           <li>
             <a href={href} class={enlace}>
@@ -86,20 +86,9 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
             </a>
           </li>
         ))}
-        <li class="pie-corto">
+        <li>
           <a href="/privacidad#cookies" class={enlace}>
             Cookies
-          </a>
-        </li>
-        {/* Entrada del estudio a su panel, discreta y presente en todos los anchos. */}
-        <li class="pie-corto">
-          <a
-            href="/ingresar"
-            rel="nofollow"
-            data-astro-prefetch="false"
-            class={`${enlace} min-w-toque text-texto-inverso-suave`}
-          >
-            Ingresar
           </a>
         </li>
       </ul>
@@ -119,7 +108,18 @@ const enlace = 'min-h-toque flex items-center underline underline-offset-4';
       </button>
     </nav>
   </div>
-  <p class="pagina text-menor text-texto-inverso-suave mt-bloque">
-    © {anio} Dinovance. Todos los derechos reservados. Sitio desarrollado por Dinovance
-  </p>
+  {/* La línea final: derechos y la entrada del estudio a su panel, discreta y en todo ancho. */}
+  <div class="pie-final pagina text-menor text-texto-inverso-suave mt-bloque">
+    <div class="flex flex-wrap items-center justify-between gap-x-8">
+      <p>© {anio} Dinovance. Todos los derechos reservados. Sitio desarrollado por Dinovance</p>
+      <a
+        href="/ingresar"
+        rel="nofollow"
+        data-astro-prefetch="false"
+        class={`${enlace} min-w-toque -my-2.5`}
+      >
+        Ingresar
+      </a>
+    </div>
+  </div>
 </footer>

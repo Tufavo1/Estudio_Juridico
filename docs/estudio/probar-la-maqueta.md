@@ -21,7 +21,7 @@ Si tu correo no está autorizado, no verás el sitio. Pide que te agreguen.
   tu consulta". Prueba
   también enviarla incompleta, para ver si los mensajes de error se entienden. Al usar el formulario
   puede aparecer una verificación de Cloudflare.
-- **El botón Accesibilidad:** abajo a la izquierda. Agranda el texto, activa "Más contraste" y
+- **El botón Accesibilidad:** en el encabezado, arriba. Agranda el texto, activa "Más contraste" y
   "Lectura fácil", y navega por el sitio. Ver [accesibilidad](accesibilidad.md).
 - **Lo que todavía no está:** el panel para editar el contenido. La página **Ingresar** aparece, pero
   aún no da acceso.

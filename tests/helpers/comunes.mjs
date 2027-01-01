@@ -68,7 +68,7 @@ export function probarPagina(obtenerDriver, url) {
 
     await driver.executeScript('scrollTo(0, document.documentElement.scrollHeight)');
     const libre = await driver.executeScript(`
-      const fin = document.querySelector('footer > p').getBoundingClientRect().bottom;
+      const fin = document.querySelector('footer > .pie-final').getBoundingClientRect().bottom;
       const barra = document.querySelector('#barra-accion').getBoundingClientRect();
       return barra.height > 0 && fin <= barra.top;`);
     assert.equal(libre, true);

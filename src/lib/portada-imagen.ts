@@ -50,7 +50,7 @@ export function leerPortada(yaml: string): { imagen?: string; enfoque: Enfoque }
   return ruta && ruta !== 'null' ? { imagen: ruta, enfoque } : { enfoque };
 }
 
-/** Escribe las dos versiones en `src/generado`, o las borra si no hay foto. */
+/** Escribe las tres versiones y su hoja en `src/generado`, o las borra si no hay foto. */
 export async function prepararPortada(raiz = process.cwd()): Promise<void> {
   const yaml = join(raiz, PORTADA_YAML);
   const salida = (nombre: string) => join(raiz, SALIDA, nombre);

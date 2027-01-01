@@ -177,7 +177,13 @@ const control = 'min-h-toque border-borde-control rounded-control cursor-pointer
   });
 
   // Al abrir se actualiza el estado y aria-expanded sigue a la apertura y el cierre.
-  panel.addEventListener('beforetoggle', mostrar);
+  panel.addEventListener('beforetoggle', () => {
+    mostrar();
+    // Queda bajo su botón. Si el encabezado ya salió de la pantalla vale la posición de la hoja.
+    const { bottom } = abrir.getBoundingClientRect();
+    if (bottom > 0) panel.style.setProperty('--a11y-desde', `${Math.ceil(bottom) + 8}px`);
+    else panel.style.removeProperty('--a11y-desde');
+  });
   panel.addEventListener('toggle', (evento) => {
     abrir.setAttribute('aria-expanded', String((evento as ToggleEvent).newState === 'open'));
   });

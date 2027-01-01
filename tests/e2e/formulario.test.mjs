@@ -159,8 +159,9 @@ for (const navegador of NAVEGADORES) {
     });
 
     it('en escritorio usa dos columnas', async () => {
+      // La segunda columna abre con lo que pasa después, que va primero en el código.
       const [formulario, datos] = await js(`
-        return ['#formulario', '#datos'].map((s) => document.querySelector(s).getBoundingClientRect())
+        return ['#formulario', 'main [data-pasos]'].map((s) => document.querySelector(s).getBoundingClientRect())
           .map((c) => ({ izquierda: c.left, derecha: c.right, arriba: c.top }));`);
       assert.ok(datos.izquierda >= formulario.derecha);
       assert.ok(Math.abs(datos.arriba - formulario.arriba) < 2);

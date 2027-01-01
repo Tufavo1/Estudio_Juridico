@@ -1,7 +1,13 @@
 // Primer vistazo: el estado de la publicación, cuánto hay, las mediciones y qué pasó.
 
 import { ErrorApi, pedir } from '../api';
-import { leerCambios, type Cambio } from '../componentes/estado';
+import {
+  confirmada,
+  leerCambios,
+  publicacionPedida,
+  type Cambio,
+  type Publicacion,
+} from '../componentes/estado';
 import { cifra } from '../componentes/graficos';
 import type { Contexto } from '../contexto';
 import { el } from '../dom';
@@ -46,8 +52,6 @@ export const listaActividad = (actividad: Actividad[], titulos: Map<string, stri
     ),
   );
 
-type Publicacion = { estado: string; mensaje: string };
-
 /** El estado de la publicación con su única acción dentro del resumen. */
 function publicacion(c: Contexto, cambios: number, p: Publicacion) {
   const enCurso = !['publicado', 'pendiente'].includes(p.estado);
@@ -78,7 +82,11 @@ function publicacion(c: Contexto, cambios: number, p: Publicacion) {
 const alDia = (publicado: number, cambios: Cambio[]) =>
   publicado - cambios.filter((c) => c.accion !== 'retirada').length;
 
-const totales = ({ publicado, borrador, oculto, papelera = 0 }: Conteo, cambios: Cambio[]) =>
+const totales = (
+  { publicado, borrador, oculto, papelera = 0 }: Conteo,
+  cambios: Cambio[],
+  enSitio: string,
+) =>
   el(
     'section',
     { 'aria-labelledby': 'titulo-totales' },
@@ -86,7 +94,7 @@ const totales = ({ publicado, borrador, oculto, papelera = 0 }: Conteo, cambios:
     el(
       'dl',
       { class: 'cifras' },
-      cifra('En el sitio', alDia(publicado, cambios)),
+      cifra(enSitio, alDia(publicado, cambios)),
       cifra('Por publicar', cambios.length),
       cifra('Borradores', borrador),
       cifra('Ocultos', oculto),
@@ -112,7 +120,7 @@ const mediciones = (r: Resumen) =>
         ),
   );
 
-const secciones = (r: Resumen, cambios: Cambio[]) =>
+const secciones = (r: Resumen, cambios: Cambio[], enSitio: string) =>
   el(
     'section',
     { 'aria-labelledby': 'titulo-secciones' },
@@ -127,7 +135,7 @@ const secciones = (r: Resumen, cambios: Cambio[]) =>
         el(
           'tr',
           {},
-          ['Sección', 'En el sitio', 'Por publicar', 'Borrador', 'Oculto'].map((t) =>
+          ['Sección', enSitio, 'Por publicar', 'Borrador', 'Oculto'].map((t) =>
             el('th', { scope: 'col' }, t),
           ),
         ),
@@ -184,10 +192,11 @@ export async function resumen(c: Contexto) {
     return c.vista.replaceChildren(titulo, rapidas, vacio(NO_DISPONIBLE));
   }
   const [estado, cambios, titulos] = await Promise.all([
-    pedir<Publicacion>('/api/admin/publicacion'),
+    publicacionPedida(),
     leerCambios(),
     datos.actividad ? titulosPorObjeto(true) : new Map<string, string>(),
   ]);
+  const enSitio = confirmada(estado) ? 'En el sitio' : 'Sin confirmar';
   c.vista.replaceChildren(
     titulo,
     el(
@@ -201,8 +210,8 @@ export async function resumen(c: Contexto) {
         el(
           'div',
           { class: 'resumen-bloques' },
-          el('div', {}, totales(datos.contenido, cambios), mediciones(datos)),
-          secciones(datos, cambios),
+          el('div', {}, totales(datos.contenido, cambios, enSitio), mediciones(datos)),
+          secciones(datos, cambios, enSitio),
         ),
       ),
       datos.actividad

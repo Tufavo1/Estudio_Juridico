@@ -168,12 +168,12 @@ cuerpo y el servidor local fallaba al escribirlo (EPIPE). Ahora el resto se lee 
 | Página 500 con el enlace real a WhatsApp                                                  | `tests/e2e/error-servidor.test.mjs`                                                                 |
 | Panel de accesibilidad: teclado, opciones, persistencia, restablecer, 175 % a 320 px, axe | `tests/e2e/preferencias.test.mjs`, `tests/unit/accesibilidad.test.ts`                               |
 | Nada depende solo del color (WCAG 1.4.1)                                                  | `tests/e2e/accesibilidad.test.mjs`                                                                  |
-| Aparición de secciones con y sin movimiento reducido                                      | `tests/e2e/movimiento.test.mjs`                                                                     |
+| Movimiento de la interfaz con y sin movimiento reducido                                   | `tests/e2e/movimiento.test.mjs`                                                                     |
 
 PE-19 ahora comprueba también que no hay `localStorage` ni `sessionStorage` sin interacción, y
 `preferencias.test.mjs` que, tras cambiar una preferencia, solo existe la clave
-`preferencias-accesibilidad`. Con axe y las mediciones de capturas, la aparición de secciones se
-detiene para medir el contenido ya visible.
+`preferencias-accesibilidad`. Con axe y las mediciones de capturas, las animaciones se
+detienen para medir el contenido ya quieto.
 
 ### F8: verificación del producto
 

@@ -133,8 +133,6 @@ export function conectarFormulario(formulario: HTMLFormElement) {
     if (enlace?.getAttribute('href') === location.hash) recibir();
   });
   recibir();
-  // Desde aquí manda lo que marca el sitio y no solo el destino de la dirección.
-  seccion.dataset['listo'] = '';
 
   return { situacion: () => situacion };
 }

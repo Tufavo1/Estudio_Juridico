@@ -30,6 +30,8 @@ export type Campo = {
   maximo?: number;
   // Nombre de un solo elemento de una lista, para rotular cada fila.
   uno?: string;
+  // El sitio no lo muestra: se ofrece plegado y solo si ya tiene un dato.
+  sinUso?: string;
 };
 
 export type Grupo = { titulo: string; ayuda?: string; campos: Campo[] };
@@ -117,7 +119,7 @@ export const SECCIONES: Record<Coleccion, Seccion> = {
     ordenable: true,
     cuerpo: {
       etiqueta: 'Contenido',
-      ayuda: `${sinMarcar('el área')} Cada viñeta de este texto aparece en el sitio como una situación que lleva a la consulta.`,
+      ayuda: `${sinMarcar('el área')} Cada viñeta de la primera lista aparece en el sitio como una situación que lleva a la consulta.`,
     },
     grupos: [
       {
@@ -292,7 +294,10 @@ export const SECCIONES: Record<Coleccion, Seccion> = {
             opcional: true,
             ayuda: 'A dónde lleva el título. Por ejemplo, /articulos/nombre.',
           }),
-          imagen('entrevista.imagen', 'Imagen', 'El diseño actual no muestra esta foto.'),
+          {
+            ...imagen('entrevista.imagen', 'Imagen', 'El diseño actual no muestra esta foto.'),
+            sinUso: 'Foto guardada que el sitio no usa',
+          },
         ],
       },
       {

@@ -81,7 +81,9 @@ const compartida = imagen && (await getImage({ src: imagen, width: 1200 }));
         )}
         {abogados.length > 0 && (
           <section id="abogados" class="min-w-0 self-start">
-            <h2 class="punto-ruta text-titulo-3">Quiénes trabajan en esta área</h2>
+            <h2 class="parada text-titulo-3" data-parada="2">
+              Quiénes trabajan en esta área
+            </h2>
             <div class="mt-bloque">
               <ListaEquipo personas={abogados} areas={areas} />
             </div>

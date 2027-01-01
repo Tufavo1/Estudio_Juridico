@@ -5,7 +5,7 @@ import type { Contexto } from '../contexto';
 import { boton, el, opciones } from '../dom';
 import { fechaHora } from '../logica/fechas';
 import { ROLES, type Rol } from '../logica/textos';
-import { avisar, cargando, confirmar, detalleTecnico, intentar } from '../ui';
+import { avisar, confirmar, detalleTecnico, intentar } from '../ui';
 
 type Persona = {
   correo: string;
@@ -23,7 +23,7 @@ const aviso = (hecho: string, { acceso }: Respuesta) =>
   avisar(acceso && !acceso.sincronizado ? `${hecho} ${acceso.mensaje}` : hecho);
 
 export async function usuarios(c: Contexto) {
-  const tabla = el('div', {}, cargando());
+  const tabla = el('div');
   let personas: Persona[] = [];
 
   async function cargar() {

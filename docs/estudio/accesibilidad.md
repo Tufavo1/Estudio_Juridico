@@ -1,6 +1,6 @@
 # Accesibilidad del sitio
 
-Abajo a la izquierda está el botón **Accesibilidad** (en el teléfono se ve solo su icono). Abre un
+En el encabezado, arriba a la derecha, está el botón **Accesibilidad**, con solo su icono. Abre un
 menú pequeño y los cambios se ven al instante en la página.
 
 | Opción               | Qué hace                                                                                                               |

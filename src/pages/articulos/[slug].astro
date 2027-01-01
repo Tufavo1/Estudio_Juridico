@@ -109,6 +109,27 @@ const compartida = await getImage({ src: imagen, width: 1200 });
         />
       </div>
 
+      {/* Al lado de la lectura: el índice, el autor y, en pantallas muy anchas, la consulta. */}
+      <div class="articulo-lateral">
+        <div class="articulo-fijo">
+          {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="fijo" />}
+          <div class="articulo-apoyo">
+            {autor && (
+              <div class="autor-lado border-borde border-t pt-4">
+                <p class="text-texto-suave">Escrito por</p>
+                <a href={`/equipo/${autor.id}`} class="indice-enlace">
+                  {autor.nombre}
+                </a>
+              </div>
+            )}
+            <div class="articulo-consulta border-borde border-t pt-4">
+              <p class="mb-3">¿Tienes una consulta sobre este tema?</p>
+              <Boton href={consulta}>Agenda tu consulta</Boton>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="articulo-cuerpo min-w-0">
         {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="plegable" />}
         <div class="prosa lectura mt-6">
@@ -136,27 +157,6 @@ const compartida = await getImage({ src: imagen, width: 1200 });
               {siguiente && <TarjetaArticulo {...siguiente} nivel="h2" rotulo="Siguiente" />}
             </nav>
           )}
-        </div>
-      </div>
-
-      {/* Al lado de la lectura: el índice, el autor y, en pantallas muy anchas, la consulta. */}
-      <div class="articulo-lateral">
-        <div class="articulo-fijo">
-          {conIndice && <Indice titulo="En este artículo" apartados={apartados} parte="fijo" />}
-          <div class="articulo-apoyo">
-            {autor && (
-              <div class="autor-lado border-borde border-t pt-4">
-                <p class="text-texto-suave">Escrito por</p>
-                <a href={`/equipo/${autor.id}`} class="indice-enlace">
-                  {autor.nombre}
-                </a>
-              </div>
-            )}
-            <div class="articulo-consulta border-borde border-t pt-4">
-              <p class="mb-3">¿Tienes una consulta sobre este tema?</p>
-              <Boton href={consulta}>Agenda tu consulta</Boton>
-            </div>
-          </div>
         </div>
       </div>
     </div>

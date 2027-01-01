@@ -36,9 +36,10 @@ const PIEZAS = [
   '#consulta h2',
   '#consulta .consulta-breve',
 ];
+// El alto incluye «Ingresar» en la línea final del pie, que en el teléfono suma 24 px.
 const TELEFONO = {
   chrome: {
-    alto: 4310,
+    alto: 4334,
     cajas: [
       [20, 222, 335, 110],
       [20, 350, 335, 32],
@@ -57,7 +58,7 @@ const TELEFONO = {
     ],
   },
   firefox: {
-    alto: 4263,
+    alto: 4287,
     cajas: [
       [20, 229, 350, 110],
       [20, 357, 350, 32],
